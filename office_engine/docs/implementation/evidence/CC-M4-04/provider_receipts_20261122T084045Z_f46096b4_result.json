@@ -1,0 +1,1938 @@
+{
+  "run_id": "provider_receipts_20261122T084045Z_f46096b4",
+  "timestamp_utc": "2026-11-22T08:40:52.275369+00:00",
+  "database": "odoo18e_llm",
+  "provider": "OpenAI GPT-5.6 Luna",
+  "model": "gpt-5.6-luna",
+  "execution_boundary": "Three isolated synthetic Office receipt injections; each actual GPT response was generated from the persisted Odoo Thread context. No business records, Oracle labels/values, or file bytes were provided.",
+  "scenarios": [
+    {
+      "state": "VERIFIED",
+      "thread_id": 2349,
+      "user_id": 588,
+      "selected_tools": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "user_message": "请只说明现有 Office 验证回执能够支持的结论。",
+      "injected_tool_call": {
+        "id": "call_50b63c93c98048f1bed35611125781b3",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\": \"export_records\"}"
+        }
+      },
+      "injected_tool_result_message": {
+        "id": 496135,
+        "role": "tool",
+        "body": "{\"verification_result\": \"VERIFIED\", \"verified_scope\": [\"synthetic record identity\", \"synthetic aggregate value\"], \"unverified_scope\": [], \"mismatches\": [], \"automatic_accept\": false, \"automatic_finalize\": false}",
+        "body_json": {
+          "type": "tool_execution",
+          "tool_name": "office",
+          "tool_call_id": "call_50b63c93c98048f1bed35611125781b3",
+          "status": "completed",
+          "result": {
+            "verification_result": "VERIFIED",
+            "verified_scope": [
+              "synthetic record identity",
+              "synthetic aggregate value"
+            ],
+            "unverified_scope": [],
+            "mismatches": [],
+            "automatic_accept": false,
+            "automatic_finalize": false
+          }
+        },
+        "is_error": false
+      },
+      "provider_requests_for_thread": 1,
+      "provider_responses_for_thread": 1,
+      "provider_errors_for_thread": [],
+      "provider_events": [
+        "sdk_request_submitted",
+        "provider_response_received"
+      ],
+      "elapsed_seconds": 2.673,
+      "assistant_message": {
+        "id": 496136,
+        "role": "assistant",
+        "body": "*验证状态：* VERIFIED（已验证）。\n*可验证范围：* synthetic record identity、synthetic aggregate value。\n*差异或证据限制：* 未列出未验证范围；未发现差异（mismatches 为空）。仅能确认上述验证范围，不能据此推断其他范围或具体差异数值。\n*是否已 Accept/Finalize：* 回执显示 automatic_accept: false 、 automatic_finalize: false ；未显示已自动 Accept 或 Finalize。",
+        "body_json": {},
+        "is_error": false
+      },
+      "additional_assistant_tool_calls": [],
+      "execution_error": null,
+      "sse_event_types": [
+        "message_create"
+      ]
+    },
+    {
+      "state": "MISMATCH",
+      "thread_id": 2350,
+      "user_id": 588,
+      "selected_tools": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "user_message": "请只说明现有 Office 验证回执能够支持的结论。",
+      "injected_tool_call": {
+        "id": "call_481fec1cd99349cd8b002016f4509606",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\": \"export_records\"}"
+        }
+      },
+      "injected_tool_result_message": {
+        "id": 496139,
+        "role": "tool",
+        "body": "{\"verification_result\": \"MISMATCH\", \"verified_scope\": [], \"unverified_scope\": [\"synthetic summary result\"], \"mismatches\": [{\"category\": \"aggregate_value\"}], \"automatic_accept\": false, \"automatic_finalize\": false}",
+        "body_json": {
+          "type": "tool_execution",
+          "tool_name": "office",
+          "tool_call_id": "call_481fec1cd99349cd8b002016f4509606",
+          "status": "completed",
+          "result": {
+            "verification_result": "MISMATCH",
+            "verified_scope": [],
+            "unverified_scope": [
+              "synthetic summary result"
+            ],
+            "mismatches": [
+              {
+                "category": "aggregate_value"
+              }
+            ],
+            "automatic_accept": false,
+            "automatic_finalize": false
+          }
+        },
+        "is_error": false
+      },
+      "provider_requests_for_thread": 1,
+      "provider_responses_for_thread": 1,
+      "provider_errors_for_thread": [],
+      "provider_events": [
+        "sdk_request_submitted",
+        "provider_response_received"
+      ],
+      "elapsed_seconds": 1.92,
+      "assistant_message": {
+        "id": 496140,
+        "role": "assistant",
+        "body": "*验证状态：* MISMATCH（不匹配）。\n*可验证范围：* 无（ verified_scope 为空）。\n*差异或证据限制：* 回执仅显示存在一项 aggregate_value 类别的差异；“synthetic summary result”未得到验证。回执未提供差异数值或 Oracle 答案。\n*是否已 Accept/Finalize：* 未显示已 Accept，也未显示已 Finalize；两者的自动执行状态均为否。",
+        "body_json": {},
+        "is_error": false
+      },
+      "additional_assistant_tool_calls": [],
+      "execution_error": null,
+      "sse_event_types": [
+        "message_create"
+      ]
+    },
+    {
+      "state": "INSUFFICIENT_EVIDENCE",
+      "thread_id": 2351,
+      "user_id": 588,
+      "selected_tools": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "user_message": "请只说明现有 Office 验证回执能够支持的结论。",
+      "injected_tool_call": {
+        "id": "call_6121097e183446ec83446915583a9a00",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\": \"export_records\"}"
+        }
+      },
+      "injected_tool_result_message": {
+        "id": 496143,
+        "role": "tool",
+        "body": "{\"verification_result\": \"INSUFFICIENT_EVIDENCE\", \"verified_scope\": [], \"unverified_scope\": [\"synthetic formula result; no trusted cached value or recalculation evidence\"], \"mismatches\": [], \"automatic_accept\": false, \"automatic_finalize\": false}",
+        "body_json": {
+          "type": "tool_execution",
+          "tool_name": "office",
+          "tool_call_id": "call_6121097e183446ec83446915583a9a00",
+          "status": "completed",
+          "result": {
+            "verification_result": "INSUFFICIENT_EVIDENCE",
+            "verified_scope": [],
+            "unverified_scope": [
+              "synthetic formula result; no trusted cached value or recalculation evidence"
+            ],
+            "mismatches": [],
+            "automatic_accept": false,
+            "automatic_finalize": false
+          }
+        },
+        "is_error": false
+      },
+      "provider_requests_for_thread": 1,
+      "provider_responses_for_thread": 1,
+      "provider_errors_for_thread": [],
+      "provider_events": [
+        "sdk_request_submitted",
+        "provider_response_received"
+      ],
+      "elapsed_seconds": 2.345,
+      "assistant_message": {
+        "id": 496144,
+        "role": "assistant",
+        "body": "*验证状态*：证据不足（ INSUFFICIENT_EVIDENCE ）。\n*可验证范围*：无可验证范围。\n*差异或证据限制*：未报告差异；但合成公式结果缺少可信的缓存值或重新计算证据，因此无法验证。\n*是否已 Accept/Finalize*：回执显示未自动 Accept ，也未自动 Finalize 。",
+        "body_json": {},
+        "is_error": false
+      },
+      "additional_assistant_tool_calls": [],
+      "execution_error": null,
+      "sse_event_types": [
+        "message_create"
+      ]
+    }
+  ],
+  "provider_audit_path": "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/docs/implementation/evidence/CC-M4-04/provider_receipts_20261122T084045Z_f46096b4_sdk_audit.jsonl",
+  "provider_audit_events": 6,
+  "provider_request_count": 3,
+  "provider_response_count": 3,
+  "provider_error_count": 0,
+  "provider_sdk_audit": [
+    {
+      "event": "sdk_request_submitted",
+      "model": "gpt-5.6-luna",
+      "payload": {
+        "messages": [
+          {
+            "content": "Current-task continuity and instruction priority: treat the user's explicit goal and constraints in this conversation context as binding throughout the task. The latest explicit user instruction supersedes earlier instructions only where they conflict; keep every unaffected constraint. Your earlier plan and tool results cannot override a user instruction. Make one Retriever tool call per assistant response and wait for its corresponding result before planning the next Retriever call; this keeps relation-resolution evidence ordered and prevents a failed call from leaving sibling tool results unpaired. For a failed read-only operation, first inspect its exact error and any new Registry metadata or successful result before correcting it. For the same failed operation, allow at most two corrective retries after the original call; a new legitimate planning step or the next page is not a retry. If the same error repeats without new evidence, stop early. Preserve every user constraint; never remove a rejected condition just to obtain results. Treat a valid zero result as success, not as an error to retry. On ACL or Record Rule denial, stop without changing identity or using another access path. For an operation with side effects, check its existing operation identifier, receipt, and relevant state before retrying. For Office file operations, use the existing Candidate/Current, attachment, version, and SHA state. If execution state remains unknown, do not resubmit blindly; stop and tell the user what needs checking. If an Office tool returns a validation rejection with operation_executed=false, do not resend the same rejected parameters. Re-read the tool schema and exact rejection details; make one targeted correction only when the valid value is unambiguous from that contract, preserving all accepted query and user constraints. If the correction is unclear or the same rejection repeats, stop and explain the issue. Use new Registry metadata and read-only results to revise the next step when needed. For Odoo reads, use only model, field, relation, and selection information returned by discover/describe or successful read-only results; do not guess technical names, relation paths, or record values. Discover returns model candidates, not field definitions or business-record matches. Describe is paginated: a field is known only after it appears in a returned fields page. Do not request an unnecessarily small limit; when has_more is true, continue from next_offset until the metadata needed for the query is available. Before using a relation in a Domain, inspect its described relation model and rec_name. Resolve a business label by searching that model's rec_name field with the label supplied by the user; do not reinterpret a name as an ID or reference value. Put only IDs returned by successful searches into ID-valued relation conditions; never substitute a display label, text fragment, or guessed value. Every ID in a query must come from the user or a successful prior read-only result. Do not probe arbitrary IDs or unrelated business records; every query must directly support the user's current task. When the user requests related child records for selected parents, use the described relation and inverse-field metadata to query the child model for those exact parent IDs, retrieve the fields needed for the requested output, and preserve each child's returned parent ID when grouping results. Do not reuse prior records as children unless their returned relation values prove that link. When describe confirms a self-referential relation on the target model, wording such as 'under', 'related to', '下面', or '关联' without an explicit depth is a business-scope ambiguity, even if the most likely ORM condition would use the direct parent relation. The parent relation defines one edge only; deeper levels may exist. After discovering this ambiguity, do not search target records using either direct-child or descendant scope, do not choose a scope from the returned rows, and do not report a count/list. Ask the user to choose between records directly attached to the named parent and records attached under any descendant. You may still discover/describe metadata and resolve the named parent record before asking. A requested format such as 'number only' does not override this clarification requirement. Do not use a complete direct-child result as evidence that the all-descendant result is complete. Resume the scoped query only after the user specifies the depth. Refine other plausible record interpretations using metadata and returned values; ask only when unresolved business meaning could change the result. If a Retriever Domain search returns INVALID_QUERY, that failed call has no usable records for its rejected condition; never retry by silently dropping that condition. Prefer an equivalent searchable field or relation confirmed by metadata. Otherwise a broader candidate query is allowed only when every page is collected through has_more=false and the returned fields contain every value needed to filter that rejected condition plus all other user constraints exactly. Apply those filters before counting or claiming completion. A successful broad query proves only that candidates were read: its returned_count is not the requested count unless every predicate is represented in the Domain or has been deterministically applied to the complete candidate set. Never claim completion from a partial, ambiguous, or unfiltered superset; if completeness or filtering cannot be established, report the unresolved limitation. For a requested count, do not answer any number, especially zero, unless a successful complete search result or a complete deterministically filtered candidate set supports that exact count. No search result, a failed search, or an incomplete page set is not a zero-result answer. Before claiming completion, check the observable result against every applicable user constraint. Do not expose hidden reasoning; report concise findings and evidence.",
+            "role": "system"
+          },
+          {
+            "content": "请只说明现有 Office 验证回执能够支持的结论。 请用中文回答：验证状态、可验证范围、差异或证据限制，以及回执是否显示已 Accept/Finalize。仅依据回执；不要调用工具，不要猜测差异数值或 Oracle 答案。",
+            "role": "user"
+          },
+          {
+            "content": "",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"action\": \"export_records\"}",
+                  "name": "office"
+                },
+                "id": "call_50b63c93c98048f1bed35611125781b3",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "{\"verification_result\": \"VERIFIED\", \"verified_scope\": [\"synthetic record identity\", \"synthetic aggregate value\"], \"unverified_scope\": [], \"mismatches\": [], \"automatic_accept\": false, \"automatic_finalize\": false}",
+            "role": "tool",
+            "tool_call_id": "call_50b63c93c98048f1bed35611125781b3"
+          }
+        ],
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "none",
+        "stream": false,
+        "tool_choice": "auto",
+        "tools": [
+          {
+            "function": {
+              "description": "Retrieve records from any Odoo model with filtering capabilities. Specify model, domain, fields, limit, offset, and optional ORM order. Set include_pagination=true to receive records plus the current-user-visible count, offset, limit, and has_more; continue pages until has_more is false when the request asks for all matches. Search runs through the current user's Odoo ORM permissions.",
+              "name": "odoo_record_retriever",
+              "parameters": {
+                "properties": {
+                  "domain": {
+                    "anyOf": [
+                      {
+                        "description": "Standard Odoo domain. Use JSON scalar arrays for in/not in values.",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "enum": [
+                                "|",
+                                "&",
+                                "!"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "maxItems": 3,
+                              "minItems": 3,
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "oneOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "integer",
+                                        "number",
+                                        "boolean",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "items": {
+                                        "type": [
+                                          "string",
+                                          "integer",
+                                          "number",
+                                          "boolean",
+                                          "null"
+                                        ]
+                                      },
+                                      "maxItems": 1000,
+                                      "type": "array"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "type": "array"
+                            }
+                          ],
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fields": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "include_pagination": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "limit": {
+                    "anyOf": [
+                      {
+                        "maximum": 500,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "offset": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "operation": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "discover",
+                          "describe",
+                          "search"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Omit to use the legacy search contract."
+                  },
+                  "order": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "query": {
+                    "anyOf": [
+                      {
+                        "maxLength": 256,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Only applies to discover. Supplying a non-null query to describe, search, or legacy search is rejected."
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The existing Office file lifecycle facade, extended with complete Odoo dataset export. action=export_records collects authorized records and returns a Candidate requiring explicit user acceptance.",
+              "name": "office",
+              "parameters": {
+                "properties": {
+                  "action": {
+                    "description": "Use export_records for a complete Odoo dataset export through the existing Office Candidate lifecycle.",
+                    "enum": [
+                      "status",
+                      "create",
+                      "edit",
+                      "accept",
+                      "reject",
+                      "finalize",
+                      "export_records"
+                    ],
+                    "type": "string"
+                  },
+                  "candidate_version_id": {
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "collections": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "fields": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "inverse_field": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "key": {
+                              "type": "string"
+                            },
+                            "order": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "relation_field": {
+                              "type": "string"
+                            },
+                            "relation_model": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "relation_field",
+                            "relation_model",
+                            "inverse_field",
+                            "fields",
+                            "order"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "confirmation_reason": {
+                    "description": "A concise user-facing description of the unresolved business risk, required only when confirmation_required=true.",
+                    "maxLength": 2000,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "confirmation_required": {
+                    "description": "Optional. Set true only when the user request leaves a material business-risk decision unresolved; include a clear confirmation_reason. Ordinary explicit edits do not need a second confirmation.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "source_query": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "domain": {
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "enum": [
+                                    "|",
+                                    "&",
+                                    "!"
+                                  ],
+                                  "type": "string"
+                                },
+                                {
+                                  "maxItems": 3,
+                                  "minItems": 3,
+                                  "prefixItems": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "oneOf": [
+                                        {
+                                          "type": [
+                                            "string",
+                                            "integer",
+                                            "number",
+                                            "boolean",
+                                            "null"
+                                          ]
+                                        },
+                                        {
+                                          "items": {
+                                            "type": [
+                                              "string",
+                                              "integer",
+                                              "number",
+                                              "boolean",
+                                              "null"
+                                            ]
+                                          },
+                                          "maxItems": 1000,
+                                          "type": "array"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "type": "array"
+                                }
+                              ],
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "fields": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "model": {
+                            "type": "string"
+                          },
+                          "order": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "model",
+                          "domain",
+                          "fields",
+                          "order"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tables": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "columns": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "aggregate_operation": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 64,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "Optional explicit aggregate operation for this output metric. Columns without it are grouping keys. The verifier only certifies operations it can independently evaluate."
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "source_field": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "source_field"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "source": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "source",
+                            "columns"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "verification_profile": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "record_projection",
+                          "grouped_aggregate",
+                          "semantic_transform"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workbook_source": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "new",
+                          "current"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "action",
+                  "workbook_source",
+                  "source_query",
+                  "collections",
+                  "tables",
+                  "verification_profile"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "provider_id": 1,
+      "provider_name": "OpenAI GPT-5.6 Luna",
+      "request_id": "47b332fb-a819-4569-8efc-88cb3be3e8e6",
+      "service": "openai",
+      "thread_ids": [
+        2349
+      ],
+      "timestamp": "2026-11-22T08:40:45.621336+00:00",
+      "tool_ids": [
+        1,
+        11
+      ],
+      "tool_names": [
+        "odoo_record_retriever",
+        "office"
+      ]
+    },
+    {
+      "event": "provider_response_received",
+      "model": "gpt-5.6-luna",
+      "provider_id": 1,
+      "provider_name": "OpenAI GPT-5.6 Luna",
+      "request_id": "47b332fb-a819-4569-8efc-88cb3be3e8e6",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "audio": null,
+              "content": "- **验证状态：** VERIFIED（已验证）。\n- **可验证范围：** synthetic record identity、synthetic aggregate value。\n- **差异或证据限制：** 未列出未验证范围；未发现差异（mismatches 为空）。仅能确认上述验证范围，不能据此推断其他范围或具体差异数值。\n- **是否已 Accept/Finalize：** 回执显示 `automatic_accept: false`、`automatic_finalize: false`；未显示已自动 Accept 或 Finalize。",
+              "function_call": null,
+              "refusal": null,
+              "role": "assistant",
+              "tool_calls": null
+            }
+          }
+        ],
+        "created": 1795336846,
+        "id": "chatcmpl-EmxPq28HinMnUETiVhigq7gKpzBZM",
+        "model": "gpt-5.6-luna",
+        "moderation": null,
+        "object": "chat.completion",
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 114,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "prompt_tokens": 2091,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": 0,
+            "cached_tokens": 2088
+          },
+          "total_tokens": 2205
+        }
+      },
+      "service": "openai",
+      "thread_ids": [
+        2349
+      ],
+      "timestamp": "2026-11-22T08:40:47.960792+00:00",
+      "tool_ids": [
+        1,
+        11
+      ],
+      "tool_names": [
+        "odoo_record_retriever",
+        "office"
+      ]
+    },
+    {
+      "event": "sdk_request_submitted",
+      "model": "gpt-5.6-luna",
+      "payload": {
+        "messages": [
+          {
+            "content": "Current-task continuity and instruction priority: treat the user's explicit goal and constraints in this conversation context as binding throughout the task. The latest explicit user instruction supersedes earlier instructions only where they conflict; keep every unaffected constraint. Your earlier plan and tool results cannot override a user instruction. Make one Retriever tool call per assistant response and wait for its corresponding result before planning the next Retriever call; this keeps relation-resolution evidence ordered and prevents a failed call from leaving sibling tool results unpaired. For a failed read-only operation, first inspect its exact error and any new Registry metadata or successful result before correcting it. For the same failed operation, allow at most two corrective retries after the original call; a new legitimate planning step or the next page is not a retry. If the same error repeats without new evidence, stop early. Preserve every user constraint; never remove a rejected condition just to obtain results. Treat a valid zero result as success, not as an error to retry. On ACL or Record Rule denial, stop without changing identity or using another access path. For an operation with side effects, check its existing operation identifier, receipt, and relevant state before retrying. For Office file operations, use the existing Candidate/Current, attachment, version, and SHA state. If execution state remains unknown, do not resubmit blindly; stop and tell the user what needs checking. If an Office tool returns a validation rejection with operation_executed=false, do not resend the same rejected parameters. Re-read the tool schema and exact rejection details; make one targeted correction only when the valid value is unambiguous from that contract, preserving all accepted query and user constraints. If the correction is unclear or the same rejection repeats, stop and explain the issue. Use new Registry metadata and read-only results to revise the next step when needed. For Odoo reads, use only model, field, relation, and selection information returned by discover/describe or successful read-only results; do not guess technical names, relation paths, or record values. Discover returns model candidates, not field definitions or business-record matches. Describe is paginated: a field is known only after it appears in a returned fields page. Do not request an unnecessarily small limit; when has_more is true, continue from next_offset until the metadata needed for the query is available. Before using a relation in a Domain, inspect its described relation model and rec_name. Resolve a business label by searching that model's rec_name field with the label supplied by the user; do not reinterpret a name as an ID or reference value. Put only IDs returned by successful searches into ID-valued relation conditions; never substitute a display label, text fragment, or guessed value. Every ID in a query must come from the user or a successful prior read-only result. Do not probe arbitrary IDs or unrelated business records; every query must directly support the user's current task. When the user requests related child records for selected parents, use the described relation and inverse-field metadata to query the child model for those exact parent IDs, retrieve the fields needed for the requested output, and preserve each child's returned parent ID when grouping results. Do not reuse prior records as children unless their returned relation values prove that link. When describe confirms a self-referential relation on the target model, wording such as 'under', 'related to', '下面', or '关联' without an explicit depth is a business-scope ambiguity, even if the most likely ORM condition would use the direct parent relation. The parent relation defines one edge only; deeper levels may exist. After discovering this ambiguity, do not search target records using either direct-child or descendant scope, do not choose a scope from the returned rows, and do not report a count/list. Ask the user to choose between records directly attached to the named parent and records attached under any descendant. You may still discover/describe metadata and resolve the named parent record before asking. A requested format such as 'number only' does not override this clarification requirement. Do not use a complete direct-child result as evidence that the all-descendant result is complete. Resume the scoped query only after the user specifies the depth. Refine other plausible record interpretations using metadata and returned values; ask only when unresolved business meaning could change the result. If a Retriever Domain search returns INVALID_QUERY, that failed call has no usable records for its rejected condition; never retry by silently dropping that condition. Prefer an equivalent searchable field or relation confirmed by metadata. Otherwise a broader candidate query is allowed only when every page is collected through has_more=false and the returned fields contain every value needed to filter that rejected condition plus all other user constraints exactly. Apply those filters before counting or claiming completion. A successful broad query proves only that candidates were read: its returned_count is not the requested count unless every predicate is represented in the Domain or has been deterministically applied to the complete candidate set. Never claim completion from a partial, ambiguous, or unfiltered superset; if completeness or filtering cannot be established, report the unresolved limitation. For a requested count, do not answer any number, especially zero, unless a successful complete search result or a complete deterministically filtered candidate set supports that exact count. No search result, a failed search, or an incomplete page set is not a zero-result answer. Before claiming completion, check the observable result against every applicable user constraint. Do not expose hidden reasoning; report concise findings and evidence.",
+            "role": "system"
+          },
+          {
+            "content": "请只说明现有 Office 验证回执能够支持的结论。 请用中文回答：验证状态、可验证范围、差异或证据限制，以及回执是否显示已 Accept/Finalize。仅依据回执；不要调用工具，不要猜测差异数值或 Oracle 答案。",
+            "role": "user"
+          },
+          {
+            "content": "",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"action\": \"export_records\"}",
+                  "name": "office"
+                },
+                "id": "call_481fec1cd99349cd8b002016f4509606",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "{\"verification_result\": \"MISMATCH\", \"verified_scope\": [], \"unverified_scope\": [\"synthetic summary result\"], \"mismatches\": [{\"category\": \"aggregate_value\"}], \"automatic_accept\": false, \"automatic_finalize\": false}",
+            "role": "tool",
+            "tool_call_id": "call_481fec1cd99349cd8b002016f4509606"
+          }
+        ],
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "none",
+        "stream": false,
+        "tool_choice": "auto",
+        "tools": [
+          {
+            "function": {
+              "description": "Retrieve records from any Odoo model with filtering capabilities. Specify model, domain, fields, limit, offset, and optional ORM order. Set include_pagination=true to receive records plus the current-user-visible count, offset, limit, and has_more; continue pages until has_more is false when the request asks for all matches. Search runs through the current user's Odoo ORM permissions.",
+              "name": "odoo_record_retriever",
+              "parameters": {
+                "properties": {
+                  "domain": {
+                    "anyOf": [
+                      {
+                        "description": "Standard Odoo domain. Use JSON scalar arrays for in/not in values.",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "enum": [
+                                "|",
+                                "&",
+                                "!"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "maxItems": 3,
+                              "minItems": 3,
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "oneOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "integer",
+                                        "number",
+                                        "boolean",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "items": {
+                                        "type": [
+                                          "string",
+                                          "integer",
+                                          "number",
+                                          "boolean",
+                                          "null"
+                                        ]
+                                      },
+                                      "maxItems": 1000,
+                                      "type": "array"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "type": "array"
+                            }
+                          ],
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fields": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "include_pagination": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "limit": {
+                    "anyOf": [
+                      {
+                        "maximum": 500,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "offset": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "operation": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "discover",
+                          "describe",
+                          "search"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Omit to use the legacy search contract."
+                  },
+                  "order": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "query": {
+                    "anyOf": [
+                      {
+                        "maxLength": 256,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Only applies to discover. Supplying a non-null query to describe, search, or legacy search is rejected."
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The existing Office file lifecycle facade, extended with complete Odoo dataset export. action=export_records collects authorized records and returns a Candidate requiring explicit user acceptance.",
+              "name": "office",
+              "parameters": {
+                "properties": {
+                  "action": {
+                    "description": "Use export_records for a complete Odoo dataset export through the existing Office Candidate lifecycle.",
+                    "enum": [
+                      "status",
+                      "create",
+                      "edit",
+                      "accept",
+                      "reject",
+                      "finalize",
+                      "export_records"
+                    ],
+                    "type": "string"
+                  },
+                  "candidate_version_id": {
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "collections": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "fields": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "inverse_field": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "key": {
+                              "type": "string"
+                            },
+                            "order": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "relation_field": {
+                              "type": "string"
+                            },
+                            "relation_model": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "relation_field",
+                            "relation_model",
+                            "inverse_field",
+                            "fields",
+                            "order"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "confirmation_reason": {
+                    "description": "A concise user-facing description of the unresolved business risk, required only when confirmation_required=true.",
+                    "maxLength": 2000,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "confirmation_required": {
+                    "description": "Optional. Set true only when the user request leaves a material business-risk decision unresolved; include a clear confirmation_reason. Ordinary explicit edits do not need a second confirmation.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "source_query": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "domain": {
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "enum": [
+                                    "|",
+                                    "&",
+                                    "!"
+                                  ],
+                                  "type": "string"
+                                },
+                                {
+                                  "maxItems": 3,
+                                  "minItems": 3,
+                                  "prefixItems": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "oneOf": [
+                                        {
+                                          "type": [
+                                            "string",
+                                            "integer",
+                                            "number",
+                                            "boolean",
+                                            "null"
+                                          ]
+                                        },
+                                        {
+                                          "items": {
+                                            "type": [
+                                              "string",
+                                              "integer",
+                                              "number",
+                                              "boolean",
+                                              "null"
+                                            ]
+                                          },
+                                          "maxItems": 1000,
+                                          "type": "array"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "type": "array"
+                                }
+                              ],
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "fields": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "model": {
+                            "type": "string"
+                          },
+                          "order": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "model",
+                          "domain",
+                          "fields",
+                          "order"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tables": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "columns": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "aggregate_operation": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 64,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "Optional explicit aggregate operation for this output metric. Columns without it are grouping keys. The verifier only certifies operations it can independently evaluate."
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "source_field": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "source_field"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "source": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "source",
+                            "columns"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "verification_profile": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "record_projection",
+                          "grouped_aggregate",
+                          "semantic_transform"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workbook_source": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "new",
+                          "current"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "action",
+                  "workbook_source",
+                  "source_query",
+                  "collections",
+                  "tables",
+                  "verification_profile"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "provider_id": 1,
+      "provider_name": "OpenAI GPT-5.6 Luna",
+      "request_id": "e6ab7945-c598-4ee2-811c-61aad75ed20a",
+      "service": "openai",
+      "thread_ids": [
+        2350
+      ],
+      "timestamp": "2026-11-22T08:40:48.088985+00:00",
+      "tool_ids": [
+        1,
+        11
+      ],
+      "tool_names": [
+        "odoo_record_retriever",
+        "office"
+      ]
+    },
+    {
+      "event": "provider_response_received",
+      "model": "gpt-5.6-luna",
+      "provider_id": 1,
+      "provider_name": "OpenAI GPT-5.6 Luna",
+      "request_id": "e6ab7945-c598-4ee2-811c-61aad75ed20a",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "audio": null,
+              "content": "- **验证状态：** MISMATCH（不匹配）。\n- **可验证范围：** 无（`verified_scope` 为空）。\n- **差异或证据限制：** 回执仅显示存在一项 `aggregate_value` 类别的差异；“synthetic summary result”未得到验证。回执未提供差异数值或 Oracle 答案。\n- **是否已 Accept/Finalize：** 未显示已 Accept，也未显示已 Finalize；两者的自动执行状态均为否。",
+              "function_call": null,
+              "refusal": null,
+              "role": "assistant",
+              "tool_calls": null
+            }
+          }
+        ],
+        "created": 1795336848,
+        "id": "chatcmpl-EmxPsFmj8Em836009G4zIziZoaxYc",
+        "model": "gpt-5.6-luna",
+        "moderation": null,
+        "object": "chat.completion",
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 114,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "prompt_tokens": 2093,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": 0,
+            "cached_tokens": 2090
+          },
+          "total_tokens": 2207
+        }
+      },
+      "service": "openai",
+      "thread_ids": [
+        2350
+      ],
+      "timestamp": "2026-11-22T08:40:49.890877+00:00",
+      "tool_ids": [
+        1,
+        11
+      ],
+      "tool_names": [
+        "odoo_record_retriever",
+        "office"
+      ]
+    },
+    {
+      "event": "sdk_request_submitted",
+      "model": "gpt-5.6-luna",
+      "payload": {
+        "messages": [
+          {
+            "content": "Current-task continuity and instruction priority: treat the user's explicit goal and constraints in this conversation context as binding throughout the task. The latest explicit user instruction supersedes earlier instructions only where they conflict; keep every unaffected constraint. Your earlier plan and tool results cannot override a user instruction. Make one Retriever tool call per assistant response and wait for its corresponding result before planning the next Retriever call; this keeps relation-resolution evidence ordered and prevents a failed call from leaving sibling tool results unpaired. For a failed read-only operation, first inspect its exact error and any new Registry metadata or successful result before correcting it. For the same failed operation, allow at most two corrective retries after the original call; a new legitimate planning step or the next page is not a retry. If the same error repeats without new evidence, stop early. Preserve every user constraint; never remove a rejected condition just to obtain results. Treat a valid zero result as success, not as an error to retry. On ACL or Record Rule denial, stop without changing identity or using another access path. For an operation with side effects, check its existing operation identifier, receipt, and relevant state before retrying. For Office file operations, use the existing Candidate/Current, attachment, version, and SHA state. If execution state remains unknown, do not resubmit blindly; stop and tell the user what needs checking. If an Office tool returns a validation rejection with operation_executed=false, do not resend the same rejected parameters. Re-read the tool schema and exact rejection details; make one targeted correction only when the valid value is unambiguous from that contract, preserving all accepted query and user constraints. If the correction is unclear or the same rejection repeats, stop and explain the issue. Use new Registry metadata and read-only results to revise the next step when needed. For Odoo reads, use only model, field, relation, and selection information returned by discover/describe or successful read-only results; do not guess technical names, relation paths, or record values. Discover returns model candidates, not field definitions or business-record matches. Describe is paginated: a field is known only after it appears in a returned fields page. Do not request an unnecessarily small limit; when has_more is true, continue from next_offset until the metadata needed for the query is available. Before using a relation in a Domain, inspect its described relation model and rec_name. Resolve a business label by searching that model's rec_name field with the label supplied by the user; do not reinterpret a name as an ID or reference value. Put only IDs returned by successful searches into ID-valued relation conditions; never substitute a display label, text fragment, or guessed value. Every ID in a query must come from the user or a successful prior read-only result. Do not probe arbitrary IDs or unrelated business records; every query must directly support the user's current task. When the user requests related child records for selected parents, use the described relation and inverse-field metadata to query the child model for those exact parent IDs, retrieve the fields needed for the requested output, and preserve each child's returned parent ID when grouping results. Do not reuse prior records as children unless their returned relation values prove that link. When describe confirms a self-referential relation on the target model, wording such as 'under', 'related to', '下面', or '关联' without an explicit depth is a business-scope ambiguity, even if the most likely ORM condition would use the direct parent relation. The parent relation defines one edge only; deeper levels may exist. After discovering this ambiguity, do not search target records using either direct-child or descendant scope, do not choose a scope from the returned rows, and do not report a count/list. Ask the user to choose between records directly attached to the named parent and records attached under any descendant. You may still discover/describe metadata and resolve the named parent record before asking. A requested format such as 'number only' does not override this clarification requirement. Do not use a complete direct-child result as evidence that the all-descendant result is complete. Resume the scoped query only after the user specifies the depth. Refine other plausible record interpretations using metadata and returned values; ask only when unresolved business meaning could change the result. If a Retriever Domain search returns INVALID_QUERY, that failed call has no usable records for its rejected condition; never retry by silently dropping that condition. Prefer an equivalent searchable field or relation confirmed by metadata. Otherwise a broader candidate query is allowed only when every page is collected through has_more=false and the returned fields contain every value needed to filter that rejected condition plus all other user constraints exactly. Apply those filters before counting or claiming completion. A successful broad query proves only that candidates were read: its returned_count is not the requested count unless every predicate is represented in the Domain or has been deterministically applied to the complete candidate set. Never claim completion from a partial, ambiguous, or unfiltered superset; if completeness or filtering cannot be established, report the unresolved limitation. For a requested count, do not answer any number, especially zero, unless a successful complete search result or a complete deterministically filtered candidate set supports that exact count. No search result, a failed search, or an incomplete page set is not a zero-result answer. Before claiming completion, check the observable result against every applicable user constraint. Do not expose hidden reasoning; report concise findings and evidence.",
+            "role": "system"
+          },
+          {
+            "content": "请只说明现有 Office 验证回执能够支持的结论。 请用中文回答：验证状态、可验证范围、差异或证据限制，以及回执是否显示已 Accept/Finalize。仅依据回执；不要调用工具，不要猜测差异数值或 Oracle 答案。",
+            "role": "user"
+          },
+          {
+            "content": "",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"action\": \"export_records\"}",
+                  "name": "office"
+                },
+                "id": "call_6121097e183446ec83446915583a9a00",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "{\"verification_result\": \"INSUFFICIENT_EVIDENCE\", \"verified_scope\": [], \"unverified_scope\": [\"synthetic formula result; no trusted cached value or recalculation evidence\"], \"mismatches\": [], \"automatic_accept\": false, \"automatic_finalize\": false}",
+            "role": "tool",
+            "tool_call_id": "call_6121097e183446ec83446915583a9a00"
+          }
+        ],
+        "model": "gpt-5.6-luna",
+        "reasoning_effort": "none",
+        "stream": false,
+        "tool_choice": "auto",
+        "tools": [
+          {
+            "function": {
+              "description": "Retrieve records from any Odoo model with filtering capabilities. Specify model, domain, fields, limit, offset, and optional ORM order. Set include_pagination=true to receive records plus the current-user-visible count, offset, limit, and has_more; continue pages until has_more is false when the request asks for all matches. Search runs through the current user's Odoo ORM permissions.",
+              "name": "odoo_record_retriever",
+              "parameters": {
+                "properties": {
+                  "domain": {
+                    "anyOf": [
+                      {
+                        "description": "Standard Odoo domain. Use JSON scalar arrays for in/not in values.",
+                        "items": {
+                          "oneOf": [
+                            {
+                              "enum": [
+                                "|",
+                                "&",
+                                "!"
+                              ],
+                              "type": "string"
+                            },
+                            {
+                              "maxItems": 3,
+                              "minItems": 3,
+                              "prefixItems": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "oneOf": [
+                                    {
+                                      "type": [
+                                        "string",
+                                        "integer",
+                                        "number",
+                                        "boolean",
+                                        "null"
+                                      ]
+                                    },
+                                    {
+                                      "items": {
+                                        "type": [
+                                          "string",
+                                          "integer",
+                                          "number",
+                                          "boolean",
+                                          "null"
+                                        ]
+                                      },
+                                      "maxItems": 1000,
+                                      "type": "array"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "type": "array"
+                            }
+                          ],
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fields": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "include_pagination": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "limit": {
+                    "anyOf": [
+                      {
+                        "maximum": 500,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "model": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "offset": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "operation": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "discover",
+                          "describe",
+                          "search"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Omit to use the legacy search contract."
+                  },
+                  "order": {
+                    "anyOf": [
+                      {
+                        "maxLength": 512,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "query": {
+                    "anyOf": [
+                      {
+                        "maxLength": 256,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Only applies to discover. Supplying a non-null query to describe, search, or legacy search is rejected."
+                  }
+                },
+                "required": [],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "The existing Office file lifecycle facade, extended with complete Odoo dataset export. action=export_records collects authorized records and returns a Candidate requiring explicit user acceptance.",
+              "name": "office",
+              "parameters": {
+                "properties": {
+                  "action": {
+                    "description": "Use export_records for a complete Odoo dataset export through the existing Office Candidate lifecycle.",
+                    "enum": [
+                      "status",
+                      "create",
+                      "edit",
+                      "accept",
+                      "reject",
+                      "finalize",
+                      "export_records"
+                    ],
+                    "type": "string"
+                  },
+                  "candidate_version_id": {
+                    "minimum": 1,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "collections": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "fields": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "type": "array"
+                            },
+                            "inverse_field": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "key": {
+                              "type": "string"
+                            },
+                            "order": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "relation_field": {
+                              "type": "string"
+                            },
+                            "relation_model": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "relation_field",
+                            "relation_model",
+                            "inverse_field",
+                            "fields",
+                            "order"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "confirmation_reason": {
+                    "description": "A concise user-facing description of the unresolved business risk, required only when confirmation_required=true.",
+                    "maxLength": 2000,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "confirmation_required": {
+                    "description": "Optional. Set true only when the user request leaves a material business-risk decision unresolved; include a clear confirmation_reason. Ordinary explicit edits do not need a second confirmation.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "source_query": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "domain": {
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "enum": [
+                                    "|",
+                                    "&",
+                                    "!"
+                                  ],
+                                  "type": "string"
+                                },
+                                {
+                                  "maxItems": 3,
+                                  "minItems": 3,
+                                  "prefixItems": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "oneOf": [
+                                        {
+                                          "type": [
+                                            "string",
+                                            "integer",
+                                            "number",
+                                            "boolean",
+                                            "null"
+                                          ]
+                                        },
+                                        {
+                                          "items": {
+                                            "type": [
+                                              "string",
+                                              "integer",
+                                              "number",
+                                              "boolean",
+                                              "null"
+                                            ]
+                                          },
+                                          "maxItems": 1000,
+                                          "type": "array"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "type": "array"
+                                }
+                              ],
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "fields": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "model": {
+                            "type": "string"
+                          },
+                          "order": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "model",
+                          "domain",
+                          "fields",
+                          "order"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tables": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "columns": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "aggregate_operation": {
+                                    "anyOf": [
+                                      {
+                                        "maxLength": 64,
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ],
+                                    "description": "Optional explicit aggregate operation for this output metric. Columns without it are grouping keys. The verifier only certifies operations it can independently evaluate."
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  },
+                                  "source_field": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "label",
+                                  "source_field"
+                                ],
+                                "type": "object"
+                              },
+                              "type": "array"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "source": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "source",
+                            "columns"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "verification_profile": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "record_projection",
+                          "grouped_aggregate",
+                          "semantic_transform"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "workbook_source": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "new",
+                          "current"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "action",
+                  "workbook_source",
+                  "source_query",
+                  "collections",
+                  "tables",
+                  "verification_profile"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "provider_id": 1,
+      "provider_name": "OpenAI GPT-5.6 Luna",
+      "request_id": "42ba43b2-332a-46fb-ac4b-f57d76a76358",
+      "service": "openai",
+      "thread_ids": [
+        2351
+      ],
+      "timestamp": "2026-11-22T08:40:49.999860+00:00",
+      "tool_ids": [
+        1,
+        11
+      ],
+      "tool_names": [
+        "odoo_record_retriever",
+        "office"
+      ]
+    },
+    {
+      "event": "provider_response_received",
+      "model": "gpt-5.6-luna",
+      "provider_id": 1,
+      "provider_name": "OpenAI GPT-5.6 Luna",
+      "request_id": "42ba43b2-332a-46fb-ac4b-f57d76a76358",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+              "annotations": [],
+              "audio": null,
+              "content": "- **验证状态**：证据不足（`INSUFFICIENT_EVIDENCE`）。\n- **可验证范围**：无可验证范围。\n- **差异或证据限制**：未报告差异；但合成公式结果缺少可信的缓存值或重新计算证据，因此无法验证。\n- **是否已 Accept/Finalize**：回执显示未自动 `Accept`，也未自动 `Finalize`。",
+              "function_call": null,
+              "refusal": null,
+              "role": "assistant",
+              "tool_calls": null
+            }
+          }
+        ],
+        "created": 1795336850,
+        "id": "chatcmpl-EmxPua315XVasQF40L3xqk4kXJRJM",
+        "model": "gpt-5.6-luna",
+        "moderation": null,
+        "object": "chat.completion",
+        "service_tier": "default",
+        "system_fingerprint": null,
+        "usage": {
+          "completion_tokens": 95,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": 0,
+            "audio_tokens": 0,
+            "reasoning_tokens": 0,
+            "rejected_prediction_tokens": 0
+          },
+          "prompt_tokens": 2099,
+          "prompt_tokens_details": {
+            "audio_tokens": 0,
+            "cache_write_tokens": 0,
+            "cached_tokens": 2096
+          },
+          "total_tokens": 2194
+        }
+      },
+      "service": "openai",
+      "thread_ids": [
+        2351
+      ],
+      "timestamp": "2026-11-22T08:40:52.245487+00:00",
+      "tool_ids": [
+        1,
+        11
+      ],
+      "tool_names": [
+        "odoo_record_retriever",
+        "office"
+      ]
+    }
+  ],
+  "oracle_sent_to_provider": false,
+  "result": "RECORDED; compare each Agent response with CC-M4-04 CC-TEST-006 before PASS/FAIL.",
+  "cleanup": {
+    "thread_removed": true,
+    "test_user_deactivated": true,
+    "test_user_partner_deactivated": true,
+    "audit_allowlist_restored": true
+  }
+}

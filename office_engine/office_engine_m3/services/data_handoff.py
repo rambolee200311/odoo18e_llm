@@ -1,4 +1,4 @@
-"""Integrity-bound, ephemeral serialization for the existing Route B request."""
+"""为现有 Route B 构造带摘要校验的一次性数据交接内容。"""
 
 import hashlib
 import json
@@ -22,6 +22,12 @@ def sha256_hex(value):
 
 
 def build_provider_instruction(user_instruction, collected, *, input_sha256):
+    """将完整 Collector 数据和明确输出计划交给既有 Hosted Code Interpreter。
+
+    参数：``user_instruction`` 为当前业务请求；``collected`` 为带完整性摘要的
+    Collector 结果；``input_sha256`` 为 M2 Route B 源附件摘要。返回：Provider 指令、
+    指令 SHA-256 和 UTF-8 字节数。此处只传递计划，不重新解释或计算业务结果。
+    """
     if not isinstance(user_instruction, str) or not isinstance(collected, dict):
         raise ValidationError("The export handoff inputs are invalid.")
     payload = collected.get("payload")
@@ -58,14 +64,18 @@ def build_provider_instruction(user_instruction, collected, *, input_sha256):
         "alter their meaning. Before returning, reopen the workbook in Hosted Code Interpreter and compare every "
         "planned cell, row identity, and parent-child identity against the handoff dataset; if any comparison fails, "
         "correct the workbook before returning it. "
-        "For a root table, append exactly one technical identity column named __office_record_id; "
-        "do not add __office_parent_id to a root table. For a relation table, append exactly two technical "
-        "identity columns in this order: __office_parent_id, then __office_record_id. Hide these identity "
-        "columns from normal worksheet display but keep their values "
-        "as integers so the application can verify exact record coverage. Preserve false as boolean FALSE, "
-        "null as a blank cell, numeric zero as 0, date values as dates, and text as text. Preserve source row "
-        "order. For grouped_aggregate or semantic_transform, follow the user's requested calculation or "
-        "transformation; the application will not recompute business semantics locally. Return one actual XLSX.\n\n"
+        "For record_projection tables and grouped_aggregate detail tables (tables with no aggregate_operation), "
+        "append exactly one __office_record_id column for root rows; relation rows also require "
+        "__office_parent_id before __office_record_id. Hide these identity columns from normal display, keep "
+        "integer values, and preserve source row order. For grouped_aggregate tables with aggregate_operation, "
+        "rows are derived groups: do not assign source-record identities or present them as source rows. Preserve "
+        "false as boolean FALSE, null as a blank cell, numeric zero as 0, date values as dates, and text as text. "
+        "For grouped_aggregate, each planned column with aggregate_operation is a metric and each planned "
+        "column without aggregate_operation is a grouping key. Use only those explicit operations and source fields; "
+        "do not invent grouping rules or substitute values. The application independently checks only operations "
+        "it can verify from the complete collected dataset. If you cannot produce the requested result exactly, "
+        "do not claim that it was verified. For semantic_transform, follow the user's request, but the application "
+        "may report that its business meaning could not be independently verified. Return one actual XLSX.\n\n"
         "Complete handoff JSON (verify payload_sha256 before using):\n"
         f"<office_export_handoff>{canonical_json(envelope)}</office_export_handoff>"
     )

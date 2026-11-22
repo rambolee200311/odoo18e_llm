@@ -1,4 +1,4 @@
-"""Deterministic collection, handoff, Candidate and lifecycle integration tests."""
+"""验证 M3 数据收集、handoff、工作簿核验与 Candidate 生命周期。"""
 
 import hashlib
 import json
@@ -27,17 +27,38 @@ MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 class _HostedCIFixtureAdapter:
-    def __init__(self, *, root_parent_identity=False, root_parent_value=None):
+    """为导出集成测试提供确定性的 Hosted Code Interpreter 替身。"""
+    def __init__(self, *, root_parent_identity=False, root_parent_value=None, workbook_factory=None):
         self.calls = []
         self.root_parent_identity = root_parent_identity
         self.root_parent_value = root_parent_value
+        self.workbook_factory = workbook_factory
 
     def execute(self, **kwargs):
+        """解析交接数据并返回合成 Candidate；可由工作簿工厂按收集结果生成测试文件。"""
         self.calls.append(kwargs)
         self.asserted = True
         match = re.search(r"<office_export_handoff>(.*?)</office_export_handoff>", kwargs["instruction"], re.S)
         envelope = json.loads(match.group(1))
         payload = envelope["dataset"]
+        if self.workbook_factory:
+            content = self.workbook_factory(payload)
+            return SimpleNamespace(
+                operation_status="candidate_received",
+                candidate_bytes=content,
+                candidate_sha256=hashlib.sha256(content).hexdigest(),
+                input_sha256=kwargs.get("input_sha256"),
+                provider_response_id="synthetic-response",
+                request_id="synthetic-request",
+                tool_call_ids=("synthetic-tool-call",),
+                provider_file_ids=("synthetic-file",),
+                provider_filename="export.xlsx",
+                usage={"input_tokens": 100, "output_tokens": 50},
+                duration_ms=25,
+                cleanup_state="completed",
+                error=None,
+                to_dict=lambda: {"operation_status": "candidate_received", "candidate_present": True},
+            )
         workbook = Workbook()
         workbook.remove(workbook.active)
         for table in payload["tables"]:
@@ -87,6 +108,7 @@ class _HostedCIFixtureAdapter:
 
 
 class TestM3Export(WorkbookVersionFixtures, TransactionCase):
+    """覆盖 M3 导出收集、交接、结果核验及 Candidate 状态的事务测试。"""
     def _owner_env(self):
         return self.env(user=self.owner.id, context={"allowed_company_ids": [self.owner.company_id.id]})
 
@@ -149,6 +171,9 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         for name in ("workbook_source", "source_query", "collections", "tables", "verification_profile"):
             self.assertIn(name, schema["properties"])
             self.assertIn(name, schema["required"])
+        table_column_schema = schema["properties"]["tables"]["anyOf"][0]["items"]["properties"]["columns"]["items"]
+        self.assertIn("aggregate_operation", table_column_schema["properties"])
+        self.assertNotIn("aggregate_operation", table_column_schema["required"])
 
     def test_openai_provider_formats_the_effective_m3_office_schema(self):
         office_tool = self.env["llm.tool"].search([("name", "=", "office")], limit=1)
@@ -159,6 +184,9 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         for name in ("workbook_source", "source_query", "collections", "tables", "verification_profile"):
             self.assertIn(name, parameters["properties"])
             self.assertIn(name, parameters["required"])
+        table_column_schema = parameters["properties"]["tables"]["anyOf"][0]["items"]["properties"]["columns"]["items"]
+        self.assertIn("aggregate_operation", table_column_schema["properties"])
+        self.assertNotIn("aggregate_operation", table_column_schema["required"])
 
     def test_record_projection_handoff_requires_exact_source_cell_copy(self):
         payload = json.dumps({"tables": [], "root": {"records": []}}, separators=(",", ":")).encode()
@@ -171,6 +199,8 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         self.assertIn("copy the value directly from the exact source record", instruction)
         self.assertIn("Do not perform business calculations", instruction)
         self.assertIn("compare every planned cell, row identity, and parent-child identity", instruction)
+        self.assertIn("each planned column with aggregate_operation is a metric", instruction)
+        self.assertIn("each planned column without aggregate_operation is a grouping key", instruction)
         self.assertEqual(len(digest), 64)
         self.assertEqual(instruction_bytes, len(instruction.encode()))
 
@@ -1146,3 +1176,452 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         with patch("odoo.addons.office_engine_m3.services.dataset_collector._read_pages", side_effect=corrupt_inverse):
             with self.assertRaisesRegex(ValidationError, "points outside the selected root dataset"):
                 collect_export_dataset(self.env, o2m_query, o2m_collections, o2m_tables, "record_projection")
+
+    def _aggregate_fixture(self, *, include_detail=False):
+        """创建由普通用户可读的合成联系人，并返回查询计划和独立 Oracle。
+
+        ``include_detail`` 控制是否同时建立逐行表，供明细加汇总和公式测试使用。
+        """
+        env = self._owner_env()
+        records = self.env["res.partner"].create([
+            {"name": f"M4 synthetic aggregation {index} {uuid4().hex[:8]}", "is_company": is_company}
+            for index, is_company in enumerate([False, True, False, True], start=1)
+        ])
+        tables = []
+        if include_detail:
+            tables.append({
+                "name": "Details", "source": "root", "columns": [
+                    {"label": "Company", "source_field": "is_company"},
+                    {"label": "Number", "source_field": "id"},
+                ],
+            })
+        tables.append({
+            "name": "Summary", "source": "root", "columns": [
+                {"label": "Company", "source_field": "is_company"},
+                {"label": "Record count", "source_field": "id", "aggregate_operation": "COUNT"},
+                {"label": "ID total", "source_field": "id", "aggregate_operation": "SUM"},
+            ],
+        })
+        source_query = {
+            "model": "res.partner", "domain": [["id", "in", records.ids]],
+            "fields": ["id", "is_company"], "order": "id asc",
+        }
+        collected = collect_export_dataset(env, source_query, [], tables, "grouped_aggregate")
+        # Oracle 独立从当前普通用户 ORM 读取，不复用 Collector 输出作为期望值。
+        oracle_rows = env["res.partner"].browse(records.ids).read(["id", "is_company"])
+        oracle = {}
+        for row in oracle_rows:
+            group = row["is_company"]
+            bucket = oracle.setdefault(group, {"count": 0, "sum": 0})
+            bucket["count"] += 1
+            bucket["sum"] += row["id"]
+        return env, records, source_query, tables, collected, oracle
+
+    def _execute_grouped_candidate(self, *, include_detail, formulas=False):
+        """经现有 office Tool、Collector、Route B 和 Candidate 路径执行合成聚合导出。"""
+        records = self.env["res.partner"].create([
+            {"name": f"M4 route aggregate {index} {uuid4().hex[:8]}", "is_company": is_company}
+            for index, is_company in enumerate([False, True, False, True], start=1)
+        ])
+        env = self._owner_env()
+        thread = self._make_thread(env)
+        intent = self._user(thread, "Export the synthetic rows and group them by their company flag with count and total.")
+        tool_message = self._tool(thread)
+        source_query = {
+            "model": "res.partner", "domain": [["id", "in", records.ids]],
+            "fields": ["id", "is_company"], "order": "id asc",
+        }
+        tables = []
+        if include_detail:
+            tables.append({
+                "name": "Details", "source": "root", "columns": [
+                    {"label": "Company", "source_field": "is_company"},
+                    {"label": "Identifier", "source_field": "id"},
+                ],
+            })
+        tables.append({
+            "name": "Summary", "source": "root", "columns": [
+                {"label": "Company", "source_field": "is_company"},
+                {"label": "Row count", "source_field": "id", "aggregate_operation": "count"},
+                {"label": "Identifier total", "source_field": "id", "aggregate_operation": "sum"},
+            ],
+        })
+        adapter = _HostedCIFixtureAdapter(
+            workbook_factory=lambda payload: self._aggregate_handoff_workbook(payload, formulas=formulas)
+        )
+        office_tool = env["llm.tool"].search([("name", "=", "office")], limit=1)
+        with patch(
+            "odoo.addons.office_engine_m3.services.export_orchestrator._provider_dependencies",
+            return_value=(adapter, object(), "synthetic-route-b", SimpleNamespace()),
+        ):
+            result = office_tool.with_context(message=tool_message).execute({
+                "action": "export_records",
+                "candidate_version_id": None,
+                "confirmation_required": None,
+                "confirmation_reason": None,
+                "workbook_source": "new",
+                "source_query": source_query,
+                "collections": [],
+                "tables": tables,
+                "verification_profile": "grouped_aggregate",
+            })
+        self._store_result(tool_message, result)
+        candidate = env["office.workbook.version"].browse(result.get("candidate_version_id"))
+        session = env["office.mapping.session"].search([("thread_id", "=", thread.id)], limit=1)
+        oracle_rows = env["res.partner"].browse(records.ids).read(["id", "is_company"])
+        oracle = {}
+        for row in oracle_rows:
+            key = row["is_company"]
+            aggregate = oracle.setdefault(key, {"count": 0, "sum": 0})
+            aggregate["count"] += 1
+            aggregate["sum"] += row["id"]
+        return env, thread, intent, records, tables, adapter, result, candidate, session, oracle
+
+    @staticmethod
+    def _aggregate_workbook(tables, oracle, *, wrong_metric=False, omit_group=False):
+        """按计划生成合成 XLSX；可注入已知差异供验证器检测。"""
+        workbook = Workbook()
+        workbook.remove(workbook.active)
+        for table in tables:
+            sheet = workbook.create_sheet(table["name"])
+            columns = table["columns"]
+            sheet.append([column["label"] for column in columns] + (["__office_record_id"] if table["name"] == "Details" else []))
+            if table["name"] == "Summary":
+                groups = sorted(oracle, key=lambda value: bool(value))
+                if omit_group and groups:
+                    groups = groups[:-1]
+                for index, group in enumerate(groups):
+                    values = [group, oracle[group]["count"], oracle[group]["sum"]]
+                    if wrong_metric and index == 0:
+                        values[1] += 1
+                    sheet.append(values)
+        stream = BytesIO()
+        workbook.save(stream)
+        workbook.close()
+        return stream.getvalue()
+
+    @staticmethod
+    def _aggregate_handoff_workbook(payload, *, formulas=False):
+        """为完整 Office 调用构造合成 Hosted CI 输出，不参与产品计算逻辑。"""
+        from openpyxl.utils import get_column_letter, quote_sheetname
+
+        workbook = Workbook()
+        workbook.remove(workbook.active)
+        root_rows = payload["root"]["records"]
+        tables = payload["tables"]
+        group_table = next(item for item in tables if any(column.get("aggregate_operation") for column in item["columns"]))
+        group_columns = [column for column in group_table["columns"] if not column.get("aggregate_operation")]
+        metric_columns = [column for column in group_table["columns"] if column.get("aggregate_operation")]
+        groups = {}
+        for record in root_rows:
+            key = tuple(record.get(column["source_field"]) for column in group_columns)
+            bucket = groups.setdefault(key, {column["label"]: 0 for column in metric_columns})
+            for column in metric_columns:
+                value = record.get(column["source_field"])
+                if column["aggregate_operation"] == "count" and value not in (None, False, ""):
+                    bucket[column["label"]] += 1
+                elif column["aggregate_operation"] == "sum" and value not in (None, False, ""):
+                    bucket[column["label"]] += value
+
+        for table in tables:
+            worksheet = workbook.create_sheet(table["name"])
+            worksheet.append([column["label"] for column in table["columns"]])
+            is_aggregate = any(column.get("aggregate_operation") for column in table["columns"])
+            if is_aggregate:
+                for row_number, (key, values) in enumerate(groups.items(), start=2):
+                    rendered = list(key)
+                    for column in metric_columns:
+                        operation = column["aggregate_operation"]
+                        if not formulas:
+                            rendered.append(values[column["label"]])
+                            continue
+                        source_table = next(item for item in tables if item["name"] != table["name"])
+                        source_group = next(column for column in source_table["columns"] if column["source_field"] == group_columns[0]["source_field"])
+                        metric_source_field = column["source_field"]
+                        source_metric = next(item for item in source_table["columns"] if item["source_field"] == metric_source_field)
+                        group_ref = f"{quote_sheetname(source_table['name'])}!${get_column_letter(source_table['columns'].index(source_group) + 1)}$2:${get_column_letter(source_table['columns'].index(source_group) + 1)}${len(root_rows) + 1}"
+                        criteria_ref = f"{get_column_letter(group_columns.index(group_columns[0]) + 1)}{row_number}"
+                        if operation == "count":
+                            rendered.append(f"=COUNTIF({group_ref},{criteria_ref})")
+                        else:
+                            value_column = get_column_letter(source_table["columns"].index(source_metric) + 1)
+                            value_ref = f"{quote_sheetname(source_table['name'])}!${value_column}$2:${value_column}${len(root_rows) + 1}"
+                            rendered.append(f"=SUMIF({group_ref},{criteria_ref},{value_ref})")
+                    worksheet.append(rendered)
+            else:
+                columns = table["columns"]
+                for record in root_rows:
+                    worksheet.append([record.get(column["source_field"]) for column in columns] + [record["id"]])
+                worksheet.cell(1, len(columns) + 1, "__office_record_id")
+                worksheet.column_dimensions[get_column_letter(len(columns) + 1)].hidden = True
+        stream = BytesIO()
+        workbook.save(stream)
+        workbook.close()
+        return stream.getvalue()
+
+    def test_grouped_aggregate_matches_ordinary_user_orm_oracle(self):
+        """验证明确分组键、COUNT 和 SUM 与普通用户 ORM Oracle 一致。"""
+        env, _records, _query, tables, collected, oracle = self._aggregate_fixture()
+        self.assertEqual(
+            [column.get("aggregate_operation") for column in collected["plan"]["tables"][0]["columns"]],
+            [None, "count", "sum"],
+        )
+        content = self._aggregate_workbook(tables, oracle)
+        result = verify_export_workbook(content, "summary.xlsx", collected)
+        self.assertEqual(result["result"], "VERIFIED", result)
+        self.assertEqual(result["table_results"][0]["verified_group_count"], 2)
+        self.assertEqual(result["identity_verified"], None)
+
+    def test_detail_and_formula_summary_through_office_candidate_route(self):
+        """验证明细加公式汇总经 Office Tool 后完整核验并保持 Candidate 待确认。"""
+        import os
+        import shutil
+
+        if not (os.environ.get("OFFICE_ENGINE_SOFFICE_PATH") or shutil.which("soffice")):
+            self.skipTest("可选公式重算器在本次环境不可用；公式能力由隔离重算单测覆盖。")
+        env, thread, intent, records, tables, adapter, result, candidate, session, oracle = self._execute_grouped_candidate(
+            include_detail=True, formulas=True
+        )
+        self.assertEqual(result["operation_status"], "candidate_review_required", result)
+        self.assertEqual(result["verification_result"], "VERIFIED", result)
+        self.assertTrue(candidate)
+        self.assertEqual(candidate.state, "partially_verified")
+        self.assertEqual(candidate.intent_message_id, intent)
+        self.assertFalse(session.current_version_id)
+        self.assertEqual(session.document_revision, 0)
+        receipt = json.loads(candidate.data_integrity_receipt_json)
+        self.assertEqual(receipt["workbook"]["task_verification_result"], "VERIFIED")
+        self.assertEqual(receipt["source"]["collected_count"], len(records))
+        self.assertEqual(receipt["handoff"]["record_count"], len(records))
+        self.assertIn("explicit_group_keys", receipt["workbook"]["verified_scope"])
+        output_bytes = candidate.output_attachment_id.raw
+        self.assertEqual(hashlib.sha256(output_bytes).hexdigest(), candidate.output_sha256)
+        formulas_book = load_workbook(BytesIO(output_bytes), data_only=False)
+        self.assertTrue(formulas_book["Summary"]["B2"].data_type == "f")
+        self.assertTrue(formulas_book["Summary"]["C2"].data_type == "f")
+        formulas_book.close()
+        self.assertEqual(set(oracle), {False, True})
+        self.assertTrue(adapter.calls)
+
+    def test_pure_aggregate_through_office_candidate_route_omits_fake_source_identity(self):
+        """验证纯聚合输出经 Office Tool 核验，不要求虚构逐行身份列。"""
+        env, thread, intent, records, tables, adapter, result, candidate, session, oracle = self._execute_grouped_candidate(
+            include_detail=False, formulas=False
+        )
+        self.assertEqual(result["operation_status"], "candidate_review_required", result)
+        self.assertEqual(result["verification_result"], "VERIFIED", result)
+        self.assertTrue(candidate)
+        self.assertEqual(candidate.state, "partially_verified")
+        self.assertEqual(candidate.intent_message_id, intent)
+        self.assertFalse(session.current_version_id)
+        self.assertEqual(session.document_revision, 0)
+        receipt = json.loads(candidate.data_integrity_receipt_json)
+        self.assertEqual(receipt["workbook"]["task_verification_result"], "VERIFIED")
+        self.assertEqual(receipt["source"]["collected_count"], len(records))
+        self.assertEqual(receipt["handoff"]["record_count"], len(records))
+        self.assertTrue(oracle)
+        workbook = load_workbook(BytesIO(candidate.output_attachment_id.raw), data_only=True)
+        sheet = workbook["Summary"]
+        headers = [cell.value for cell in sheet[1]]
+        self.assertNotIn("__office_record_id", headers)
+        for row_number, group in enumerate(sorted(oracle, key=bool), start=2):
+            self.assertEqual(sheet.cell(row_number, 1).value, group)
+            self.assertEqual(sheet.cell(row_number, 2).value, oracle[group]["count"])
+            self.assertEqual(sheet.cell(row_number, 3).value, oracle[group]["sum"])
+        workbook.close()
+        self.assertTrue(adapter.calls)
+
+    def test_grouped_aggregate_mismatch_and_insufficient_evidence_are_distinct(self):
+        """验证聚合错误返回 MISMATCH，而未覆盖的操作返回 INSUFFICIENT_EVIDENCE。"""
+        _env, _records, _query, tables, collected, oracle = self._aggregate_fixture()
+        mismatch = verify_export_workbook(
+            self._aggregate_workbook(tables, oracle, wrong_metric=True), "summary.xlsx", collected
+        )
+        self.assertEqual(mismatch["result"], "MISMATCH", mismatch)
+        self.assertEqual(mismatch["mismatches"][0]["metric"], "Record count")
+
+        incomplete = verify_export_workbook(
+            self._aggregate_workbook(tables, oracle, omit_group=True), "summary.xlsx", collected
+        )
+        self.assertEqual(incomplete["result"], "MISMATCH", incomplete)
+
+        unsupported = dict(collected)
+        unsupported["plan"] = dict(collected["plan"])
+        unsupported["plan"]["tables"] = [dict(tables[0], columns=[
+            dict(column, aggregate_operation="median") if column.get("aggregate_operation") == "sum" else column
+            for column in tables[0]["columns"]
+        ])]
+        unsupported_result = verify_export_workbook(
+            self._aggregate_workbook(tables, oracle), "summary.xlsx", unsupported
+        )
+        self.assertEqual(unsupported_result["result"], "INSUFFICIENT_EVIDENCE", unsupported_result)
+
+    def test_many2one_display_name_collision_is_not_claimed_as_verified(self):
+        """验证同名 Many2one 分组不会被显示名合并后误报 VERIFIED。"""
+        parent_a, parent_b = self.env["res.partner"].create([
+            {"name": "M4 same display parent " + uuid4().hex},
+            {"name": "M4 same display parent " + uuid4().hex},
+        ])
+        # 用同一显示名刻意构造不同外键，测试的是通用关系语义而非特定模型规则。
+        shared_name = "M4 duplicate display " + uuid4().hex
+        parent_a.name = shared_name
+        parent_b.name = shared_name
+        children = self.env["res.partner"].create([
+            {"name": "M4 aggregate child A " + uuid4().hex, "parent_id": parent_a.id},
+            {"name": "M4 aggregate child B " + uuid4().hex, "parent_id": parent_b.id},
+        ])
+        env = self._owner_env()
+        source_query = {
+            "model": "res.partner", "domain": [["id", "in", children.ids]],
+            "fields": ["id", "parent_id"], "order": "id asc",
+        }
+        tables = [{
+            "name": "Summary", "source": "root", "columns": [
+                {"label": "Parent", "source_field": "parent_id"},
+                {"label": "Count", "source_field": "id", "aggregate_operation": "count"},
+            ],
+        }]
+        collected = collect_export_dataset(env, source_query, [], tables, "grouped_aggregate")
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.title = "Summary"
+        sheet.append(["Parent", "Count"])
+        sheet.append([shared_name, 2])
+        stream = BytesIO()
+        workbook.save(stream)
+        workbook.close()
+        result = verify_export_workbook(stream.getvalue(), "ambiguous.xlsx", collected)
+        self.assertEqual(result["result"], "INSUFFICIENT_EVIDENCE", result)
+        self.assertIn("ambiguous", result["verification_gaps"][0]["reason"])
+
+    def test_detail_and_formula_aggregate_are_verified_on_an_isolated_recalculated_copy(self):
+        """验证明细投影与 SUMIF/COUNTIF 公式结果，并确认原始 XLSX 字节不变。"""
+        import os
+        import shutil
+        import tempfile
+
+        env, records, source_query, tables, collected, oracle = self._aggregate_fixture(include_detail=True)
+        # Collector 的列计划与 Provider 输入保持同一请求，Oracle 仅用于独立判断和构造测试文件。
+        content = self._aggregate_workbook(tables, oracle)
+        workbook = load_workbook(BytesIO(content))
+        detail = workbook["Details"]
+        detail.append([None, None, None])
+        # 用真实 Collector 行替换测试构造器的空明细表，保持明细身份和值与普通用户查询一致。
+        for row_number, row in enumerate(collected["dataset"]["root"]["records"], start=2):
+            detail.cell(row_number, 1, row["is_company"])
+            detail.cell(row_number, 2, row["id"])
+            detail.cell(row_number, 3, row["id"])
+        summary = workbook["Summary"]
+        summary.delete_rows(2, summary.max_row)
+        for row_number, group in enumerate(sorted(oracle, key=lambda value: bool(value)), start=2):
+            summary.cell(row_number, 1, group)
+            summary.cell(row_number, 2, f'=COUNTIF(Details!$A$2:$A${len(records) + 1},A{row_number})')
+            summary.cell(row_number, 3, f'=SUMIF(Details!$A$2:$A${len(records) + 1},A{row_number},Details!$B$2:$B${len(records) + 1})')
+        stream = BytesIO()
+        workbook.save(stream)
+        workbook.close()
+        original = stream.getvalue()
+        original_sha = hashlib.sha256(original).hexdigest()
+
+        recalculator = os.environ.get("OFFICE_ENGINE_SOFFICE_PATH") or shutil.which("soffice")
+        temporary_root = Path(tempfile.gettempdir())
+        temporary_dirs_before = set(temporary_root.glob("office-export-verify-*"))
+        result = verify_export_workbook(original, "summary.xlsx", collected)
+        temporary_dirs_after = set(temporary_root.glob("office-export-verify-*"))
+        self.assertEqual(temporary_dirs_after, temporary_dirs_before)
+        self.assertEqual(hashlib.sha256(original).hexdigest(), original_sha)
+        if recalculator and Path(recalculator).is_file():
+            self.assertEqual(result["result"], "VERIFIED", result)
+            self.assertTrue(result["recalculated_temporary_copy"])
+            self.assertEqual(result["projected_rows"], len(records))
+
+            bad_workbook = load_workbook(BytesIO(original))
+            bad_workbook["Summary"]["C2"] = "=SUM(0)"
+            bad_stream = BytesIO()
+            bad_workbook.save(bad_stream)
+            bad_workbook.close()
+            bad_content = bad_stream.getvalue()
+            self.assertEqual(
+                verify_export_workbook(bad_content, "summary.xlsx", collected)["result"],
+                "MISMATCH",
+            )
+        else:
+            self.assertEqual(result["result"], "INSUFFICIENT_EVIDENCE", result)
+            self.assertFalse(result.get("recalculated_temporary_copy"))
+        with patch.dict(os.environ, {"OFFICE_ENGINE_SOFFICE_PATH": "/nonexistent/soffice"}):
+            unavailable = verify_export_workbook(original, "summary.xlsx", collected)
+        self.assertEqual(unavailable["result"], "INSUFFICIENT_EVIDENCE", unavailable)
+        self.assertEqual(hashlib.sha256(original).hexdigest(), original_sha)
+
+        unknown_workbook = load_workbook(BytesIO(original))
+        unknown_workbook["Summary"]["C2"] = "=UNKNOWN_TEST_FUNCTION(1)"
+        unknown_stream = BytesIO()
+        unknown_workbook.save(unknown_stream)
+        unknown_workbook.close()
+        with patch(
+            "odoo.addons.office_engine_m3.services.export_verification._recalculate_copy"
+        ) as recalculate:
+            unknown = verify_export_workbook(unknown_stream.getvalue(), "summary.xlsx", collected)
+        self.assertEqual(unknown["result"], "INSUFFICIENT_EVIDENCE", unknown)
+        self.assertIn("safe recalculation boundary", unknown["reason"])
+        recalculate.assert_not_called()
+
+    def test_semantic_transform_without_explicit_rules_is_insufficient_evidence(self):
+        """验证语义转换未表达独立规则时不会被文件可读性冒充为正确。"""
+        collected = {
+            "plan": {"verification_profile": "semantic_transform", "tables": []},
+            "dataset": {"root": {"fields": [], "records": []}, "relations": {}},
+        }
+        workbook = Workbook()
+        stream = BytesIO()
+        workbook.save(stream)
+        workbook.close()
+        result = verify_export_workbook(stream.getvalue(), "transformed.xlsx", collected)
+        self.assertEqual(result["result"], "INSUFFICIENT_EVIDENCE")
+        self.assertIn("semantic_transform", result["unverified_scope"])
+
+    def test_semantic_verification_receipt_never_auto_advances_current(self):
+        """验证 MISMATCH/证据不足经现有回执返回，且不自动推进 Current。"""
+        from ..services.export_orchestrator import execute_export_records
+
+        for verification_result in ("MISMATCH", "INSUFFICIENT_EVIDENCE"):
+            with self.subTest(verification_result=verification_result):
+                partner = self.env["res.partner"].create({"name": "M4 receipt " + uuid4().hex})
+                env = self._owner_env()
+                thread = self._make_thread(env)
+                self._user(thread, "Export the synthetic contact with its name and email.")
+                tool_message = self._tool(thread)
+                plan = self._root_plan([partner.id])
+                adapter = _HostedCIFixtureAdapter()
+                verification = {
+                    "result": verification_result,
+                    "identity_verified": None,
+                    "verified_scope": [],
+                    "unverified_scope": ["synthetic_test_scope"],
+                    "mismatches": [{"reason": "synthetic controlled difference"}] if verification_result == "MISMATCH" else [],
+                }
+                with patch(
+                    "odoo.addons.office_engine_m3.services.export_orchestrator.verify_export_workbook",
+                    return_value=verification,
+                ):
+                    result = execute_export_records(
+                        env, thread, tool_message,
+                        workbook_source="new",
+                        source_query=plan["source_query"],
+                        collections=plan["collections"],
+                        tables=plan["tables"],
+                        verification_profile=plan["verification_profile"],
+                        adapter=adapter,
+                        provider_client=object(),
+                        model="synthetic-route-b",
+                        limits=SimpleNamespace(),
+                    )
+                candidate = env["office.workbook.version"].browse(result["candidate_version_id"])
+                session = candidate.session_id
+                receipt = json.loads(candidate.data_integrity_receipt_json)
+                self.assertEqual(result["verification_result"], verification_result)
+                self.assertTrue(result["requires_user_acceptance"])
+                self.assertFalse(session.current_version_id)
+                self.assertEqual(receipt["workbook"]["task_verification_result"], verification_result)
+                self.assertIn(verification_result, {"MISMATCH", "INSUFFICIENT_EVIDENCE"})
+                self.assertIn("unverified scope" if verification_result == "INSUFFICIENT_EVIDENCE" else "mismatch", result["message"].lower())

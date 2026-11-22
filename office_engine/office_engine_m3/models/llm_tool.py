@@ -137,6 +137,14 @@ class LLMTool(models.Model):
                                     "properties": {
                                         "label": {"type": "string"},
                                         "source_field": {"type": "string"},
+                                        "aggregate_operation": {
+                                            "anyOf": [{"type": "string", "maxLength": 64}, {"type": "null"}],
+                                            "description": (
+                                                "Optional explicit aggregate operation for this output metric. "
+                                                "Columns without it are grouping keys. The verifier only certifies "
+                                                "operations it can independently evaluate."
+                                            ),
+                                        },
                                     },
                                     "required": ["label", "source_field"],
                                 },

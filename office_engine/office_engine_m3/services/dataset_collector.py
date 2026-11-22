@@ -150,6 +150,11 @@ def _read_pages(model, domain, fields, order, *, page_size, max_rows, row_budget
 
 
 def _validate_plan(env, source_query, collections, tables, verification_profile):
+    """验证 Agent 已确定的查询与输出计划。
+
+    参数：``env`` 为当前用户的 ORM 环境；其余参数描述源查询、直接关系、
+    工作表列及验证类型。返回：规范化计划，并保留显式聚合操作供后续独立核验。
+    """
     if not isinstance(source_query, dict):
         raise ValidationError(_("source_query must be an object."))
     model_name = source_query.get("model")
@@ -275,7 +280,21 @@ def _validate_plan(env, source_query, collections, tables, verification_profile)
                 or column["source_field"] not in source_fields
             ):
                 raise ValidationError(_("An output column must reference a selected source field."))
-            clean_columns.append({"label": column["label"], "source_field": column["source_field"]})
+            operation = column.get("aggregate_operation")
+            if operation is not None and (
+                not isinstance(operation, str) or not operation.strip() or len(operation) > 64
+            ):
+                raise ValidationError(_("An aggregate operation must be a non-empty string."))
+            if operation and verification_profile != "grouped_aggregate":
+                raise ValidationError(_("Aggregate operations require the grouped_aggregate verification profile."))
+            clean_column = {"label": column["label"], "source_field": column["source_field"]}
+            if operation:
+                clean_column["aggregate_operation"] = operation.strip().lower()
+            clean_columns.append(clean_column)
+        if verification_profile == "grouped_aggregate" and len(
+            {column["label"] for column in clean_columns}
+        ) != len(clean_columns):
+            raise ValidationError(_("An output table cannot contain duplicate planned column labels."))
         normalized_tables.append({"name": name.strip(), "source": source, "columns": clean_columns})
     if verification_profile == "record_projection":
         planned_sources = {table["source"] for table in normalized_tables}

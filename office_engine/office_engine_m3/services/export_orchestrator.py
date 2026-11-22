@@ -76,6 +76,10 @@ def _safe_provider_metadata(result):
 def _write_integrity_receipt(
     version, source_kind, provider_input_sha256, collected, instruction_sha, instruction_bytes, verification
 ):
+    """把源集、handoff、文件和任务核验范围写入现有 Candidate 回执。
+
+    返回：写入后的回执字典。该回执记录内部验证语义，不推进 Candidate 生命周期。
+    """
     plan_sha = sha256_hex(canonical_json(collected["plan"]).encode("utf-8"))
     relation_sha = sha256_hex(canonical_json(collected["relation_pair_sha256"]).encode("utf-8"))
     is_projection = collected["plan"]["verification_profile"] == "record_projection"
@@ -106,7 +110,16 @@ def _write_integrity_receipt(
             "profile": collected["plan"]["verification_profile"],
             "integrity_validation": "verified",
             "task_computation": "provider_generated",
-            "semantic_verification": "projection_verified" if is_projection else "not_independently_recomputed",
+            "semantic_verification": (
+                "projection_verified"
+                if is_projection
+                else "task_result_checked"
+                if verification.get("result") in {"VERIFIED", "MISMATCH"}
+                else "not_independently_recomputed"
+            ),
+            "task_verification_result": verification.get("result", "INSUFFICIENT_EVIDENCE"),
+            "verified_scope": verification.get("verified_scope", []),
+            "unverified_scope": verification.get("unverified_scope", []),
             "expected_records": expected_rows,
             "matched_records": verification.get("projected_rows") if is_projection else None,
             "projection": verification,
@@ -141,13 +154,31 @@ def _result(status, operation_status, **values):
 
 
 def _candidate_result(version, session, collected, verification, *, provider_result=None, receipt=None):
+    """返回仍待用户审阅的 Candidate 及任务验证范围。
+
+    参数：``version``、``session``、``collected`` 和 ``verification`` 分别是现有
+    版本、会话、完整收集结果及三态核验回执；Provider 参数用于审计显示。
+    返回：遵循现有 Office Tool 响应结构的 Candidate 结果，不执行 Accept/Finalize。
+    """
     attachment = version.output_attachment_id
     attachment.check("read")
     unverified = []
-    if collected["plan"]["verification_profile"] != "record_projection":
-        unverified.append("复杂聚合或语义转换由 Hosted Code Interpreter 执行，本地未重算其业务语义。")
+    verification_result = verification.get("result", "INSUFFICIENT_EVIDENCE")
+    if verification_result == "MISMATCH":
+        unverified.append("结果验证发现与已收集源数据或明确计划不一致的内容；未确认前不得称为正确结果。")
+    elif verification_result == "INSUFFICIENT_EVIDENCE":
+        unverified.append("部分业务结果缺少独立验证证据；文件本身不因此被判定为错误。")
     elif version.validation_result == "PARTIALLY_VERIFIED":
         unverified.append("源记录身份及计划字段已逐行核对；M2 的 XLSX 结构验证等级仍为 PARTIALLY_VERIFIED。")
+    message = (
+        "The Candidate contains a measurable result mismatch. Current was not changed. Explain the mismatch before "
+        "offering the existing user review decision."
+        if verification_result == "MISMATCH"
+        else "Some requested result aspects lack independent evidence. The file is not thereby proven wrong; explain "
+        "the unverified scope before offering the existing user review decision."
+        if verification_result == "INSUFFICIENT_EVIDENCE"
+        else "The export Candidate passed the checks listed in its receipt. Current was not changed. Review and explicitly accept or reject it."
+    )
     return _result(
         "confirmation_required",
         "candidate_review_required",
@@ -169,13 +200,11 @@ def _candidate_result(version, session, collected, verification, *, provider_res
         handoff_sha256=collected["handoff_sha256"],
         handoff_bytes=collected["payload_bytes"],
         projection_verification=verification,
+        verification_result=verification_result,
         requires_user_acceptance=True,
         provider=provider_result.to_dict() if provider_result else None,
         unverified_aspects=unverified,
-        message=(
-            "The complete bounded dataset was handed to Hosted Code Interpreter and an XLSX Candidate was saved. "
-            "Current was not changed. Review the Candidate and explicitly accept or reject it."
-        ),
+        message=message,
     )
 
 
@@ -218,7 +247,12 @@ def execute_export_records(
     limits=None,
     page_size=None,
 ):
-    """Collect a complete dataset, call Hosted CI, then leave a reviewable Candidate."""
+    """完整收集数据、调用 Hosted Code Interpreter，并留下待用户审阅的 Candidate。
+
+    参数：``env``、``thread`` 和 ``tool_message`` 确定当前 Odoo 用户与会话；
+    其余参数是 Agent 已选择的工作簿来源、查询、关系、列和验证类型。
+    返回：Office Tool 结果；此函数不会自动 Accept 或 Finalize。
+    """
     if workbook_source not in {"new", "current"}:
         raise ValidationError(_("workbook_source must be new or current."))
     dependencies = None
