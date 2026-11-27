@@ -1,0 +1,232 @@
+{
+  "accept_or_finalize_performed": false,
+  "candidate_artifact": "candidate_multi_root.xlsx",
+  "candidate_bytes": 8873,
+  "candidate_sha256": "cca8e041fde69909275424eec0d555adb2cd96c36452be626a6db5aaa3026021",
+  "candidate_state": "partially_verified",
+  "candidate_version_id": 1393,
+  "database": "odoo18e_llm",
+  "dataset": {
+    "bytes": 1961,
+    "record_count": 6,
+    "relation_pair_count": 3,
+    "root_count": 2,
+    "root_keys": [
+      "partners",
+      "categories"
+    ],
+    "sha256": "6cc08cb151133ac0de028af6b92904555578fd119dca3d99497ea8a479d9bd76"
+  },
+  "finished_at_utc": "2026-11-27T08:24:44.134433+00:00",
+  "formal_tool_entrypoint": "office.mapping.tool.office(action=export_records)",
+  "hosted_ci_call_count": 7,
+  "integrity_verification": {
+    "identity_verified": true,
+    "projected_rows": 7,
+    "result": "VERIFIED",
+    "verified_scope": [
+      "record_identity",
+      "selected_values",
+      "parent_child_identity"
+    ],
+    "verified_tables": [
+      "Partners",
+      "Partner Categories",
+      "Categories"
+    ],
+    "worksheet_count": 3
+  },
+  "model": "gpt-5.6-luna",
+  "operation_status": "candidate_review_required",
+  "oracle": {
+    "result": "PASS",
+    "worksheets": {
+      "Categories": {
+        "identity_set": "MATCH",
+        "rows": 2,
+        "visible_fields": [
+          "Category"
+        ]
+      },
+      "Partner Categories": {
+        "identity_set": "MATCH",
+        "rows": 3,
+        "visible_fields": [
+          "Category"
+        ]
+      },
+      "Partners": {
+        "identity_set": "MATCH",
+        "rows": 2,
+        "visible_fields": [
+          "Name",
+          "Email"
+        ]
+      }
+    }
+  },
+  "provider": "OpenAI GPT-5.6 Luna",
+  "provider_evidence": {
+    "hosted_ci_code_dir": "hosted_ci/",
+    "requests_dir": "provider_requests/",
+    "responses_dir": "provider_responses/"
+  },
+  "provider_result": {
+    "candidate_present": true,
+    "candidate_sha256": "cca8e041fde69909275424eec0d555adb2cd96c36452be626a6db5aaa3026021",
+    "cleanup_state": "completed",
+    "container_id": "cntr_6b093e25a8948191b8d8e9a8ff27175b032eabf6e7e5a671",
+    "correlation_id": "cdd6c4b8ad53acc21b90238c1ea9d975f3a42b9e22906bb2d63d163563041b71",
+    "download_request_id": "req_01c2602abfcb41b7842dbc59eca8b6ee",
+    "duration_ms": 42658,
+    "error": null,
+    "input_file_ids": [
+      "file-6W6GBaNvh87f224YHrtk1H"
+    ],
+    "input_sha256": "8765c9813e9a3917b518b7cdbd933dde62ed0215e44e5088e42f7b0e5d40bde6",
+    "operation_status": "candidate_received",
+    "provider_file_ids": [
+      "cfile_6b093e44d6bc8191a593dd421826059f"
+    ],
+    "provider_filename": "hosted_code_interpreter_output.xlsx",
+    "provider_response_id": "resp_0f3272aecab67c05016b093e22d1a087d09d0f93381f6010bd",
+    "request_id": "req_395990668d1c4c87b6bf2d2c637bb976",
+    "tool_call_ids": [
+      "ci_0f3272aecab67c05016b093e2a124487d0b2d60d592b73eda9",
+      "ci_0f3272aecab67c05016b093e2c7c1c87d0aeb658848ed02772",
+      "ci_0f3272aecab67c05016b093e2e7f1c87d0b1de14c6b657dbb6",
+      "ci_0f3272aecab67c05016b093e30f64c87d0821af898e3a421e6",
+      "ci_0f3272aecab67c05016b093e343b7887d0aff8fd805d9dfeff",
+      "ci_0f3272aecab67c05016b093e3896b087d097c8e0b3c02b8c11",
+      "ci_0f3272aecab67c05016b093e41e23c87d080302547564bd86b"
+    ],
+    "usage": {
+      "input_tokens": 4465,
+      "output_tokens": 1567,
+      "reasoning_tokens": 1540,
+      "total_tokens": 6032
+    }
+  },
+  "provider_usage": {
+    "input_tokens": 4465,
+    "output_tokens": 1567,
+    "reasoning_tokens": 1540,
+    "total_tokens": 6032
+  },
+  "receipt": {
+    "candidate_version_id": 1393,
+    "collection_window": {
+      "completed_at": "2026-11-27 08:24:01",
+      "page_count": 3,
+      "read_consistency": "repeatable_read",
+      "source_view": "single_odoo_transaction",
+      "started_at": "2026-11-27 08:24:01"
+    },
+    "freshness": {
+      "checked_at_collection": true,
+      "requeried_before_accept": false
+    },
+    "handoff": {
+      "envelope_schema": "office.export.multi_root_dataset.v1",
+      "payload_bytes": 1961,
+      "payload_file_bytes_identical": true,
+      "payload_sha256": "6cc08cb151133ac0de028af6b92904555578fd119dca3d99497ea8a479d9bd76",
+      "profile": "hosted_ci_multi_root_dataset_json_v1",
+      "provider_dataset_file_bytes": 1961,
+      "provider_dataset_file_sha256": "6cc08cb151133ac0de028af6b92904555578fd119dca3d99497ea8a479d9bd76",
+      "provider_dataset_filename": "dataset.json",
+      "provider_input_sha256": "8765c9813e9a3917b518b7cdbd933dde62ed0215e44e5088e42f7b0e5d40bde6",
+      "provider_instruction_bytes": 2324,
+      "provider_instruction_sha256": "18732dee5ff9b973b786f48af3d660225757d31ce93810ebc05a1d28df785aee",
+      "record_count": 6,
+      "relation_pair_count": 3,
+      "submitted": true
+    },
+    "output_sha256": "cca8e041fde69909275424eec0d555adb2cd96c36452be626a6db5aaa3026021",
+    "schema_version": "office.data-handoff-receipt.v5",
+    "source": {
+      "collected_count": 4,
+      "identity_sha256": "df771383f0a6b75a3894319853d78e65a16714433bf7f8b64cb73afa0b4f12e3",
+      "kind": "new",
+      "query_sha256": "9cf7b88bad3a030d978fce7d23ac628c8aa463b46be5d0c1d102efa16edf996c",
+      "relation_pair_count": 3,
+      "relation_record_count": 2,
+      "relation_sha256": "e3cb58bcd3a862c2b05a867b368dc3f033978aa9638ef6657dd4cbeb8d4cae65",
+      "root_count": 4,
+      "root_count_total": 4,
+      "roots": [
+        {
+          "identity_sha256": "f9bccd7277da6bc7d328b3501112e0f75372bdc6ba452799d56a080a4e893c65",
+          "model": "res.partner",
+          "page_count": 1,
+          "query_plan_sha256": "11d44f57159619b2aa1536c14977161b39aff593ec7a3b609c2c3e6759f912f4",
+          "record_count": 2,
+          "relations": [
+            {
+              "identity_sha256": "8c8f182f57b82b78d0b1170d5e2b42928aa25b39fec9e17f91e126b211dedc3e",
+              "key": "categories",
+              "pair_count": 3,
+              "pair_sha256": "b4e7360d7b95e37c39a7efb549742458ad7b535137d806ca34de46cde94a4b26",
+              "parent_key": "root",
+              "record_count": 2,
+              "relation_field": "category_id",
+              "relation_model": "res.partner.category",
+              "relation_type": "many2many"
+            }
+          ],
+          "root_key": "partners"
+        },
+        {
+          "identity_sha256": "768ed3e1afc6bc91d6515417a49ad98178af0b4da4fb905acdb271eabfde4efa",
+          "model": "res.partner.category",
+          "page_count": 1,
+          "query_plan_sha256": "59fb8dff5ef208023d86d38b3c306512f1eb67633c052e2d15d15fef5457aa89",
+          "record_count": 2,
+          "relations": [],
+          "root_key": "categories"
+        }
+      ],
+      "roots_count": 2,
+      "security_scope_sha256": "c4253a4f1687392c815a3436cb225db365ad49f02c5f49dc51cbf775b7a826d8"
+    },
+    "workbook": {
+      "expected_records": 7,
+      "integrity_validation": "verified",
+      "matched_records": 7,
+      "profile": "record_projection",
+      "projection": {
+        "identity_verified": true,
+        "projected_rows": 7,
+        "result": "VERIFIED",
+        "verified_scope": [
+          "record_identity",
+          "selected_values",
+          "parent_child_identity"
+        ],
+        "verified_tables": [
+          "Partners",
+          "Partner Categories",
+          "Categories"
+        ],
+        "worksheet_count": 3
+      },
+      "semantic_verification": "projection_verified",
+      "task_computation": "provider_generated",
+      "task_verification_result": "VERIFIED",
+      "unverified_scope": [],
+      "verified_scope": [
+        "record_identity",
+        "selected_values",
+        "parent_child_identity"
+      ]
+    }
+  },
+  "responses_request_count": 1,
+  "started_at_utc": "2026-11-27T08:24:00.576377+00:00",
+  "status": "confirmation_required",
+  "synthetic_fixture": {
+    "independent_categories_root": 2,
+    "partner_category_pairs": 3,
+    "root_partners": 2
+  }
+}

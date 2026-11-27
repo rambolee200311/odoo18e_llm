@@ -47,6 +47,7 @@ _CARRIER_PATH = Path(__file__).resolve().parents[1] / "static" / "blank_carrier.
 
 
 def _blank_carrier_bytes():
+    """处理 `_blank_carrier_bytes` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     try:
         content = _CARRIER_PATH.read_bytes()
     except OSError as exc:
@@ -74,34 +75,80 @@ def _safe_provider_metadata(result):
 
 
 def _write_integrity_receipt(
-    version, source_kind, provider_input_sha256, collected, instruction_sha, instruction_bytes, verification
+    version, source_kind, provider_input_sha256, collected, instruction_sha, instruction_bytes,
+    data_file_sha256, data_file_bytes, verification
 ):
     """把源集、handoff、文件和任务核验范围写入现有 Candidate 回执。
 
     返回：写入后的回执字典。该回执记录内部验证语义，不推进 Candidate 生命周期。
     """
+    if (
+        data_file_sha256 != collected["handoff_sha256"]
+        or data_file_bytes != collected["payload_bytes"]
+    ):
+        raise ValidationError(_("The mounted dataset file does not match the Collector payload bytes."))
     plan_sha = sha256_hex(canonical_json(collected["plan"]).encode("utf-8"))
-    relation_sha = sha256_hex(canonical_json(collected["relation_pair_sha256"]).encode("utf-8"))
+    relation_sha = sha256_hex(canonical_json(collected["relation_digests"]).encode("utf-8"))
     is_projection = collected["plan"]["verification_profile"] == "record_projection"
     expected_rows = collected["root_count"] + collected["relation_pair_count"] if is_projection else None
+    root_receipts = []
+    for root in collected["dataset"]["roots"]:
+        root_key = root["key"]
+        root_summary = next(item for item in collected["root_receipts"] if item["key"] == root_key)
+        edge_receipts = []
+        for edge in root["relations"]:
+
+            digest = collected["relation_digests"].get(
+                f"{root_key}:{edge['key']}",
+                collected["relation_digests"].get(edge["key"]),
+            )
+            edge_receipts.append({
+                "key": edge["key"],
+                "parent_key": edge["parent_key"],
+                "relation_field": edge["relation_field"],
+                "relation_type": edge["relation_type"],
+                "relation_model": edge["relation_model"],
+                "record_count": edge["record_count"],
+                "pair_count": edge["pair_count"],
+                **digest,
+            })
+        root_receipts.append({
+            "root_key": root_key,
+            "model": root["root"]["model"],
+            "query_plan_sha256": root_summary["query_plan_sha256"],
+            "page_count": root_summary["page_count"],
+            "record_count": root["root"]["record_count"],
+            "identity_sha256": root_summary["identity_sha256"],
+            "relations": edge_receipts,
+        })
     receipt = {
-        "schema_version": "office.data-handoff-receipt.v3",
+        "schema_version": "office.data-handoff-receipt.v5",
         "source": {
             "kind": source_kind,
             "query_sha256": plan_sha,
+            "root_count_total": collected["root_count"],
             "root_count": collected["root_count"],
             "collected_count": collected["root_count"],
             "identity_sha256": collected["root_identity_sha256"],
+            "roots_count": len(root_receipts),
+            "roots": root_receipts,
             "relation_pair_count": collected["relation_pair_count"],
             "relation_sha256": relation_sha,
+            "relation_record_count": collected["relation_record_count"],
             "security_scope_sha256": collected["security_scope_sha256"],
         },
         "handoff": {
-            "profile": "hosted_ci_instruction_json_v1",
+            "profile": "hosted_ci_multi_root_dataset_json_v1",
+            "envelope_schema": collected["dataset"]["schema_version"],
             "payload_bytes": collected["payload_bytes"],
             "payload_sha256": collected["handoff_sha256"],
             "record_count": collected["root_count"] + collected["relation_record_count"],
+            "relation_pair_count": collected["relation_pair_count"],
             "submitted": True,
+            "provider_dataset_filename": "dataset.json",
+            "provider_dataset_file_sha256": data_file_sha256,
+            "provider_dataset_file_bytes": data_file_bytes,
+            "payload_file_bytes_identical": True,
             "provider_input_sha256": provider_input_sha256,
             "provider_instruction_sha256": instruction_sha,
             "provider_instruction_bytes": instruction_bytes,
@@ -127,6 +174,7 @@ def _write_integrity_receipt(
         "collection_window": {
             "started_at": collected["collection_started_at"],
             "completed_at": collected["collection_completed_at"],
+            "page_count": collected["total_page_count"],
             "source_view": collected["source_view"],
             "read_consistency": collected["read_consistency"],
         },
@@ -209,11 +257,13 @@ def _candidate_result(version, session, collected, verification, *, provider_res
 
 
 def _fail_candidate(version, error_code):
+    """处理 `_fail_candidate` 所标识的输入、状态或结果。参数：`version`：参与该处理的输入值，具体格式沿用现有调用约定。；`error_code`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
     if version.state in {"verified", "partially_verified"}:
         _write_version(version, {"state": "failed", "error_code": error_code})
 
 
 def _run_candidate_checks(env, session, version, collected):
+    """运行 `_run_candidate_checks` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`version`：参与该处理的输入值，具体格式沿用现有调用约定。；`collected`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     version.invalidate_recordset()
     if version.state == "candidate_received":
         if session.origin_kind == "fileless" and version.version_kind == "initial":
@@ -241,6 +291,7 @@ def execute_export_records(
     collections,
     tables,
     verification_profile,
+    sources=None,
     adapter=None,
     provider_client=None,
     model=None,
@@ -279,6 +330,7 @@ def execute_export_records(
         collections,
         tables,
         verification_profile,
+        sources=sources,
         page_size=page_size,
         test_thread_id=thread.id,
     )
@@ -314,9 +366,12 @@ def execute_export_records(
     facts_bytes = canonical_json(facts).encode("utf-8")
     request_digest = sha256_hex(facts_bytes)
     idempotency_key = "m3-export:" + request_digest[:48]
-    instruction, instruction_sha, instruction_bytes = build_provider_instruction(
+    provider_handoff = build_provider_instruction(
         _message_text(user_message), collected, input_sha256=source_sha
     )
+    instruction = provider_handoff.instruction
+    instruction_sha = provider_handoff.instruction_sha256
+    instruction_bytes = provider_handoff.instruction_bytes
 
     if workbook_source == "new":
         version, created = register_fileless_creation_request(
@@ -347,6 +402,11 @@ def execute_export_records(
                 model=model,
                 input_xlsx=input_bytes,
                 instruction=instruction,
+                input_files=((
+                    provider_handoff.data_file.filename,
+                    provider_handoff.data_file.content,
+                    provider_handoff.data_file.content_type,
+                ),),
                 limits=limits,
                 operation="edit",
                 input_sha256=source_sha,
@@ -449,6 +509,8 @@ def execute_export_records(
             handoff_sha256=collected["handoff_sha256"],
             handoff_bytes=collected["payload_bytes"],
             provider_instruction_sha256=instruction_sha,
+            provider_dataset_file_sha256=provider_handoff.data_file.sha256,
+            provider_dataset_file_bytes=len(provider_handoff.data_file.content),
             provider_input_sha256=source_sha,
             provider=provider_result.to_dict() if provider_result else None,
             message=str(exc),
@@ -467,6 +529,8 @@ def execute_export_records(
         collected,
         instruction_sha,
         instruction_bytes,
+        provider_handoff.data_file.sha256,
+        len(provider_handoff.data_file.content),
         verification,
     )
     session.invalidate_recordset()

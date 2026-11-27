@@ -1,9 +1,11 @@
+"""本模块实现 Office Engine 中 `retriever_errors` 对应的 Odoo 模型扩展与业务处理。"""
 import uuid
 
 from odoo.exceptions import AccessError, UserError
 
 
 class _RetrieverErrorMetadata:
+    """封装 `_RetrieverErrorMetadata` 对应的数据或测试辅助行为，供所属模块复用。"""
     def __init__(self, error_code, message, diagnostic_id=None):
         self.error_code = error_code
         self.diagnostic_id = diagnostic_id or uuid.uuid4().hex

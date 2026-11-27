@@ -349,6 +349,16 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
         self.assertTrue(state["source_finished"])
         self.assertEqual(chunks, [b'data: {"type":"message_create"}\n\n'])
 
+    def test_thread_generate_route_preserves_native_eventsource_get(self):
+        """确认下游 SSE 事务缓冲扩展仍允许原生 EventSource 使用 GET。"""
+        router = self.env["ir.http"].routing_map().bind("localhost")
+        endpoint, _values = router.match(
+            "/llm/thread/generate",
+            method="GET",
+        )
+
+        self.assertTrue(endpoint)
+
     def _unbound_thread(self):
         return self.env["llm.thread"].create(
             {
@@ -568,26 +578,117 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
         self.assertIn("ranks registered model metadata semantically", system_text)
         self.assertIn("resolve technical uncertainty", system_text)
         self.assertIn("business meaning remains ambiguous", system_text)
+        self.assertIn("This includes materially different business fields", system_text)
+        self.assertIn("Ask using ordinary business wording", system_text)
+        self.assertIn("never ask the user to supply a technical model, field, Domain, or relation path", system_text)
+        self.assertIn("projection_verification=VERIFIED prove only that the workbook matches the dataset", system_text)
+        self.assertIn("do not prove that this dataset matches the user's business request", system_text)
+        self.assertIn("Do not call Office or claim task completion when the requested business scope is unresolved", system_text)
         self.assertIn("before searching business records", system_text)
+        self.assertIn("multiple date fields for distinct events", system_text)
+        self.assertIn("ask the user which business event date they mean", system_text)
+        self.assertIn("report that guessed search's zero as the answer", system_text)
+        self.assertIn("default to Odoo `ilike`", system_text)
+        self.assertIn("Odoo `=ilike` on that `rec_name`", system_text)
+        self.assertIn("Do not use case-sensitive `=` for a natural-language name", system_text)
+        self.assertIn("This rule does not apply to unique identifiers, document numbers, codes, statuses", system_text)
+        self.assertIn("multiple plausible entities and those alternatives change the dataset", system_text)
+        self.assertIn("silently replace the requested relation with a text field", system_text)
+        self.assertIn("report zero only if all business meanings were already unambiguous", system_text)
         self.assertIn("workbook_source=new", system_text)
         self.assertIn("never use Office action=create or action=edit", system_text)
         self.assertIn("Always use action=export_records", system_text)
+        self.assertIn("The explicit action controls routing", system_text)
+        self.assertIn("Set export-only parameters to null", system_text)
+        self.assertIn("call action=edit and do not call Retriever", system_text)
+        self.assertIn("submit the corrected Office call instead of stopping after describing", system_text)
         self.assertIn("at most two corrective retries after the original call", system_text)
         self.assertIn("a new legitimate planning step or the next page is not a retry", system_text)
         self.assertIn("If the same error repeats without new evidence, stop early", system_text)
         self.assertIn("On ACL or Record Rule denial, stop", system_text)
         self.assertIn("do not resubmit blindly", system_text)
         self.assertIn("source_query (model, domain, fields, order)", system_text)
-        self.assertIn("tables (the requested output columns)", system_text)
+        self.assertIn("use grouped_aggregate whenever any table column has an aggregate_operation", system_text)
+        self.assertIn("use semantic_transform only for other transformations", system_text)
+        self.assertIn("include it only in collections", system_text)
+        self.assertIn("A null One2many or Many2many field must never be included in a root query's fields", system_text)
+        self.assertIn("Provide one workbook tables plan", system_text)
         self.assertIn("set source to the exact schema value 'root'", system_text)
         self.assertIn("add a separate output table whose source is that collection's declared key", system_text)
-        self.assertIn("never use dotted relation paths as table source fields", system_text)
+        self.assertIn("parent.<field> when a selected immediate-parent field must appear beside each related row", system_text)
+        self.assertIn("Do not use guessed Odoo dotted relation paths", system_text)
         self.assertIn("validation rejection with operation_executed=false", system_text)
         self.assertIn("do not resend the same rejected parameters", system_text)
         self.assertIn("make one targeted correction only when the valid value is unambiguous", system_text)
         self.assertIn("do not add raw IDs, duplicate fields, or generic display_name columns", system_text)
         self.assertIn("Internal identity columns are added by the Collector", system_text)
         self.assertNotIn("world.depot.outbound.order", system_text)
+
+    def test_multiturn_related_field_addition_keeps_data_dependency_guidance_in_agent_context(self):
+        """验证多轮新增关联字段时，Provider 上下文持续要求完整的数据来源计划。"""
+        thread = self._thread()
+        first_request = "Create a new Excel workbook with each order's number, reference, and order date."
+        followup = "In the same workbook, add the linked receipt's completion status and completion date."
+        first_message = thread.message_post(
+            body=first_request,
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+        second_message = thread.message_post(
+            body=followup,
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+
+        self.assertTrue(thread._office_is_active())
+        history = thread.get_llm_messages()
+        kwargs = thread._prepare_chat_kwargs(history, use_streaming=False)
+        system_text = "\n".join(
+            message.get("content", "")
+            for message in kwargs.get("prepend_messages", [])
+            if message.get("role") == "system"
+        )
+        history_text = "\n".join(message.body or "" for message in history)
+
+        self.assertIn(first_message, history)
+        self.assertIn(second_message, history)
+        self.assertIn(first_request, history_text)
+        self.assertIn(followup, history_text)
+        self.assertIn("Mandatory data-dependency check before every export_records call", system_text)
+        self.assertIn("every requested output field and calculation across the task", system_text)
+        self.assertIn("Existing workbook values do not replace data needed for newly requested columns", system_text)
+        self.assertIn("A related record ID/display value in a root query is not its status, date, or other attributes", system_text)
+        self.assertIn("collections MUST include the relation using relation_field and relation_model confirmed by describe", system_text)
+        self.assertIn("computed output must use only raw data included in the collected dataset", system_text)
+        self.assertIn("Never call export_records with an empty collection plan when an output depends on related-record attributes", system_text)
+        self.assertIn("Each root query's fields select only direct root-model values", system_text)
+        self.assertIn(
+            "A null One2many or Many2many field must never be included in a root query's fields or a collection's fields",
+            system_text,
+        )
+        self.assertIn("related-record values require a matching collection edge before file generation", system_text)
+        self.assertIn("including fields added in the current turn", system_text)
+        self.assertNotIn("world.depot.inbound.order", system_text)
+
+    def test_office_schema_explains_collections_for_many2one_target_attributes(self):
+        """验证现有 Office Schema 解释 Many2one 目标属性的关联数据收集参数。"""
+        office_tool = self.env["llm.tool"].search([("name", "=", "office")], limit=1)
+        schema = office_tool.get_input_schema()
+        collections_schema = schema["properties"]["collections"]
+        collection_item = collections_schema["anyOf"][0]["items"]
+
+        self.assertIn("Many2one target record", collections_schema["description"])
+        self.assertIn("One2many/Many2many", collections_schema["description"])
+        self.assertIn("this array must include every relation edge needed to reach it", collections_schema["description"])
+        self.assertIn("This requirement still applies when the output keeps one row per root record", collections_schema["description"])
+        source_fields_schema = schema["properties"]["source_query"]["anyOf"][0]["properties"]["fields"]
+        self.assertIn("Root-model fields only", source_fields_schema["description"])
+        source_field_description = schema["properties"]["tables"]["anyOf"][0]["items"]["properties"]["columns"]["items"]["properties"]["source_field"]["description"]
+        self.assertIn("those records and fields must first be present in collections", source_field_description)
+        self.assertIn("one row per root record", collection_item["description"])
+        self.assertIn("model identified by parent_key", collection_item["properties"]["relation_field"]["description"])
+        self.assertIn("related model", collection_item["properties"]["fields"]["description"])
+        self.assertIn("Many2one and Many2many", collection_item["properties"]["inverse_field"]["description"])
 
     def test_current_task_rules_preserve_latest_user_instruction_and_unmodified_constraints(self):
         """确认当前 Provider 上下文包含任务原文，并声明最新指令仅覆盖冲突部分。"""
@@ -620,6 +721,13 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
         self.assertIn("one Retriever tool call per assistant response", system_text)
         self.assertIn("wait for its corresponding result", system_text)
         self.assertIn("against every applicable user constraint", system_text)
+        self.assertIn("every explicit user condition that determines whether a record belongs", system_text)
+        self.assertIn("Choosing a model satisfies that condition only when returned metadata establishes", system_text)
+        self.assertIn("a model name or description alone does not prove exclusivity", system_text)
+        self.assertIn("including Selection labels and values", system_text)
+        self.assertIn("represent each unambiguous condition in the query plan", system_text)
+        self.assertIn("If metadata does not support a unique mapping", system_text)
+        self.assertIn("Never silently omit a condition or widen the result", system_text)
         self.assertIn("returned by discover/describe", system_text)
         self.assertIn("Describe is paginated", system_text)
         self.assertIn("continue from next_offset", system_text)
@@ -634,6 +742,13 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
         self.assertIn("returned_count is not the requested count", system_text)
         self.assertIn("deterministically applied to the complete candidate set", system_text)
         self.assertIn("No search result, a failed search, or an incomplete page set is not a zero-result answer", system_text)
+        self.assertIn("Never change an explicit exact-name scope to a contains scope", system_text)
+        self.assertIn("Select the name-matching semantics before the first business search", system_text)
+        self.assertIn("restriction does not override a later explicit user instruction", system_text)
+        self.assertIn("similarly named, parent, child, or otherwise related business entities", system_text)
+        self.assertIn("Do not search a broader candidate set while waiting for that scope decision", system_text)
+        self.assertIn("A complete, successful zero-row result may be reported as zero", system_text)
+        self.assertIn("different business events", system_text)
         self.assertIn("equivalent searchable field or relation", system_text)
         self.assertIn("without an explicit depth is a business-scope ambiguity", system_text)
         self.assertIn("After discovering this ambiguity, do not search target records", system_text)
@@ -685,6 +800,8 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
         office_tool = kwargs["tools"].filtered(lambda tool: tool.name == "office")
         schema = office_tool.get_input_schema()
         self.assertIn("export_records", schema["properties"]["action"]["enum"])
+        self.assertIn("selected action is authoritative", schema["properties"]["action"]["description"])
+        self.assertIn("ordinary workbook edits need no tables plan", schema["properties"]["tables"]["description"])
         self.assertIn("workbook_source", schema["required"])
         self.assertNotIn("source_attachment_id", schema["properties"])
 

@@ -38,7 +38,15 @@ def _cell_value(value, field_type):
     """
     if isinstance(value, (list, tuple)) and len(value) == 2 and isinstance(value[0], int):
         return value[1]
-    if value is False and field_type in {"many2one", "date", "datetime"}:
+    # Odoo 将空的标量业务字段表示为 False；XLSX 中对应的是空单元格。
+    # Boolean 的 False 有业务含义，必须保留并与空白严格区分。
+    if value is False and field_type in {
+        "many2one", "date", "datetime", "char", "text", "html", "selection", "binary", "reference"
+    }:
+        return None
+    # Collector 也可能把空字符字段序列化为 ""；XLSX 会将其存成 None。
+    # 仅对文本类字段归一化，避免把数值 0 或 Boolean False 当作空值。
+    if value == "" and field_type in {"char", "text", "html", "selection", "reference", "binary"}:
         return None
     if isinstance(value, (list, tuple, dict)):
         return value
@@ -82,22 +90,143 @@ def _table_rows(collected, table):
     """返回一张计划表对应的源行及其字段类型。
 
     关系表按 Collector 已验证的 parent-child pair 展开，避免把共享子记录
-    错误地重复或漏掉。
+    错误地重复或漏掉。计划显式使用 ``parent.<field>`` 时，仅从该 pair 对应
+    的已收集根记录投影字段；不从工作簿或自然语言推断关联值。
     """
     dataset = collected["dataset"]
+    plan = collected["plan"]
+    root_entry = dataset["roots"][0]
     source = table["source"]
+    root_nodes = root_entry["root"]["records"]
+
+    def node_values(node):
+        """组合嵌套节点中已选字段和内部身份，不改写业务值。"""
+        if not isinstance(node, dict) or type(node.get("id")) is not int:
+            raise ValidationError("A nested dataset node has a missing or invalid identity.")
+        values = node.get("fields")
+        if not isinstance(values, dict):
+            raise ValidationError("A nested dataset node has invalid selected fields.")
+        return {**values, "id": node["id"]}
+
     if source == "root":
         return [
-            (False, row["id"], row, dataset["root"]["fields"], collected["plan"]["field_types"])
-            for row in dataset["root"]["records"]
+            (False, node["id"], node_values(node), plan["fields"], plan["field_types"])
+            for node in root_nodes
         ]
-    relation = dataset["relations"][source]
-    collection_plan = next(item for item in collected["plan"]["collections"] if item["key"] == source)
-    records = {row["id"]: row for row in relation["records"]}
-    return [
-        (parent_id, child_id, records[child_id], relation["fields"], collection_plan["field_types"])
-        for parent_id, child_id in relation["pairs"]
-    ]
+
+    nodes_by_key = {"root": root_nodes}
+    rows_by_edge = {}
+    for edge in plan["collections"]:
+        key = edge["key"]
+        parent_key = edge["parent_key"]
+        if parent_key not in nodes_by_key:
+            raise ValidationError("A nested dataset edge references an unavailable parent edge.")
+        pair_rows = []
+        seen_pairs = set()
+        child_nodes = []
+        # 同一业务节点可能在多个祖先分支中出现；直接关系身份按 parent/child ID 去重，
+        # 但所有嵌套实例仍保留，供后续更深层关系核对。
+        parents_by_id = {}
+        for parent in nodes_by_key[parent_key]:
+            parents_by_id.setdefault(parent.get("id"), parent)
+        for parent_id, parent in parents_by_id.items():
+            parent_relations = parent.get("relations")
+            if not isinstance(parent_relations, dict) or key not in parent_relations:
+                raise ValidationError("A nested dataset is missing a declared relation edge.")
+            related = parent_relations[key]
+            if edge["relation_type"] == "many2one":
+                related_nodes = [] if related is None else [related]
+            else:
+                if not isinstance(related, list):
+                    raise ValidationError("A nested x2many relation must be represented as an array.")
+                related_nodes = related
+            for child in related_nodes:
+                child_values = node_values(child)
+                child_id = child["id"]
+                pair = (parent_id, child_id)
+                if pair not in seen_pairs:
+                    seen_pairs.add(pair)
+                    parent_values = node_values(parent)
+                    projected = dict(child_values)
+                    for source_field in edge["parent_field_types"]:
+                        parent_field = source_field.removeprefix("parent.")
+                        projected[source_field] = parent_values.get(parent_field)
+                    pair_rows.append((parent_id, child_id, projected, edge["fields"], edge["field_types"]))
+                child_nodes.append(child)
+        rows_by_edge[key] = pair_rows
+        nodes_by_key[key] = child_nodes
+
+    if source not in rows_by_edge:
+        raise ValidationError("An output table references a missing nested relation edge.")
+    return rows_by_edge[source]
+
+
+def _multi_table_rows(collected, table):
+    """读取一个直接映射至单一根/关系节点的多根投影表及复合身份。"""
+    source_nodes = table.get("source_nodes") or []
+    if len(source_nodes) != 1:
+        raise ValidationError("A record-projection table must map directly to one source node.")
+    root_key, node_key = source_nodes[0]["root_key"], source_nodes[0]["node_key"]
+    root_plan = next(
+        (item for item in collected["plan"]["roots"] if item["key"] == root_key), None
+    )
+    root_entry = next(
+        (item for item in collected["dataset"]["roots"] if item["key"] == root_key), None
+    )
+    if not root_plan or not root_entry:
+        raise ValidationError("A projection table references an unavailable root.")
+
+    def node_values(node):
+        """返回节点字段和内部 ID，保持业务值原样。"""
+        if not isinstance(node, dict) or type(node.get("id")) is not int:
+            raise ValidationError("A nested dataset node has a missing or invalid identity.")
+        fields = node.get("fields")
+        if not isinstance(fields, dict):
+            raise ValidationError("A nested dataset node has invalid selected fields.")
+        return {**fields, "id": node["id"]}
+
+    if node_key == "root":
+        model_name = root_plan["model"]
+        return [
+            (None, node["id"], node_values(node), root_key, node_key, model_name)
+            for node in root_entry["root"]["records"]
+        ]
+
+    edge = next((item for item in root_plan["collections"] if item["key"] == node_key), None)
+    if not edge:
+        raise ValidationError("A projection table references an unavailable relation node.")
+    nodes_by_key = {"root": root_entry["root"]["records"]}
+    rows_by_key = {}
+    for item in root_plan["collections"]:
+        parent_nodes = nodes_by_key.get(item["parent_key"])
+        if parent_nodes is None:
+            raise ValidationError("A nested dataset edge references an unavailable parent node.")
+        pairs = []
+        children = []
+        seen = set()
+        for parent in parent_nodes:
+            relation = parent.get("relations")
+            if not isinstance(relation, dict) or item["key"] not in relation:
+                raise ValidationError("A nested dataset is missing a declared relation edge.")
+            value = relation[item["key"]]
+            child_nodes = [] if value is None else [value] if item["relation_type"] == "many2one" else value
+            if not isinstance(child_nodes, list):
+                raise ValidationError("A nested x2many relation must be represented as an array.")
+            for child in child_nodes:
+                pair = (parent["id"], child["id"])
+                children.append(child)
+                if pair not in seen:
+                    seen.add(pair)
+                    pairs.append((parent, child))
+        nodes_by_key[item["key"]] = children
+        rows_by_key[item["key"]] = pairs
+
+    rows = []
+    for parent, node in rows_by_key[node_key]:
+        rows.append((
+            parent["id"], node["id"], node_values(node), root_key, node_key, edge["relation_model"]
+        ))
+    return rows
 
 
 def _sheet_rows(workbook, table):
@@ -135,15 +264,84 @@ def _sheet_rows(workbook, table):
     return headers, indexes, rows, formula_cells
 
 
+def _projection_multi_table(workbook, collected, table):
+    """按复合来源身份核对单节点多根明细投影，不处理聚合行。"""
+    headers, indexes, rows, formulas = _sheet_rows(workbook, table)
+    visible_indexes = [indexes[column["label"]] for column in table["columns"]]
+    if visible_indexes != sorted(visible_indexes):
+        raise ValidationError("A planned export worksheet's visible columns are out of order.")
+    identity_indexes = {}
+    for header in ("__office_root_key", "__office_node_key", "__office_record_id"):
+        matches = [index for index, value in enumerate(headers) if value == header]
+        if len(matches) != 1:
+            raise ValidationError(f"A directly traceable detail worksheet requires one {header} identity column.")
+        identity_indexes[header] = matches[0]
+    source_node = table["source_nodes"][0]
+    is_relation = source_node["node_key"] != "root"
+    parent_matches = [index for index, value in enumerate(headers) if value == "__office_parent_id"]
+    if is_relation and len(parent_matches) != 1:
+        raise ValidationError("A relation projection requires one __office_parent_id identity column.")
+    if not is_relation and len(parent_matches) > 1:
+        raise ValidationError("A root projection contains duplicate parent identity columns.")
+    parent_index = parent_matches[0] if parent_matches else None
+    recognized = set(visible_indexes) | set(identity_indexes.values())
+    if parent_index is not None:
+        recognized.add(parent_index)
+    helper_indexes = set(range(len(headers))) - recognized
+    if formulas:
+        raise ValidationError("A record-projection output contains formulas instead of source values.")
+    if any(any(values[index] not in (None, "") for index in helper_indexes) for _row, values in rows):
+        raise ValidationError("A planned export worksheet contains values in unplanned helper columns.")
+    expected_rows = _multi_table_rows(collected, table)
+    if len(rows) != len(expected_rows):
+        raise ValidationError("A planned export worksheet has a missing or extra data row.")
+    root_plan = next(item for item in collected["plan"]["roots"] if item["key"] == source_node["root_key"])
+    edge_plan = next(
+        (item for item in root_plan["collections"] if item["key"] == source_node["node_key"]), None
+    )
+    field_types = (
+        root_plan["field_types"] if edge_plan is None else edge_plan["field_types"]
+    )
+    for (row_number, actual), (parent_id, record_id, record, root_key, node_key, _model) in zip(rows, expected_rows):
+        for index, column in enumerate(table["columns"]):
+            ref = column["source_refs"][0]
+            source_field = ref["field"]
+            expected = _cell_value(record.get(source_field), field_types.get(source_field, "integer" if source_field == "id" else None))
+            if not _matches(actual[visible_indexes[index]], expected, field_types.get(source_field)):
+                cell = workbook[table["name"]].cell(row=row_number, column=visible_indexes[index] + 1)
+                raise ValidationError(
+                    "Projection mismatch at worksheet %(sheet)r cell %(cell)s; candidate cell does not match its selected source value." % {
+                        "sheet": table["name"], "cell": cell.coordinate,
+                    }
+                )
+        if (
+            actual[identity_indexes["__office_root_key"]] != root_key
+            or actual[identity_indexes["__office_node_key"]] != node_key
+            or actual[identity_indexes["__office_record_id"]] != record_id
+        ):
+            raise ValidationError("A planned export worksheet has a missing, duplicate, or misassociated composite identity.")
+        if is_relation:
+            if actual[parent_index] != parent_id:
+                raise ValidationError("A planned export worksheet has a missing or misassociated parent identity.")
+        elif parent_index is not None and actual[parent_index] not in (None, ""):
+            raise ValidationError("A root worksheet's optional parent identity column must be blank.")
+    return len(expected_rows), formulas
+
+
 def _projection_table(workbook, collected, table):
-    """按 M3 原契约严格核对一张逐行明细表。"""
+    """严格核对逐行明细表并报告首个不匹配的工作表、单元格和字段映射。"""
+    if "source_nodes" in table:
+        return _projection_multi_table(workbook, collected, table)
     headers, indexes, rows, formulas = _sheet_rows(workbook, table)
     visible_indexes = [indexes[column["label"]] for column in table["columns"]]
     if visible_indexes != sorted(visible_indexes):
         raise ValidationError("A planned export worksheet's visible columns are out of order.")
     record_id_indexes = [index for index, header in enumerate(headers) if header == "__office_record_id"]
     if len(record_id_indexes) != 1:
-        raise ValidationError("A planned export worksheet must contain one record identity column.")
+        problem = "missing" if not record_id_indexes else "duplicated"
+        raise ValidationError(
+            f"Detail worksheet {table['name']!r} has a {problem} `__office_record_id` identity column."
+        )
     record_id_index = record_id_indexes[0]
     parent_id_indexes = [index for index, header in enumerate(headers) if header == "__office_parent_id"]
     if table["source"] == "root":
@@ -161,16 +359,16 @@ def _projection_table(workbook, collected, table):
     if formulas:
         raise ValidationError("A record-projection output contains formulas instead of source values.")
     actual_data = []
-    for _row_number, values in rows:
+    for row_number, values in rows:
         if any(values[index] not in (None, "") for index in helper_indexes):
             raise ValidationError("A planned export worksheet contains values in unplanned helper columns.")
         if parent_id_index is not None and table["source"] == "root" and values[parent_id_index] not in (None, ""):
             raise ValidationError("A root worksheet's optional parent identity column must be blank.")
-        actual_data.append(values)
+        actual_data.append((row_number, values))
     expected_data = _table_rows(collected, table)
     if len(actual_data) != len(expected_data):
         raise ValidationError("A planned export worksheet has a missing or extra data row.")
-    for actual_row, expected_row in zip(actual_data, expected_data):
+    for (row_number, actual_row), expected_row in zip(actual_data, expected_data):
         parent_id, record_id, record, _source_fields, field_types = expected_row
         for index, column in enumerate(table["columns"]):
             source_field = column["source_field"]
@@ -178,7 +376,23 @@ def _projection_table(workbook, collected, table):
             if not _matches(
                 actual_row[visible_indexes[index]], expected_value, field_types.get(source_field)
             ):
-                raise ValidationError("A planned export cell does not match its selected source value.")
+                cell = workbook[table["name"]].cell(
+                    row=row_number, column=visible_indexes[index] + 1
+                )
+                actual_type = type(cell.value).__name__
+                expected_type = field_types.get(source_field, "unknown")
+                raise ValidationError(
+                    "Projection mismatch at worksheet %(sheet)r cell %(cell)s "
+                    "(column %(label)r, source_field %(source)r, expected_type %(expected)s, "
+                    "actual_type %(actual)s); candidate cell does not match its selected source value." % {
+                        "sheet": table["name"],
+                        "cell": cell.coordinate,
+                        "label": column["label"],
+                        "source": source_field,
+                        "expected": expected_type,
+                        "actual": actual_type,
+                    }
+                )
         if actual_row[record_id_index] != record_id:
             raise ValidationError("A planned export worksheet has a missing, duplicate, or misassociated identity.")
         if table["source"] != "root" and actual_row[parent_id_index] != parent_id:
@@ -496,6 +710,35 @@ def verify_export_workbook(content, filename, collected):
                 "worksheet_count": len(workbook.sheetnames),
             }
         tables = collected["plan"]["tables"]
+        if collected["plan"].get("multi_root"):
+            # 多根聚合由 Hosted CI 按业务任务完成；本地 verifier 不重做跨根 join / 计算。
+            # 可直接追溯的明细页仍核对记录值和复合身份，聚合页保持证据不足语义。
+            table_results = []
+            projected_rows = 0
+            for table in tables:
+                if any(column.get("aggregate_operation") for column in table["columns"]):
+                    # 仍核对工作表与列是否存在；不在本地重做 Hosted CI 的跨根业务计算。
+                    _sheet_rows(workbook, table)
+                    table_results.append({
+                        "result": "INSUFFICIENT_EVIDENCE",
+                        "table": table["name"],
+                        "reason": "Cross-root aggregate output is not independently recomputed by the local verifier.",
+                    })
+                else:
+                    count, _formula_cells = _projection_table(workbook, collected, table)
+                    projected_rows += count
+                    table_results.append({
+                        "result": "VERIFIED", "table": table["name"], "projected_rows": count,
+                    })
+            return {
+                "result": "INSUFFICIENT_EVIDENCE",
+                "identity_verified": True if projected_rows else None,
+                "projected_rows": projected_rows,
+                "table_results": table_results,
+                "verified_scope": ["direct_record_projection"] if projected_rows else [],
+                "unverified_scope": ["cross_root_aggregate"],
+                "worksheet_count": len(workbook.sheetnames),
+            }
         aggregate_tables = [
             table for table in tables if any(column.get("aggregate_operation") for column in table["columns"])
         ]
@@ -547,6 +790,7 @@ def verify_export_workbook(content, filename, collected):
                 if result["result"] != "VERIFIED":
                     failures.append(result)
             else:
+                # 仅逐行明细表需要源记录身份；汇总表不会进入此分支，也不要求伪造身份列。
                 count, table_formulas = _projection_table(workbook, collected, table)
                 projection_rows += count
                 results.append({"result": "VERIFIED", "table": table["name"], "projected_rows": count})

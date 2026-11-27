@@ -48,7 +48,7 @@ class LLMTool(models.Model):
     def get_input_schema(self):
         """返回当前工具对外声明的 JSON 输入 Schema。
 
-        Office Schema 委托 M2 后追加 M3 导出参数；Retriever 返回受支持的
+        Office Schema 委托 M2 后追加 M3 单根/多根导出参数；Retriever 返回受支持的
         discover、describe、search 参数。其他工具沿用父类实现。
         """
         self.ensure_one()
@@ -62,11 +62,12 @@ class LLMTool(models.Model):
             if isinstance(action, dict) and isinstance(action.get("enum"), list):
                 action["enum"] = list(dict.fromkeys([*action["enum"], "export_records"]))
                 action["description"] = (
-                    "Use export_records for a complete Odoo dataset export through the existing Office Candidate lifecycle."
+                    "The selected action is authoritative. Use export_records only when this operation reads Odoo business records; use edit for changes to an existing workbook that do not query Odoo. Nullable export-only parameters do not change the action."
                 )
             properties.update({
                 "workbook_source": {
-                    "anyOf": [{"type": "string", "enum": ["new", "current"]}, {"type": "null"}]
+                    "anyOf": [{"type": "string", "enum": ["new", "current"]}, {"type": "null"}],
+                    "description": "Export-only. Set null for actions other than export_records.",
                 },
                 "source_query": {"anyOf": [{
                     "type": "object",
@@ -100,27 +101,102 @@ class LLMTool(models.Model):
                                 ]
                             },
                         },
-                        "fields": {"type": "array", "items": {"type": "string"}},
+                        "fields": {
+                            "type": "array",
+                            "items": {"type": "string"},
+                            "description": (
+                                "Root-model fields only, selected from describe. This reads direct root values and "
+                                "Many2one identity/display values; it does not read attributes from the related target. "
+                                "Do not include One2many or Many2many fields here; declare each such relationship once "
+                                "as a collection edge. "
+                                "If a requested output needs a target record's fields, declare that relation and those "
+                                "fields in collections instead."
+                            ),
+                        },
                         "order": {"anyOf": [{"type": "string"}, {"type": "null"}]},
                     },
                     "required": ["model", "domain", "fields", "order"],
-                }, {"type": "null"}]},
-                "collections": {"anyOf": [{
+                }, {"type": "null"}],
+                    "description": "Export-only. Set null unless action is export_records; a workbook edit that does not query Odoo needs no source query.",
+                },
+                "collections": {
+                    "description": (
+                        "Export-only. Set null unless action is export_records. "
+                        "Explicitly request fields from Odoo records related at any declared depth. Use a collection when an output "
+                        "needs attributes of a Many2one target record beyond its ID/display value, or fields from "
+                        "One2many/Many2many related records. A collection supplies source data; it does not itself "
+                        "create an output worksheet. Before export_records, map every requested output and calculation "
+                        "to its raw source fields. If any output depends on a related-record attribute, this array must "
+                        "include every relation edge needed to reach it, with relation_field and relation_model from "
+                        "describe, inverse_field, and all required target fields in fields. Use parent_key when an edge "
+                        "starts from a previously declared related record; omit parent_key or use 'root' for a root edge. "
+                        "Each collection declares exactly one relationship edge. Its fields are attributes of that "
+                        "related record, not another One2many or Many2many field. If another collection is needed below "
+                        "it, declare a separate edge with parent_key set to this collection key; do not repeat that "
+                        "relationship field in fields. "
+                        "Use inverse_field=null for Many2one and Many2many. Do not "
+                        "treat a relation ID/display value in source_query.fields as the related record's attributes. "
+                        "This requirement still applies when the output keeps one row per root record. Leave the array "
+                        "empty only when no requested output or calculation depends on related-record data."
+                    ),
+                    "anyOf": [{
                     "type": "array",
                     "items": {
                         "type": "object",
                         "additionalProperties": False,
+                        "description": (
+                            "One explicitly selected relation edge to collect and nest under its parent node. "
+                            "Edges are declared in topological order: parent_key may be root or an earlier collection key. "
+                            "This also applies when the final workbook keeps one row per root record."
+                        ),
                         "properties": {
-                            "key": {"type": "string"},
-                            "relation_field": {"type": "string"},
-                            "relation_model": {"type": "string"},
-                            "inverse_field": {"anyOf": [{"type": "string"}, {"type": "null"}]},
-                            "fields": {"type": "array", "items": {"type": "string"}},
-                            "order": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+                            "key": {
+                                "type": "string",
+                                "description": "Unique plan key used to identify this collection in the dataset.",
+                            },
+                            "parent_key": {
+                                "anyOf": [{"type": "string"}, {"type": "null"}],
+                                "description": (
+                                    "Optional parent node key. Omit or use 'root' for a relation on the root model; "
+                                    "otherwise use the key of an earlier collection edge."
+                                ),
+                            },
+                            "relation_field": {
+                                "type": "string",
+                                "description": (
+                                    "Relation field on the model identified by parent_key, as returned by describe. "
+                                    "The Collector reads it to resolve the related record identities."
+                                ),
+                            },
+                            "relation_model": {
+                                "type": "string",
+                                "description": "The exact related model reported by the relation metadata.",
+                            },
+                            "inverse_field": {
+                                "anyOf": [{"type": "string"}, {"type": "null"}],
+                                "description": (
+                                    "Required inverse field for One2many; use null for Many2one and Many2many."
+                                ),
+                            },
+                            "fields": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                                "description": (
+                                    "Fields to read from the related model, based on its describe metadata. "
+                                    "Include every scalar or Many2one source value needed by requested output columns or calculations. "
+                                    "Declare a further One2many or Many2many relation as another collection edge with "
+                                    "parent_key set to this collection key, rather than including it in fields."
+                                ),
+                            },
+                            "order": {
+                                "anyOf": [{"type": "string"}, {"type": "null"}],
+                                "description": "Optional ordering for related records; the Collector makes it stable.",
+                            },
                         },
                         "required": ["key", "relation_field", "relation_model", "inverse_field", "fields", "order"],
                     },
-                }, {"type": "null"}]},
+                    }, {"type": "null"}],
+                },
                 "tables": {"anyOf": [{
                     "type": "array",
                     "items": {
@@ -128,7 +204,19 @@ class LLMTool(models.Model):
                         "additionalProperties": False,
                         "properties": {
                             "name": {"type": "string"},
-                            "source": {"type": "string"},
+                            "source": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+                            "source_nodes": {"anyOf": [{
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": False,
+                                    "properties": {
+                                        "root_key": {"type": "string"},
+                                        "node_key": {"type": "string"},
+                                    },
+                                    "required": ["root_key", "node_key"],
+                                },
+                            }, {"type": "null"}]},
                             "columns": {
                                 "type": "array",
                                 "items": {
@@ -136,7 +224,39 @@ class LLMTool(models.Model):
                                     "additionalProperties": False,
                                     "properties": {
                                         "label": {"type": "string"},
-                                        "source_field": {"type": "string"},
+                                        "source_field": {
+                                            "anyOf": [
+                                                {"type": "string"},
+                                                {"type": "null"},
+                                            ],
+                                            "description": (
+                                                "Use a selected field on the table source for a direct projection. "
+                                                "For a collection table, a selected field from its immediate parent record "
+                                                "may be referenced as parent.<field>. Set null only for a user-requested "
+                                                "computed output column under semantic_transform; derive it from the "
+                                                "user task and the supplied dataset, and do not invent an Odoo field. "
+                                                "If the computation needs related-record attributes, those records and "
+                                                "fields must first be present in collections; null does not retrieve them."
+                                            ),
+                                        },
+                                        "source_refs": {"anyOf": [{
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "additionalProperties": False,
+                                                "properties": {
+                                                    "root_key": {"type": "string"},
+                                                    "node_key": {"type": "string"},
+                                                    "field": {"type": "string"},
+                                                },
+                                                "required": ["root_key", "node_key", "field"],
+                                            },
+                                            "description": (
+                                                "For a multi-root table, each output column declares its selected "
+                                                "source fields by root_key, node_key and field. These are data "
+                                                "dependencies, not local join or calculation instructions."
+                                            ),
+                                        }, {"type": "null"}]},
                                         "aggregate_operation": {
                                             "anyOf": [{"type": "string", "maxLength": 64}, {"type": "null"}],
                                             "description": (
@@ -146,24 +266,48 @@ class LLMTool(models.Model):
                                             ),
                                         },
                                     },
-                                    "required": ["label", "source_field"],
+                                    "required": ["label", "source_field", "source_refs", "aggregate_operation"],
                                 },
                             },
                         },
-                        "required": ["name", "source", "columns"],
+                        "required": ["name", "source", "source_nodes", "columns"],
                     },
-                }, {"type": "null"}]},
+                }, {"type": "null"}],
+                    "description": "Export-only output plan. Set null unless action is export_records; ordinary workbook edits need no tables plan.",
+                },
                 "verification_profile": {
                     "anyOf": [
                         {"type": "string", "enum": ["record_projection", "grouped_aggregate", "semantic_transform"]},
                         {"type": "null"},
                     ],
+                    "description": "Export-only verification profile. Set null unless action is export_records.",
                 },
             })
+            properties["sources"] = {"anyOf": [{
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "key": {"type": "string"},
+                        "source_query": json.loads(json.dumps(properties["source_query"]["anyOf"][0])),
+                        "collections": json.loads(json.dumps(properties["collections"]["anyOf"][0])),
+                    },
+                    "required": ["key", "source_query", "collections"],
+                },
+                "description": (
+                    "Multi-root export query plans. Each root has its own source_query and relation "
+                    "collections. Use this instead of top-level source_query/collections."
+                ),
+            }, {"type": "null"}],
+                "description": "Export-only multi-root plans; set null for legacy single-root or non-export actions.",
+            }
             required = schema.get("required")
             if isinstance(required, list):
                 schema["required"] = list(dict.fromkeys([
-                    *required, "workbook_source", "source_query", "collections", "tables", "verification_profile"
+                    *required, "workbook_source", "source_query", "collections", "tables",
+                    "verification_profile", "sources"
                 ]))
             return schema
         if self.name != _RETRIEVER_TOOL:

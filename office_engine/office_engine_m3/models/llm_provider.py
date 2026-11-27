@@ -237,12 +237,11 @@ class LLMProvider(models.Model):
         return path if all(provider_audit_thread_id(self.env, thread_id) for thread_id in thread_ids) else None
 
     def _openai_format_tool(self, tool):
-        """Send the downstream M3 schema, not the stored M2 base schema.
+        """将下游 M3 实际 Schema 传给 OpenAI，而不是存储的 M2 基础 Schema。
 
-        The OpenAI adapter prefers ``llm.tool.input_schema`` when populated,
-        which bypasses ``get_input_schema()`` and its M3 extension. Resolve the
-        effective schema here so Provider Tool Calling receives the same
-        contract that Odoo validates during execution.
+        OpenAI Adapter 在 ``llm.tool.input_schema`` 有值时会优先使用它，从而绕过
+        ``get_input_schema()`` 的 M3 扩展。此处解析有效 Schema，保证 Provider Tool
+        Calling 收到的契约与 Odoo 执行时校验的契约一致。
         """
         if self.service == "openai" and tool.name == "office":
             return self._create_openai_tool_from_schema(tool.get_input_schema(), tool)
