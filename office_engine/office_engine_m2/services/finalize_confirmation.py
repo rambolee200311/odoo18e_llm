@@ -28,6 +28,7 @@ _CONFIRMATIONS = frozenset(
 
 @dataclass(frozen=True)
 class FinalizeConfirmationProof:
+    """封装 `FinalizeConfirmationProof` 对应的功能、状态或数据结构。"""
     thread_id: int
     session_id: int
     owner_id: int
@@ -42,10 +43,12 @@ class FinalizeConfirmationProof:
 
 
 def normalized_confirmation_text(body):
+    """处理 `normalized_confirmation_text` 所标识的输入、状态或结果。参数：`body`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     return tools.html2plaintext(body or "").strip()
 
 
 def is_explicit_finalize_confirmation(body):
+    """处理 `is_explicit_finalize_confirmation` 所标识的输入、状态或结果。参数：`body`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     return normalized_confirmation_text(body) in _CONFIRMATIONS
 
 

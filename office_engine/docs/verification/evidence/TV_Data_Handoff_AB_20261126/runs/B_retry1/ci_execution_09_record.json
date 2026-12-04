@@ -1,0 +1,8 @@
+{
+  "code": "details=[]\nfor root in records:\n    order_id=root['record_id']\n    picking=root.get('relations',{}).get('stock_picking_id')\n    if not picking: continue\n    for d in picking.get('relations',{}).get('move_line_ids',[]) or []:\n        details.append((order_id,d.get('record_id'),d.get('fields',{}).get('location_dest_id',{}).get('complete_name') if d.get('fields',{}).get('location_dest_id') else None))\nlen(details), details[:3], sum(1 for x in details if not x[2])\n",
+  "container_id": "cntr_6b080adf70d0819184f3cb8c3e19ddea01752837c184e595",
+  "id": "ci_0941ee0b564ee63b016b080af62e9087d08ac46b8433224e41",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

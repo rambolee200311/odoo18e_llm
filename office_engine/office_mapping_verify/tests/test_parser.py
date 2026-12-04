@@ -1,3 +1,4 @@
+"""本模块包含 `test_parser` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 import json
 from dataclasses import replace
 
@@ -12,6 +13,7 @@ from mymodules.office_mapping_verify import (
 
 
 def proposal(**overrides):
+    """处理 `proposal` 所标识的输入、状态或结果。参数：`overrides`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     value = {
         "schema_version": MAPPING_SCHEMA_VERSION,
         "mappings": [{"element_id": "xlsx:Sheet1!A1", "source_field": "name", "value_type": "string"}],
@@ -23,16 +25,19 @@ def proposal(**overrides):
 
 
 def raw(value):
+    """处理 `raw` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     return json.dumps(value, ensure_ascii=False)
 
 
 def assert_parse_error(text, code, limits=None):
+    """断言 `assert_parse_error` 所标识的输入、状态或结果。参数：`text`：待处理的文本内容。；`code`：参与该处理的输入值，具体格式沿用现有调用约定。；`limits`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
     with pytest.raises(MappingParseError) as error:
         parse_mapping_proposal(text, limits)
     assert error.value.code == code
 
 
 def test_parse_valid_exact_proposal_and_utf8_bytes():
+    """验证 `test_parse_valid_exact_proposal_and_utf8_bytes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[{"element_id": "xlsx:Sheet1!客户", "source_field": "partner.name", "value_type": "string"}],
         clarifications=[{
@@ -47,11 +52,13 @@ def test_parse_valid_exact_proposal_and_utf8_bytes():
 
 
 def test_parse_explicit_clear_targets():
+    """验证 `test_parse_explicit_clear_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(mappings=[], clear_targets=["xlsx:Sheet1!F17"])
     assert parse_mapping_proposal(raw(value)) == value
 
 
 def test_parse_empty_value_mapping_as_explicit_clear_target():
+    """验证 `test_parse_empty_value_mapping_as_explicit_clear_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(mappings=[{"element_id": "xlsx:Sheet1!F17", "value": ""}])
     parsed = parse_mapping_proposal(raw(value))
     assert parsed["mappings"] == []
@@ -59,6 +66,7 @@ def test_parse_empty_value_mapping_as_explicit_clear_target():
 
 
 def test_parse_number_format_patch():
+    """验证 `test_parse_number_format_patch` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     parsed = parse_mapping_proposal(raw(proposal(mappings=[], format_patches=[
         {"element_id": "xlsx:Sheet1!B2", "number_format": "0.0"}
     ])))
@@ -68,6 +76,7 @@ def test_parse_number_format_patch():
 
 
 def test_parse_explicit_header_text_edit():
+    """验证 `test_parse_explicit_header_text_edit` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[],
         header_edits=[{"element_id": "xlsx:Orders!F1", "value": "供应商商品描述"}],
@@ -80,6 +89,7 @@ def test_parse_explicit_header_text_edit():
 
 
 def test_parse_generic_explicit_cell_edit():
+    """验证 `test_parse_generic_explicit_cell_edit` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[],
         cell_edits=[
@@ -90,6 +100,7 @@ def test_parse_generic_explicit_cell_edit():
 
 
 def test_parse_concatenated_string_mapping_with_explicit_separator():
+    """验证 `test_parse_concatenated_string_mapping_with_explicit_separator` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(mappings=[{
         "element_id": "xlsx:Sheet1!A1",
         "concat_fields": ["remark", "contact_name"],
@@ -100,6 +111,7 @@ def test_parse_concatenated_string_mapping_with_explicit_separator():
 
 
 def test_parse_record_relative_cell_edit_with_explicit_empty_value():
+    """验证 `test_parse_record_relative_cell_edit_with_explicit_empty_value` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[],
         cell_edits=[{
@@ -116,6 +128,7 @@ def test_parse_record_relative_cell_edit_with_explicit_empty_value():
     [(0, "number"), (False, "boolean")],
 )
 def test_record_relative_cell_edit_preserves_zero_and_false_types(edit_value, value_type):
+    """验证 `test_record_relative_cell_edit_preserves_zero_and_false_types` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`edit_value`：参与该处理的输入值，具体格式沿用现有调用约定。；`value_type`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(mappings=[], cell_edits=[{
         "record_target": {"group_id": "repeat_rows", "record_id": 42, "column": "I"},
         "value": edit_value,
@@ -125,6 +138,7 @@ def test_record_relative_cell_edit_preserves_zero_and_false_types(edit_value, va
 
 
 def test_record_relative_cell_edit_rejects_null_instead_of_treating_it_as_clear():
+    """验证 `test_record_relative_cell_edit_rejects_null_instead_of_treating_it_as_clear` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(mappings=[], cell_edits=[{
         "record_target": {"group_id": "repeat_rows", "record_id": 42, "column": "I"},
         "value": None,
@@ -144,6 +158,7 @@ def test_record_relative_cell_edit_rejects_null_instead_of_treating_it_as_clear(
     ],
 )
 def test_parse_rejects_invalid_record_relative_cell_edit_target(record_target):
+    """验证 `test_parse_rejects_invalid_record_relative_cell_edit_target` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`record_target`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(mappings=[], cell_edits=[{
         "record_target": record_target,
         "value": "",
@@ -164,12 +179,14 @@ def test_parse_rejects_invalid_record_relative_cell_edit_target(record_target):
     ],
 )
 def test_parse_rejects_invalid_or_duplicate_header_text_edits(header_edits):
+    """验证 `test_parse_rejects_invalid_or_duplicate_header_text_edits` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`header_edits`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(mappings=[], header_edits=header_edits)
     with pytest.raises(MappingParseError):
         parse_mapping_proposal(raw(value))
 
 
 def test_parse_rejects_ambiguous_legacy_and_generic_edit_arrays():
+    """验证 `test_parse_rejects_ambiguous_legacy_and_generic_edit_arrays` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[],
         header_edits=[{"element_id": "xlsx:Orders!F1", "value": "Old"}],
@@ -181,6 +198,7 @@ def test_parse_rejects_ambiguous_legacy_and_generic_edit_arrays():
 
 
 def test_parse_typed_empty_value_mapping_as_explicit_clear_target():
+    """验证 `test_parse_typed_empty_value_mapping_as_explicit_clear_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[{"element_id": "xlsx:Sheet1!F17", "value": "", "value_type": "string"}]
     )
@@ -190,6 +208,7 @@ def test_parse_typed_empty_value_mapping_as_explicit_clear_target():
 
 
 def test_parse_supported_field_fallback_and_bounded_arithmetic_formula():
+    """验证 `test_parse_supported_field_fallback_and_bounded_arithmetic_formula` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[
             {
@@ -204,6 +223,7 @@ def test_parse_supported_field_fallback_and_bounded_arithmetic_formula():
 
 
 def test_parse_typed_numeric_literal_mapping():
+    """验证 `test_parse_typed_numeric_literal_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[
             {"element_id": "xlsx:Sheet1!B4", "literal_value": 3329.15, "value_type": "number"}
@@ -213,6 +233,7 @@ def test_parse_typed_numeric_literal_mapping():
 
 
 def test_parse_canonicalizes_arithmetic_formula_without_leading_equals():
+    """验证 `test_parse_canonicalizes_arithmetic_formula_without_leading_equals` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[{"element_id": "xlsx:Sheet1!G23", "formula": "D23*E23*2", "value_type": "formula"}]
     )
@@ -231,6 +252,7 @@ def test_parse_canonicalizes_arithmetic_formula_without_leading_equals():
     ],
 )
 def test_parse_rejects_unsafe_or_malformed_formula(formula):
+    """验证 `test_parse_rejects_unsafe_or_malformed_formula` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`formula`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[{"element_id": "xlsx:Sheet1!C1", "formula": formula, "value_type": "formula"}]
     )
@@ -239,18 +261,22 @@ def test_parse_rejects_unsafe_or_malformed_formula(formula):
 
 @pytest.mark.parametrize("value,code", [(None, "invalid_input_type"), (b"{}", "invalid_input_type")])
 def test_reject_non_text_input(value, code):
+    """验证 `test_reject_non_text_input` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`value`：待处理的值。；`code`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert_parse_error(value, code)
 
 
 def test_reject_invalid_unicode():
+    """验证 `test_reject_invalid_unicode` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert_parse_error('{"text":"\ud800"}', "invalid_unicode")
 
 
 def test_reject_deeply_nested_json_without_leaking_recursion_error():
+    """验证 `test_reject_deeply_nested_json_without_leaking_recursion_error` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert_parse_error("[" * 1_100 + "]" * 1_100, "json_nesting_too_deep")
 
 
 def test_reject_input_over_byte_limit_and_accept_exact_limit():
+    """验证 `test_reject_input_over_byte_limit_and_accept_exact_limit` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     limits = ParseLimits(max_json_bytes=32)
     assert_parse_error(" " * 33, "input_too_large", limits)
     exact = '{"schema_version":"m2.mapping-proposal.v1","mappings":[],"clarifications":[],"skipped_targets":[]}'
@@ -260,6 +286,7 @@ def test_reject_input_over_byte_limit_and_accept_exact_limit():
 
 
 def test_frozen_json_byte_cap_accepts_exactly_65536_and_rejects_one_more():
+    """验证 `test_frozen_json_byte_cap_accepts_exactly_65536_and_rejects_one_more` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     base = raw(proposal(mappings=[]))
     exact = base + (" " * (65_536 - len(base.encode("utf-8"))))
     assert len(exact.encode("utf-8")) == 65_536
@@ -285,10 +312,12 @@ def test_frozen_json_byte_cap_accepts_exactly_65536_and_rejects_one_more():
     ],
 )
 def test_reject_json_ambiguity_or_wrong_root(text, code):
+    """验证 `test_reject_json_ambiguity_or_wrong_root` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`text`：待处理的文本内容。；`code`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert_parse_error(text, code)
 
 
 def test_reject_invalid_root_keys_and_version():
+    """验证 `test_reject_invalid_root_keys_and_version` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert_parse_error(raw({"schema_version": MAPPING_SCHEMA_VERSION}), "invalid_root_keys")
     value = proposal(schema_version="future.v9")
     assert_parse_error(raw(value), "unsupported_schema_version")
@@ -303,6 +332,7 @@ def test_reject_invalid_root_keys_and_version():
     ],
 )
 def test_reject_non_array_collections(field, value, code):
+    """验证 `test_reject_non_array_collections` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`field`：目标字段或字段技术名。；`value`：待处理的值。；`code`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert_parse_error(raw(proposal(**{field: value})), code)
 
 
@@ -315,6 +345,7 @@ def test_reject_non_array_collections(field, value, code):
     ],
 )
 def test_collection_limits_accept_boundary_and_reject_over(field, limit, error_code, item_factory):
+    """验证 `test_collection_limits_accept_boundary_and_reject_over` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`field`：目标字段或字段技术名。；`limit`：本次读取的最大数量。；`error_code`：参与该处理的输入值，具体格式沿用现有调用约定。；`item_factory`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     limits = ParseLimits(**{limit: 1})
     one_item = [item_factory(0)]
     assert parse_mapping_proposal(raw(proposal(**{field: one_item})), limits)[field] == one_item
@@ -323,6 +354,7 @@ def test_collection_limits_accept_boundary_and_reject_over(field, limit, error_c
 
 
 def test_frozen_collection_caps_accept_exact_maxima():
+    """验证 `test_frozen_collection_caps_accept_exact_maxima` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     mappings = [{"element_id": f"t{i}", "source_field": "f", "value_type": "string"} for i in range(200)]
     clarifications = [
         {"element_id": "t", "reason_code": "missing_source", "question": "q"} for _ in range(100)
@@ -337,6 +369,7 @@ def test_frozen_collection_caps_accept_exact_maxima():
 
 
 def test_reject_bad_mapping_schema_and_values():
+    """验证 `test_reject_bad_mapping_schema_and_values` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     cases = [
         ({"element_id": "t", "source_field": "f"}, "invalid_mapping_shape"),
         ({"element_id": "t", "source_field": "f", "value_type": "string", "value": "x"}, "invalid_mapping_shape"),
@@ -358,12 +391,14 @@ def test_reject_bad_mapping_schema_and_values():
 
 
 def test_reject_identifier_and_question_length_limits():
+    """验证 `test_reject_identifier_and_question_length_limits` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     limits = ParseLimits(max_identifier_chars=2, max_question_chars=3)
     assert_parse_error(raw(proposal(mappings=[{"element_id": "long", "source_field": "f", "value_type": "string"}])), "invalid_element_id", limits)
     assert_parse_error(raw(proposal(mappings=[], clarifications=[{"element_id": "t", "reason_code": "missing_source", "question": "long"}])), "invalid_clarification_question", limits)
 
 
 def test_reject_bad_clarification_shape_reason_and_text():
+    """验证 `test_reject_bad_clarification_shape_reason_and_text` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     cases = [
         ({"element_id": "t"}, "invalid_clarification_shape"),
         ({"element_id": 1, "reason_code": "missing_source", "question": "q"}, "invalid_clarification_target"),
@@ -378,6 +413,7 @@ def test_reject_bad_clarification_shape_reason_and_text():
 
 
 def test_reject_invalid_skipped_target():
+    """验证 `test_reject_invalid_skipped_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert_parse_error(raw(proposal(skipped_targets=[None])), "invalid_skipped_target")
 
 
@@ -387,6 +423,7 @@ def test_reject_invalid_skipped_target():
     ([""], "invalid_clear_target"),
 ])
 def test_reject_invalid_clear_targets(clear_targets, code):
+    """验证 `test_reject_invalid_clear_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`clear_targets`：参与该处理的输入值，具体格式沿用现有调用约定。；`code`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert_parse_error(raw(proposal(mappings=[], clear_targets=clear_targets)), code)
 
 
@@ -402,5 +439,6 @@ def test_reject_invalid_clear_targets(clear_targets, code):
     ],
 )
 def test_parse_limits_must_be_positive_non_boolean_integers(kwargs):
+    """验证 `test_parse_limits_must_be_positive_non_boolean_integers` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`kwargs`：传递给下游调用的扩展关键字参数。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     with pytest.raises(ValueError, match="positive integers"):
         replace(ParseLimits(), **kwargs)

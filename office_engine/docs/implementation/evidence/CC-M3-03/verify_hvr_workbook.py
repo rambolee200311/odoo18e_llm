@@ -65,12 +65,14 @@ if relation_table["source"] not in {item["key"] for item in agent_plan["collecti
 
 
 def _record_id(value):
+    """记录 `_record_id` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if isinstance(value, float) and value.is_integer():
         return int(value)
     return value
 
 
 def _expected_value(source, field, record_id):
+    """处理 `_expected_value` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`field`：目标字段或字段技术名。；`record_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if source == "root":
         record = expected_orders[record_id]
         return {
@@ -86,6 +88,7 @@ def _expected_value(source, field, record_id):
 
 
 def _date_string(value):
+    """处理 `_date_string` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if isinstance(value, datetime):
         value = value.date()
     if isinstance(value, date):

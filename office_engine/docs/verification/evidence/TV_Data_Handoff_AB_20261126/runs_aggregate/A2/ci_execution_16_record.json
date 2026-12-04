@@ -1,0 +1,8 @@
+{
+  "code": "from collections import defaultdict\nroot_by_id={r['id']:r for r in root['records']}\norderid_to_root={}\nfor r in root['records']:\n    oid_pair=r.get('inbound_order_id')\n    if isinstance(oid_pair,list) and oid_pair:\n        orderid_to_root[oid_pair[0]]=r\nlocs=defaultdict(list)\nfor rec in move['records']:\n    pid=rec.get('picking_id')\n    loc=rec.get('location_dest_id')\n    if not (isinstance(pid,list) and pid and isinstance(loc,list) and len(loc)>1):\n        continue\n    r=root_by_id.get(pid[0])\n    if not r: continue\n    oid=r['inbound_order_id'][0]\n    name=loc[1]\n    if name not in locs[oid]:\n        locs[oid].append(name)\nlen(orderid_to_root), len(locs), len(move['records']), list(locs.items())[:3]\n",
+  "container_id": "cntr_6b080fdd082c81919bd6403319eb89550299c47312743b2e",
+  "id": "ci_0bfce56a33a0b755016b081001257c87d0ba52108f1431e183",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

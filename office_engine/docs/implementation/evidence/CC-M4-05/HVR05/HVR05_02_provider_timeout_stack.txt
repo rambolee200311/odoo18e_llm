@@ -1,0 +1,95 @@
+2026-11-25 22:42:37,440 98632 INFO odoo18e_llm odoo.service.server: Dumping stacktrace of limit exceeding threads before reloading 
+2026-11-25 22:42:37,462 98632 INFO odoo18e_llm odoo.tools.misc: 
+# Thread: <Thread(odoo.service.http.request.6201307136, started 6201307136)> (db:odoo18e_llm) (uid:2) (url:http://localhost:8091/llm/thread/generate?thread_id=3307&message=将%20Hoymiles%20项目%202026%20年%206%20月至%209%20月（含首尾月份），状态为“已确认”的入库订单导出为%20Excel，包含订单编号、Ref、订单日期、托盘数量。) (qc:114 qt:0.065 pt:633.461)
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/threading.py", line 1002, in _bootstrap
+  self._bootstrap_inner()
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/threading.py", line 1045, in _bootstrap_inner
+  self.run()
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/threading.py", line 982, in run
+  self._target(*self._args, **self._kwargs)
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/socketserver.py", line 691, in process_request_thread
+  self.finish_request(request, client_address)
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/socketserver.py", line 361, in finish_request
+  self.RequestHandlerClass(request, client_address, self)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/odoo/service/server.py", line 128, in __init__
+  super().__init__(*args, **kwargs)
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/socketserver.py", line 755, in __init__
+  self.handle()
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/werkzeug/serving.py", line 363, in handle
+  super().handle()
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/http/server.py", line 436, in handle
+  self.handle_one_request()
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/http/server.py", line 424, in handle_one_request
+  method()
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/werkzeug/serving.py", line 335, in run_wsgi
+  execute(self.server.app)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/werkzeug/serving.py", line 324, in execute
+  for data in application_iter:
+File: "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/office_engine_m3/controllers/llm_thread.py", line 22, in defer_sse_events_until_source_exhausted
+  for chunk in events:
+File: "/Users/lijianqiang/Documents/odoo18e_llm/odoo-llm/llm_thread/controllers/main.py", line 61, in _llm_thread_generate
+  for response in responses:
+File: "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/office_engine_m3/models/llm_thread.py", line 499, in generate
+  ):
+File: "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/office_engine_m3/models/llm_thread.py", line 476, in _office_m3_filter_silent_events
+  message
+File: "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/office_engine_m2/models/llm_thread.py", line 315, in generate
+  yield from super().generate(user_message_body, attachment_ids=attachment_ids, **kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/office_engine_odoo/models/llm_thread.py", line 105, in generate
+  yield from super().generate(user_message_body, attachment_ids=attachment_ids, **kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/odoo-llm/llm_thread/models/llm_thread.py", line 410, in generate
+  last_message = yield from self.generate_messages(last_message)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/odoo-llm/llm_assistant/models/llm_thread.py", line 266, in generate_messages
+  last_message = yield from self._generate_assistant_response()
+File: "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/office_engine_m2/models/llm_thread.py", line 558, in _generate_assistant_response
+  response = self.sudo().model_id.chat(**chat_kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/odoo-llm/llm_tool/models/llm_model.py", line 9, in chat
+  return self.provider_id.chat(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/odoo-llm/llm/models/llm_provider.py", line 106, in chat
+  return self._dispatch(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/odoo-llm/llm/models/llm_provider.py", line 60, in _dispatch
+  return getattr(record, service_method)(*args, **kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/office_engine_m3/models/llm_provider.py", line 199, in openai_chat
+  return super().openai_chat(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/odoo-llm/llm_openai/models/openai_provider.py", line 198, in openai_chat
+  response = self.client.chat.completions.create(**params)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/openai/_utils/_utils.py", line 298, in wrapper
+  return func(*args, **kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/openai/resources/chat/completions/completions.py", line 1296, in create
+  return self._post(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/openai/_base_client.py", line 1375, in post
+  return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/openai/_base_client.py", line 1080, in request
+  response = self._send_request(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/openai/_client.py", line 491, in _send_request
+  response = self._send_with_auth_retry(request, stream=stream, **kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/openai/_client.py", line 469, in _send_with_auth_retry
+  response = super()._send_request(request, stream=stream, **kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/openai/_base_client.py", line 1005, in _send_request
+  return self._client.send(request, stream=stream, **kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpx/_client.py", line 914, in send
+  response = self._send_handling_auth(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+  response = self._send_handling_redirects(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+  response = self._send_single_request(request)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpx/_client.py", line 1014, in _send_single_request
+  response = transport.handle_request(request)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpx/_transports/default.py", line 250, in handle_request
+  resp = self._pool.handle_request(req)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpcore/_sync/connection_pool.py", line 236, in handle_request
+  response = connection.handle_request(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpcore/_sync/http_proxy.py", line 343, in handle_request
+  return self._connection.handle_request(request)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpcore/_sync/http11.py", line 106, in handle_request
+  ) = self._receive_response_headers(**kwargs)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpcore/_sync/http11.py", line 177, in _receive_response_headers
+  event = self._receive_event(timeout=timeout)
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpcore/_sync/http11.py", line 217, in _receive_event
+  data = self._network_stream.read(
+File: "/Users/lijianqiang/Documents/odoo18e_llm/venv/lib/python3.11/site-packages/httpcore/_backends/sync.py", line 128, in read
+  return self._sock.recv(max_bytes)
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/ssl.py", line 1295, in recv
+  return self.read(buflen)
+File: "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/ssl.py", line 1168, in read
+  return self._sslobj.read(len) 

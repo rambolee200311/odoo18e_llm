@@ -1,0 +1,8 @@
+{
+  "code": "import openpyxl, copy, json, os, zipfile, xml.etree.ElementTree as ET\ninput_xlsx='/mnt/data/d021a8ba5ac3f2ee229951c96fe6d3dd-input.xlsx'\noutput_xlsx='/mnt/data/completed_inbound_orders.xlsx'\n# by_orderid already computed in analysis; rebuild robustly\npayload=json.load(open('/mnt/data/file-4D9S8PokUfJmwq5ZkVC1mU-dataset.json',encoding='utf-8'))\nds=payload['dataset']\nmove_by_id={r['id']:r for r in ds['relations']['move_lines']['records']}\nlocations_by_order_id={}\nfor rr in ds['root']['records']:\n    oid=rr['inbound_order_id'][0]\n    seen=set(); locs=[]\n    for mid in rr.get('move_line_ids',[]):\n        mr=move_by_id.get(mid)\n        if not mr: continue\n        lv=mr.get('location_dest_id')\n        name=lv[1] if isinstance(lv,list) and len(lv)>1 else (lv if isinstance(lv,str) else None)\n        if name and name not in seen:\n            seen.add(name); locs.append(name)\n    locations_by_order_id[oid]='、'.join(locs)\n\nwb2=openpyxl.load_workbook(input_xlsx)\nws=wb2['入库订单']\n# verify shape\nws.max_row, ws.max_column, [ws.cell(1,c).value for c in range(1,ws.max_column+1)]\n",
+  "container_id": "cntr_6b080f8017a4819187a44e55468f3310070c6601fe6e3c11",
+  "id": "ci_03c3e1e622978378016b080fbfab2887d0980f3e799b988d3d",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

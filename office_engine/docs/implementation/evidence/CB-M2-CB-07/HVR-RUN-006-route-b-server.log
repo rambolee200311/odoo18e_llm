@@ -1,0 +1,267 @@
+2026-11-11 06:56:40,285 33222 INFO ? odoo: Odoo version 18.0 
+2026-11-11 06:56:40,285 33222 INFO ? odoo: Using configuration file at /private/tmp/odoo_cb07_route_b_hvr.conf 
+2026-11-11 06:56:40,285 33222 INFO ? odoo: addons paths: ['/Users/lijianqiang/Documents/odoo18_global_search/odoo/addons', '/Users/lijianqiang/Library/Application Support/Odoo/addons/18.0', '/Users/lijianqiang/Documents/odoo18_global_search/addons', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules/odoo-llm', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules/queue'] 
+2026-11-11 06:56:40,286 33222 INFO ? odoo: database: odoo@127.0.0.1:5555 
+2026-11-11 06:56:40,286 33222 INFO ? odoo.sql_db: Connection to the database failed 
+2026-11-11 06:56:49,944 33250 INFO ? odoo: Odoo version 18.0 
+2026-11-11 06:56:49,944 33250 INFO ? odoo: Using configuration file at /private/tmp/odoo_cb07_route_b_hvr.conf 
+2026-11-11 06:56:49,944 33250 INFO ? odoo: addons paths: ['/Users/lijianqiang/Documents/odoo18_global_search/odoo/addons', '/Users/lijianqiang/Library/Application Support/Odoo/addons/18.0', '/Users/lijianqiang/Documents/odoo18_global_search/addons', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules/odoo-llm', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules/queue'] 
+2026-11-11 06:56:49,944 33250 INFO ? odoo: database: odoo@127.0.0.1:5555 
+2026-11-11 06:56:50,023 33250 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltopdf to print a pdf version of the reports. 
+2026-11-11 06:56:50,024 33250 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltoimage to generate images from html. 
+2026-11-11 06:56:50,118 33250 INFO ? odoo.addons.queue_job.post_load: Apply Request._get_session_and_dbname monkey patch to capture db from request with multiple databases 
+2026-11-11 06:56:50,120 33250 INFO ? odoo.service.server: HTTP service (werkzeug) running on localhost:8092 
+2026-11-11 06:56:50,120 33250 INFO ? odoo.addons.queue_job.jobrunner: starting jobrunner thread (in threaded server) 
+2026-11-11 06:56:50,120 33250 INFO ? odoo.addons.queue_job.jobrunner.channels: Configured channel: root(C:1,Q:0,R:0,F:0) 
+2026-11-11 06:56:50,146 33250 INFO odoo18ce odoo.modules.loading: loading 1 modules... 
+2026-11-11 06:56:50,148 33250 INFO odoo18ce odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-11-11 06:56:50,165 33250 WARNING odoo18ce odoo.modules.graph: module wd_qooling_app: not installable, skipped 
+2026-11-11 06:56:50,166 33250 WARNING odoo18ce odoo.modules.graph: module wd_advanced_m2o_record_panel: not installable, skipped 
+2026-11-11 06:56:50,179 33250 WARNING odoo18ce odoo.modules.graph: module wd_evidence_album: not installable, skipped 
+2026-11-11 06:56:50,180 33250 INFO odoo18ce odoo.modules.loading: loading 89 modules... 
+2026-11-11 06:56:50,838 33250 WARNING odoo18ce odoo.tools.translate: no translation language detected, skipping translation <frame at 0x119af1e80, file '/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_odoo/models/llm_thread.py', line 14, code <module>> 
+Stack (most recent call last):
+  File "/Users/lijianqiang/Documents/odoo18_global_search/./odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/command.py", line 76, in main
+    o.run(args)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 1480, in start
+    rc = server.run(preload, stop)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 627, in run
+    rc = preload_registries(preload)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 1384, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/venv/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/registry.py", line 115, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 485, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_odoo/__init__.py", line 1, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_odoo/models/__init__.py", line 3, in <module>
+    from . import llm_thread
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_odoo/models/llm_thread.py", line 14, in <module>
+    _REJECT_MESSAGE = _(
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/translate.py", line 634, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/translate.py", line 623, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/translate.py", line 614, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-11-11 06:56:50,948 33250 ERROR odoo18ce odoo.tests.common: Importing test framework, avoid importing from business modules and when not running in test mode 
+Stack (most recent call last):
+  File "/Users/lijianqiang/Documents/odoo18_global_search/./odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/command.py", line 76, in main
+    o.run(args)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 1480, in start
+    rc = server.run(preload, stop)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 627, in run
+    rc = preload_registries(preload)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 1384, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/venv/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/registry.py", line 115, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 485, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/wd_global_search/__init__.py", line 3, in <module>
+    from . import tests
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/wd_global_search/tests/__init__.py", line 1, in <module>
+    from . import test_configuration
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/wd_global_search/tests/test_configuration.py", line 4, in <module>
+    from odoo.tests.common import TransactionCase
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1126, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tests/__init__.py", line 8, in <module>
+    from . import common
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tests/common.py", line 100, in <module>
+    _logger.error(
+2026-11-11 06:56:50,955 33250 INFO odoo18ce odoo.modules.loading: 89 modules loaded in 0.77s, 0 queries (+0 extra) 
+2026-11-11 06:56:51,017 33250 ERROR odoo18ce odoo.modules.loading: Some modules are not loaded, some dependencies or manifest may be missing: ['wd_advanced_m2o_record_panel', 'wd_evidence_album', 'wd_qooling_app'] 
+2026-11-11 06:56:51,018 33250 INFO odoo18ce odoo.modules.loading: Modules loaded. 
+2026-11-11 06:56:51,101 33250 INFO odoo18ce odoo.modules.registry: Registry loaded in 0.981s 
+2026-11-11 06:56:53,589 33250 INFO odoo18ce odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-11-11 06:56:53,616 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:56:53] "POST /web/webclient/version_info HTTP/1.1" 200 - 5 0.005 0.027
+2026-11-11 06:56:55,125 33250 INFO ? odoo.addons.queue_job.jobrunner.runner: starting 
+2026-11-11 06:56:55,166 33250 INFO ? odoo.addons.queue_job.jobrunner.runner: queue job runner ready for db odoo18ce 
+2026-11-11 06:56:55,166 33250 INFO ? odoo.addons.queue_job.jobrunner.runner: database connections ready 
+2026-11-11 06:56:57,882 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:56:57] "GET /websocket?version=18.0-7 HTTP/1.1" 101 - 2 0.001 0.004
+2026-11-11 06:56:57,889 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:56:57] "POST /bus/has_missed_notifications HTTP/1.1" 200 - 2 0.001 0.002
+2026-11-11 06:56:58,226 33250 INFO ? odoo.addons.bus.models.bus: Bus.loop listen imbus on db postgres 
+2026-11-11 06:57:15,465 33250 ERROR odoo18ce odoo.addons.base.models.ir_model: Missing model wd.preview.configuration 
+2026-11-11 06:57:15,466 33250 ERROR odoo18ce odoo.addons.base.models.ir_model: Missing model wd.qooling.inbound.form 
+2026-11-11 06:57:15,466 33250 ERROR odoo18ce odoo.addons.base.models.ir_model: Missing model wd.qooling.outbound.form 
+2026-11-11 06:57:15,466 33250 ERROR odoo18ce odoo.addons.base.models.ir_model: Missing model wd.qooling.temperature.record 
+2026-11-11 06:57:15,466 33250 ERROR odoo18ce odoo.addons.base.models.ir_model: Missing model wd.evidence.album 
+2026-11-11 06:57:15,466 33250 ERROR odoo18ce odoo.addons.base.models.ir_model: Missing model wd.evidence.album.source.config 
+2026-11-11 06:57:15,466 33250 ERROR odoo18ce odoo.addons.base.models.ir_model: Missing model wd.evidence.album.config.settings 
+2026-11-11 06:57:15,759 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:15] "GET /odoo/action-631?debug=assets&active_id=llm.thread_18171 HTTP/1.1" 200 - 92 0.079 0.228
+2026-11-11 06:57:15,833 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:15] "GET /web/assets/debug/web.assets_web.css HTTP/1.1" 304 - 3 0.001 0.022
+2026-11-11 06:57:15,840 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:15] "GET /web/assets/debug/web.assets_web.js HTTP/1.1" 304 - 3 0.005 0.026
+2026-11-11 06:57:15,846 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:15] "GET /web/assets/debug/web.assets_web_print.css HTTP/1.1" 304 - 3 0.001 0.005
+2026-11-11 06:57:15,961 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:15] "GET /web/image?model=res.users&field=avatar_128&id=2 HTTP/1.1" 304 - 9 0.004 0.026
+2026-11-11 06:57:15,976 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:15] "POST /web/action/load HTTP/1.1" 200 - 7 0.013 0.028
+2026-11-11 06:57:16,040 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "POST /mail/data HTTP/1.1" 200 - 73 0.065 0.034
+2026-11-11 06:57:16,094 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "POST /web/dataset/call_kw/llm.provider/search_read HTTP/1.1" 200 - 2 0.001 0.016
+2026-11-11 06:57:16,096 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "POST /web/dataset/call_kw/llm.model/search_read HTTP/1.1" 200 - 3 0.002 0.018
+2026-11-11 06:57:16,096 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "POST /web/dataset/call_kw/llm.tool/search_read HTTP/1.1" 200 - 2 0.003 0.016
+2026-11-11 06:57:16,098 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "POST /web/dataset/call_kw/llm.assistant/search_read HTTP/1.1" 200 - 5 0.004 0.016
+2026-11-11 06:57:16,163 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "POST /mail/thread/messages HTTP/1.1" 200 - 25 0.026 0.011
+2026-11-11 06:57:16,433 33250 INFO ? werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "GET /web/static/lib/odoo_ui_icons/fonts/odoo_ui_icons.woff2 HTTP/1.1" 304 - 0 0.000 0.497
+2026-11-11 06:57:16,433 33250 INFO ? werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "GET /web/static/src/libs/fontawesome/fonts/fontawesome-webfont.woff2?v=4.7.0 HTTP/1.1" 304 - 0 0.000 0.494
+2026-11-11 06:57:16,433 33250 INFO ? werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "GET /mail/static/src/img/smiley/avatar.jpg HTTP/1.1" 304 - 0 0.000 0.157
+2026-11-11 06:57:16,433 33250 INFO ? werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:16] "GET /web/static/img/mimetypes/spreadsheet.svg HTTP/1.1" 304 - 0 0.000 0.196
+2026-11-11 06:57:18,117 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:57:18] "GET /web/service-worker.js HTTP/1.1" 200 - 1 0.001 0.004
+2026-11-11 06:57:51,144 33250 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Auto-vacuum internal data' (1) starting 
+2026-11-11 06:57:51,179 33250 INFO odoo18ce odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed 
+2026-11-11 06:57:51,188 33250 INFO odoo18ce odoo.models.unlink: User #1 deleted ir.cron.progress records with IDs: [6306, 6307, 6308, 6309, 6310, 6311, 6312, 6313, 6314, 6315, 6316, 6317, 6318, 6319, 6320, 6321, 6322, 6323] 
+2026-11-11 06:57:51,294 33250 INFO odoo18ce odoo.addons.base.models.res_users: GC'd 0 user log entries 
+2026-11-11 06:57:51,300 33250 INFO odoo18ce odoo.addons.base.models.res_users: GC 'res.users.apikeys' delete 0 entries 
+2026-11-11 06:57:51,307 33250 INFO odoo18ce odoo.addons.base.models.res_device: GC device logs delete 5 entries 
+2026-11-11 06:57:51,309 33250 INFO odoo18ce odoo.addons.base.models.res_device: GC device logs delete 0 entries 
+2026-11-11 06:57:51,323 33250 INFO odoo18ce odoo.addons.base.models.res_users: GC 'auth_totp.device' delete 0 entries 
+2026-11-11 06:57:51,396 33250 INFO odoo18ce odoo.addons.sms.models.sms_sms: GC'd 0 sms marked for deletion 
+2026-11-11 06:57:51,513 33250 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Auto-vacuum internal data' (1) done in 0.369s 
+2026-11-11 06:57:51,515 33250 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Auto-vacuum internal data' (1) processed 0 records, 0 records remaining 
+2026-11-11 06:57:51,517 33250 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Auto-vacuum internal data' (1) completed 
+2026-11-11 06:58:27,569 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "GET /odoo/action-631?debug=assets&active_id=llm.thread_18804 HTTP/1.1" 200 - 15 0.008 0.018
+2026-11-11 06:58:27,722 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "GET /web/assets/debug/web.assets_web.css HTTP/1.1" 304 - 3 0.002 0.129
+2026-11-11 06:58:27,730 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "GET /web/assets/debug/web.assets_web.js HTTP/1.1" 304 - 3 0.005 0.125
+2026-11-11 06:58:27,737 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "GET /web/assets/debug/web.assets_web_print.css HTTP/1.1" 304 - 3 0.002 0.008
+2026-11-11 06:58:27,820 33250 INFO ? werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "GET /web/static/lib/odoo_ui_icons/fonts/odoo_ui_icons.woff2 HTTP/1.1" 304 - 0 0.000 0.005
+2026-11-11 06:58:27,822 33250 INFO ? werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "GET /web/static/src/libs/fontawesome/fonts/fontawesome-webfont.woff2?v=4.7.0 HTTP/1.1" 304 - 0 0.000 0.004
+2026-11-11 06:58:27,826 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "GET /web/image?model=res.users&field=avatar_128&id=2 HTTP/1.1" 304 - 9 0.007 0.007
+2026-11-11 06:58:27,829 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "POST /web/action/load HTTP/1.1" 200 - 6 0.009 0.007
+2026-11-11 06:58:27,876 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "POST /mail/data HTTP/1.1" 200 - 40 0.040 0.018
+2026-11-11 06:58:27,916 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "POST /web/dataset/call_kw/llm.provider/search_read HTTP/1.1" 200 - 2 0.001 0.003
+2026-11-11 06:58:27,917 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "POST /web/dataset/call_kw/llm.tool/search_read HTTP/1.1" 200 - 2 0.001 0.003
+2026-11-11 06:58:27,917 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "POST /web/dataset/call_kw/llm.model/search_read HTTP/1.1" 200 - 3 0.003 0.003
+2026-11-11 06:58:27,920 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "POST /web/dataset/call_kw/llm.assistant/search_read HTTP/1.1" 200 - 4 0.003 0.004
+2026-11-11 06:58:27,969 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:27] "POST /mail/thread/messages HTTP/1.1" 200 - 17 0.012 0.015
+2026-11-11 06:58:28,072 33250 INFO ? werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:28] "GET /mail/static/src/img/smiley/avatar.jpg HTTP/1.1" 304 - 0 0.000 0.001
+2026-11-11 06:58:29,591 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:58:29] "GET /web/service-worker.js HTTP/1.1" 200 - 1 0.000 0.006
+2026-11-11 06:59:43,477 33250 INFO odoo18ce odoo.addons.llm_thread.models.llm_thread: Acquired advisory lock for thread 18804 
+2026-11-11 06:59:43,477 33250 INFO odoo18ce odoo.addons.llm_thread.models.llm_thread: Starting locked generation for thread 18804 
+2026-11-11 06:59:43,516 33250 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 06:59:43] "GET /llm/thread/generate?thread_id=18804&message=请基于当前已接受的%20Current%20工作簿%20V3%20执行%20V4。先通过当前用户权限的%20odoo_record_retriever%20读取%203%20条具有国家关联的%20res.partner%20联系人，字段包括稳定记录%20ID、名称及%20country_id；再按实际%20country_id%20查询对应%20res.country%20的名称和代码。不要编造缺失值。请在当前工作簿中新增一个工作表“Country%20Lookup”，写入联系人%20ID、联系人名称、国家名称、国家代码四列及实际查询结果；保留原有工作表的全部值、公式、格式和结构。通过%20office(action%3Dedit)%20生成%20Candidate%20供我查看，不要自动接受或%20Finalize，不修改%20Odoo%20联系人或国家记录。 HTTP/1.1" 200 - 57 0.040 0.025
+2026-11-11 06:59:46,188 33250 INFO odoo18ce httpx: HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK" 
+2026-11-11 06:59:46,198 33250 INFO odoo18ce odoo.addons.llm_openai.models.openai_provider: Processing non-streaming OpenAI response. 
+2026-11-11 06:59:46,240 33250 INFO odoo18ce odoo.addons.llm_tool.models.llm_tool_record_retriever: Executing Odoo Record Retriever with model=res.partner, domain=[['country_id', '!=', False]], fields=['id', 'name', 'country_id'], limit=3, offset=0, order=id asc 
+2026-11-11 06:59:46,277 33250 WARNING odoo18ce odoo.addons.llm_openai.models.openai_provider: Removing tool message with ID call_dxnZebJcIKBbEQyTo4a7THU6 because it has no matching assistant message with tool_calls 
+2026-11-11 06:59:48,234 33250 INFO odoo18ce httpx: HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK" 
+2026-11-11 06:59:48,460 33250 INFO odoo18ce odoo.addons.llm_openai.models.openai_provider: Processing non-streaming OpenAI response. 
+2026-11-11 06:59:48,506 33250 INFO odoo18ce odoo.addons.llm_tool.models.llm_tool_record_retriever: Executing Odoo Record Retriever with model=res.country, domain=[['id', 'in', [165, 233]]], fields=['id', 'name', 'code'], limit=100, offset=0, order=id asc 
+2026-11-11 06:59:48,534 33250 WARNING odoo18ce odoo.addons.llm_openai.models.openai_provider: Removing tool message with ID call_y4wguf2ro9gyIlrjS5zFdBBC because it has no matching assistant message with tool_calls 
+2026-11-11 06:59:50,847 33250 INFO odoo18ce httpx: HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK" 
+2026-11-11 06:59:51,653 33250 INFO odoo18ce odoo.addons.llm_openai.models.openai_provider: Processing non-streaming OpenAI response. 
+2026-11-11 07:00:28,566 33250 INFO odoo18ce httpx: HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK" 
+2026-11-11 07:00:32,692 33250 INFO odoo18ce httpx: HTTP Request: GET https://api.openai.com/v1/containers/cntr_6af4126b4b088191b07ba5bb470de4e10feda8eb9dde69df/files/cfile_6af4128b8208819198666a0f415b41e4/content "HTTP/1.1 200 OK" 
+2026-11-11 07:00:34,009 33250 INFO odoo18ce httpx: HTTP Request: DELETE https://api.openai.com/v1/containers/cntr_6af4126b4b088191b07ba5bb470de4e10feda8eb9dde69df "HTTP/1.1 200 OK" 
+2026-11-11 07:00:34,890 33250 ERROR odoo18ce odoo.addons.office_engine_m2.services.edit_orchestrator: Office Candidate orchestration failed (session_id=14559, parent_version_id=2891, intent_message_id=111824) 
+Traceback (most recent call last):
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_m2/services/edit_orchestrator.py", line 660, in execute_candidate_edit
+    validation = validate_workbook_candidate(env, session.id, candidate.id)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_m2/services/candidate_validator.py", line 168, in validate_workbook_candidate
+    encoded = json.dumps(audit_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/json/encoder.py", line 200, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/json/encoder.py", line 258, in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type bytes is not JSON serializable
+2026-11-11 07:00:34,917 33250 WARNING odoo18ce odoo.addons.llm_openai.models.openai_provider: Removing tool message with ID call_dIPJufqoFa9GfLY8QaXb5cBn because it has no matching assistant message with tool_calls 
+2026-11-11 07:00:36,911 33250 INFO odoo18ce httpx: HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK" 
+2026-11-11 07:00:36,913 33250 INFO odoo18ce odoo.addons.llm_openai.models.openai_provider: Processing non-streaming OpenAI response. 
+2026-11-11 07:00:36,952 33250 INFO odoo18ce odoo.addons.llm_thread.models.llm_thread: Released advisory lock for thread 18804 
+2026-11-11 07:00:36,952 33250 INFO odoo18ce odoo.addons.llm_thread.models.llm_thread: Finished locked generation for thread 18804 
+2026-11-11 07:02:45,636 33250 INFO odoo18ce odoo.addons.queue_job.jobrunner.runner: graceful stop requested 
+2026-11-11 07:02:45,637 33250 INFO odoo18ce odoo.service.server: Initiating shutdown 
+2026-11-11 07:02:45,637 33250 INFO odoo18ce odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown. 
+2026-11-11 07:02:45,638 33250 INFO ? odoo.addons.queue_job.jobrunner.runner: stopped 
+2026-11-11 07:02:45,919 33250 INFO odoo18ce odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 6 connections  
+2026-11-11 07:02:45,925 33250 INFO odoo18ce odoo.service.server: A child process was found, pid is psutil.Process(pid=33413, name='Python', status='running', started='07:00:34'), process may hang 

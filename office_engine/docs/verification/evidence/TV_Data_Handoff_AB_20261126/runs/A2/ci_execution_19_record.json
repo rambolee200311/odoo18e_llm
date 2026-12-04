@@ -1,0 +1,8 @@
+{
+  "code": "import zipfile, xml.etree.ElementTree as ET, os, re, json, shutil, tempfile, pathlib, copy, datetime\nxlsx='/mnt/data/d021a8ba5ac3f2ee229951c96fe6d3dd-input.xlsx'\nwith zipfile.ZipFile(xlsx) as z:\n    names=z.namelist()\n    print(names)\n    for n in ['xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/worksheets/sheet1.xml','xl/sharedStrings.xml','xl/styles.xml']:\n        print('\\n---',n)\n        print(z.read(n)[:1000])\n",
+  "container_id": "cntr_6b0809a72264819190707366f39d8d6400a3e22614d72ace",
+  "id": "ci_04bf527fde73e2cf016b0809ced72887d0a1c41fd95163cb50",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

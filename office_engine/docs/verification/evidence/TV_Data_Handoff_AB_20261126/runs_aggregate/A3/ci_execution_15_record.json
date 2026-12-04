@@ -1,0 +1,8 @@
+{
+  "code": "from collections import OrderedDict, defaultdict\nloc_by_order=defaultdict(list)\nfor r in ml_records:\n    p=r.get('picking_id')\n    if not p: continue\n    pid=p[0] if isinstance(p,list) else p\n    order_rel=root_by_picking.get(pid)\n    if not order_rel:\n        continue\n    oid=order_rel[0]\n    loc=r.get('location_dest_id')\n    locname=loc[1] if isinstance(loc,list) and len(loc)>1 else (loc if isinstance(loc,str) else None)\n    if locname:\n        loc_by_order[oid].append(locname)\n# distinct\nloc_distinct={oid:list(dict.fromkeys(vals)) for oid,vals in loc_by_order.items()}\nlen(loc_distinct), list(loc_distinct.items())[:5], max(map(len,loc_distinct.values()))\n",
+  "container_id": "cntr_6b08101b5964819193583b3f54cc1c7c04b6553831aa8f49",
+  "id": "ci_08a65541d34dbc8b016b08103cfa5487d0914c6888a2d5f648",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

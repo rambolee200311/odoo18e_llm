@@ -26,6 +26,7 @@ MIME_BY_EXT = {
 
 @dataclass(frozen=True)
 class Package:
+    """封装 `Package` 对应的功能、状态或数据结构。"""
     kind: str
     entries: tuple[str, ...]
     xml_roots: dict[str, etree._Element]
@@ -44,6 +45,7 @@ def _resource(stage: str, message: str = "文件超过已配置的处理资源�
 
 
 def _safe_member_name(name: str) -> bool:
+    """处理 `_safe_member_name` 所标识的输入、状态或结果。参数：`name`：目标名称。 返回：返回类型按注解 `bool` 声明。"""
     if not name or "\\" in name or name.startswith("/") or "\x00" in name:
         return False
     normalized = posixpath.normpath(name)
@@ -51,6 +53,7 @@ def _safe_member_name(name: str) -> bool:
 
 
 def _parse_xml(name: str, data: bytes, budget: ResourceBudget) -> etree._Element:
+    """解析 `_parse_xml` 所标识的输入、状态或结果。参数：`name`：目标名称。；`data`：待处理的数据载荷。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `etree._Element` 声明。"""
     if len(data) > budget.max_entry_size:
         raise _resource("container", "Office XML 部件超过大小限制。")
     parser = etree.XMLParser(
@@ -77,6 +80,7 @@ def _parse_xml(name: str, data: bytes, budget: ResourceBudget) -> etree._Element
 
 
 def _allowed_part(kind: str, name: str) -> bool:
+    """处理 `_allowed_part` 所标识的输入、状态或结果。参数：`kind`：参与该处理的输入值，具体格式沿用现有调用约定。；`name`：目标名称。 返回：返回类型按注解 `bool` 声明。"""
     if name in {"[Content_Types].xml", "_rels/.rels", "docProps/app.xml", "docProps/core.xml", "docProps/custom.xml"}:
         return True
     if kind == "xlsx":
@@ -140,6 +144,7 @@ def _safe_xlsx_extension_list(node: etree._Element) -> bool:
 
 
 def _validate_xlsx_content_types(root: etree._Element, names: set[str]) -> None:
+    """校验 `_validate_xlsx_content_types` 所标识的输入、状态或结果。参数：`root`：参与该处理的输入值，具体格式沿用现有调用约定。；`names`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     namespace = "{http://schemas.openxmlformats.org/package/2006/content-types}"
     if root.tag != namespace + "Types":
         raise _invalid("content_types")
@@ -160,6 +165,7 @@ def _validate_xlsx_content_types(root: etree._Element, names: set[str]) -> None:
 
 
 def _validate_docx_content_types(root: etree._Element, names: set[str]) -> None:
+    """校验 `_validate_docx_content_types` 所标识的输入、状态或结果。参数：`root`：参与该处理的输入值，具体格式沿用现有调用约定。；`names`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     namespace = "{http://schemas.openxmlformats.org/package/2006/content-types}"
     if root.tag != namespace + "Types":
         raise _invalid("content_types")
@@ -202,6 +208,7 @@ def _validate_docx_content_types(root: etree._Element, names: set[str]) -> None:
 
 
 def _validate_docx_media(name: str, data: bytes) -> None:
+    """校验 `_validate_docx_media` 所标识的输入、状态或结果。参数：`name`：目标名称。；`data`：待处理的数据载荷。 返回：返回类型按注解 `None` 声明。"""
     extension = name.rsplit(".", 1)[-1].lower()
     if extension == "png":
         valid = data.startswith(b"\x89PNG\r\n\x1a\n")
@@ -212,6 +219,7 @@ def _validate_docx_media(name: str, data: bytes) -> None:
 
 
 def _is_safe_picture_drawing(node: etree._Element, part_name: str, package: Package) -> bool:
+    """处理 `_is_safe_picture_drawing` 所标识的输入、状态或结果。参数：`node`：参与该处理的输入值，具体格式沿用现有调用约定。；`part_name`：参与该处理的输入值，具体格式沿用现有调用约定。；`package`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bool` 声明。"""
     namespaces = {
         "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing": {
             "inline", "extent", "docPr", "cNvGraphicFramePr", "effectExtent",
@@ -265,6 +273,7 @@ def _is_safe_picture_drawing(node: etree._Element, part_name: str, package: Pack
 
 
 def _check_relationships(name: str, root: etree._Element, all_names: set[str]) -> None:
+    """检查 `_check_relationships` 所标识的输入、状态或结果。参数：`name`：目标名称。；`root`：参与该处理的输入值，具体格式沿用现有调用约定。；`all_names`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     ns = "{http://schemas.openxmlformats.org/package/2006/relationships}"
     if root.tag != ns + "Relationships":
         raise _invalid("relationships")
@@ -285,6 +294,7 @@ def _check_relationships(name: str, root: etree._Element, all_names: set[str]) -
 
 
 def inspect_package(data: bytes, filename: str, mime_type: str, budget: ResourceBudget) -> Package:
+    """检查 `inspect_package` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `Package` 声明。"""
     budget.validate()
     if not isinstance(data, bytes) or not data:
         raise _invalid("input", "文件为空或内容类型无效。")
@@ -389,6 +399,7 @@ def inspect_package(data: bytes, filename: str, mime_type: str, budget: Resource
 
 
 def reject_unsupported_ooxml_nodes(package: Package) -> None:
+    """处理 `reject_unsupported_ooxml_nodes` 所标识的输入、状态或结果。参数：`package`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     blocked_local_names = {
         "extLst", "AlternateContent", "oleObject", "control", "externalLink",
         "txbxContent", "pict", "altChunk", "fldSimple", "instrText", "del",

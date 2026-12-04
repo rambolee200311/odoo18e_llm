@@ -1,0 +1,515 @@
+{
+  "database": "odoo18e_llm",
+  "provider": "OpenAI GPT-5.6 Luna",
+  "model": "gpt-5.6-luna",
+  "synthetic_only": true,
+  "oracle_sent_to_provider": false,
+  "provider_audit_event_count": 82,
+  "provider_request_response_pairs": 41,
+  "credential_pattern_present": false,
+  "tool_names": [
+    "odoo_record_retriever",
+    "office"
+  ],
+  "runs": [
+    {
+      "run_index": 1,
+      "thread_id": 5269,
+      "status": "pass",
+      "elapsed_ms": 93316.41,
+      "retriever_call_count": 11,
+      "office_call_count": 2,
+      "hosted_ci_request_count": 1,
+      "provider_request_response": {
+        "requests": 14,
+        "responses": 14,
+        "prompt_tokens": 566505,
+        "completion_tokens": 2552,
+        "total_tokens": 569057
+      },
+      "dataset": {
+        "present": true,
+        "bytes": 5446,
+        "sha256": "b09ea6540edf7737796148eb83f17576976e46e33e19f7ffe5361d652089936e",
+        "schema_version": "office.export.multi_root_dataset.v1",
+        "roots": [
+          {
+            "key": "orders",
+            "model": "sale.order",
+            "record_count": 3,
+            "relations": [
+              {
+                "fields": [
+                  "id",
+                  "order_id",
+                  "order_partner_id",
+                  "product_id",
+                  "product_uom_qty",
+                  "display_type"
+                ],
+                "inverse_field": "order_id",
+                "key": "order_lines",
+                "pair_count": 5,
+                "parent_key": "root",
+                "record_count": 5,
+                "relation_field": "order_line",
+                "relation_model": "sale.order.line",
+                "relation_type": "one2many"
+              },
+              {
+                "fields": [
+                  "id",
+                  "code",
+                  "name"
+                ],
+                "inverse_field": null,
+                "key": "products",
+                "pair_count": 5,
+                "parent_key": "order_lines",
+                "record_count": 3,
+                "relation_field": "product_id",
+                "relation_model": "product.product",
+                "relation_type": "many2one"
+              }
+            ]
+          },
+          {
+            "key": "locations",
+            "model": "res.partner",
+            "record_count": 3,
+            "relations": [
+              {
+                "fields": [
+                  "id",
+                  "name"
+                ],
+                "inverse_field": null,
+                "key": "location_tags",
+                "pair_count": 4,
+                "parent_key": "root",
+                "record_count": 2,
+                "relation_field": "category_id",
+                "relation_model": "res.partner.category",
+                "relation_type": "many2many"
+              }
+            ]
+          }
+        ],
+        "all_fixture_source_values_present": true,
+        "missing_fixture_source_values": [],
+        "root_count": 2
+      },
+      "oracle_pass": true,
+      "candidate_sha256": "b673d1889453346c08e2babfbd837556d684775f4db96fa912cc4488f8a33620",
+      "candidate_file": "RUN-01_candidate.xlsx",
+      "hosted_ci_usage": [
+        {
+          "input_tokens": 5729,
+          "input_tokens_details": {
+            "cache_write_tokens": 1743,
+            "cached_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 1743
+            }
+          },
+          "output_tokens": 1388,
+          "output_tokens_details": {
+            "reasoning_tokens": 305
+          },
+          "total_tokens": 7117
+        }
+      ],
+      "failure_reason": null,
+      "independent_xlsx_oracle_pass": true,
+      "independent_handoff_oracle_pass": true,
+      "code_interpreter_call_count": 5,
+      "code_interpreter_statuses": [
+        "completed",
+        "completed",
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "dataset_file_id_mount_count": 1,
+      "hosted_ci_response_status": "completed"
+    },
+    {
+      "run_index": 2,
+      "thread_id": 5270,
+      "status": "fail",
+      "elapsed_ms": 53282.82,
+      "retriever_call_count": 12,
+      "office_call_count": 0,
+      "hosted_ci_request_count": 0,
+      "provider_request_response": {
+        "requests": 13,
+        "responses": 13,
+        "prompt_tokens": 579340,
+        "completion_tokens": 1767,
+        "total_tokens": 581107
+      },
+      "dataset": {
+        "present": false,
+        "missing_reason": "No dataset.json upload was observed."
+      },
+      "oracle_pass": null,
+      "candidate_sha256": null,
+      "candidate_file": null,
+      "hosted_ci_usage": [],
+      "failure_reason": {
+        "tool": "office",
+        "arguments": {
+          "action": "export_records",
+          "workbook_source": "new",
+          "effective_task": "基于当前用户授权的 Odoo 样例记录生成一个新的 Excel 工作簿，包含两个工作表，名称分别为“客户产品汇总”和“办公地点”。“客户产品汇总”只使用客户参考号为 M4061735093F71-REF-01、M4061735093F71-REF-02、M4061735093F71-REF-03 的 3 个销售订单及其销售订单行，按客户、产品编码和产品名称分组，汇总订购数量；每个客户与产品组合只保留一行，并按客户名称、产品编码升序排列。产品编码使用产品内部参考号，产品名称使用产品名称。“办公地点”只列出客户账户“M4061735093F71 Facilities Company”直接登记的普通联系地址（地址类型为 Contact），每个地点一行，包含地址名称、城市和分类标签；排除客户账户自身地址、发票地址、交货地址以及下级地址。一个办公地点的多个分类标签按标签名称升序以“、”拼接。只使用上述样例记录，不添加其他订单或地点。工作簿应按用户要求完成上述分组、求和、排序和标签拼接。",
+          "source_query": null,
+          "collections": null,
+          "sources": [
+            {
+              "key": "orders",
+              "source_query": {
+                "model": "sale.order",
+                "domain": [
+                  [
+                    "client_order_ref",
+                    "in",
+                    [
+                      "M4061735093F71-REF-01",
+                      "M4061735093F71-REF-02",
+                      "M4061735093F71-REF-03"
+                    ]
+                  ],
+                  "fields using selected root values only is not supported here"
+                ],
+                "fields": [
+                  "id",
+                  "partner_id",
+                  "client_order_ref"
+                ],
+                "order": "id asc"
+              },
+              "collections": [
+                {
+                  "key": "order_lines",
+                  "parent_key": "root",
+                  "relation_field": "order_line",
+                  "relation_model": "sale.order.line",
+                  "inverse_field": "order_id",
+                  "fields": [
+                    "order_partner_id",
+                    "product_id",
+                    "product_uom_qty",
+                    "display_type"
+                  ],
+                  "order": "id asc"
+                },
+                {
+                  "key": "products",
+                  "parent_key": "order_lines",
+                  "relation_field": "product_id",
+                  "relation_model": "product.product",
+                  "inverse_field": null,
+                  "fields": [
+                    "default_code",
+                    "name"
+                  ],
+                  "order": "id asc"
+                }
+              ]
+            },
+            {
+              "key": "locations",
+              "source_query": {
+                "model": "res.partner",
+                "domain": [
+                  [
+                    "parent_id",
+                    "=",
+                    73079
+                  ],
+                  [
+                    "type",
+                    "=",
+                    "contact"
+                  ]
+                ],
+                "fields": [
+                  "id",
+                  "name",
+                  "city",
+                  "parent_id",
+                  "type",
+                  "category_id"
+                ],
+                "order": "name asc"
+              },
+              "collections": [
+                {
+                  "key": "location_tags",
+                  "parent_key": "locations",
+                  "relation_field": "category_id",
+                  "relation_model": "res.partner.category",
+                  "inverse_field": null,
+                  "fields": [
+                    "name"
+                  ],
+                  "order": "name asc"
+                }
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "name": "客户产品汇总",
+              "source": null,
+              "source_nodes": [
+                {
+                  "root_key": "orders",
+                  "node_key": "root"
+                },
+                {
+                  "root_key": "orders",
+                  "node_key": "order_lines"
+                },
+                {
+                  "root_key": "orders",
+                  "node_key": "products"
+                }
+              ],
+              "columns": [
+                {
+                  "label": "客户",
+                  "source_field": "order_partner_id",
+                  "source_refs": [
+                    {
+                      "root_key": "orders",
+                      "node_key": "order_lines",
+                      "field": "order_partner_id"
+                    }
+                  ],
+                  "aggregate_operation": null
+                },
+                {
+                  "label": "产品编码",
+                  "source_field": "default_code",
+                  "source_refs": [
+                    {
+                      "root_key": "orders",
+                      "node_key": "products",
+                      "field": "default_code"
+                    }
+                  ],
+                  "aggregate_operation": null
+                },
+                {
+                  "label": "产品名称",
+                  "source_field": "name",
+                  "source_refs": [
+                    {
+                      "root_key": "orders",
+                      "node_key": "products",
+                      "field": "name"
+                    }
+                  ],
+                  "aggregate_operation": null
+                },
+                {
+                  "label": "订购数量合计",
+                  "source_field": "product_uom_qty",
+                  "source_refs": [
+                    {
+                      "root_key": "orders",
+                      "node_key": "order_lines",
+                      "field": "product_uom_qty"
+                    }
+                  ],
+                  "aggregate_operation": "sum"
+                }
+              ]
+            },
+            {
+              "name": "办公地点",
+              "source": null,
+              "source_nodes": [
+                {
+                  "root_key": "locations",
+                  "node_key": "root"
+                },
+                {
+                  "root_key": "locations",
+                  "node_key": "location_tags"
+                }
+              ],
+              "columns": [
+                {
+                  "label": "地址名称",
+                  "source_field": "name",
+                  "source_refs": [
+                    {
+                      "root_key": "locations",
+                      "node_key": "root",
+                      "field": "name"
+                    }
+                  ],
+                  "aggregate_operation": null
+                },
+                {
+                  "label": "城市",
+                  "source_field": "city",
+                  "source_refs": [
+                    {
+                      "root_key": "locations",
+                      "node_key": "root",
+                      "field": "city"
+                    }
+                  ],
+                  "aggregate_operation": null
+                },
+                {
+                  "label": "分类标签",
+                  "source_field": "name",
+                  "source_refs": [
+                    {
+                      "root_key": "locations",
+                      "node_key": "location_tags",
+                      "field": "name"
+                    }
+                  ],
+                  "aggregate_operation": null
+                }
+              ]
+            }
+          ],
+          "verification_profile": "semantic_transform",
+          "confirmation_required": null,
+          "confirmation_reason": null,
+          "candidate_version_id": null
+        },
+        "reason": "test oracle blocked access outside this run's synthetic records"
+      }
+    },
+    {
+      "run_index": 3,
+      "thread_id": 5271,
+      "status": "pass",
+      "elapsed_ms": 90596.56,
+      "retriever_call_count": 12,
+      "office_call_count": 1,
+      "hosted_ci_request_count": 1,
+      "provider_request_response": {
+        "requests": 14,
+        "responses": 14,
+        "prompt_tokens": 579340,
+        "completion_tokens": 1685,
+        "total_tokens": 581025
+      },
+      "dataset": {
+        "present": true,
+        "bytes": 5792,
+        "sha256": "c2fc643c6c3a172698f91037b616df8670d745f742fe29d09df143d57d181f7d",
+        "schema_version": "office.export.multi_root_dataset.v1",
+        "roots": [
+          {
+            "key": "sales_root",
+            "model": "sale.order",
+            "record_count": 3,
+            "relations": [
+              {
+                "fields": [
+                  "id",
+                  "order_id",
+                  "product_id",
+                  "product_uom_qty",
+                  "display_type"
+                ],
+                "inverse_field": "order_id",
+                "key": "sales_lines",
+                "pair_count": 5,
+                "parent_key": "root",
+                "record_count": 5,
+                "relation_field": "order_line",
+                "relation_model": "sale.order.line",
+                "relation_type": "one2many"
+              },
+              {
+                "fields": [
+                  "id",
+                  "code",
+                  "name",
+                  "default_code"
+                ],
+                "inverse_field": null,
+                "key": "sales_lines_product",
+                "pair_count": 5,
+                "parent_key": "sales_lines",
+                "record_count": 3,
+                "relation_field": "product_id",
+                "relation_model": "product.product",
+                "relation_type": "many2one"
+              }
+            ]
+          },
+          {
+            "key": "facilities_root",
+            "model": "res.partner",
+            "record_count": 3,
+            "relations": [
+              {
+                "fields": [
+                  "id",
+                  "name"
+                ],
+                "inverse_field": null,
+                "key": "office_contacts_tags",
+                "pair_count": 4,
+                "parent_key": "root",
+                "record_count": 2,
+                "relation_field": "category_id",
+                "relation_model": "res.partner.category",
+                "relation_type": "many2many"
+              }
+            ]
+          }
+        ],
+        "all_fixture_source_values_present": true,
+        "missing_fixture_source_values": [],
+        "root_count": 2
+      },
+      "oracle_pass": true,
+      "candidate_sha256": "565a834691bc64d5bd431644b1dfd1617bf9b030a46f2d1272ae5a8022755dd6",
+      "candidate_file": "RUN-03_candidate.xlsx",
+      "hosted_ci_usage": [
+        {
+          "input_tokens": 6270,
+          "input_tokens_details": {
+            "cache_write_tokens": 1761,
+            "cached_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 1761
+            }
+          },
+          "output_tokens": 1559,
+          "output_tokens_details": {
+            "reasoning_tokens": 402
+          },
+          "total_tokens": 7829
+        }
+      ],
+      "failure_reason": null,
+      "independent_xlsx_oracle_pass": true,
+      "independent_handoff_oracle_pass": true,
+      "code_interpreter_call_count": 5,
+      "code_interpreter_statuses": [
+        "completed",
+        "completed",
+        "completed",
+        "completed",
+        "completed"
+      ],
+      "dataset_file_id_mount_count": 1,
+      "hosted_ci_response_status": "completed"
+    }
+  ]
+}

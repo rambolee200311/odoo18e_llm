@@ -1,0 +1,34 @@
+
+==================================== ERRORS ====================================
+_ ERROR collecting mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py _
+<frozen importlib._bootstrap_external>:940: in exec_module
+    ???
+<frozen importlib._bootstrap>:241: in _call_with_frames_removed
+    ???
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+odoo/models.py:241: in __new__
+    assert module.startswith('odoo.addons.'), \
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Invalid import of mymodules.odoo-llm.llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+=============================== warnings summary ===============================
+venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /Users/lijianqiang/Documents/odoo18_global_search/venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+<frozen importlib._bootstrap>:283
+  <frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+
+venv/lib/python3.11/site-packages/babel/messages/catalog.py:13
+  /Users/lijianqiang/Documents/odoo18_global_search/venv/lib/python3.11/site-packages/babel/messages/catalog.py:13: DeprecationWarning: 'cgi' is deprecated and slated for removal in Python 3.13
+    from cgi import parse_header
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py - Asserti...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+3 warnings, 1 error in 0.77s

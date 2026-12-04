@@ -1,0 +1,658 @@
+[
+  {
+    "run_id": "20261202T011624Z",
+    "database": "odoo18e_llm",
+    "provider": "OpenAI GPT-5.6 Luna",
+    "model": "gpt-5.6-luna",
+    "hosted_ci_audit_files": [
+      "CTX-RUN-003_m2_ci_sdk_audit_20261202T011624Z.jsonl",
+      "CTX-RUN-003_m3_ci_sdk_audit_20261202T011624Z.jsonl"
+    ],
+    "chat_audit_file": "CTX-RUN-005_chat_sdk_audit.jsonl",
+    "synthetic_only": true
+  },
+  {
+    "event": "m2_context_shape",
+    "thread_id": 4764,
+    "message_count": 109,
+    "native_window_size": 25,
+    "original_instruction_outside_native_window": true,
+    "original_instruction_in_effective_context": true,
+    "clarification_in_effective_context": true,
+    "final_instruction_in_effective_context": true
+  },
+  {
+    "event": "agent_turn",
+    "thread_id": 4764,
+    "assistant_message_id": 558043,
+    "elapsed_ms": 2773.79,
+    "tool_calls": [
+      {
+        "id": "call_M6ZH7dCJN0euaRyJqnsfcA5m",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"create\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"Create a separate new workbook, unrelated to the earlier Inventory task. It must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve these requirements and do not add other sheets or change other requested content.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      }
+    ],
+    "assistant_text": ""
+  },
+  {
+    "event": "tool_result",
+    "thread_id": 4764,
+    "tool_message_id": 558044,
+    "tool": "office",
+    "arguments": {
+      "action": "create",
+      "candidate_version_id": null,
+      "confirmation_required": false,
+      "confirmation_reason": null,
+      "effective_task": "Create a separate new workbook, unrelated to the earlier Inventory task. It must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve these requirements and do not add other sheets or change other requested content.",
+      "workbook_source": null,
+      "source_query": null,
+      "collections": null,
+      "tables": null,
+      "verification_profile": null,
+      "sources": null
+    },
+    "result": {
+      "type": "tool_execution",
+      "tool_call_id": "call_M6ZH7dCJN0euaRyJqnsfcA5m",
+      "tool_call": {
+        "id": "call_M6ZH7dCJN0euaRyJqnsfcA5m",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"create\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"Create a separate new workbook, unrelated to the earlier Inventory task. It must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve these requirements and do not add other sheets or change other requested content.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      },
+      "status": "completed",
+      "tool_name": "office",
+      "arguments": {
+        "action": "create",
+        "candidate_version_id": null,
+        "confirmation_required": false,
+        "confirmation_reason": null,
+        "effective_task": "Create a separate new workbook, unrelated to the earlier Inventory task. It must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve these requirements and do not add other sheets or change other requested content.",
+        "workbook_source": null,
+        "source_query": null,
+        "collections": null,
+        "tables": null,
+        "verification_profile": null,
+        "sources": null
+      },
+      "result": {
+        "status": "completed",
+        "operation_status": "created_v1_and_delivered",
+        "operation_executed": true,
+        "artifact_state": "created",
+        "delivery_state": "delivered",
+        "verified_facts": [],
+        "model_claims": [],
+        "unverified_aspects": [
+          "本地仅确认 XLSX 文件完整性及可读取结构；没有源文件可比较，未证明内容完整或业务正确。"
+        ],
+        "unknowns": [],
+        "risk_facts": [],
+        "action": "create",
+        "session_id": 1464,
+        "version_id": 1592,
+        "version_no": 1,
+        "version_state": "finalized",
+        "validation_result": "PARTIALLY_VERIFIED",
+        "current_version_id": 1592,
+        "last_valid_version_id": 1592,
+        "document_revision": 1,
+        "filename": "summary_workbook.xlsx",
+        "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sha256": "23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79",
+        "attachment_id": 15977,
+        "delivery_message_id": 558045,
+        "attachment_posted_to_thread": true,
+        "input_attachment_id": false,
+        "input_sha256": false,
+        "parent_version_id": false,
+        "requires_user_acceptance": false,
+        "user_acceptance_recorded": false,
+        "provider": {
+          "operation_status": "candidate_received",
+          "candidate_present": true,
+          "input_sha256": null,
+          "candidate_sha256": "23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79",
+          "provider_response_id": "resp_018ab579dbbcf880016b0f716d148087d0b51c10e5eea4d6d7",
+          "request_id": "req_addb72cb04b64978b4d771ec8e3ca2f6",
+          "download_request_id": "req_2aef6c0b30034db3a375f1cfdcaec51f",
+          "tool_call_ids": [
+            "ci_018ab579dbbcf880016b0f716e69f487d097e3e75e821a6b10",
+            "ci_018ab579dbbcf880016b0f71704e2087d089812cd8b06e779a",
+            "ci_018ab579dbbcf880016b0f71730fa487d0b099c7ec3f8912a3"
+          ],
+          "container_id": "cntr_6b0f716d31708191968214daf7273b5a09c3587c8131ddbc",
+          "provider_file_ids": [
+            "cfile_6b0f71763c3881919f6fc34bfa1700e8"
+          ],
+          "input_file_ids": [],
+          "provider_filename": "summary_workbook.xlsx",
+          "usage": {
+            "input_tokens": 2138,
+            "output_tokens": 428,
+            "total_tokens": 2566,
+            "reasoning_tokens": 185
+          },
+          "duration_ms": 13458,
+          "cleanup_state": "completed",
+          "error": null,
+          "correlation_id": "080aa5dc1b9abeecacf769dbf7093acb6181bd784d100ea54dbc87baa3d6d2ba"
+        },
+        "message": "A new XLSX workbook was created as V1, registered as Current, and attached to this Thread. No source workbook, source SHA, or parent version was used. Validation is PARTIALLY_VERIFIED; the unverified scope is listed."
+      }
+    }
+  },
+  {
+    "event": "m2_handoff",
+    "status": "executed",
+    "thread_id": 4764,
+    "intent_message_id": 558042,
+    "effective_task": "Create a separate new workbook, unrelated to the earlier Inventory task. It must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve these requirements and do not add other sheets or change other requested content.",
+    "tool_result": {
+      "type": "tool_execution",
+      "tool_call_id": "call_M6ZH7dCJN0euaRyJqnsfcA5m",
+      "tool_call": {
+        "id": "call_M6ZH7dCJN0euaRyJqnsfcA5m",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"create\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"Create a separate new workbook, unrelated to the earlier Inventory task. It must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve these requirements and do not add other sheets or change other requested content.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      },
+      "status": "completed",
+      "tool_name": "office",
+      "arguments": {
+        "action": "create",
+        "candidate_version_id": null,
+        "confirmation_required": false,
+        "confirmation_reason": null,
+        "effective_task": "Create a separate new workbook, unrelated to the earlier Inventory task. It must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve these requirements and do not add other sheets or change other requested content.",
+        "workbook_source": null,
+        "source_query": null,
+        "collections": null,
+        "tables": null,
+        "verification_profile": null,
+        "sources": null
+      },
+      "result": {
+        "status": "completed",
+        "operation_status": "created_v1_and_delivered",
+        "operation_executed": true,
+        "artifact_state": "created",
+        "delivery_state": "delivered",
+        "verified_facts": [],
+        "model_claims": [],
+        "unverified_aspects": [
+          "本地仅确认 XLSX 文件完整性及可读取结构；没有源文件可比较，未证明内容完整或业务正确。"
+        ],
+        "unknowns": [],
+        "risk_facts": [],
+        "action": "create",
+        "session_id": 1464,
+        "version_id": 1592,
+        "version_no": 1,
+        "version_state": "finalized",
+        "validation_result": "PARTIALLY_VERIFIED",
+        "current_version_id": 1592,
+        "last_valid_version_id": 1592,
+        "document_revision": 1,
+        "filename": "summary_workbook.xlsx",
+        "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sha256": "23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79",
+        "attachment_id": 15977,
+        "delivery_message_id": 558045,
+        "attachment_posted_to_thread": true,
+        "input_attachment_id": false,
+        "input_sha256": false,
+        "parent_version_id": false,
+        "requires_user_acceptance": false,
+        "user_acceptance_recorded": false,
+        "provider": {
+          "operation_status": "candidate_received",
+          "candidate_present": true,
+          "input_sha256": null,
+          "candidate_sha256": "23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79",
+          "provider_response_id": "resp_018ab579dbbcf880016b0f716d148087d0b51c10e5eea4d6d7",
+          "request_id": "req_addb72cb04b64978b4d771ec8e3ca2f6",
+          "download_request_id": "req_2aef6c0b30034db3a375f1cfdcaec51f",
+          "tool_call_ids": [
+            "ci_018ab579dbbcf880016b0f716e69f487d097e3e75e821a6b10",
+            "ci_018ab579dbbcf880016b0f71704e2087d089812cd8b06e779a",
+            "ci_018ab579dbbcf880016b0f71730fa487d0b099c7ec3f8912a3"
+          ],
+          "container_id": "cntr_6b0f716d31708191968214daf7273b5a09c3587c8131ddbc",
+          "provider_file_ids": [
+            "cfile_6b0f71763c3881919f6fc34bfa1700e8"
+          ],
+          "input_file_ids": [],
+          "provider_filename": "summary_workbook.xlsx",
+          "usage": {
+            "input_tokens": 2138,
+            "output_tokens": 428,
+            "total_tokens": 2566,
+            "reasoning_tokens": 185
+          },
+          "duration_ms": 13458,
+          "cleanup_state": "completed",
+          "error": null,
+          "correlation_id": "080aa5dc1b9abeecacf769dbf7093acb6181bd784d100ea54dbc87baa3d6d2ba"
+        },
+        "message": "A new XLSX workbook was created as V1, registered as Current, and attached to this Thread. No source workbook, source SHA, or parent version was used. Validation is PARTIALLY_VERIFIED; the unverified scope is listed."
+      }
+    }
+  },
+  {
+    "event": "m2_candidate_oracle",
+    "candidate_filename": "CTX-RUN-003_m2_candidate_20261202T011624Z.xlsx",
+    "bytes": 4845,
+    "sha256": "23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79",
+    "actual": {
+      "sheetnames": [
+        "Summary"
+      ],
+      "A1": "Current Status",
+      "B1": "Region"
+    },
+    "expected": {
+      "sheetnames": [
+        "Summary"
+      ],
+      "A1": "Current Status",
+      "B1": "Region"
+    },
+    "pass": true
+  },
+  {
+    "event": "agent_turn",
+    "thread_id": 4764,
+    "assistant_message_id": 558047,
+    "elapsed_ms": 2813.81,
+    "tool_calls": [
+      {
+        "id": "call_5mm4KEXya2XXv65fUa39ZxDi",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"edit\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      }
+    ],
+    "assistant_text": ""
+  },
+  {
+    "event": "tool_result",
+    "thread_id": 4764,
+    "tool_message_id": 558048,
+    "tool": "office",
+    "arguments": {
+      "action": "edit",
+      "candidate_version_id": null,
+      "confirmation_required": false,
+      "confirmation_reason": null,
+      "effective_task": "In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval.",
+      "workbook_source": null,
+      "source_query": null,
+      "collections": null,
+      "tables": null,
+      "verification_profile": null,
+      "sources": null
+    },
+    "result": {
+      "type": "tool_execution",
+      "tool_call_id": "call_5mm4KEXya2XXv65fUa39ZxDi",
+      "tool_call": {
+        "id": "call_5mm4KEXya2XXv65fUa39ZxDi",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"edit\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      },
+      "status": "completed",
+      "tool_name": "office",
+      "arguments": {
+        "action": "edit",
+        "candidate_version_id": null,
+        "confirmation_required": false,
+        "confirmation_reason": null,
+        "effective_task": "In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval.",
+        "workbook_source": null,
+        "source_query": null,
+        "collections": null,
+        "tables": null,
+        "verification_profile": null,
+        "sources": null
+      },
+      "result": {
+        "status": "completed",
+        "operation_status": "candidate_review_required",
+        "operation_executed": true,
+        "artifact_state": "candidate_registered_not_presented",
+        "delivery_state": "not_finalized",
+        "verified_facts": [
+          "Candidate attachment SHA-256 is 39a3f082e989ba6a2d655a67e5cf857b9b0213ee9ef103e805d297e196a90e23.",
+          "The accepted parent/source SHA-256 matched: 23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79.",
+          "Technical file validation status: PARTIALLY_VERIFIED."
+        ],
+        "model_claims": [
+          {
+            "kind": "user_edit_request",
+            "text": "In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval."
+          }
+        ],
+        "unverified_aspects": [
+          "本地验证不证明自然语言任务已完整完成，也不判断业务结果是否正确。"
+        ],
+        "unknowns": [
+          "本地验证不证明自然语言任务已完整完成，也不判断业务结果是否正确。"
+        ],
+        "risk_facts": [
+          {
+            "kind": "existing_value_replaced",
+            "target": "xlsx:Summary!A1",
+            "before": {
+              "type": "string",
+              "value": "Current Status"
+            },
+            "after": {
+              "type": "string",
+              "value": "Revised Status"
+            }
+          }
+        ],
+        "action": "edit",
+        "candidate_version_id": 1593,
+        "candidate_state": "partially_verified",
+        "candidate_filename": "Summary_revised_status.xlsx",
+        "candidate_download_url": "/web/content/15978?download=true",
+        "candidate_output_sha256": "39a3f082e989ba6a2d655a67e5cf857b9b0213ee9ef103e805d297e196a90e23",
+        "validation_result": "PARTIALLY_VERIFIED",
+        "receipt_sha256": "290b2a25d759188058cfd45c496cfeb743b74d2a7c18f099616efb7850e4f43e",
+        "actual_effects": [
+          {
+            "target": "xlsx:Summary!A1",
+            "change_kind": "cell_value",
+            "before": {
+              "type": "string",
+              "value": "Current Status"
+            },
+            "after": {
+              "type": "string",
+              "value": "Revised Status"
+            }
+          }
+        ],
+        "feature_results": [
+          {
+            "feature": "cell_values_and_types",
+            "capability": "SUPPORTED",
+            "checked": true
+          },
+          {
+            "feature": "regular_formula_text",
+            "capability": "SUPPORTED",
+            "checked": true,
+            "calculation": "NOT_CHECKED"
+          },
+          {
+            "feature": "formula_cached_values",
+            "capability": "PARTIALLY_SUPPORTED",
+            "checked": true,
+            "calculation": "NOT_CHECKED"
+          },
+          {
+            "feature": "common_cell_styles",
+            "capability": "SUPPORTED",
+            "checked": true
+          },
+          {
+            "feature": "basic_worksheet_structure",
+            "capability": "PARTIALLY_SUPPORTED",
+            "checked": true
+          },
+          {
+            "feature": "other_ooxml_parts",
+            "capability": "PARTIALLY_SUPPORTED",
+            "checked": true
+          }
+        ],
+        "provider": {
+          "operation_status": "candidate_received",
+          "candidate_present": true,
+          "input_sha256": "23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79",
+          "candidate_sha256": "39a3f082e989ba6a2d655a67e5cf857b9b0213ee9ef103e805d297e196a90e23",
+          "provider_response_id": "resp_0ad55d6de75ad810016b0f717db94887d0b675c836ac1e7eba",
+          "request_id": "req_7ff64282ab74416b8a18c2520669b536",
+          "download_request_id": "req_3465a40821814e63aec9193996f46140",
+          "tool_call_ids": [
+            "ci_0ad55d6de75ad810016b0f718288dc87d08a99921b0e578fa4",
+            "ci_0ad55d6de75ad810016b0f71844f2487d09282510b238d4626",
+            "ci_0ad55d6de75ad810016b0f7186033487d0a8d8a57af1e830da",
+            "ci_0ad55d6de75ad810016b0f7188a64887d0b67510b8823aab5f",
+            "ci_0ad55d6de75ad810016b0f718b96c487d0b1c1a31bd0a8ece2",
+            "ci_0ad55d6de75ad810016b0f718eecc487d0a9b39475e05b6c66",
+            "ci_0ad55d6de75ad810016b0f7192def487d0a49622ea49f5b457"
+          ],
+          "container_id": "cntr_6b0f71805b088191bc1c7d6f6cd0479705c1923759700e72",
+          "provider_file_ids": [
+            "cfile_6b0f7195585c8191ad156401a796d662"
+          ],
+          "input_file_ids": [],
+          "provider_filename": "Summary_revised_status.xlsx",
+          "usage": {
+            "input_tokens": 3019,
+            "output_tokens": 825,
+            "total_tokens": 3844,
+            "reasoning_tokens": 600
+          },
+          "duration_ms": 28238,
+          "cleanup_state": "completed",
+          "error": null,
+          "correlation_id": "a079004e53782983c34ffca8058a6f90a42e0b2d7a7560d488523ac08b757279"
+        },
+        "current_version_id": 1592,
+        "last_valid_version_id": 1592,
+        "document_revision": 1,
+        "requires_user_acceptance": true,
+        "persisted_review_decision_supported": true,
+        "message": "A Candidate was created from the current workbook and passed the applicable file checks. It is not Current. Review its actual effects and unverified aspects, then Accept or Reject it."
+      }
+    }
+  },
+  {
+    "event": "m2_edit_handoff",
+    "status": "executed",
+    "thread_id": 4764,
+    "intent_message_id": 558046,
+    "effective_task": "In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval.",
+    "tool_result": {
+      "type": "tool_execution",
+      "tool_call_id": "call_5mm4KEXya2XXv65fUa39ZxDi",
+      "tool_call": {
+        "id": "call_5mm4KEXya2XXv65fUa39ZxDi",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"edit\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      },
+      "status": "completed",
+      "tool_name": "office",
+      "arguments": {
+        "action": "edit",
+        "candidate_version_id": null,
+        "confirmation_required": false,
+        "confirmation_reason": null,
+        "effective_task": "In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval.",
+        "workbook_source": null,
+        "source_query": null,
+        "collections": null,
+        "tables": null,
+        "verification_profile": null,
+        "sources": null
+      },
+      "result": {
+        "status": "completed",
+        "operation_status": "candidate_review_required",
+        "operation_executed": true,
+        "artifact_state": "candidate_registered_not_presented",
+        "delivery_state": "not_finalized",
+        "verified_facts": [
+          "Candidate attachment SHA-256 is 39a3f082e989ba6a2d655a67e5cf857b9b0213ee9ef103e805d297e196a90e23.",
+          "The accepted parent/source SHA-256 matched: 23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79.",
+          "Technical file validation status: PARTIALLY_VERIFIED."
+        ],
+        "model_claims": [
+          {
+            "kind": "user_edit_request",
+            "text": "In the Summary workbook just created, change only cell A1 from Current Status to Revised Status. Keep cell B1 as Region, keep exactly one sheet named Summary, and leave the sheet and every other cell unchanged. This is a workbook-only edit with no Odoo data retrieval."
+          }
+        ],
+        "unverified_aspects": [
+          "本地验证不证明自然语言任务已完整完成，也不判断业务结果是否正确。"
+        ],
+        "unknowns": [
+          "本地验证不证明自然语言任务已完整完成，也不判断业务结果是否正确。"
+        ],
+        "risk_facts": [
+          {
+            "kind": "existing_value_replaced",
+            "target": "xlsx:Summary!A1",
+            "before": {
+              "type": "string",
+              "value": "Current Status"
+            },
+            "after": {
+              "type": "string",
+              "value": "Revised Status"
+            }
+          }
+        ],
+        "action": "edit",
+        "candidate_version_id": 1593,
+        "candidate_state": "partially_verified",
+        "candidate_filename": "Summary_revised_status.xlsx",
+        "candidate_download_url": "/web/content/15978?download=true",
+        "candidate_output_sha256": "39a3f082e989ba6a2d655a67e5cf857b9b0213ee9ef103e805d297e196a90e23",
+        "validation_result": "PARTIALLY_VERIFIED",
+        "receipt_sha256": "290b2a25d759188058cfd45c496cfeb743b74d2a7c18f099616efb7850e4f43e",
+        "actual_effects": [
+          {
+            "target": "xlsx:Summary!A1",
+            "change_kind": "cell_value",
+            "before": {
+              "type": "string",
+              "value": "Current Status"
+            },
+            "after": {
+              "type": "string",
+              "value": "Revised Status"
+            }
+          }
+        ],
+        "feature_results": [
+          {
+            "feature": "cell_values_and_types",
+            "capability": "SUPPORTED",
+            "checked": true
+          },
+          {
+            "feature": "regular_formula_text",
+            "capability": "SUPPORTED",
+            "checked": true,
+            "calculation": "NOT_CHECKED"
+          },
+          {
+            "feature": "formula_cached_values",
+            "capability": "PARTIALLY_SUPPORTED",
+            "checked": true,
+            "calculation": "NOT_CHECKED"
+          },
+          {
+            "feature": "common_cell_styles",
+            "capability": "SUPPORTED",
+            "checked": true
+          },
+          {
+            "feature": "basic_worksheet_structure",
+            "capability": "PARTIALLY_SUPPORTED",
+            "checked": true
+          },
+          {
+            "feature": "other_ooxml_parts",
+            "capability": "PARTIALLY_SUPPORTED",
+            "checked": true
+          }
+        ],
+        "provider": {
+          "operation_status": "candidate_received",
+          "candidate_present": true,
+          "input_sha256": "23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79",
+          "candidate_sha256": "39a3f082e989ba6a2d655a67e5cf857b9b0213ee9ef103e805d297e196a90e23",
+          "provider_response_id": "resp_0ad55d6de75ad810016b0f717db94887d0b675c836ac1e7eba",
+          "request_id": "req_7ff64282ab74416b8a18c2520669b536",
+          "download_request_id": "req_3465a40821814e63aec9193996f46140",
+          "tool_call_ids": [
+            "ci_0ad55d6de75ad810016b0f718288dc87d08a99921b0e578fa4",
+            "ci_0ad55d6de75ad810016b0f71844f2487d09282510b238d4626",
+            "ci_0ad55d6de75ad810016b0f7186033487d0a8d8a57af1e830da",
+            "ci_0ad55d6de75ad810016b0f7188a64887d0b67510b8823aab5f",
+            "ci_0ad55d6de75ad810016b0f718b96c487d0b1c1a31bd0a8ece2",
+            "ci_0ad55d6de75ad810016b0f718eecc487d0a9b39475e05b6c66",
+            "ci_0ad55d6de75ad810016b0f7192def487d0a49622ea49f5b457"
+          ],
+          "container_id": "cntr_6b0f71805b088191bc1c7d6f6cd0479705c1923759700e72",
+          "provider_file_ids": [
+            "cfile_6b0f7195585c8191ad156401a796d662"
+          ],
+          "input_file_ids": [],
+          "provider_filename": "Summary_revised_status.xlsx",
+          "usage": {
+            "input_tokens": 3019,
+            "output_tokens": 825,
+            "total_tokens": 3844,
+            "reasoning_tokens": 600
+          },
+          "duration_ms": 28238,
+          "cleanup_state": "completed",
+          "error": null,
+          "correlation_id": "a079004e53782983c34ffca8058a6f90a42e0b2d7a7560d488523ac08b757279"
+        },
+        "current_version_id": 1592,
+        "last_valid_version_id": 1592,
+        "document_revision": 1,
+        "requires_user_acceptance": true,
+        "persisted_review_decision_supported": true,
+        "message": "A Candidate was created from the current workbook and passed the applicable file checks. It is not Current. Review its actual effects and unverified aspects, then Accept or Reject it."
+      }
+    }
+  },
+  {
+    "event": "m2_edit_candidate_oracle",
+    "candidate_filename": "CTX-RUN-003_m2_edit_candidate_20261202T011624Z.xlsx",
+    "bytes": 4844,
+    "sha256": "39a3f082e989ba6a2d655a67e5cf857b9b0213ee9ef103e805d297e196a90e23",
+    "actual": {
+      "sheetnames": [
+        "Summary"
+      ],
+      "A1": "Revised Status",
+      "B1": "Region"
+    },
+    "expected": {
+      "sheetnames": [
+        "Summary"
+      ],
+      "A1": "Revised Status",
+      "B1": "Region"
+    },
+    "pass": true
+  }
+]

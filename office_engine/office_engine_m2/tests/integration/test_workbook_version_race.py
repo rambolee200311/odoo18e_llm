@@ -11,11 +11,13 @@ import threading
 
 
 def race_accept_two_candidates(registry, uid, context, accept_candidate, candidate_ids):
+    """处理 `race_accept_two_candidates` 所标识的输入、状态或结果。参数：`registry`：参与该处理的输入值，具体格式沿用现有调用约定。；`uid`：当前用户 ID。；`context`：当前调用上下文。；`accept_candidate`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_ids`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if len(candidate_ids) != 2:
         raise ValueError("exactly two competing candidates are required")
     gate = threading.Barrier(2)
 
     def worker(candidate_id):
+        """处理 `worker` 所标识的输入、状态或结果。参数：`candidate_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         cursor = registry.cursor()
         backend_pid = False
         try:

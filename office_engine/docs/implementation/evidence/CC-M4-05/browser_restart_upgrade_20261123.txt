@@ -1,0 +1,71 @@
+CC-M4-05 — Browser / Runtime Recovery Evidence
+Date: 2026-11-23 (Asia/Shanghai)
+
+Scope
+-----
+Restart the existing Odoo service on port 8091, upgrade the M2/M3 modules through
+the authenticated Odoo Apps UI, and verify control of the existing in-app browser.
+No HVR business request was sent and no Provider was called in this preflight.
+
+Environment
+-----------
+- Project: /Users/lijianqiang/Documents/odoo18e_llm
+- Configuration: odoo.conf
+- Configured database: odoo18e_llm (existing development database only)
+- Configured HTTP port: 8091
+- Initial listener check: no process was listening on 8091.
+- First startup attempt failed inside the sandbox with `Operation not permitted`
+  while connecting to 127.0.0.1:5555. It exited before starting Odoo; no database
+  was created or changed by that attempt.
+- After the previously granted local connection authorization, started with:
+  `./venv/bin/python ./odoo-bin -c ./odoo.conf --dev=all`
+- Listener check after startup: Python PID 31423 listening on *:8091.
+
+Browser evidence
+----------------
+- Tool: `mcp__cua_repl.js` (unified-computer-use).
+- `cua.getState()` listed the existing in-app browser as browser ID `2`, name
+  `ChatGPT in-app browser`, type `iab`; tab ID `1`, providerTabId
+  `9ce3a94f-767f-4bb8-9ad9-e3a582f49f5a`, URL `http://127.0.0.1:8091/odoo`.
+- Bound the existing tab with
+  `cua.getTab({url:"http://127.0.0.1:8091/odoo"},{browser:"iab"})`.
+- Before Odoo startup, the tab showed the actual page state `Offline` / “You are
+  offline”. This was not treated as a successful page load.
+- Reloaded the same tab after startup. The page showed Odoo Home at
+  `http://127.0.0.1:8091/odoo`, with the application launcher and the
+  `World Depot B.V.` company indicator.
+- Opened Apps and used the visible Apps UI to find and upgrade
+  `Office Engine M2 Orchestration` (module record URL `/odoo/apps/1366/...`).
+  The Upgrade action became disabled during execution; the UI then returned to
+  the authenticated Home page.
+- Repeated the same UI flow for `Office Engine M3 Retriever` (module record URL
+  `/odoo/apps/1377/...`); the UI again returned to Home after the Upgrade action.
+- Also upgraded the M2 dependency `Office Engine Odoo Request Persistence`
+  (module record URL `/odoo/apps/1367/...`) through its Apps UI Upgrade button;
+  the UI returned to Home after the action.
+- Opened the LLM app. The visible Chat page showed provider `OpenAI GPT-5.6 Luna`,
+  model `gpt-5.6-luna`, and an existing thread with Tools (6). This was inspected
+  only; no message was sent and no tool execution was triggered.
+- Read-only account profile display showed the signed-in account name
+  `Administrator`. No profile settings were changed.
+
+Log observation
+---------------
+- The inspected tail of `debug_logs/odoo_181.log` contains repeated
+  `Model column.filter.field.info has no table` ERROR entries (03:30–03:34 on the
+  Odoo log clock) and existing deprecation warnings from WorldDepot models.
+- The same `column.filter.field.info` message was already recorded in the prior
+  CC-M4-05 ATR regression logs and in CC-M4-04 evidence. No module-upgrade
+  traceback was present in the inspected tail. This known message was not
+  attributed to the M2/M3 upgrade and was not changed in this task.
+
+HVR boundary
+------------
+- Browser takeover, page snapshot, navigation, and UI clicks are verified.
+- The current account is Administrator. Frozen CC-M4-05 requires a representative
+  ordinary business user for STD-03; the account does not satisfy that condition.
+- HVR-01/02/03 remain unstarted. No scenario PASS/FAIL is inferred from this
+  preflight. Continue after an ordinary business user signs into this same Odoo UI.
+- Preserve the earlier `browser_preflight.txt` and its `setupBrowserRuntime is not
+  defined` result as historical evidence; it describes the earlier failed entry
+  point, not current browser availability.

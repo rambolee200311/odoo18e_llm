@@ -1,0 +1,8 @@
+{
+  "code": "order_map={}\nfor r in range(2,ws.max_row+1):\n    order_no=ws.cell(r,1).value\n    ref=ws.cell(r,2).value\n    oid=ws.cell(r,5).value\n    order_map[oid]=(order_no,ref)\nlen(order_map), set(x['fields']['parent.inbound_order_id'][0] for x in ml)-set(order_map), len(set(x['record_id'] for x in ml))\n",
+  "container_id": "cntr_6b08096ccd5c8191be1060dd4f92362005f2508b93430332",
+  "id": "ci_0ef314ef5cd510a2016b08098e7f8487d09e67df2c1dc9d1b3",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -1,0 +1,8 @@
+{
+  "code": "# show sample and unusual\nfor r in records:\n    mls=((r.get('relations',{}).get('stock_picking_id') or {}).get('relations',{}).get('move_line_ids',[]) or [])\n    if len(mls)>100:\n        print(r['record_id'],len(mls),mls[:2],mls[-1])\n",
+  "container_id": "cntr_6b080b4bea048191a3d781587ff682bd0d728e8f92e0efda",
+  "id": "ci_080cc164c366aaa6016b080b6d431087d08afa344021930859",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

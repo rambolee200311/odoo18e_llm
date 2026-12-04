@@ -1,0 +1,193 @@
+{
+  "note": "System/Schema byte sizes are direct serialized evidence. The schemas are structurally identical after removing description/title text. Token totals are provider-reported; task inputs and tool-result trajectories differ, so aggregate token reduction is descriptive, not a controlled isolated benchmark. Tool reply sizes reflect different Agent call trajectories; no Retriever result fields were deleted in this change.",
+  "schema_structure_equal_ignoring_description_and_title": true,
+  "baseline": {
+    "thread_id": 5520,
+    "provider": "OpenAI GPT-5.6 Luna",
+    "model": "gpt-5.6-luna",
+    "first_request_id": "29f7d2e4-8a9b-4e75-9253-eb24013e9a00",
+    "first_request_usage": {
+      "completion_tokens": 71,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": 0
+      },
+      "prompt_tokens": 13891,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 13888,
+        "cached_tokens": 0
+      },
+      "total_tokens": 13962
+    },
+    "first_request_message_count": 32,
+    "first_request_message_json_chars": 353568,
+    "first_request_message_json_bytes": 363603,
+    "system_message_count": 7,
+    "system_chars": 42265,
+    "system_utf8_bytes": 49748,
+    "mapping_system_messages": [
+      {
+        "index": 3,
+        "chars": 4455,
+        "mapping_id": "Source-controlled Business Semantic Mapping SEM-MAP-INBOUND-01 version 1.1. This is schema knowledge, not a query filter or business decision. Apply the user's current task as written; do not add scope or conditions from this mapping. Use known relationships directly when relevant. Use Retriever describe when ordinary field metadata or unresolved details are needed. If runtime metadata or a successful read contradicts this mapping, follow the runtime evidence."
+      },
+      {
+        "index": 4,
+        "chars": 5010,
+        "mapping_id": "Source-controlled Business Semantic Mapping SEM-MAP-OUTBOUND-01 version 1.1. This is schema knowledge, not a query filter or business decision. Apply the user's current task as written; do not add scope or conditions from this mapping. Use known relationships directly when relevant. Use Retriever describe when ordinary field metadata or unresolved details are needed. If runtime metadata or a successful read contradicts this mapping, follow the runtime evidence."
+      },
+      {
+        "index": 5,
+        "chars": 3161,
+        "mapping_id": "Source-controlled Business Semantic Mapping SEM-MAP-PROJECT-01 version 1.1. This is schema knowledge, not a query filter or business decision. Apply the user's current task as written; do not add scope or conditions from this mapping. Use known relationships directly when relevant. Use Retriever describe when ordinary field metadata or unresolved details are needed. If runtime metadata or a successful read contradicts this mapping, follow the runtime evidence."
+      },
+      {
+        "index": 6,
+        "chars": 4662,
+        "mapping_id": "Source-controlled Business Semantic Mapping SEM-MAP-STOCK-01 version 1.1. This is schema knowledge, not a query filter or business decision. Apply the user's current task as written; do not add scope or conditions from this mapping. Use known relationships directly when relevant. Use Retriever describe when ordinary field metadata or unresolved details are needed. If runtime metadata or a successful read contradicts this mapping, follow the runtime evidence."
+      }
+    ],
+    "non_mapping_system_chars": 24977,
+    "tool_names": [
+      "odoo_record_retriever",
+      "office"
+    ],
+    "tool_count": 2,
+    "compact_schema_json_chars": 14296,
+    "compact_schema_json_utf8_bytes": 14296,
+    "pretty_schema_json_chars": 29456,
+    "prompt_extract": "before_thread5520_system_prompt.txt",
+    "schema_extract": "before_thread5520_tool_schema.json",
+    "agent_provider_request_count": 15,
+    "agent_provider_usage": {
+      "prompt_tokens": 850999,
+      "completion_tokens": 2107,
+      "total_tokens": 853106
+    },
+    "all_sdk_request_count": 16,
+    "all_sdk_usage": {
+      "prompt_tokens": 870369,
+      "completion_tokens": 2129,
+      "total_tokens": 872498
+    },
+    "unique_tool_reply_count": 12,
+    "unique_tool_reply_chars": 299789,
+    "tool_reply_occurrences_in_all_requests": 94,
+    "tool_reply_chars_in_all_requests": 2146414,
+    "tool_reply_metrics_by_name": {
+      "odoo_record_retriever": {
+        "unique_reply_count": 12,
+        "unique_reply_chars": 299789,
+        "reply_occurrences_in_all_requests": 94,
+        "reply_chars_in_all_requests": 2146414
+      }
+    }
+  },
+  "after": {
+    "thread_id": 5717,
+    "provider": "OpenAI GPT-5.6 Luna",
+    "model": "gpt-5.6-luna",
+    "first_request_id": "24b8927e-5ba8-4fb3-8ae8-0b5c2baaff05",
+    "first_request_usage": {
+      "completion_tokens": 269,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": 0,
+        "audio_tokens": 0,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": 0
+      },
+      "prompt_tokens": 9224,
+      "prompt_tokens_details": {
+        "audio_tokens": 0,
+        "cache_write_tokens": 9221,
+        "cached_tokens": 0
+      },
+      "total_tokens": 9493
+    },
+    "first_request_message_count": 29,
+    "first_request_message_json_chars": 123514,
+    "first_request_message_json_bytes": 134509,
+    "system_message_count": 6,
+    "system_chars": 19930,
+    "system_utf8_bytes": 27409,
+    "mapping_system_messages": [
+      {
+        "index": 2,
+        "chars": 4321,
+        "mapping_id": "Business Mapping SEM-MAP-INBOUND-01 v1.1: source-confirmed models, relations, business meanings, and formulas are usable facts; do not ask the user to reconfirm them. Use them when relevant, but never add filters or change the user's scope. Use describe for ordinary field details not listed here or to resolve a runtime conflict."
+      },
+      {
+        "index": 3,
+        "chars": 4876,
+        "mapping_id": "Business Mapping SEM-MAP-OUTBOUND-01 v1.1: source-confirmed models, relations, business meanings, and formulas are usable facts; do not ask the user to reconfirm them. Use them when relevant, but never add filters or change the user's scope. Use describe for ordinary field details not listed here or to resolve a runtime conflict."
+      },
+      {
+        "index": 4,
+        "chars": 3027,
+        "mapping_id": "Business Mapping SEM-MAP-PROJECT-01 v1.1: source-confirmed models, relations, business meanings, and formulas are usable facts; do not ask the user to reconfirm them. Use them when relevant, but never add filters or change the user's scope. Use describe for ordinary field details not listed here or to resolve a runtime conflict."
+      },
+      {
+        "index": 5,
+        "chars": 4528,
+        "mapping_id": "Business Mapping SEM-MAP-STOCK-01 v1.1: source-confirmed models, relations, business meanings, and formulas are usable facts; do not ask the user to reconfirm them. Use them when relevant, but never add filters or change the user's scope. Use describe for ordinary field details not listed here or to resolve a runtime conflict."
+      }
+    ],
+    "non_mapping_system_chars": 3178,
+    "tool_names": [
+      "odoo_record_retriever",
+      "office"
+    ],
+    "tool_count": 2,
+    "compact_schema_json_chars": 10715,
+    "compact_schema_json_utf8_bytes": 10715,
+    "pretty_schema_json_chars": 25903,
+    "prompt_extract": "after_thread5717_system_prompt.txt",
+    "schema_extract": "after_thread5717_tool_schema.json",
+    "agent_provider_request_count": 11,
+    "agent_provider_usage": {
+      "prompt_tokens": 245271,
+      "completion_tokens": 5554,
+      "total_tokens": 250825
+    },
+    "all_sdk_request_count": 12,
+    "all_sdk_usage": {
+      "prompt_tokens": 264606,
+      "completion_tokens": 5570,
+      "total_tokens": 270176
+    },
+    "unique_tool_reply_count": 17,
+    "unique_tool_reply_chars": 74195,
+    "tool_reply_occurrences_in_all_requests": 113,
+    "tool_reply_chars_in_all_requests": 451807,
+    "tool_reply_metrics_by_name": {
+      "odoo_record_retriever": {
+        "unique_reply_count": 14,
+        "unique_reply_chars": 69753,
+        "reply_occurrences_in_all_requests": 105,
+        "reply_chars_in_all_requests": 446189
+      },
+      "office": {
+        "unique_reply_count": 3,
+        "unique_reply_chars": 4442,
+        "reply_occurrences_in_all_requests": 8,
+        "reply_chars_in_all_requests": 5618
+      }
+    }
+  },
+  "deltas": {
+    "system_chars_reduction_pct": 52.85,
+    "non_mapping_system_chars_reduction_pct": 87.28,
+    "schema_compact_json_chars_reduction_pct": 25.05,
+    "agent_provider_total_tokens_reduction_pct": 70.6,
+    "agent_provider_requests_reduction_pct": 26.67,
+    "repeated_system_chars_baseline": 633975,
+    "repeated_system_chars_after": 219230,
+    "repeated_schema_chars_baseline": 214440,
+    "repeated_schema_chars_after": 117865,
+    "unique_retriever_reply_chars_reduction_pct": 76.73,
+    "repeated_retriever_reply_chars_reduction_pct": 79.21
+  }
+}

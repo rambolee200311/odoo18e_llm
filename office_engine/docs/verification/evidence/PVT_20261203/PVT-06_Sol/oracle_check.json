@@ -1,0 +1,97 @@
+{
+  "sha256": "d6973ef11d6e124950c3a9caf612e2954c01bb8c1f247f10491549f4eaea6a15",
+  "order_number_matches": true,
+  "reference_matches": true,
+  "product_rows": {
+    "expected": [
+      [
+        "C200300021",
+        "HOY-C200300021",
+        24.0
+      ],
+      [
+        "C220200003",
+        "C220200003",
+        10.0
+      ],
+      [
+        "C220200005",
+        "C220200005",
+        6.0
+      ]
+    ],
+    "actual": [
+      [
+        "C200300021",
+        null,
+        "HOY-C200300021"
+      ],
+      [
+        "C220200003",
+        null,
+        "C220200003"
+      ],
+      [
+        "C220200005",
+        null,
+        "C220200005"
+      ]
+    ],
+    "match": false
+  },
+  "package_count": {
+    "expected": 7,
+    "actual": "=SUM(C13:C14)"
+  },
+  "packages": {
+    "expected": [
+      {
+        "number": "1",
+        "count": 6,
+        "dimensions": "55 × 100 × 215",
+        "gross_weight": 572.0,
+        "volume": 1.1825,
+        "children": []
+      },
+      {
+        "number": "2",
+        "count": 1,
+        "dimensions": "100 × 120 × 160",
+        "gross_weight": 724.0,
+        "volume": 1.92,
+        "children": []
+      }
+    ],
+    "actual": [
+      {
+        "number": "1",
+        "count": 6,
+        "dimensions": "55 × 100 × 215",
+        "gross_weight": 572,
+        "volume": 1.1825,
+        "volume_total_formula": "=IF(AND(ISNUMBER(C13),ISNUMBER(F13)),C13*F13,\"\")"
+      },
+      {
+        "number": "2",
+        "count": 1,
+        "dimensions": "100 × 120 × 160",
+        "gross_weight": 724,
+        "volume": 1.92,
+        "volume_total_formula": "=IF(AND(ISNUMBER(C14),ISNUMBER(F14)),C14*F14,\"\")"
+      }
+    ]
+  },
+  "sum_volume_formula": "=SUM(H13:H14)",
+  "gross_weight_total_present": false,
+  "shipper_blank": true,
+  "consignee": "SOLAR FACIL ENERGIAS RENOVABLES S.L.",
+  "delivery_address": "Partida de la Dama 36C, 46470, Massanassa, Valencia, Spain, Spain",
+  "print": {
+    "paper_size_code": 9,
+    "orientation": "landscape",
+    "fit_width": 1,
+    "fit_height": 1,
+    "print_area": "'Packing List'!$A$1:$H$29",
+    "single_page": true
+  }
+}

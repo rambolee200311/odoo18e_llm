@@ -1,0 +1,11 @@
+CC-M4-06 模块升级记录
+日期：2026-12-02
+
+环境：本地开发库 odoo18e_llm；模块 office_engine_m3；目标版本 18.0.7.0.41。
+操作：通过本地 XML-RPC 执行 button_immediate_upgrade。升级脚本在本地临时创建管理员账号，脚本 finally 中删除；不记录临时登录名或密码。
+
+升级调用返回：成功（XML-RPC 返回 dict）。
+独立新 Odoo Shell 只读复核：state=installed，installed_version=18.0.7.0.41，latest_version=18.0.7.0.41。
+临时升级管理员残留数：0。
+
+边界说明：升级脚本第一次预读记录了 installed_version=18.0.7.0.41、latest_version=18.0.7.0.40。该预读状态不作为升级成功证据；以上述新会话中 installed/latest 均为 .41 的结果为准。

@@ -19,6 +19,7 @@ _logger = logging.getLogger(__name__)
 
 
 class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
+    """自动化测试类，覆盖 `TestOfficeRetrieverIntegration` 所代表的组件行为及回归场景。"""
     def _office_tool(self, thread):
         thread._office_bind_tools()
         tool = thread.tool_ids.filtered(lambda item: item.name == "office")[:1]
@@ -69,6 +70,7 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
         return result
 
     def test_retrieve_reuses_bound_retriever_without_current_and_preserves_identity(self):
+        """验证 `test_retrieve_reuses_bound_retriever_without_current_and_preserves_identity` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, _upload, _attachment = self._session_fixture()
         suffix = uuid4().hex
         partners = self.env["res.partner"].create([
@@ -140,6 +142,7 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
         )
 
     def test_retriever_empty_result_keeps_existing_pagination_shape(self):
+        """验证 `test_retriever_empty_result_keeps_existing_pagination_shape` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, _session, thread, _upload, _attachment = self._session_fixture()
         tool = self._retriever_tool(thread)
         empty = self._retriever_call(thread, tool, {
@@ -155,6 +158,7 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
         })
 
     def test_retrieve_rejects_a_user_who_does_not_own_the_thread(self):
+        """验证 `test_retrieve_rejects_a_user_who_does_not_own_the_thread` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, _session, thread, _upload, _attachment = self._session_fixture()
         tool = self._retriever_tool(thread)
         thread.message_post(
@@ -171,6 +175,7 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
             })
 
     def test_office_and_retriever_are_separate_tools_without_office_retrieve_action(self):
+        """验证 `test_office_and_retriever_are_separate_tools_without_office_retrieve_action` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         _env, _session, thread, _upload, _attachment = self._session_fixture()
         tool = self._office_tool(thread)
         schema = tool.get_input_schema()
@@ -182,6 +187,7 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
         )
 
     def test_fresh_upload_and_pending_initial_candidate_keep_route_b_tools_visible(self):
+        """验证 `test_fresh_upload_and_pending_initial_candidate_keep_route_b_tools_visible` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from odoo.addons.office_engine_m2.services.mapping_service import create_session
 
         env = self.env(user=self.owner.id, context={"allowed_company_ids": [self.owner.company_id.id]})
@@ -233,6 +239,7 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
         from odoo.addons.office_engine_m2.services.mapping_service import create_session
 
         def contact_book_bytes():
+            """处理 `contact_book_bytes` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             workbook = Workbook()
             sheet = workbook.active
             sheet.title = "Contacts"
@@ -243,16 +250,19 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
             return output.getvalue()
 
         def address_part(value):
+            """处理 `address_part` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             if isinstance(value, (list, tuple)) and len(value) == 2:
                 value = value[1]
             return "" if value is False or value is None or value == "" else str(value)
 
         class QueuedAdapter:
+            """封装 `QueuedAdapter` 对应的数据或测试辅助行为，供所属模块复用。"""
             def __init__(self, outputs):
                 self.outputs = list(outputs)
                 self.calls = []
 
             def execute(self, *, input_xlsx, instruction, **kwargs):
+                """执行 `execute` 所标识的输入、状态或结果。参数：`input_xlsx`：参与该处理的输入值，具体格式沿用现有调用约定。；`instruction`：参与该处理的输入值，具体格式沿用现有调用约定。；`kwargs`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 self.calls.append({"input_xlsx": input_xlsx, "instruction": instruction})
                 candidate = self.outputs.pop(0)
                 return SimpleNamespace(
@@ -305,6 +315,7 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
         adapter = QueuedAdapter([])
 
         def invoke_edit(candidate_bytes):
+            """调用 `invoke_edit` 所标识的输入、状态或结果。参数：`candidate_bytes`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             adapter.outputs.append(candidate_bytes)
             dependencies = (adapter, object(), "synthetic-test-adapter", SimpleNamespace(test=True))
             with patch(
@@ -314,6 +325,7 @@ class TestOfficeRetrieverIntegration(WorkbookVersionFixtures, TransactionCase):
                 return self._office_call(thread, office_tool, {"action": "edit"})
 
         def accept(candidate_id):
+            """处理 `accept` 所标识的输入、状态或结果。参数：`candidate_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             thread.message_post(body="接受", llm_role="user", author_id=env.user.partner_id.id)
             return self._office_call(thread, office_tool, {"action": "accept", "candidate_version_id": candidate_id})
 

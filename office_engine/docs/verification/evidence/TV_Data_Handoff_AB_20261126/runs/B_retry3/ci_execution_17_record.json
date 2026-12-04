@@ -1,0 +1,8 @@
+{
+  "code": "order_map={}\nfor row in ws.iter_rows(min_row=2, values_only=False):\n    rid=row[4].value\n    order_map[rid]=(row[0].value,row[1].value)\nmissing=[r['record_id'] for r in records if r['record_id'] not in order_map]\nlen(missing), missing[:10]\n",
+  "container_id": "cntr_6b080b4bea048191a3d781587ff682bd0d728e8f92e0efda",
+  "id": "ci_080cc164c366aaa6016b080b72c1b487d0b7ce992a78a80dd7",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

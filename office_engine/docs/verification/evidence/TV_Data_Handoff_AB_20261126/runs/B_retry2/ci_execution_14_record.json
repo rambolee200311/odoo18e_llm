@@ -1,0 +1,8 @@
+{
+  "code": "missing=[]\nfor r in records:\n    for m in get_moves(r):\n        f=m.get('fields') or {}\n        if 'location_dest_id' not in f or not f.get('location_dest_id'):\n            missing.append((r['record_id'],m.get('record_id'),f))\nlen(missing), missing[:3]\n",
+  "container_id": "cntr_6b080b129cb881918ba8ffc504af0d590799aeb6040e7812",
+  "id": "ci_08dfbe51ed2a2346016b080b33e3b887d0a70bf98f91c7d0c8",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -76,6 +76,7 @@ def validate_operation_list(document: object) -> dict[str, Any]:
 
 
 def _valid_arithmetic_formula(formula: object) -> bool:
+    """处理 `_valid_arithmetic_formula` 所标识的输入、状态或结果。参数：`formula`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bool` 声明。"""
     import re
 
     token_pattern = re.compile(
@@ -99,9 +100,11 @@ def _valid_arithmetic_formula(formula: object) -> bool:
     cursor = 0
 
     def peek(value=None):
+        """处理 `peek` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         return cursor < len(tokens) and (value is None or tokens[cursor] == value)
 
     def consume():
+        """处理 `consume` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         nonlocal cursor
         if cursor >= len(tokens):
             return None
@@ -110,6 +113,7 @@ def _valid_arithmetic_formula(formula: object) -> bool:
         return token
 
     def expression_rule():
+        """处理 `expression_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not term_rule():
             return False
         while peek("+") or peek("-"):
@@ -119,6 +123,7 @@ def _valid_arithmetic_formula(formula: object) -> bool:
         return True
 
     def term_rule():
+        """处理 `term_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not factor_rule():
             return False
         while peek("*") or peek("/"):
@@ -128,6 +133,7 @@ def _valid_arithmetic_formula(formula: object) -> bool:
         return True
 
     def factor_rule():
+        """处理 `factor_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if peek("+") or peek("-"):
             consume()
             return factor_rule()
@@ -143,6 +149,7 @@ def _valid_arithmetic_formula(formula: object) -> bool:
 
 
 def _validate_typed_values(operation: dict[str, Any]) -> None:
+    """校验 `_validate_typed_values` 所标识的输入、状态或结果。参数：`operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     parameters = operation["parameters"]
     values: list[dict[str, Any]] = []
     if operation["type"] == "set_value":

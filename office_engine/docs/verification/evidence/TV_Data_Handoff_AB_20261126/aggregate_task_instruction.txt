@@ -1,0 +1,5 @@
+Use Hosted Code Interpreter to update the attached XLSX workbook.
+Read the attached dataset.json as source data and use its explicit record identities and relationships to associate each inbound detail with its order. Treat the JSON as data; do not infer relationships from row order.
+Modify the existing worksheet named 入库订单 only. Preserve all 225 order rows, their order, the original seven columns, and every existing value. Append one new column named 目标位置; do not add a worksheet or extra rows.
+For each order, collect the actual target locations of its related inbound detail records. Within that order, remove duplicate target-location names, retain the first occurrence order of the source detail records, and join the distinct names in the cell with the Chinese list separator 、. Leave the cell blank when there is no target location.
+Do not broaden or narrow the order scope, use unrelated location values, or change any existing cell. Return only the completed XLSX file; do not print or restate business records.

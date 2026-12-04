@@ -33,9 +33,11 @@ _OFFICE_FILE_ACTION_TERMS = (
 
 
 class LLMThread(models.Model):
+    """封装 `LLMThread` 对应的功能、状态或数据结构。"""
     _inherit = "llm.thread"
 
     def _office_active_session(self):
+        """处理 `_office_active_session` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         self.ensure_one()
         upload, attachment = self._office_latest_upload()
         Session = self.env["office.mapping.session"]
@@ -71,6 +73,7 @@ class LLMThread(models.Model):
         # Follow the owned Thread's message relation. Searching mail.message
         # directly can hide the current user's own Thread messages behind
         # mail.message record rules even when the Thread itself is readable.
+        """处理 `_office_upload_from_thread` 所标识的输入、状态或结果。参数：`source_thread`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         messages = source_thread.message_ids.filtered(
             lambda message: (
                 message.llm_role == "user"
@@ -169,6 +172,7 @@ class LLMThread(models.Model):
         return tools
 
     def _office_is_active(self, incoming_office=False):
+        """处理 `_office_is_active` 所标识的输入、状态或结果。参数：`incoming_office`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         self.ensure_one()
         if incoming_office:
             return True
@@ -179,6 +183,31 @@ class LLMThread(models.Model):
         return bool(
             latest_user_message
             and self._office_requests_fileless_workbook(latest_user_message.body or "")
+        )
+
+    def get_llm_messages(self, limit=25):
+        """为 Route B 保留 Thread 用户指令，并沿用原生近期交互窗口。
+
+        参数：``limit`` 为原生上下文窗口大小，默认 25。返回：按时间顺序合并的
+        原生近期 LLM 消息及当前 Thread 所有有效用户消息。非 Route B 或自定义窗口
+        调用完全沿用上游返回值；本方法不生成摘要，也不修改消息或附件。
+        """
+        self.ensure_one()
+        recent_messages = super().get_llm_messages(limit=limit)
+        if limit != 25 or not self._office_is_active() or not self._office_is_candidate_b_route():
+            return recent_messages
+
+        # 原生 25 条窗口会裁掉早期用户条件。Route B 请求保留 Thread 用户消息，
+        # 同时只带最近交互，避免把全部旧 assistant/tool 往返无限叠入上下文。
+        user_messages = self.message_ids.filtered(
+            lambda message: (
+                message.llm_role == "user"
+                and message.author_id == self.env.user.partner_id
+                and not message.is_error
+            )
+        )
+        return (recent_messages | user_messages).sorted(
+            key=lambda message: (message.create_date, message.id)
         )
 
     def _office_has_fileless_session(self):
@@ -311,6 +340,11 @@ class LLMThread(models.Model):
         yield from super().generate(user_message_body, attachment_ids=attachment_ids, **kwargs)
 
     def _prepare_chat_kwargs(self, message_history, use_streaming):
+        """按 Office 路由选择工具并准备相应的最小系统指引。
+
+        参数：``message_history`` 为当前 Thread 消息，``use_streaming`` 保持上游调用值。
+        返回：Provider 请求参数；M1 Session 指引保持原样，Route B 使用精简指引。
+        """
         values = super()._prepare_chat_kwargs(message_history, use_streaming)
         # A resumed Thread can keep its Office tools after its last Session has
         # left an active state. The native assistant still includes those
@@ -487,38 +521,29 @@ class LLMThread(models.Model):
             }
             if self._office_is_candidate_b_route():
                 office_rules["content"] = (
-                    "Use the Route B Office workflow for this Thread. The only file lifecycle Tool is `office`; "
-                    "Odoo data reads use the separate `odoo_record_retriever` Tool under the current user's ORM "
-                    "permissions. Do not use M1 Mapping or row-expansion tools for Route B content production. "
-                    "When the user asks to create a new XLSX from scratch and provides no source workbook, call "
-                    "office(action='create') once. The service generates an actual XLSX, performs bounded file integrity "
-                    "checks, registers initial V1/Current and delivers it. Do not invent an input file, source SHA, parent "
-                    "version, or Candidate/Accept event; report PARTIALLY_VERIFIED and its unverified scope honestly. "
-                    "For an edit, call office(action='edit') once with the current user's natural-language request. "
-                    "Do not submit workbook inspection IDs, Expected Effect coordinates, effect digests, hashes, "
-                    "revision values, or other server-owned fields. The trusted service resolves the private uploaded "
-                    "workbook for the first Candidate and the Accepted Current bytes for later edits. The Responses "
-                    "Adapter and Hosted Code Interpreter perform the edit and return actual XLSX bytes. "
-                    "If a material business-risk choice is not already authorized by the user's request, set "
-                    "confirmation_required=true with a concrete explanation and wait for the authenticated user's "
-                    "confirmation before editing. Do not ask the user for sheet names or coordinates when the workbook "
-                    "and request can establish them. A generated Candidate is not Current until the user reviews and "
-                    "accepts it. "
-                    "Successful `odoo_record_retriever` results from this same user turn are attached by the server to the "
-                    "edit request as authorized data; use those returned record IDs and values without inventing missing data. "
-                    "When a request requires new Odoo data, call the separate "
-                    "`odoo_record_retriever` first; successful results from the same user turn are attached to the edit request. "
-                    "For acceptance or rejection, call office(action='accept' or "
-                    "action='reject') with the candidate_version_id returned by the latest Candidate; the server "
-                    "checks it against this Thread's stored Tool result and the authenticated user's actual message. "
-                    "FAILED or technically blocked Candidates cannot be accepted. VERIFIED and PARTIALLY_VERIFIED "
-                    "grades remain unchanged after acceptance; explain unknowns and do not claim business correctness "
-                    "is proven. Current changes only after the user's explicit Accept. Reject leaves Current unchanged. "
-                    "When the user asks to generate or deliver the final file, call office(action='finalize') on the "
-                    "accepted Current without asking for another Accept. Claim delivery only after the tool reports "
-                    "completed/finalized/delivered and posts the attachment card. Never claim a file edit unless a real "
-                    "Office Tool result contains a Candidate. The Responses Provider dispatch is disabled by default; "
-                    "do not claim success if the service returns blocked."
+                    "Use the Route B Office workflow. For every Office create, edit, or export_records call, pass "
+                    "`effective_task` as the complete current business task. The latest explicit user instruction "
+                    "overrides only conflicting details; preserve all other user conditions. This does not grant "
+                    "permission or Accept/Finalize authority. Odoo reads use `odoo_record_retriever` under the current "
+                    "user's permissions. Use action=create for a blank workbook without Odoo data. Use action=edit "
+                    "for an uploaded or Accepted Current workbook change that does not need a full Collector dataset; "
+                    "the existing edit path may use authorized same-turn Retriever context. When a task needs a complete "
+                    "Odoo dataset collected through the Office Collector, use the explicit action=export_records. If "
+                    "M3 is active, choose workbook_source=\"new\" for a blank carrier, workbook_source=\"current\" "
+                    "for the accepted Current, or workbook_source=\"upload\" to use this Thread's raw uploaded XLSX "
+                    "template. Do not use create/edit to replace a "
+                    "requested full Collector flow, and do not assume an uploaded template is already Current. The "
+                    "explicit action controls routing. Do not supply server-owned IDs, "
+                    "hashes, versions, coordinates, or inspection data.\n\n"
+                    "A generated Candidate is not Current until the user accepts it. Use the latest returned candidate "
+                    "version for Accept or Reject; Reject leaves Current unchanged. Finalize only the accepted Current "
+                    "when the user requests delivery. Successful `odoo_record_retriever` results from this turn are "
+                    "attached by the service to the Office request. For a request that needs full Collector collection "
+                    "and a raw uploaded template, call office(action='export_records', workbook_source='upload'). For "
+                    "an ordinary edit request, call office(action='edit') once "
+                    "with the user's task. Claim an edit only after an actual Candidate result; claim delivery only after "
+                    "the tool confirms finalization and posts the file. Explain actual tool errors without exposing internal "
+                    "diagnostics."
                 )
             values["prepend_messages"] = [office_rules] + list(values.get("prepend_messages") or [])
         return values
@@ -661,6 +686,7 @@ class LLMThread(models.Model):
         return Markup(normalized)
 
     def _execute_tool_call(self, tool_call, assistant_message):
+        """执行 `_execute_tool_call` 所标识的输入、状态或结果。参数：`tool_call`：参与该处理的输入值，具体格式沿用现有调用约定。；`assistant_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         tool_name = (tool_call.get("function") or {}).get("name")
         if self._office_is_active():
             candidate_b_route = self._office_is_candidate_b_route()
@@ -830,6 +856,7 @@ class LLMThread(models.Model):
 
 
 class LLMTool(models.Model):
+    """封装 `LLMTool` 对应的功能、状态或数据结构。"""
     _inherit = "llm.tool"
 
     def get_input_schema(self):

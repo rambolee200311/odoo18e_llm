@@ -1,0 +1,8 @@
+{
+  "code": "# Build locations keyed by inbound order ID using explicit relation identities and pair order.\npicking_to_order_id={pid: rel[0] for pid, rel in root_by_picking.items() if rel}\nloc_by_order2=defaultdict(list)\nfor pid, mlid in ds['relations']['move_lines']['pairs']:\n    oid=picking_to_order_id.get(pid)\n    if oid is None:\n        continue\n    rec=ml_by_id[mlid]\n    loc=rec.get('location_dest_id')\n    locname=loc[1] if isinstance(loc,list) and len(loc)>1 else None\n    if locname and locname not in loc_by_order2[oid]:\n        loc_by_order2[oid].append(locname)\nloc_by_order2[1371], len(loc_by_order2)\n",
+  "container_id": "cntr_6b08101b5964819193583b3f54cc1c7c04b6553831aa8f49",
+  "id": "ci_08a65541d34dbc8b016b08105b9be087d0ac06a68800a4834b",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

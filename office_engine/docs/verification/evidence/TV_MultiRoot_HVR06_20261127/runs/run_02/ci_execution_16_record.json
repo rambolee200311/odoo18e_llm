@@ -1,0 +1,8 @@
+{
+  "code": "from collections import defaultdict\nagg=defaultdict(lambda:[0,0])\nfor row in in_rows: agg[(row[2].strftime('%Y-%m'),row[3],row[4])][0]+=row[5]\nfor row in out_rows: agg[(row[2].strftime('%Y-%m'),row[3],row[4])][1]+=row[5]\nsummary=[[m,c,n,inq,outq,inq-outq] for (m,c,n),(inq,outq) in sorted(agg.items())]\nlen(summary), summary[:5], summary[-3:]\n",
+  "container_id": "cntr_6b09207285cc81919d5a17fa2251c6d00303c33968fec978",
+  "id": "ci_07e4fefd1f84ff68016b09209cd36c87d0a1c3892b7538125e",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -1,0 +1,64 @@
+{
+  "candidate_version": 1195,
+  "source_version": 1187,
+  "source_file_sha256": "14eb1fe33010ef2ff7ba601a6f01ee9a4fca7f2b43a64b9467544fab58404629",
+  "candidate_file_sha256": "077410620030247439810e52b6484300f4539694eb019eb0a294b10d095dde0c",
+  "candidate_bytes": 58350,
+  "source_workbook": {
+    "sheet": "入库订单",
+    "data_rows": 225,
+    "columns": [
+      "订单编号",
+      "Ref",
+      "订单日期",
+      "托盘数量",
+      "__office_record_id",
+      "是否完成入库",
+      "入库单完成日期"
+    ],
+    "unique_order_id_count": 225
+  },
+  "candidate_workbook": {
+    "sheets": [
+      {
+        "sheet": "入库订单",
+        "data_rows": 4547,
+        "columns": [
+          "目标位置",
+          "__office_record_id"
+        ]
+      }
+    ],
+    "main_sheet": "入库订单",
+    "data_rows": 4547,
+    "columns": [
+      "目标位置",
+      "__office_record_id"
+    ],
+    "unique_identity_count": 4547,
+    "duplicate_identity_count": 0,
+    "identity_overlap_with_order_ids": 0,
+    "missing_original_order_ids_count": 225,
+    "unexpected_identity_count": 4547,
+    "unexpected_identity_examples": [
+      499505,
+      517645,
+      517646,
+      517647,
+      517648,
+      517649,
+      517833,
+      518745,
+      518746,
+      518747
+    ],
+    "nonempty_target_location_values": 4547
+  },
+  "oracle": {
+    "orders": 225,
+    "orders_with_target_locations": 219,
+    "detail_lines": 4547
+  },
+  "result": "FAIL",
+  "reason": "Candidate contains a 4,547-row detail-level extract with only the target location and a generic identity column; it does not preserve the 225 order rows or any original v2 columns."
+}

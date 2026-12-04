@@ -1,0 +1,8 @@
+{
+  "code": "# recursively search keys/values for service/test\nmatches=[]\ndef walk(x,path=''):\n    if isinstance(x,dict):\n        for k,v in x.items():\n            walk(v,path+'/'+str(k))\n    elif isinstance(x,list):\n        for i,v in enumerate(x): walk(v,path+f'[{i}]')\n    elif isinstance(x,str) and any(k in x.lower() for k in ['service','test','测试','服务']):\n        matches.append((path,x))\nwalk(data)\nlen(matches), matches[:20]\n",
+  "container_id": "cntr_6b09202793fc8191a4e912a51f5cfb32033a0b171cee5edb",
+  "id": "ci_0f297d22d47985a7016b09204af9e887d0bb5c93c1cd759991",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

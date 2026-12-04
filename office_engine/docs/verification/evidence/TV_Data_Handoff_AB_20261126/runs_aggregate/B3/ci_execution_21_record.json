@@ -1,0 +1,8 @@
+{
+  "code": "# parse XML to inspect styles and columns for first rows\nns={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}\nrootxml=ET.fromstring(z.read('xl/worksheets/sheet1.xml'))\nfor row in rootxml.find('m:sheetData',ns)[:3]:\n    print(\"row\", row.attrib)\n    for c in row:\n        print(c.attrib, ET.tostring(c,encoding='unicode')[:200])\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b081130b05487d09853602b4895ed80",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -18,6 +18,7 @@ MANIFEST_PATH = EVIDENCE_DIR / "fixture_manifest.json"
 
 
 def create_fixture(env):
+    '创建 `create_fixture` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。 返回：无显式返回值；通过现有副作用或状态更新完成处理。'
     if env.cr.dbname != EXPECTED_DB:
         raise RuntimeError(f"Refusing fixture setup on unexpected database: {env.cr.dbname}")
     if MANIFEST_PATH.exists():

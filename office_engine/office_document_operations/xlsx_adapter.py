@@ -27,6 +27,7 @@ class XlsxAdapter:
 
     @staticmethod
     def load(path: str | Path):
+        '加载 `load` 所标识的输入、状态或结果。参数：`path`：文件或目录路径。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         path = Path(path)
         if path.suffix.lower() != ".xlsx":
             raise DocumentOperationError("unsupported_file_type", "adapter", "Only .xlsx files are supported.")
@@ -57,6 +58,7 @@ class XlsxAdapter:
         return workbook
 
     def preflight(self, workbook, operation: dict[str, Any]) -> None:
+        """处理 `preflight` 所标识的输入、状态或结果。参数：`workbook`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
         operation_id = operation["operation_id"]
         target = operation["target"]
         sheet_name = target["sheet"]
@@ -89,6 +91,7 @@ class XlsxAdapter:
             raise self._error("unknown_operation", "Unknown operation type.", operation_id)
 
     def apply(self, workbook, operation: dict[str, Any]) -> dict[str, Any]:
+        """处理 `apply` 所标识的输入、状态或结果。参数：`workbook`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `dict[str, Any]` 声明。"""
         operation_id = operation["operation_id"]
         try:
             self.preflight(workbook, operation)
@@ -145,6 +148,7 @@ class XlsxAdapter:
         return DocumentOperationError(code, "execution", message, operation_id)
 
     def _bounds(self, target: dict[str, Any], operation_id: str) -> tuple[int, int, int, int]:
+        """处理 `_bounds` 所标识的输入、状态或结果。参数：`target`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[int, int, int, int]` 声明。"""
         if "cell" in target:
             address = target["cell"]
             if not _CELL_RE.fullmatch(address):
@@ -173,6 +177,7 @@ class XlsxAdapter:
         raise self._error("invalid_target", "Operation target is invalid.", operation_id)
 
     def _reject_merged_intersection(self, sheet, bounds, operation, operation_id):
+        """处理 `_reject_merged_intersection` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`bounds`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         min_col, min_row, max_col, max_row = bounds
         for merged in sheet.merged_cells.ranges:
             m_min_col, m_min_row, m_max_col, m_max_row = range_boundaries(str(merged))
@@ -195,6 +200,7 @@ class XlsxAdapter:
                 )
 
     def _preflight_set(self, sheet, operation, bounds):
+        """处理 `_preflight_set` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`bounds`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         target, parameters = operation["target"], operation["parameters"]
         min_col, min_row, max_col, max_row = bounds
         if "cell" in target:
@@ -215,6 +221,7 @@ class XlsxAdapter:
                     raise self._error("formula_overwrite_requires_explicit_opt_in", "Target contains a formula; set overwrite_formula=true to replace it with a literal.", operation["operation_id"])
 
     def _preflight_sort(self, workbook, sheet, operation, bounds):
+        """处理 `_preflight_sort` 所标识的输入、状态或结果。参数：`workbook`：参与该处理的输入值，具体格式沿用现有调用约定。；`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`bounds`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         min_col, min_row, max_col, max_row = bounds
         params = operation["parameters"]
         key_col = column_index_from_string(params["key"])
@@ -235,6 +242,7 @@ class XlsxAdapter:
                     raise self._error("sort_partial_row", "Sort range omits populated cells from a record row.", operation["operation_id"])
 
     def _preflight_clear(self, sheet, operation, bounds):
+        """处理 `_preflight_clear` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`bounds`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         min_col, min_row, max_col, max_row = bounds
         header_rows = self._header_rows(sheet)
         intersects_header = any(min_row <= row <= max_row for row in header_rows)
@@ -242,11 +250,13 @@ class XlsxAdapter:
             raise self._error("header_protection", "Clear target includes a detected header; set include_header=true to clear it explicitly.", operation["operation_id"])
 
     def _preflight_format(self, operation):
+        """处理 `_preflight_format` 所标识的输入、状态或结果。参数：`operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         value = operation["parameters"]["number_format"]
         if not value or any(ord(char) < 32 for char in value):
             raise self._error("invalid_number_format", "number_format is empty or contains control characters.", operation["operation_id"])
 
     def _preflight_insert(self, workbook, sheet, operation):
+        """处理 `_preflight_insert` 所标识的输入、状态或结果。参数：`workbook`：参与该处理的输入值，具体格式沿用现有调用约定。；`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         row = operation["target"]["row"]
         count = operation["parameters"]["count"]
         operation_id = operation["operation_id"]
@@ -288,6 +298,7 @@ class XlsxAdapter:
                 raise self._error("insert_rows_validation_risk", "Mid-sheet insertion with data validation is not guaranteed safe.", operation_id)
 
     def _insert_rows(self, workbook, sheet, operation):
+        """处理 `_insert_rows` 所标识的输入、状态或结果。参数：`workbook`：参与该处理的输入值，具体格式沿用现有调用约定。；`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         target, params = operation["target"], operation["parameters"]
         row, count = target["row"], params["count"]
         style_row = params.get("style_from_row")
@@ -313,6 +324,7 @@ class XlsxAdapter:
         }
 
     def _set_value(self, sheet, operation, bounds):
+        """设置 `_set_value` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`bounds`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         target, params = operation["target"], operation["parameters"]
         min_col, min_row, max_col, max_row = bounds
         if "cell" in target:
@@ -339,6 +351,7 @@ class XlsxAdapter:
                     cell.data_type = "s"
 
     def _clear(self, sheet, operation, bounds):
+        """处理 `_clear` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`bounds`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         params = operation["parameters"]
         for row in sheet.iter_rows(min_row=bounds[1], max_row=bounds[3], min_col=bounds[0], max_col=bounds[2]):
             for cell in row:
@@ -351,6 +364,7 @@ class XlsxAdapter:
                     cell._style = None
 
     def _sort(self, sheet, operation, bounds):
+        """处理 `_sort` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`bounds`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         min_col, min_row, max_col, max_row = bounds
         params = operation["parameters"]
         first_row = min_row + (1 if params["header"] else 0)
@@ -399,6 +413,7 @@ class XlsxAdapter:
 
     @staticmethod
     def _sort_key(value):
+        """处理 `_sort_key` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if isinstance(value, bool):
             return (0, int(value))
         if isinstance(value, (int, float)):
@@ -415,6 +430,7 @@ class XlsxAdapter:
 
     @staticmethod
     def _python_value(typed_value):
+        """处理 `_python_value` 所标识的输入、状态或结果。参数：`typed_value`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         kind, data = typed_value["type"], typed_value["data"]
         if kind == "date":
             return date.fromisoformat(data)
@@ -426,6 +442,7 @@ class XlsxAdapter:
 
     @staticmethod
     def _header_rows(sheet) -> set[int]:
+        """处理 `_header_rows` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `set[int]` 声明。"""
         rows: set[int] = set()
         for table in sheet.tables.values():
             try:
@@ -443,6 +460,7 @@ class XlsxAdapter:
         return rows
 
     def _result_summary(self, sheet, operation, bounds):
+        """处理 `_result_summary` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`bounds`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         kind = operation["type"]
         if kind == "sort":
             min_col, min_row, max_col, max_row = bounds

@@ -1,0 +1,8 @@
+{
+  "code": "# Validation\norig_wb=openpyxl.load_workbook(xlsx_path, data_only=False)\nnew_wb=openpyxl.load_workbook(out, data_only=False)\norig_ws=orig_wb['入库订单']\nnew_orig_ws=new_wb['入库订单']\nsame_values = (\n    orig_ws.max_row == new_orig_ws.max_row and\n    orig_ws.max_column == new_orig_ws.max_column and\n    all(orig_ws.cell(r,c).value == new_orig_ws.cell(r,c).value\n        for r in range(1, orig_ws.max_row+1)\n        for c in range(1, orig_ws.max_column+1))\n)\ndws=new_wb['入库明细位置']\nchecks={\n    'existing_sheet_unchanged': same_values,\n    'detail_data_rows': dws.max_row-1,\n    'expected_detail_rows': len(details),\n    'identity_columns_hidden': (dws.column_dimensions['D'].hidden, dws.column_dimensions['E'].hidden),\n    'headers': [dws.cell(1,c).value for c in range(1,6)],\n}\nchecks\n",
+  "container_id": "cntr_6b080adf70d0819184f3cb8c3e19ddea01752837c184e595",
+  "id": "ci_0941ee0b564ee63b016b080b02a6c087d099a19c37ea78fba6",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

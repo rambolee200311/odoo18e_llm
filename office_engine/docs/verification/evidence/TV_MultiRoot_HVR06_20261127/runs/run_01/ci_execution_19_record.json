@@ -1,0 +1,8 @@
+{
+  "code": "from collections import defaultdict, Counter\nfrom datetime import datetime, date\nstart=date(2026,6,1); end=date(2026,9,30)\ndef norm_date(s): return datetime.strptime(s,'%Y-%m-%d').date()\nin_rows=[]; out_rows=[]\nin_order_month=defaultdict(set); out_order_month=defaultdict(set)\nfor f,lf,pf,prod in ins:\n    d=norm_date(f['date'])\n    if start<=d<=end:\n        in_rows.append([f['billno'], f['reference'], d, prod.get('default_code'), prod.get('name'), float(pf['quantity'])])\n        in_order_month[d.strftime('%Y-%m')].add(f['billno'])\nfor f,lf,pf,prod in outs:\n    d=norm_date(f['date'])\n    if start<=d<=end:\n        out_rows.append([f['billno'], f['reference'], d, prod.get('default_code'), prod.get('name'), float(lf['quantity'])])\n        out_order_month[d.strftime('%Y-%m')].add(f['billno'])\nlen(in_rows),len(out_rows), {m:len(v) for m,v in in_order_month.items()}, {m:len(v) for m,v in out_order_month.items()}\n",
+  "container_id": "cntr_6b09202793fc8191a4e912a51f5cfb32033a0b171cee5edb",
+  "id": "ci_0f297d22d47985a7016b09205718e887d08d21207840e9f2eb",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

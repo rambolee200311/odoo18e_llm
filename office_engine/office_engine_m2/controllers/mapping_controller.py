@@ -1,3 +1,4 @@
+"""本模块实现 Office Engine 中 `mapping_controller` 对应的 HTTP 控制器入口。"""
 from odoo import http, _
 from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
@@ -19,6 +20,7 @@ _UNAVAILABLE = "The mapping session is unavailable."
 
 
 class OfficeMappingController(http.Controller):
+    """封装 `OfficeMappingController` 对应的功能、状态或数据结构。"""
     @http.route(
         "/office_engine_m2/mapping/status",
         type="json",
@@ -26,6 +28,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def mapping_status(self, session_id=None, expected_revision=None, **extra):
+        """处理 `mapping_status` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:
@@ -44,6 +47,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def start_mapping(self, session_id=None, **extra):
+        """启动 `start_mapping` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：传递给下游调用的扩展关键字参数。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:
@@ -64,6 +68,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def mapping_context(self, session_id=None, expected_revision=None, skill_id=None, **extra):
+        """处理 `mapping_context` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`skill_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:
@@ -89,6 +94,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def mapping_skill_context(self, session_id=None, expected_revision=None, skill_id=None, **extra):
+        """处理 `mapping_skill_context` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`skill_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:
@@ -107,6 +113,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def save_skill(self, session_id=None, expected_revision=None, name=None, **extra):
+        """保存 `save_skill` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`name`：目标名称。；`extra`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:
@@ -125,6 +132,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def select_skill(self, session_id=None, expected_revision=None, skill_id=None, **extra):
+        '选择 `select_skill` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`skill_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:
@@ -143,6 +151,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def update_mapping(self, session_id=None, expected_revision=None, edits=None, **extra):
+        """更新 `update_mapping` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`edits`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:
@@ -163,6 +172,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def confirm_mapping_session(self, session_id=None, expected_revision=None, **extra):
+        """处理 `confirm_mapping_session` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：传递给下游调用的扩展关键字参数。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:
@@ -183,6 +193,7 @@ class OfficeMappingController(http.Controller):
         methods=["POST"],
     )
     def cancel_mapping_session(self, session_id=None, expected_revision=None, **extra):
+        """处理 `cancel_mapping_session` 所标识的输入、状态或结果。参数：`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         env = request.env
         session = env["office.mapping.session"].browse(session_id).exists()
         if not session:

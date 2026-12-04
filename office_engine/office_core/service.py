@@ -65,6 +65,7 @@ def _process_rss_bytes(pid: int) -> int | None:
 
 
 def _stop_worker(process) -> None:
+    """停止 `_stop_worker` 所标识的输入、状态或结果。参数：`process`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     if process.pid is None:
         return
     if process.is_alive():
@@ -82,6 +83,7 @@ def _stop_worker(process) -> None:
 
 
 def _child_worker(send_conn, operation: str, args: tuple[Any, ...], budget: ResourceBudget) -> None:
+    """处理 `_child_worker` 所标识的输入、状态或结果。参数：`send_conn`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`args`：传递给下游调用的位置参数。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     try:
         _apply_child_limits(budget.timeout_seconds)
         from .engine import execute_operations_inline, inspect_inline, render_inline
@@ -115,6 +117,7 @@ def _child_worker(send_conn, operation: str, args: tuple[Any, ...], budget: Reso
 
 
 def _run_worker(operation: str, args: tuple[Any, ...], budget: ResourceBudget):
+    """运行 `_run_worker` 所标识的输入、状态或结果。参数：`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`args`：传递给下游调用的位置参数。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     budget.validate()
     recv_conn, send_conn = multiprocessing.get_context("spawn").Pipe(duplex=False)
     process = multiprocessing.get_context("spawn").Process(

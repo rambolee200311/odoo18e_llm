@@ -1,0 +1,8 @@
+{
+  "code": "from xml.sax.saxutils import escape\n# Build explicit map by record_id\nlocmap = {str(k): '、'.join(v) if v else '' for k,v in m.items()}\n\n# Parse rows to identify record ids\nsheet_text = z.read('xl/worksheets/sheet1.xml').decode('utf-8')\nrootxml = ET.fromstring(sheet_text)\nns_uri='http://schemas.openxmlformats.org/spreadsheetml/2006/main'\ndef q(tag): return f'{{{ns_uri}}}{tag}'\nrow_map={}\nfor row in rootxml.find(q('sheetData')):\n    rnum=int(row.attrib['r'])\n    vals={}\n    for c in row:\n        ref=c.attrib['r']\n        col=re.match(r'([A-Z]+)', ref).group(1)\n        if col=='E':\n            if c.attrib.get('t')=='inlineStr':\n                t=c.find(q('is')+'/'+q('t'))\n                vals['E']=t.text if t is not None else ''\n            else:\n                v=c.find(q('v'))\n                vals['E']=v.text if v is not None else ''\n    row_map[rnum]=vals.get('E','')\nprint(len(row_map), row_map[2], locmap[row_map[2]], row_map[226])\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b08113a817887d0b71bed9caf22d154",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

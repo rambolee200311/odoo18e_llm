@@ -175,3 +175,21 @@ Basis:
 | 版本 | 日期 | Closure Status | 说明 |
 |---|---|---|---|
 | v0.1 | 2026-11-20 | SATISFIED | 根据冻结 CC、IHR / ATR 和负责人批准完成当前关闭评估 |
+## 15. 2026-12-01 范围扩展验收申请（待负责人评审）
+
+> 本节对应 `CC-M4-02_当前任务上下文范围扩展_v0.2.md`，不改写上文 2026-11-20 对原始 CC-M4-02 的关闭结论，也不自行宣布扩展范围 CLOSED。
+
+### 实施与验收判断
+
+- 当前 Thread 多轮用户要求保留、最新指令优先及 M2/M3 `effective_task` 交接已实现。
+- M2 同一真实 Provider Thread 完成 create→edit，109 条消息中原始任务在原生 25 条窗口之外；实际请求仍含早期要求、局部变更和最新指令。Create 与 edit 的 XLSX 由独立 Oracle 核验通过。
+- M3 Thread 4762 有 30 条无关状态消息，初始任务已越过原生 25 条窗口；实际 Provider 请求仍包含三条完整用户任务消息。Agent 通过 Registry 发现及字段描述后调用 `export_records`，完整 `effective_task` 到达 Hosted CI；两条 synthetic 记录由 Collector 收集并通过 `dataset.json` 交付，Handoff SHA 与文件 SHA 一致，XLSX 的两行 Name/City 由独立 Oracle 核验通过。
+- M2/M3 目标自动化 83/83 通过，py_compile 与 ATR 模板同步检查通过。完整证据和历史失败见本文件新增的 IHR/ATR 范围扩展小节及 `evidence/CC-M4-02/CTX-RUN-*`。
+
+### 偏差 / 非阻断问题
+
+M3 当前回执还产生缺少隐藏 `__office_root_key` 的 projection diagnostic，Candidate 处于原有待确认状态；本次独立 Oracle 通过，且没有发生上下文丢失。按冻结 CC 的根因归属规则，此诊断不作为当前任务上下文扩展的阻断项。关系探索能力不在本次修复范围。本轮未执行 UI HVR，M2 edit Candidate 与 M3 export Candidate 均未 Accept/Finalize；这符合冻结 CC 的测试边界。
+
+### 请求负责人评审
+
+请评审本范围扩展的实施证据，并决定是否关闭扩展工作项。除负责人关闭决定外，不执行 Git 提交/推送，不改变 HVR-06 状态，不自动接受 Candidate。

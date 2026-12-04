@@ -1,0 +1,143 @@
+{
+  "oracle_was_not_sent_to_provider": true,
+  "results": [
+    {
+      "run_index": 1,
+      "dataset_file": "RUN-01_dataset.json",
+      "dataset_sha256": "b09ea6540edf7737796148eb83f17576976e46e33e19f7ffe5361d652089936e",
+      "roots": [
+        {
+          "key": "orders",
+          "model": "sale.order",
+          "record_count": 3,
+          "relation_counts": [
+            {
+              "key": "order_lines",
+              "model": "sale.order.line",
+              "records": 5,
+              "pairs": 5
+            },
+            {
+              "key": "products",
+              "model": "product.product",
+              "records": 3,
+              "pairs": 5
+            }
+          ]
+        },
+        {
+          "key": "locations",
+          "model": "res.partner",
+          "record_count": 3,
+          "relation_counts": [
+            {
+              "key": "location_tags",
+              "model": "res.partner.category",
+              "records": 2,
+              "pairs": 4
+            }
+          ]
+        }
+      ],
+      "sales_order_ids": [
+        198,
+        199,
+        200
+      ],
+      "order_line_ids": [
+        388,
+        389,
+        390,
+        391,
+        392
+      ],
+      "product_ids": [
+        5341,
+        5342,
+        5343
+      ],
+      "office_names": [
+        "M4061735093F71 Hilltop Office",
+        "M4061735093F71 Port Office",
+        "M4061735093F71 Riverside Office"
+      ],
+      "office_tag_edges": {
+        "location_tags": {
+          "records": 2,
+          "pairs": 4
+        }
+      },
+      "errors": [],
+      "pass": true
+    },
+    {
+      "run_index": 3,
+      "dataset_file": "RUN-03_dataset.json",
+      "dataset_sha256": "c2fc643c6c3a172698f91037b616df8670d745f742fe29d09df143d57d181f7d",
+      "roots": [
+        {
+          "key": "sales_root",
+          "model": "sale.order",
+          "record_count": 3,
+          "relation_counts": [
+            {
+              "key": "sales_lines",
+              "model": "sale.order.line",
+              "records": 5,
+              "pairs": 5
+            },
+            {
+              "key": "sales_lines_product",
+              "model": "product.product",
+              "records": 3,
+              "pairs": 5
+            }
+          ]
+        },
+        {
+          "key": "facilities_root",
+          "model": "res.partner",
+          "record_count": 3,
+          "relation_counts": [
+            {
+              "key": "office_contacts_tags",
+              "model": "res.partner.category",
+              "records": 2,
+              "pairs": 4
+            }
+          ]
+        }
+      ],
+      "sales_order_ids": [
+        198,
+        199,
+        200
+      ],
+      "order_line_ids": [
+        388,
+        389,
+        390,
+        391,
+        392
+      ],
+      "product_ids": [
+        5341,
+        5342,
+        5343
+      ],
+      "office_names": [
+        "M4061735093F71 Hilltop Office",
+        "M4061735093F71 Port Office",
+        "M4061735093F71 Riverside Office"
+      ],
+      "office_tag_edges": {
+        "office_contacts_tags": {
+          "records": 2,
+          "pairs": 4
+        }
+      },
+      "errors": [],
+      "pass": true
+    }
+  ]
+}

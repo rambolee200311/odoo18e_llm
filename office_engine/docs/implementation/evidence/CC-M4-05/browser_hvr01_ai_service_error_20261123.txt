@@ -1,0 +1,19 @@
+CC-M4-05 HVR-01 UI submission observation
+Date: 2026-11-23 (Asia/Shanghai)
+Environment: Odoo UI http://127.0.0.1:8091, configured development database odoo18e_llm
+Browser tool: mcp__cua_repl.js (unified-computer-use)
+Browser: ChatGPT in-app browser, browser ID 2, Odoo tab ID 2
+Thread: 2495 (new empty LLM thread)
+Authenticated role: Administrator (used under the user's explicit Administrator-path direction; deviates from the frozen ordinary-business-user HVR requirement)
+Provider shown in UI: OpenAI GPT-5.6 Luna
+Model shown in UI: gpt-5.6-luna
+Tools shown selected before submission: odoo_record_retriever and office (Tools (2))
+
+Submitted task twice through the Odoo chat composer:
+"Create an Excel file listing all draft quotations for M4 HVR 1F31FE4E Customer Red dated November 1 through November 10, 2026. Include the quotation reference, customer, date, and total. Leave it ready for my review."
+
+Observed result on both attempts: Odoo displayed the exact user-visible error "Lost connection to AI service. Please try sending your message again." After dismissing the error, the thread remained empty. No Retriever/Office call, Candidate, workbook, or file was visible in the UI. Whether either request reached the Provider or whether server-side partial processing occurred is UNKNOWN; no Provider response or tool execution trace was available in the UI.
+
+Control check: After the two HVR submissions, both tools were deselected in the UI and the non-business prompt "Reply with exactly READY." was submitted once in the same empty thread. Odoo showed the same connection error and the thread remained empty. This makes a tool-specific cause less likely but does not identify the failing service boundary or prove Provider-side receipt. Before leaving the page, both HVR tools were reselected; the UI again showed Tools (2).
+
+No business record change was visible in this UI flow. No password was changed. This records UI submission attempts and a connection failure only; it does not establish a product HVR PASS or FAIL.

@@ -1,0 +1,8 @@
+{
+  "code": "order_map={}\nfor r in range(2,ws.max_row+1):\n    order_map[ws.cell(r,5).value]= (ws.cell(r,1).value,ws.cell(r,2).value)\nmissing=[x for x in set(o for o,_,_ in details) if x not in order_map]\nlen(missing), missing[:5]\n",
+  "container_id": "cntr_6b080adf70d0819184f3cb8c3e19ddea01752837c184e595",
+  "id": "ci_0941ee0b564ee63b016b080af92d4487d0a46de1433462a270",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

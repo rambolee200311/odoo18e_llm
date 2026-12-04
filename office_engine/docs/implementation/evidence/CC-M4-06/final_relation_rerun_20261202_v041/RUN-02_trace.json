@@ -1,0 +1,375 @@
+{
+  "run_index": 2,
+  "status": "fail",
+  "database": "odoo18e_llm",
+  "provider": "OpenAI GPT-5.6 Luna",
+  "model": "gpt-5.6-luna",
+  "thread_id": 5267,
+  "user_message_id": 567661,
+  "selected_tools": [
+    "odoo_record_retriever",
+    "office",
+    "office_finalize",
+    "office_prepare_context",
+    "office_restore_proposal_revision",
+    "office_save_mapping_preview"
+  ],
+  "elapsed_ms": 11209.19,
+  "retriever_call_count": 1,
+  "office_call_count": 0,
+  "office_arguments": null,
+  "office_result": null,
+  "dataset": {
+    "present": false,
+    "missing_reason": "No dataset.json upload was observed."
+  },
+  "hosted_ci_call_count": 0,
+  "hosted_ci_usage": [],
+  "oracle": null,
+  "guard_blocked_call": {
+    "tool": "office",
+    "arguments": {
+      "action": "status",
+      "candidate_version_id": null,
+      "confirmation_required": null,
+      "confirmation_reason": null,
+      "effective_task": null,
+      "workbook_source": null,
+      "source_query": null,
+      "collections": null,
+      "tables": null,
+      "verification_profile": null,
+      "sources": null
+    },
+    "reason": "test oracle blocked access outside this run's synthetic records"
+  },
+  "trace": [
+    {
+      "step": 1,
+      "assistant_message_id": 567662,
+      "assistant_text": "",
+      "tool_calls": [
+        {
+          "id": "call_bwigQ07qTsFCY4qyPdPWsPaq",
+          "type": "function",
+          "function": {
+            "name": "odoo_record_retriever",
+            "arguments": "{\"operation\": \"discover\", \"query\": \"销售订单、客户参考号、产品编码和产品名称、订购数量，以及客户直接登记的办公联系地址、城市和分类标签\", \"model\": null, \"domain\": null, \"fields\": null, \"limit\": 50, \"offset\": 0, \"order\": null, \"include_pagination\": false}"
+          }
+        },
+        {
+          "id": "call_oUZRW3oIxCSGEsrNOlUONNSj",
+          "type": "function",
+          "function": {
+            "name": "office",
+            "arguments": "{\"action\": \"status\", \"candidate_version_id\": null, \"confirmation_required\": null, \"confirmation_reason\": null, \"effective_task\": null, \"workbook_source\": null, \"source_query\": null, \"collections\": null, \"tables\": null, \"verification_profile\": null, \"sources\": null}"
+          }
+        }
+      ]
+    },
+    {
+      "tool": "odoo_record_retriever",
+      "tool_message_id": 567663,
+      "arguments": {
+        "operation": "discover",
+        "query": "销售订单、客户参考号、产品编码和产品名称、订购数量，以及客户直接登记的办公联系地址、城市和分类标签",
+        "model": null,
+        "domain": null,
+        "fields": null,
+        "limit": 50,
+        "offset": 0,
+        "order": null,
+        "include_pagination": false
+      },
+      "result": {
+        "type": "tool_execution",
+        "tool_call_id": "call_bwigQ07qTsFCY4qyPdPWsPaq",
+        "tool_call": {
+          "id": "call_bwigQ07qTsFCY4qyPdPWsPaq",
+          "type": "function",
+          "function": {
+            "name": "odoo_record_retriever",
+            "arguments": "{\"operation\": \"discover\", \"query\": \"销售订单、客户参考号、产品编码和产品名称、订购数量，以及客户直接登记的办公联系地址、城市和分类标签\", \"model\": null, \"domain\": null, \"fields\": null, \"limit\": 50, \"offset\": 0, \"order\": null, \"include_pagination\": false}"
+          }
+        },
+        "status": "completed",
+        "tool_name": "odoo_record_retriever",
+        "arguments": {
+          "operation": "discover",
+          "query": "销售订单、客户参考号、产品编码和产品名称、订购数量，以及客户直接登记的办公联系地址、城市和分类标签",
+          "model": null,
+          "domain": null,
+          "fields": null,
+          "limit": 50,
+          "offset": 0,
+          "order": null,
+          "include_pagination": false
+        },
+        "result": {
+          "status": "success",
+          "operation": "discover",
+          "models": [
+            {
+              "model": "sale.order",
+              "description": "Sales Order",
+              "rec_name": "name"
+            },
+            {
+              "model": "res.partner",
+              "description": "Contact",
+              "rec_name": "name"
+            },
+            {
+              "model": "res.partner.category",
+              "description": "Partner Tags",
+              "rec_name": "name"
+            },
+            {
+              "model": "sale.order.line",
+              "description": "Sales Order Line",
+              "rec_name": "name"
+            },
+            {
+              "model": "_unknown",
+              "description": "Unknown",
+              "rec_name": null
+            },
+            {
+              "model": "account.account",
+              "description": "Account",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.account.tag",
+              "description": "Account Tag",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.accrued.orders.wizard",
+              "description": "Accrued Orders Wizard",
+              "rec_name": null
+            },
+            {
+              "model": "account.analytic.account",
+              "description": "Analytic Account",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.analytic.applicability",
+              "description": "Analytic Plan's Applicabilities",
+              "rec_name": null
+            },
+            {
+              "model": "account.analytic.distribution.model",
+              "description": "Analytic Distribution Model",
+              "rec_name": "create_date"
+            },
+            {
+              "model": "account.analytic.line",
+              "description": "Analytic Line",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.analytic.plan",
+              "description": "Analytic Plans",
+              "rec_name": "complete_name"
+            },
+            {
+              "model": "account.auto.reconcile.wizard",
+              "description": "Account automatic reconciliation wizard",
+              "rec_name": null
+            },
+            {
+              "model": "account.automatic.entry.wizard",
+              "description": "Create Automatic Entries",
+              "rec_name": null
+            },
+            {
+              "model": "account.autopost.bills.wizard",
+              "description": "Autopost Bills Wizard",
+              "rec_name": null
+            },
+            {
+              "model": "account.bank.selection",
+              "description": "Link a bank account to the selected journal",
+              "rec_name": null
+            },
+            {
+              "model": "account.bank.statement",
+              "description": "Bank Statement",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.bank.statement.line",
+              "description": "Bank Statement Line",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.bank.statement.line.transient",
+              "description": "Transient model for bank statement line",
+              "rec_name": null
+            },
+            {
+              "model": "account.batch.error.wizard",
+              "description": "Batch payments error reporting wizard",
+              "rec_name": null
+            },
+            {
+              "model": "account.batch.error.wizard.line",
+              "description": "Batch payments error reporting wizard line",
+              "rec_name": null
+            },
+            {
+              "model": "account.batch.payment",
+              "description": "Batch Payment",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.batch.payment.rejection",
+              "description": "Manage the payment rejection from batch payments",
+              "rec_name": null
+            },
+            {
+              "model": "account.cash.rounding",
+              "description": "Account Cash Rounding",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.change.lock.date",
+              "description": "Change Lock Date",
+              "rec_name": null
+            },
+            {
+              "model": "account.chart.template",
+              "description": "Account Chart Template",
+              "rec_name": null
+            },
+            {
+              "model": "account.code.mapping",
+              "description": "Mapping of account codes per company",
+              "rec_name": null
+            },
+            {
+              "model": "account.duplicate.transaction.wizard",
+              "description": "Wizard for duplicate transactions",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.common",
+              "description": "Common functions for EDI documents: generate the data, the constraints, etc",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.cii",
+              "description": "Factur-x/XRechnung CII 2.2.0",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.ubl_20",
+              "description": "UBL 2.0",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.ubl_21",
+              "description": "UBL 2.1",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.ubl_a_nz",
+              "description": "A-NZ BIS Billing 3.0",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.ubl_bis3",
+              "description": "UBL BIS Billing 3.0.12",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.ubl_de",
+              "description": "BIS3 DE (XRechnung)",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.ubl_efff",
+              "description": "E-FFF (BE)",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.ubl_nl",
+              "description": "SI-UBL 2.0 (NLCIUS)",
+              "rec_name": null
+            },
+            {
+              "model": "account.edi.xml.ubl_sg",
+              "description": "SG BIS Billing 3.0",
+              "rec_name": null
+            },
+            {
+              "model": "account.financial.year.op",
+              "description": "Opening Balance of Financial Year",
+              "rec_name": null
+            },
+            {
+              "model": "account.fiscal.position",
+              "description": "Fiscal Position",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.fiscal.position.account",
+              "description": "Accounts Mapping of Fiscal Position",
+              "rec_name": "position_id"
+            },
+            {
+              "model": "account.fiscal.position.tax",
+              "description": "Tax Mapping of Fiscal Position",
+              "rec_name": "position_id"
+            },
+            {
+              "model": "account.fiscal.year",
+              "description": "Fiscal Year",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.full.reconcile",
+              "description": "Full Reconcile",
+              "rec_name": null
+            },
+            {
+              "model": "account.group",
+              "description": "Account Group",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.import.summary",
+              "description": "Account import summary view",
+              "rec_name": "import_summary_name"
+            },
+            {
+              "model": "account.incoterms",
+              "description": "Incoterms",
+              "rec_name": "name"
+            },
+            {
+              "model": "account.invoice.report",
+              "description": "Invoices Statistics",
+              "rec_name": "invoice_date"
+            },
+            {
+              "model": "account.invoice_extract.words",
+              "description": "Extracted words from invoice scan",
+              "rec_name": null
+            }
+          ],
+          "count": 757,
+          "offset": 0,
+          "limit": 50,
+          "returned_count": 50,
+          "has_more": true,
+          "next_offset": 50,
+          "query": "销售订单、客户参考号、产品编码和产品名称、订购数量，以及客户直接登记的办公联系地址、城市和分类标签"
+        }
+      }
+    }
+  ],
+  "hosted_ci_audit_file": "RUN-02_hosted_ci_sdk_audit.jsonl"
+}

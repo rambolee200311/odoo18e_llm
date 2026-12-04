@@ -1,0 +1,8 @@
+{
+  "code": "import os\nmatches=[]\nfor base in ['/home/oai','/usr/local/lib/python3.11/site-packages','/opt']:\n    if os.path.exists(base):\n        for dirpath, dirnames, filenames in os.walk(base):\n            if 'artifact_tool' in dirpath.lower() or any('artifact_tool' in f.lower() for f in filenames):\n                matches.append(dirpath)\n            if len(matches)>20: break\n        if len(matches)>20: break\nprint(matches[:20])\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b0811221d8487d08306f1fbcf72ce52",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

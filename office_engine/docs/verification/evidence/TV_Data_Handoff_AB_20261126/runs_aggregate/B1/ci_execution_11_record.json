@@ -1,0 +1,8 @@
+{
+  "code": "records=root['records']\nmapping={}\nfor r in records:\n    rid=r['record_id']\n    names=[]\n    rel=r.get('relations',{}).get('stock_picking_id')\n    if rel:\n        for ml in rel.get('relations',{}).get('move_line_ids',[]) or []:\n            loc=ml.get('fields',{}).get('location_dest_id')\n            if loc and loc.get('complete_name'):\n                names.append(loc['complete_name'])\n    seen=set(); distinct=[]\n    for n in names:\n        if n not in seen:\n            seen.add(n); distinct.append(n)\n    mapping[rid]='、'.join(distinct)\nlen(mapping), sum(v=='' for v in mapping.values()), list(mapping.items())[:5]\n",
+  "container_id": "cntr_6b08107b19dc819180495be4b7fa85e70757cd8520fab7e6",
+  "id": "ci_086895f159627837016b0810930fd087d08344e15cc4361f67",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

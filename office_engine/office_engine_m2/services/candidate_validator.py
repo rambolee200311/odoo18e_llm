@@ -27,6 +27,7 @@ _XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _bound_candidate(env, session_id, candidate_version_id):
+    """处理 `_bound_candidate` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_version_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     session = _require_session(env, session_id, write=True)
     candidate = _require_version(env, session, candidate_version_id, write=True)
     if candidate.state != "candidate_received":

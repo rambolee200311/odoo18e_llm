@@ -1,0 +1,8 @@
+{
+  "code": "prods=set()\nfor r in data['roots']:\n for rec in r['root']['records']:\n  for line in rec['relations']['order_lines']:\n   rel=line['relations']\n   p=(rel.get('product_items') or [rel.get('products')])[0]\n   pr=p['relations'].get('products') if 'relations' in p else p\n   if pr: prods.add((pr['fields'].get('default_code'),pr['fields'].get('name')))\nprint(len(prods))\nfor p in sorted(prods)[:20]: print(p)\nprint(\"matches\", [p for p in prods if re.search('service|test|服务|测试',str(p),re.I)])\n",
+  "container_id": "cntr_6b0920c64c5c8191a32faec10e4530c303558f1b4f96b5db",
+  "id": "ci_02b9854cf37fffa7016b0920e5535487d0b0de1d84a69ddb47",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

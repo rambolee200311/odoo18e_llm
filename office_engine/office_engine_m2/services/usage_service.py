@@ -1,3 +1,4 @@
+"""本模块实现 Office Engine 中 `usage_service` 对应的服务层处理。"""
 import re
 import uuid
 
@@ -19,6 +20,7 @@ _ERROR_CODE = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 
 
 def _nonnegative_integer(value, field_name, *, allow_none=True):
+    """处理 `_nonnegative_integer` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`field_name`：参与该处理的输入值，具体格式沿用现有调用约定。；`allow_none`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if value is None and allow_none:
         return None
     if type(value) is not int or value < 0:
@@ -27,6 +29,7 @@ def _nonnegative_integer(value, field_name, *, allow_none=True):
 
 
 def _validated_recordset(record, model_name, label):
+    """处理 `_validated_recordset` 所标识的输入、状态或结果。参数：`record`：待处理的 Odoo 记录。；`model_name`：参与该处理的输入值，具体格式沿用现有调用约定。；`label`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if record is None or record is False:
         return None
     if getattr(record, "_name", None) != model_name or len(record) != 1:

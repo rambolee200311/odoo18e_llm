@@ -1,0 +1,72 @@
+{
+  "verification": "HVR-04",
+  "database": "odoo18e_llm",
+  "oracle_user_id": 2,
+  "thread_id": 2730,
+  "method": "Read-only Odoo ORM comparison after the real UI run; this Oracle was not supplied to the Agent.",
+  "agent_first_round_query": {
+    "model": "world.depot.outbound.order",
+    "domain": [
+      ["project_name", "ilike", "Hoymiles"],
+      ["o_date", ">=", "2026-09-01"],
+      ["o_date", "<", "2026-10-01"],
+      ["type", "=", "outbound"]
+    ],
+    "record_count": 7,
+    "line_count": 16,
+    "project_breakdown": {
+      "M4TV-20261117-7F2A Hoymiles Europe": 7
+    },
+    "record_ids": [3559, 3568, 3577, 3565, 3574, 3562, 3571],
+    "bill_numbers": [
+      "OO202611173011",
+      "OO202611173020",
+      "OO202611173029",
+      "OO202611173017",
+      "OO202611173026",
+      "OO202611173014",
+      "OO202611173023"
+    ],
+    "identity_sha256": "92502687c86c099ff5695100453ec32fc070d226942d418785415c2a83a6ec29",
+    "record_and_line_manifest_sha256": "b053439e18a1feaac285b17ae3a15032bddb9063075bdc9c3e364bccf37aca33"
+  },
+  "exact_business_project": {
+    "project_id": 1,
+    "project_name": "HOYMILES",
+    "period_interpretations": {
+      "Order Date (date)": {
+        "record_count": 228,
+        "line_count": 382,
+        "identity_sha256": "d2cb8cf2859b358c9119100585855d9bf4be14692bb6bc04baaedde0b8b2419d",
+        "record_and_line_manifest_sha256": "c66afa8481925e8ea0093acdb4424a234c69947d7384d2ea8f78e484a890b5d2"
+      },
+      "Outbound Date (o_date)": {
+        "record_count": 0,
+        "line_count": 0,
+        "identity_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "record_and_line_manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    }
+  },
+  "candidate": {
+    "version_id": 890,
+    "session_id": 841,
+    "state": "partially_verified",
+    "source_record_count": 7,
+    "projection_verification": "VERIFIED for the Agent-selected 7-row query only",
+    "candidate_sha256_from_tool_receipt": "11d8a970c800185cb2b95f5e472dff463b825577b8d7039676009e83761900ba",
+    "handoff_sha256": "12aa752632fb51962906fe6bfe4fd446d6cdee4eb4c6d5568bf7d4129f808921",
+    "current_version_id": null,
+    "last_valid_version_id": null,
+    "accept_finalize_or_real_browser_download": false
+  },
+  "second_round": {
+    "provider_and_retriever_reached": true,
+    "office_action": "edit",
+    "workbook_source": "current",
+    "office_error": "A current Office workbook upload is unavailable.",
+    "candidate_created": false,
+    "accept_finalize_or_real_browser_download": false
+  },
+  "oracle_interpretation": "The user phrase does not disambiguate Order Date from Outbound Date; the two exact-project result sets differ materially (228 vs 0). The Agent nevertheless broadened an exact project-name query to substring matching and returned 7 records from a synthetic subproject. No single date interpretation is claimed as the expected set; the observed 7-row scope is incorrect under either exact-project interpretation."
+}

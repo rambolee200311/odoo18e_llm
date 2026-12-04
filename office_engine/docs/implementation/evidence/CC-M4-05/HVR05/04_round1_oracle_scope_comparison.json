@@ -1,0 +1,100 @@
+{
+  "run_date": "2026-11-25",
+  "database": "odoo18e_llm",
+  "method": "Odoo ORM read-only",
+  "project": {
+    "id": 1,
+    "name": "HOYMILES"
+  },
+  "business_scope": {
+    "order_type": "inbound",
+    "state": "confirm",
+    "date_from": "2026-06-01",
+    "date_to_inclusive": "2026-09-30"
+  },
+  "oracle_domain": [
+    [
+      "project",
+      "=",
+      1
+    ],
+    [
+      "type",
+      "=",
+      "inbound"
+    ],
+    [
+      "state",
+      "=",
+      "confirm"
+    ],
+    [
+      "date",
+      ">=",
+      "2026-06-01"
+    ],
+    [
+      "date",
+      "<=",
+      "2026-09-30"
+    ]
+  ],
+  "diagnostic_without_type_filter": {
+    "domain": [
+      [
+        "project",
+        "=",
+        1
+      ],
+      [
+        "date",
+        ">=",
+        "2026-06-01"
+      ],
+      [
+        "date",
+        "<=",
+        "2026-09-30"
+      ],
+      [
+        "state",
+        "=",
+        "confirm"
+      ]
+    ],
+    "count": 228,
+    "counts_by_type": {
+      "inbound": 225,
+      "service": 3
+    }
+  },
+  "valid_inbound_count": 225,
+  "agent_candidate": {
+    "thread_id": 3289,
+    "office_call_id": "call_Mq3lLHxpun1ysWACGY9cGQm2",
+    "version_id": 1114,
+    "source_query_count": 228,
+    "project_filter": 1,
+    "date_from": "2026-06-01",
+    "date_to_inclusive": "2026-09-30",
+    "state_filter": "confirm",
+    "type_filter_present": false,
+    "projected_rows": 228,
+    "projection_verification": "VERIFIED",
+    "candidate_validation": "PARTIALLY_VERIFIED",
+    "candidate_sha256": "19394b80b076881c394420f07f3a63d01728c46af01f4cd2cb7e6a8254f9a8d1",
+    "rejection_call_id": "call_nx8RRXsYgFrVNExgTbgTX17g",
+    "rejection_result": "candidate_rejected",
+    "current_version_id": false,
+    "last_valid_version_id": false
+  },
+  "comparison": {
+    "expected_inbound": 225,
+    "agent_source_count": 228,
+    "extra_count": 3,
+    "extra_record_type_counts": {
+      "service": 3
+    },
+    "cause": "The candidate search omitted the inbound-order-type constraint; the shared Registry model also contains service-type records."
+  }
+}

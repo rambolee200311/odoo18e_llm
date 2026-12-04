@@ -1,0 +1,8 @@
+{
+  "code": "# inspect unique keys, missing\nfrom collections import Counter\nCounter(tuple(x.keys()) for x in ml), sum(1 for x in ml if 'location_dest_id' not in x['fields'] or x['fields']['location_dest_id'] in (None, False, '', []))\n",
+  "container_id": "cntr_6b08096ccd5c8191be1060dd4f92362005f2508b93430332",
+  "id": "ci_0ef314ef5cd510a2016b08098bba3487d090910d1fa02e8ab8",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

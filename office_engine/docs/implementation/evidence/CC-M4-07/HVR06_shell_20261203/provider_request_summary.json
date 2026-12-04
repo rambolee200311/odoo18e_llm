@@ -1,0 +1,839 @@
+{
+  "thread_id": 5520,
+  "source": "Existing restricted OpenAI SDK audit; raw payloads remain in provider_sdk_audit.jsonl.",
+  "mapping_ids_loaded_at_least_once": [
+    "SEM-MAP-INBOUND-01",
+    "SEM-MAP-OUTBOUND-01",
+    "SEM-MAP-PROJECT-01",
+    "SEM-MAP-STOCK-01"
+  ],
+  "mapping_proof": "Provider request system messages contain each selected Mapping id; inbound quantity rule is present in the raw request.",
+  "provider_sdk_request_pairs": 16,
+  "usage_cumulative": {
+    "requests": 16,
+    "prompt_tokens": 870369,
+    "completion_tokens": 2129,
+    "total_tokens": 872498
+  },
+  "audit_file": "provider_sdk_audit.jsonl",
+  "audit_bytes": 3603183,
+  "audit_sha256": "03e64565d1bde9974a85f62a8644e21c0a3ed77890105f26294a6423f6e85cce",
+  "requests": [
+    {
+      "request_id": "29f7d2e4-8a9b-4e75-9253-eb24013e9a00",
+      "timestamp": "2026-12-03T06:09:23.838424+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 8,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 71,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 13891,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 13888,
+          "cached_tokens": 0
+        },
+        "total_tokens": 13962
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_rxaG91n2yc7yeTOL0eBT1eS8",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "74bf045084b1056579069d9fd333d3689641cffbec4656fbc0d053be52290331",
+          "operation": "discover",
+          "query": "HOYMILES 主项目在2026年6月至9月按订单日期统计已确认的入库订单和出库订单，排除服务类订单和测试项目，按产品汇总并导出订单明细"
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "555cc747-d257-4b82-9ca9-526f5e63209f",
+      "timestamp": "2026-12-03T06:09:43.136149+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [],
+      "schema_count": 0,
+      "message_count": 2,
+      "mapping_ids_in_system_context": [],
+      "usage": {
+        "completion_tokens": 22,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 19370,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 19367,
+          "cached_tokens": 0
+        },
+        "total_tokens": 19392
+      },
+      "response_tool_calls": [],
+      "response_finish_reasons": [
+        "stop"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "2e31b5dd-137d-41a7-9264-d8d805b46122",
+      "timestamp": "2026-12-03T06:09:48.406181+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 10,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 38,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 16769,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 2878,
+          "cached_tokens": 13888
+        },
+        "total_tokens": 16807
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_CJinIcFbbTjLCOYcoqqqEOo4",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "693005dc3bc284e5cabe433e30514dc99d437aef49967fa965b85a85275c9d42",
+          "operation": "describe",
+          "model": "world.depot.inbound.order",
+          "limit": 500,
+          "offset": 0
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "7d77bfda-c2b0-418a-8524-a8bbd36088bd",
+      "timestamp": "2026-12-03T06:09:52.507871+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 12,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 38,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 23072,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 6303,
+          "cached_tokens": 16766
+        },
+        "total_tokens": 23110
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_QmnSKzTrLonVy13U8ZERVx61",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "3f06f556660040041261eb89bc34c6f494357d80073447c195078055bfc9cac2",
+          "operation": "describe",
+          "model": "world.depot.outbound.order",
+          "limit": 500,
+          "offset": 0
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "7d04a537-7c5a-4b70-b498-3a9597d15369",
+      "timestamp": "2026-12-03T06:09:54.727896+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 14,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 34,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 32292,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 9220,
+          "cached_tokens": 23069
+        },
+        "total_tokens": 32326
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_I3C7VFsXA0eOBeRK5Dkode2b",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "875ec983b62245e876bf797fdba8840499477b8f49b0f70c9bd4f781d1a1998e",
+          "operation": "describe",
+          "model": "project.project",
+          "limit": 500,
+          "offset": 0
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "faea2593-2604-429c-bdb3-6b33d8b12143",
+      "timestamp": "2026-12-03T06:10:01.589248+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 16,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 66,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 41521,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 9229,
+          "cached_tokens": 32289
+        },
+        "total_tokens": 41587
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_6I3SlXSBcpuYRJ3Rg53WdUrD",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "b1de949805acf6fe93c06e94bc576a5c1bb2afa09d3dc194c6c8d02a84bac8cc",
+          "operation": "search",
+          "model": "project.project",
+          "fields": [
+            "id",
+            "name"
+          ],
+          "limit": 100,
+          "offset": 0,
+          "order": "id asc",
+          "include_pagination": true,
+          "domain_summary": [
+            [
+              "name",
+              "=ilike",
+              "HOYMILES"
+            ]
+          ]
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "9100166f-a814-449e-bbcb-06d35e0fe746",
+      "timestamp": "2026-12-03T06:10:06.177364+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 18,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 39,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 41669,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 148,
+          "cached_tokens": 41518
+        },
+        "total_tokens": 41708
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_fQKD1trgHqI42FBGRJLIImpV",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "57cff5a2040b635486ad4d60b33bf981fd75752f8a0feb5037cd367a5b116bb1",
+          "operation": "describe",
+          "model": "world.depot.inbound.order.product",
+          "limit": 500,
+          "offset": 0
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "fd72a858-4454-47ba-b497-66f5a727d400",
+      "timestamp": "2026-12-03T06:10:09.542536+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 20,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 39,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 43764,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 2095,
+          "cached_tokens": 41666
+        },
+        "total_tokens": 43803
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_a4d5Ct8VjASuU5DZcT8gaDHi",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "43682e4258df4b4a184aedd171390762efe06e8110b2edcb39ea8f53594e6dca",
+          "operation": "describe",
+          "model": "world.depot.outbound.order.product",
+          "limit": 500,
+          "offset": 0
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "270d9c9a-663c-4643-bd3d-90d936fb773e",
+      "timestamp": "2026-12-03T06:10:15.455273+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 22,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 34,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 48424,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 4660,
+          "cached_tokens": 43761
+        },
+        "total_tokens": 48458
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_GbajiRDQ8MMHvBM891vx0HFe",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "25d354194f601239943ba6450a58f0fa63fae3208f3f04b593fb1b7836054dca",
+          "operation": "describe",
+          "model": "product.product",
+          "limit": 500,
+          "offset": 0
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "2b3d0f62-ca67-43e6-8db5-bce00aade7c0",
+      "timestamp": "2026-12-03T06:10:18.891720+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 24,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 263,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 61662,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 13238,
+          "cached_tokens": 48421
+        },
+        "total_tokens": 61925
+      },
+      "response_tool_calls": [],
+      "response_finish_reasons": [
+        "stop"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "930efea6-0ee5-4b8f-b09b-3bd81c1946d8",
+      "timestamp": "2026-12-03T06:11:19.392032+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 26,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 41,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 61969,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 307,
+          "cached_tokens": 61659
+        },
+        "total_tokens": 62010
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_MjZQoDNwL1FDRPthjadWBmZM",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "c0b65b55f7ca07c88c063efffb7ba32e24c34f365a07479468a5cbfed08bd8c7",
+          "operation": "describe",
+          "model": "world.depot.inbound.order.products.pallet",
+          "limit": 500,
+          "offset": 0
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "2659bf2c-0403-400e-800b-77b17399b058",
+      "timestamp": "2026-12-03T06:11:22.009305+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 28,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 117,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 64339,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 2370,
+          "cached_tokens": 61966
+        },
+        "total_tokens": 64456
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_Sxb8KQ7Q0skOrGQzsuWtBCOD",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "1e3344d0962590e4b096838d532ce3be15d231fe574b2b50c40d49ee7cc05e2e",
+          "operation": "search",
+          "model": "world.depot.inbound.order",
+          "fields": [
+            "id",
+            "billno",
+            "reference",
+            "date",
+            "project",
+            "type",
+            "state"
+          ],
+          "limit": 500,
+          "offset": 0,
+          "order": "date asc,id asc",
+          "include_pagination": true,
+          "domain_summary": [
+            [
+              "project",
+              "=",
+              1
+            ],
+            [
+              "date",
+              ">=",
+              "2026-06-01"
+            ],
+            [
+              "date",
+              "<",
+              "2026-10-01"
+            ],
+            [
+              "state",
+              "=",
+              "confirm"
+            ],
+            [
+              "type",
+              "!=",
+              "service"
+            ]
+          ]
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "5609607e-02d9-4df2-be57-6f8a5cddde97",
+      "timestamp": "2026-12-03T06:11:25.938588+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 30,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 117,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 78700,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 14361,
+          "cached_tokens": 64336
+        },
+        "total_tokens": 78817
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_CfWcztHTE3ef14qWIe9v8rek",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "5fa583a7cce3db3407a15fbbcb87a214262db44ca46c712034c2eae9ffa3e52b",
+          "operation": "search",
+          "model": "world.depot.outbound.order",
+          "fields": [
+            "id",
+            "billno",
+            "reference",
+            "date",
+            "project",
+            "type",
+            "state"
+          ],
+          "limit": 500,
+          "offset": 0,
+          "order": "date asc,id asc",
+          "include_pagination": true,
+          "domain_summary": [
+            [
+              "project",
+              "=",
+              1
+            ],
+            [
+              "date",
+              ">=",
+              "2026-06-01"
+            ],
+            [
+              "date",
+              "<",
+              "2026-10-01"
+            ],
+            [
+              "state",
+              "=",
+              "confirm"
+            ],
+            [
+              "type",
+              "!=",
+              "service"
+            ]
+          ]
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "abe271a2-907f-4482-84f4-1f697a17e692",
+      "timestamp": "2026-12-03T06:11:29.234175+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 32,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 320,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 111140,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 32440,
+          "cached_tokens": 78697
+        },
+        "total_tokens": 111460
+      },
+      "response_tool_calls": [],
+      "response_finish_reasons": [
+        "stop"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "15b1f825-8ab2-4ee2-97ab-874ca81ceea2",
+      "timestamp": "2026-12-03T06:14:09.343553+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 32,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 723,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 108644,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 94753,
+          "cached_tokens": 13888
+        },
+        "total_tokens": 109367
+      },
+      "response_tool_calls": [
+        {
+          "call_id": "call_gMVuz2QxHAc77xKqL32XZ1bJ",
+          "tool": "odoo_record_retriever",
+          "arguments_sha256": "4c892baf16a250db6b353e9eacb5df7b0fb4498eab7f858f786ef207b5c44465",
+          "operation": "search",
+          "model": "world.depot.inbound.order.product",
+          "domain_summary": [
+            [
+              "inbound_order_id",
+              "in",
+              {
+                "list_count": 225,
+                "sha256": "27b106efe9f4fa8fea4aa0139120415cb4475dd125d309b4a437b0e7481623d0"
+              }
+            ],
+            "fieldsAndOrder?"
+          ]
+        }
+      ],
+      "response_finish_reasons": [
+        "tool_calls"
+      ],
+      "response_error": null
+    },
+    {
+      "request_id": "cb9b5372-f36b-4304-a6be-18b59c48a325",
+      "timestamp": "2026-12-03T06:14:16.833157+00:00",
+      "model": "gpt-5.6-luna",
+      "tool_schema_names": [
+        "odoo_record_retriever",
+        "office"
+      ],
+      "schema_count": 2,
+      "message_count": 32,
+      "mapping_ids_in_system_context": [
+        "SEM-MAP-INBOUND-01",
+        "SEM-MAP-OUTBOUND-01",
+        "SEM-MAP-PROJECT-01",
+        "SEM-MAP-STOCK-01"
+      ],
+      "usage": {
+        "completion_tokens": 167,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": 0,
+          "audio_tokens": 0,
+          "reasoning_tokens": 0,
+          "rejected_prediction_tokens": 0
+        },
+        "prompt_tokens": 103143,
+        "prompt_tokens_details": {
+          "audio_tokens": 0,
+          "cache_write_tokens": 89252,
+          "cached_tokens": 13888
+        },
+        "total_tokens": 103310
+      },
+      "response_tool_calls": [],
+      "response_finish_reasons": [
+        "stop"
+      ],
+      "response_error": null
+    }
+  ]
+}

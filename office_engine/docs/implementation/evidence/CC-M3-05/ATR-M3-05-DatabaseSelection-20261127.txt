@@ -1,0 +1,12 @@
+CC-M3-05 M3 rerun database-selection correction
+Date: 2026-11-27 (client time, Asia/Shanghai)
+
+An initial rerun command omitted the explicit -d option:
+  venv/bin/python odoo-bin -c odoo.conf --stop-after-init --http-port=8092 -u office_engine_m3 --test-enable --test-tags /office_engine_m3:TestM3Export ...
+
+Odoo entered its empty-database initialization path. The connection attempt to 127.0.0.1:5555 failed with `Operation not permitted` before a database connection or database creation succeeded. No database was created by this attempt.
+
+The rerun was corrected to explicitly target the already existing development database:
+  venv/bin/python odoo-bin -c odoo.conf -d odoo18e_llm --stop-after-init --http-port=8092 -u office_engine_m3 --test-enable --test-tags /office_engine_m3:TestM3Export --logfile=/tmp/cc-m3-05-final-m3-r2.log --log-level=test
+
+That explicit existing-database run completed with process exit code 0; its output is preserved as ATR-M3-05-TestM3Export-CC001-002-20261127.log. After adding explicit empty-One2many and three-level mixed-graph assertions, a further run used the same existing database and completed with exit code 0; its output is the authoritative ATR-M3-05-TestM3Export-Final-20261127.log. No production database was accessed.

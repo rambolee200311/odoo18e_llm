@@ -1,0 +1,8 @@
+{
+  "code": "print(type(ds['root']), ds['root'].keys() if isinstance(ds['root'],dict) else None)\nprint(\"relations type\",type(ds['relations']), len(ds['relations']))\nprint(\"tables\", len(ds['tables']))\nfor t in ds['tables']:\n    print(t.keys(), {k:(type(v).__name__, len(v) if isinstance(v,(list,dict)) else v) for k,v in t.items() if k in ('name','id','rows','columns','table_name','model')})\n",
+  "container_id": "cntr_6b08101b5964819193583b3f54cc1c7c04b6553831aa8f49",
+  "id": "ci_08a65541d34dbc8b016b08103017d487d08338e9d9c651100f",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

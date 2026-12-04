@@ -21,7 +21,8 @@ class OfficeMappingToolM3(models.AbstractModel):
         schema=_BASE_OFFICE_SCHEMA,
         destructive_hint=True,
         description=(
-            "The existing Office file lifecycle facade, extended with complete Odoo dataset export. "
+            "The existing Office file lifecycle facade. Use edit for workbook changes that do not need full Collector collection; use export_records for complete planned Odoo datasets, with workbook_source=new, current, or upload. Use upload when the current Thread's raw private XLSX should be filled from Odoo data. "
+            "For create, edit, and export_records, new Agent calls should pass optional effective_task as the full current business task; older calls may omit it. "
             "action=export_records collects authorized records and returns a Candidate requiring explicit user acceptance."
         ),
     )
@@ -37,8 +38,13 @@ class OfficeMappingToolM3(models.AbstractModel):
         tables: list[dict] | None = None,
         verification_profile: str | None = None,
         sources: list[dict] | None = None,
+        effective_task: str | None = None,
     ) -> dict:
-        """分发既有 Office 生命周期操作、兼容单根导出或 sources 多根导出。"""
+        """分发既有 Office 操作及导出。
+
+        参数：``action`` 决定路由；``effective_task`` 可选，承载 Agent 整合后的完整
+        当前业务任务。返回：对应 M2/M3 可信服务的原有结果；任务文本不充当权限或确认。
+        """
         # `action` 是调用方明确选择的操作契约。M3 Schema 为兼容 Provider
         # 要求带上可空的导出参数；这些参数的存在（甚至为空对象）不能把纯编辑
         # 改道为数据导出，否则会无故要求 tables plan 并重新收集 Odoo 数据。
@@ -48,6 +54,7 @@ class OfficeMappingToolM3(models.AbstractModel):
                 candidate_version_id=candidate_version_id,
                 confirmation_required=confirmation_required,
                 confirmation_reason=confirmation_reason,
+                effective_task=effective_task,
             )
         thread, tool_message = self._office_tool_context()
         try:
@@ -61,6 +68,7 @@ class OfficeMappingToolM3(models.AbstractModel):
                 tables=tables,
                 verification_profile=verification_profile,
                 sources=sources,
+                effective_task=effective_task,
             )
         except Exception as exc:
             from odoo.exceptions import AccessError, ValidationError

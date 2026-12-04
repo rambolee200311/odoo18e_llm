@@ -1,0 +1,28 @@
+Database: odoo18e_llm
+Registry edges verified: 24/24
+Confirmed Registry caveat: pack-product.lot_id -> _unknown; stock.production.lot model absent
+Prompt assets checked: contact.md, inbound_order.md, outbound_order.md, project.md, stock.md
+PASS world.depot.inbound.order.inbound_order_product_ids: one2many -> world.depot.inbound.order.product
+PASS world.depot.inbound.order.product.inbound_order_id: many2one -> world.depot.inbound.order
+PASS world.depot.inbound.order.product.inbound_order_product_pallet_ids: one2many -> world.depot.inbound.order.products.pallet
+PASS world.depot.inbound.order.products.pallet.inbound_order_product_id: many2one -> world.depot.inbound.order.product
+PASS world.depot.inbound.order.products.pallet.inbound_order_id: many2one -> world.depot.inbound.order
+PASS world.depot.inbound.order.product.product_serial_number_ids: one2many -> world.depot.inbound.order.product.serial.number
+PASS world.depot.outbound.order.outbound_order_product_ids: one2many -> world.depot.outbound.order.product
+PASS world.depot.outbound.order.outbound_order_pack_ids: one2many -> world.depot.outbound.order.pack.info
+PASS world.depot.outbound.order.pack.info.pack_product_ids: one2many -> world.depot.outbound.order.pack.product
+PASS world.depot.outbound.order.pack.product.product_id: many2one -> product.product
+PASS project.project.category: many2one -> product.category
+PASS project.project.owner: many2one -> res.partner
+PASS project.project.warehouse: many2one -> stock.warehouse
+PASS project.project.inbound_pick_type: many2one -> stock.picking.type
+PASS project.project.outbound_pick_type: many2one -> stock.picking.type
+PASS res.partner.parent_id: many2one -> res.partner
+PASS res.partner.child_ids: one2many -> res.partner
+PASS res.partner.category_id: many2many -> res.partner.category
+PASS stock.quant.product_id: many2one -> product.product
+PASS stock.quant.location_id: many2one -> stock.location
+PASS stock.move.line.product_uom_id: many2one -> uom.uom
+PASS stock.picking.inbound_order_id: many2one -> world.depot.inbound.order
+PASS stock.picking.outbound_order_id: many2one -> world.depot.outbound.order
+PASS stock.quant.package.inbound_order_id: many2one -> world.depot.inbound.order

@@ -70,6 +70,7 @@ CASES = [
 
 
 class CapturingCompletions:
+    """封装 `CapturingCompletions` 对应的功能、状态或数据结构。"""
     def __init__(self, delegate, attempt):
         self._delegate = delegate
         self._attempt = attempt
@@ -78,12 +79,14 @@ class CapturingCompletions:
     def create(self, **kwargs):
         # This is the exact request body passed by Odoo's OpenAI chat adapter;
         # auth headers and the configured API key are not part of this payload.
+        '创建 `create` 所标识的输入、状态或结果。参数：`kwargs`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         self._attempt["provider_request"] = copy.deepcopy(kwargs)
         self.response = self._delegate.create(**kwargs)
         return self.response
 
 
 def _tool_call_from_response(normalized):
+    """处理 `_tool_call_from_response` 所标识的输入、状态或结果。参数：`normalized`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     calls = normalized.get("tool_calls") or []
     if len(calls) != 1:
         raise RuntimeError("provider_did_not_return_exactly_one_tool_call")
@@ -98,6 +101,7 @@ def _tool_call_from_response(normalized):
 
 
 def _check_arguments(case, arguments):
+    """检查 `_check_arguments` 所标识的输入、状态或结果。参数：`case`：参与该处理的输入值，具体格式沿用现有调用约定。；`arguments`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
     operation = arguments.get("operation")
     if operation not in {"search", None} or arguments.get("model") != "res.partner":
         raise RuntimeError("provider_tool_arguments_do_not_match_requested_operation")
@@ -116,6 +120,7 @@ def _check_arguments(case, arguments):
 
 
 def _safe_error_details(exc):
+    """处理 `_safe_error_details` 所标识的输入、状态或结果。参数：`exc`：捕获到的异常对象。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     body = getattr(exc, "body", None)
     if not isinstance(body, dict):
         body = {}
@@ -143,6 +148,7 @@ def _safe_error_details(exc):
 
 
 def run(env):
+    """运行 `run` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
     if env.cr.dbname != DB_NAME:
         raise RuntimeError("unexpected_database")
     if EVIDENCE_PATH.exists():

@@ -24,6 +24,7 @@ from odoo.addons.office_engine_m3.controllers.llm_thread import (
     OfficeM4LLMThreadController,
     defer_sse_events_until_source_exhausted,
 )
+from odoo.addons.office_engine_m3.models.llm_thread import _BUSINESS_MAPPING_PROMPT_DIR
 from odoo.addons.llm_thread.controllers.main import LLMThreadController
 
 
@@ -557,89 +558,192 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(emitted[-1]["message"]["id"], visible.id)
 
     def test_complete_export_route_requires_registry_discovery_before_search(self):
-        """确认完整导出指引要求先发现 Registry 模型，再依据描述执行查询。"""
+        """确认导出提示精简后仍保留必要发现、字段查询和 Collector 职责。"""
         thread = self._thread()
         thread.message_post(
             body="Export all matching records to Excel.",
             llm_role="user",
             author_id=self.env.user.partner_id.id,
         )
-
         kwargs = thread._prepare_chat_kwargs([], use_streaming=False)
         system_text = "\n".join(
             message.get("content", "")
             for message in kwargs.get("prepend_messages", [])
             if message.get("role") == "system"
         )
-        self.assertIn("operation=discover", system_text)
-        self.assertIn("operation=describe", system_text)
-        self.assertIn("do not guess a model", system_text)
-        self.assertIn("natural business wording", system_text)
-        self.assertIn("ranks registered model metadata semantically", system_text)
-        self.assertIn("resolve technical uncertainty", system_text)
-        self.assertIn("business meaning remains ambiguous", system_text)
-        self.assertIn("This includes materially different business fields", system_text)
-        self.assertIn("Ask using ordinary business wording", system_text)
-        self.assertIn("never ask the user to supply a technical model, field, Domain, or relation path", system_text)
-        self.assertIn("projection_verification=VERIFIED prove only that the workbook matches the dataset", system_text)
-        self.assertIn("do not prove that this dataset matches the user's business request", system_text)
-        self.assertIn("Do not call Office or claim task completion when the requested business scope is unresolved", system_text)
-        self.assertIn("before searching business records", system_text)
-        self.assertIn("multiple date fields for distinct events", system_text)
-        self.assertIn("ask the user which business event date they mean", system_text)
-        self.assertIn("report that guessed search's zero as the answer", system_text)
-        self.assertIn("default to Odoo `ilike`", system_text)
-        self.assertIn("Odoo `=ilike` on that `rec_name`", system_text)
-        self.assertIn("Do not use case-sensitive `=` for a natural-language name", system_text)
-        self.assertIn("This rule does not apply to unique identifiers, document numbers, codes, statuses", system_text)
-        self.assertIn("multiple plausible entities and those alternatives change the dataset", system_text)
-        self.assertIn("silently replace the requested relation with a text field", system_text)
-        self.assertIn("report zero only if all business meanings were already unambiguous", system_text)
-        self.assertIn("workbook_source=new", system_text)
-        self.assertIn("never use Office action=create or action=edit", system_text)
-        self.assertIn("Always use action=export_records", system_text)
-        self.assertIn("The explicit action controls routing", system_text)
-        self.assertIn("Set export-only parameters to null", system_text)
-        self.assertIn("call action=edit and do not call Retriever", system_text)
-        self.assertIn("submit the corrected Office call instead of stopping after describing", system_text)
-        self.assertIn("at most two corrective retries after the original call", system_text)
-        self.assertIn("a new legitimate planning step or the next page is not a retry", system_text)
-        self.assertIn("If the same error repeats without new evidence, stop early", system_text)
-        self.assertIn("On ACL or Record Rule denial, stop", system_text)
-        self.assertIn("do not resubmit blindly", system_text)
-        self.assertIn("source_query (model, domain, fields, order)", system_text)
-        self.assertIn("use grouped_aggregate whenever any table column has an aggregate_operation", system_text)
-        self.assertIn("use semantic_transform only for other transformations", system_text)
-        self.assertIn("include it only in collections", system_text)
-        self.assertIn("A null One2many or Many2many field must never be included in a root query's fields", system_text)
-        self.assertIn("Provide one workbook tables plan", system_text)
-        self.assertIn("set source to the exact schema value 'root'", system_text)
-        self.assertIn("add a separate output table whose source is that collection's declared key", system_text)
-        self.assertIn("parent.<field> when a selected immediate-parent field must appear beside each related row", system_text)
-        self.assertIn("Do not use guessed Odoo dotted relation paths", system_text)
-        self.assertIn("validation rejection with operation_executed=false", system_text)
-        self.assertIn("do not resend the same rejected parameters", system_text)
-        self.assertIn("make one targeted correction only when the valid value is unambiguous", system_text)
-        self.assertIn("do not add raw IDs, duplicate fields, or generic display_name columns", system_text)
-        self.assertIn("Internal identity columns are added by the Collector", system_text)
-        self.assertNotIn("world.depot.outbound.order", system_text)
+        self.assertIn("discover", system_text)
+        self.assertIn("describe", system_text)
+        self.assertIn("few read-only samples", system_text)
+        self.assertIn("Collector performs full pagination and relation assembly", system_text)
+        self.assertIn("Hosted Code Interpreter", system_text)
+        self.assertIn("facts confirmed from source", system_text)
+        self.assertIn("directly usable", system_text)
+        self.assertIn("do not ask the user to reconfirm", system_text)
+        self.assertIn("effective_task", system_text)
+        self.assertNotIn("source_nodes[] MUST include every", system_text)
+        self.assertLess(len(system_text), 7000)
+    def test_business_mapping_assets_are_complete_and_loaded_only_for_task_aliases(self):
+        """验证五份 Markdown 资产可独立扩充，且仅按用户任务别名选择相关内容。"""
+        assets = sorted(_BUSINESS_MAPPING_PROMPT_DIR.glob("*.md"))
+        self.assertEqual(len(assets), 5)
 
+        thread = self._thread()
+        task = "统计 Hoymiles 项目下的入库订单和出库订单。"
+        thread.message_post(
+            body=task,
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+        loaded = thread._office_m3_business_mapping_messages(thread.get_llm_messages())
+        loaded_text = "\n".join(message["content"] for message in loaded)
+
+        self.assertIn("SEM-MAP-INBOUND-01", loaded_text)
+        self.assertIn("SEM-MAP-OUTBOUND-01", loaded_text)
+        self.assertIn("SEM-MAP-PROJECT-01", loaded_text)
+        self.assertNotIn("SEM-MAP-STOCK-01", loaded_text)
+        self.assertNotIn("SEM-MAP-CONTACT-01", loaded_text)
+        self.assertIn("world.depot.inbound.order.products.pallet", loaded_text)
+        self.assertIn("world.depot.outbound.order.pack.info", loaded_text)
+        self.assertIn("source-confirmed models, relations, business meanings, and formulas are usable facts", loaded_text)
+        self.assertIn("do not ask the user to reconfirm them", loaded_text)
+
+    def test_business_mapping_prompts_cover_registry_edges_and_special_semantics(self):
+        """防止预制 Mapping 漏掉已核实的关系边、领域别名和特殊计算口径。"""
+        contents = {path.stem: path.read_text(encoding="utf-8") for path in _BUSINESS_MAPPING_PROMPT_DIR.glob("*.md")}
+        self.assertEqual(set(contents), {"inbound_order", "outbound_order", "stock", "project", "contact"})
+
+        expected_terms = {
+            "inbound_order": [
+                "入库", "收货", "world.depot", "inbound_order_product_ids",
+                "inbound_order_product_pallet_ids", "inbound_order_product_id`（Many2one）",
+                "父行.quantity = Σ(每条托盘子产品行.quantity × 父行.pallets)",
+            ],
+            "outbound_order": [
+                "出库", "发货", "outbound_order_product_ids", "outbound_order_pack_ids",
+                "outgoing_picking_lines", "weight_subtotal = (product.weight or 0) × (quantity or 0)",
+                "并未乘 `count`", "stock.production.lot", "`_unknown`",
+            ],
+            "stock": [
+                "库存", "现存量", "stock.quant.product_id`（Many2one）",
+                "stock.move.line.product_uom_id", "stock.quant.package.inbound_order_id",
+                "stock.move.inbound_order_product_pallet_id", "不是 ORM 可遍历关系",
+            ],
+            "project": [
+                "项目", "客户项目", "project.project.category`（Many2one",
+                "project.project.inbound_pick_type", "project.project.outbound_pick_type",
+                "stock_report_date_mode", "不自动作为数据过滤",
+            ],
+            "contact": [
+                "联系人", "供应商", "收货人", "res.partner.parent_id`（Many2one",
+                "res.partner.child_ids`（One2many", "delivery_partner_id", "订单复制字段是下单时快照",
+            ],
+        }
+        for mapping_name, phrases in expected_terms.items():
+            for phrase in phrases:
+                with self.subTest(mapping=mapping_name, phrase=phrase):
+                    self.assertIn(phrase, contents[mapping_name])
+
+        for text in contents.values():
+            header = text.split("---", 2)[1]
+            metadata = json.loads(header)
+            self.assertEqual(metadata["version"], "1.1")
+            self.assertTrue(metadata["aliases"])
+            self.assertTrue(any(any("\u4e00" <= char <= "\u9fff" for char in alias) for alias in metadata["aliases"]))
+
+    def test_business_mapping_is_not_triggered_by_assistant_or_tool_text(self):
+        """确认技术模型名出现在 assistant/tool 内容中不会触发 Mapping 选择。"""
+        thread = self._thread()
+        history = [
+            {"role": "user", "content": "Please summarize these notes."},
+            {"role": "assistant", "content": "The model is world.depot.inbound.order."},
+            {"role": "tool", "content": "Inbound Order metadata was returned."},
+        ]
+        self.assertEqual(thread._office_m3_business_mapping_messages(history), [])
+
+    def test_no_mapping_match_keeps_existing_dynamic_discovery_unblocked(self):
+        """确认未命中 Mapping 时仍可按需动态发现模型和字段。"""
+        thread = self._thread()
+        thread.message_post(
+            body="Create an Excel workbook to summarize this general business note.",
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+        kwargs = thread._prepare_chat_kwargs(thread.get_llm_messages(), use_streaming=False)
+        system_text = "\n".join(
+            item.get("content", "")
+            for item in kwargs.get("prepend_messages", [])
+            if item.get("role") == "system"
+        )
+        self.assertNotIn("SEM-MAP-", system_text)
+        self.assertIn("discover", system_text)
+        self.assertIn("describe", system_text)
+        self.assertIn("few read-only samples", system_text)
+        self.assertLess(len(system_text), 7000)
+        self.assertIn("odoo_record_retriever", kwargs["tools"].mapped("name"))
+
+    def test_invalid_mapping_front_matter_falls_back_without_blocking(self):
+        """确认坏掉的单份 Mapping 只被跳过，原动态发现流程照常工作。"""
+        thread = self._thread()
+        with TemporaryDirectory() as temporary_directory:
+            prompt_dir = Path(temporary_directory)
+            (prompt_dir / "broken.md").write_text(
+                "---\nnot valid json\n---\n# Broken mapping\n",
+                encoding="utf-8",
+            )
+            with patch(
+                "odoo.addons.office_engine_m3.models.llm_thread._BUSINESS_MAPPING_PROMPT_DIR",
+                prompt_dir,
+            ):
+                self.assertEqual(
+                    thread._office_m3_business_mapping_messages(
+                        [{"role": "user", "content": "Please review the project."}]
+                    ),
+                    [],
+                )
+
+    def test_mapping_is_not_injected_when_retriever_is_not_bound(self):
+        """确认纯工作簿编辑仍走原 Office 上下文，不附加业务 Mapping。"""
+        thread = self._thread()
+        office_tool = thread.tool_ids.filtered(lambda tool: tool.name == "office")
+        thread.write({"tool_ids": [(6, 0, office_tool.ids)]})
+        thread.message_post(
+            body="Edit the outbound order workbook formatting.",
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+        kwargs = thread._prepare_chat_kwargs(thread.get_llm_messages(), use_streaming=False)
+        system_text = "\n".join(
+            item.get("content", "")
+            for item in kwargs.get("prepend_messages", [])
+            if item.get("role") == "system"
+        )
+        self.assertNotIn("SEM-MAP-", system_text)
+        self.assertIn("effective_task", system_text)
+
+    def test_standalone_retriever_queries_keep_their_normal_query_capability(self):
+        """确认 Office Collector 指引不会限制独立 Retriever 查询。"""
+        thread = self._thread()
+        retriever = thread.tool_ids.filtered(lambda tool: tool.name == "odoo_record_retriever")
+        thread.write({"tool_ids": [(6, 0, retriever.ids)]})
+        self.assertFalse(thread._office_is_active())
+        kwargs = thread._prepare_chat_kwargs([], use_streaming=False)
+        system_text = "\n".join(
+            message.get("content", "")
+            for message in kwargs.get("prepend_messages", [])
+            if message.get("role") == "system"
+        )
+        self.assertIn("Use discover", system_text)
+        self.assertIn("search for the user's records", system_text)
+        self.assertIn("stable pagination", system_text)
+        self.assertNotIn("Collector", system_text)
+        self.assertLess(len(system_text), 1000)
     def test_multiturn_related_field_addition_keeps_data_dependency_guidance_in_agent_context(self):
-        """验证多轮新增关联字段时，Provider 上下文持续要求完整的数据来源计划。"""
+        """确认精简指引仍覆盖多轮新增关联输出的完整数据依赖。"""
         thread = self._thread()
         first_request = "Create a new Excel workbook with each order's number, reference, and order date."
         followup = "In the same workbook, add the linked receipt's completion status and completion date."
-        first_message = thread.message_post(
-            body=first_request,
-            llm_role="user",
-            author_id=self.env.user.partner_id.id,
-        )
-        second_message = thread.message_post(
-            body=followup,
-            llm_role="user",
-            author_id=self.env.user.partner_id.id,
-        )
-
+        first_message = thread.message_post(body=first_request, llm_role="user", author_id=self.env.user.partner_id.id)
+        second_message = thread.message_post(body=followup, llm_role="user", author_id=self.env.user.partner_id.id)
         self.assertTrue(thread._office_is_active())
         history = thread.get_llm_messages()
         kwargs = thread._prepare_chat_kwargs(history, use_streaming=False)
@@ -649,52 +753,44 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
             if message.get("role") == "system"
         )
         history_text = "\n".join(message.body or "" for message in history)
-
         self.assertIn(first_message, history)
         self.assertIn(second_message, history)
         self.assertIn(first_request, history_text)
         self.assertIn(followup, history_text)
-        self.assertIn("Mandatory data-dependency check before every export_records call", system_text)
-        self.assertIn("every requested output field and calculation across the task", system_text)
-        self.assertIn("Existing workbook values do not replace data needed for newly requested columns", system_text)
-        self.assertIn("A related record ID/display value in a root query is not its status, date, or other attributes", system_text)
-        self.assertIn("collections MUST include the relation using relation_field and relation_model confirmed by describe", system_text)
-        self.assertIn("computed output must use only raw data included in the collected dataset", system_text)
-        self.assertIn("Never call export_records with an empty collection plan when an output depends on related-record attributes", system_text)
-        self.assertIn("Each root query's fields select only direct root-model values", system_text)
-        self.assertIn(
-            "A null One2many or Many2many field must never be included in a root query's fields or a collection's fields",
-            system_text,
-        )
-        self.assertIn("related-record values require a matching collection edge before file generation", system_text)
-        self.assertIn("including fields added in the current turn", system_text)
+        self.assertIn("latest explicit instruction overrides only conflicting details", system_text)
+        self.assertIn("pass this task in `effective_task`", system_text)
+        self.assertIn("raw field, and relation edge", system_text)
+        self.assertIn("Collector performs full pagination and relation assembly", system_text)
+        self.assertIn("Do not read or carry the full business dataset through Retriever", system_text)
+        self.assertLess(len(system_text), 9000)
         self.assertNotIn("world.depot.inbound.order", system_text)
-
     def test_office_schema_explains_collections_for_many2one_target_attributes(self):
-        """验证现有 Office Schema 解释 Many2one 目标属性的关联数据收集参数。"""
+        """确认精简 Schema 保留关系收集和输出布局所需契约。"""
         office_tool = self.env["llm.tool"].search([("name", "=", "office")], limit=1)
         schema = office_tool.get_input_schema()
         collections_schema = schema["properties"]["collections"]
         collection_item = collections_schema["anyOf"][0]["items"]
-
-        self.assertIn("Many2one target record", collections_schema["description"])
-        self.assertIn("One2many/Many2many", collections_schema["description"])
-        self.assertIn("this array must include every relation edge needed to reach it", collections_schema["description"])
-        self.assertIn("This requirement still applies when the output keeps one row per root record", collections_schema["description"])
+        self.assertIn("Many2one target attributes", collections_schema["description"])
+        self.assertIn("One2many/Many2many records", collections_schema["description"])
+        self.assertIn("Each item is one edge", collections_schema["description"])
+        self.assertIn("relation_field", collection_item["properties"])
         source_fields_schema = schema["properties"]["source_query"]["anyOf"][0]["properties"]["fields"]
-        self.assertIn("Root-model fields only", source_fields_schema["description"])
+        self.assertIn("Root fields from describe", source_fields_schema["description"])
         source_field_description = schema["properties"]["tables"]["anyOf"][0]["items"]["properties"]["columns"]["items"]["properties"]["source_field"]["description"]
-        self.assertIn("those records and fields must first be present in collections", source_field_description)
-        self.assertIn("one row per root record", collection_item["description"])
-        self.assertIn("model identified by parent_key", collection_item["properties"]["relation_field"]["description"])
-        self.assertIn("related model", collection_item["properties"]["fields"]["description"])
-        self.assertIn("Many2one and Many2many", collection_item["properties"]["inverse_field"]["description"])
-
+        self.assertIn("collect its raw inputs in collections", source_field_description)
+        self.assertIn("One relation edge", collection_item["description"])
+        self.assertIn("Relation field on the parent model", collection_item["properties"]["relation_field"]["description"])
+        self.assertIn("Related-model fields", collection_item["properties"]["fields"]["description"])
+        self.assertIn("One2many inverse field", collection_item["properties"]["inverse_field"]["description"])
+        self.assertIn("sources", schema["properties"])
+        self.assertIn("tables", schema["properties"])
+        self.assertIn("effective_task", schema["properties"])
+        self.assertLess(len(json.dumps(schema, ensure_ascii=False)), 12000)
     def test_current_task_rules_preserve_latest_user_instruction_and_unmodified_constraints(self):
-        """确认当前 Provider 上下文包含任务原文，并声明最新指令仅覆盖冲突部分。"""
+        """确认 Office 任务上下文保留原指令，并让最新指令只覆盖冲突项。"""
         thread = self._thread()
         original = thread.message_post(
-            body="Find active companies under the synthetic parent in this country created today, with their contacts.",
+            body="Export active companies under the named parent in this country created today, with their contacts, to Excel.",
             llm_role="user",
             author_id=self.env.user.partner_id.id,
         )
@@ -703,8 +799,6 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
             llm_role="user",
             author_id=self.env.user.partner_id.id,
         )
-
-        self.assertFalse(thread._office_is_active())
         history = thread.get_llm_messages()
         kwargs = thread._prepare_chat_kwargs(history, use_streaming=False)
         system_text = "\n".join(
@@ -712,52 +806,13 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
             for message in kwargs.get("prepend_messages", [])
             if message.get("role") == "system"
         )
-
+        history_text = "\n".join(message.body or "" for message in history)
         self.assertIn(original, history)
-        self.assertIn("Change the status to inactive", " ".join(message.body or "" for message in history))
-        self.assertIn("latest explicit user instruction", system_text)
-        self.assertIn("only where they conflict", system_text)
-        self.assertIn("keep every unaffected constraint", system_text)
-        self.assertIn("one Retriever tool call per assistant response", system_text)
-        self.assertIn("wait for its corresponding result", system_text)
-        self.assertIn("against every applicable user constraint", system_text)
-        self.assertIn("every explicit user condition that determines whether a record belongs", system_text)
-        self.assertIn("Choosing a model satisfies that condition only when returned metadata establishes", system_text)
-        self.assertIn("a model name or description alone does not prove exclusivity", system_text)
-        self.assertIn("including Selection labels and values", system_text)
-        self.assertIn("represent each unambiguous condition in the query plan", system_text)
-        self.assertIn("If metadata does not support a unique mapping", system_text)
-        self.assertIn("Never silently omit a condition or widen the result", system_text)
-        self.assertIn("returned by discover/describe", system_text)
-        self.assertIn("Describe is paginated", system_text)
-        self.assertIn("continue from next_offset", system_text)
-        self.assertIn("business label by searching that model's rec_name field", system_text)
-        self.assertIn("rec_name field with the label supplied by the user", system_text)
-        self.assertIn("never substitute a display", system_text)
-        self.assertIn("Do not probe arbitrary IDs or unrelated business records", system_text)
-        self.assertIn("preserve each child's returned parent ID", system_text)
-        self.assertIn("every page is collected through has_more=false", system_text)
-        self.assertIn("never retry by silently dropping that condition", system_text)
-        self.assertIn("Apply those filters before counting or claiming completion", system_text)
-        self.assertIn("returned_count is not the requested count", system_text)
-        self.assertIn("deterministically applied to the complete candidate set", system_text)
-        self.assertIn("No search result, a failed search, or an incomplete page set is not a zero-result answer", system_text)
-        self.assertIn("Never change an explicit exact-name scope to a contains scope", system_text)
-        self.assertIn("Select the name-matching semantics before the first business search", system_text)
-        self.assertIn("restriction does not override a later explicit user instruction", system_text)
-        self.assertIn("similarly named, parent, child, or otherwise related business entities", system_text)
-        self.assertIn("Do not search a broader candidate set while waiting for that scope decision", system_text)
-        self.assertIn("A complete, successful zero-row result may be reported as zero", system_text)
-        self.assertIn("different business events", system_text)
-        self.assertIn("equivalent searchable field or relation", system_text)
-        self.assertIn("without an explicit depth is a business-scope ambiguity", system_text)
-        self.assertIn("After discovering this ambiguity, do not search target records", system_text)
-        self.assertIn("Ask the user to choose between records directly attached", system_text)
-        self.assertIn("does not override this clarification requirement", system_text)
-        self.assertIn("self-referential relation", system_text)
-        self.assertIn("Resume the scoped query only after the user specifies the depth", system_text)
-        self.assertIn("Do not expose hidden reasoning", system_text)
-
+        self.assertIn("Change the status to inactive", history_text)
+        self.assertIn("latest explicit instruction overrides only conflicting details", system_text)
+        self.assertIn("effective_task", system_text)
+        self.assertIn("preserve all other user conditions", system_text)
+        self.assertLess(len(system_text), 9000)
     def test_new_fileless_export_is_filtered_before_m2_binds_tools(self):
         """确认无源文件的新建导出请求在 M2 绑定工具前仍能识别正确路由。"""
         thread = self._unbound_thread()
@@ -792,15 +847,16 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
             for item in kwargs["prepend_messages"]
             if item.get("role") == "system"
         )
-        self.assertIn("does not require a source workbook or user upload", prompt)
-        self.assertIn("workbook_source=new", prompt)
-        self.assertIn("Always use action=export_records", prompt)
-        self.assertIn("For a new workbook exporting Odoo records, use action=export_records", prompt)
+        self.assertIn("Use create for a blank workbook", prompt)
+        self.assertIn('workbook_source="new"', prompt)
+        self.assertIn('workbook_source="upload"', prompt)
+        self.assertIn("raw uploaded XLSX", prompt)
+        self.assertIn("full Collector collection", prompt)
         self.assertNotIn("call office(action='create') once", prompt)
         office_tool = kwargs["tools"].filtered(lambda tool: tool.name == "office")
         schema = office_tool.get_input_schema()
         self.assertIn("export_records", schema["properties"]["action"]["enum"])
-        self.assertIn("selected action is authoritative", schema["properties"]["action"]["description"])
+        self.assertIn("explicit route", schema["properties"]["action"]["description"])
         self.assertIn("ordinary workbook edits need no tables plan", schema["properties"]["tables"]["description"])
         self.assertIn("workbook_source", schema["required"])
         self.assertNotIn("source_attachment_id", schema["properties"])
@@ -829,7 +885,7 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
         found_message, found_attachment = thread._office_latest_upload()
         self.assertEqual(found_message, uploaded_message)
         self.assertEqual(found_attachment, attachment)
-        self.assertNotIn(uploaded_message, thread.get_llm_messages())
+        self.assertIn(uploaded_message, thread.get_llm_messages())
         for _provider_turn in range(2):
             kwargs = thread._prepare_chat_kwargs(thread.get_llm_messages(), use_streaming=False)
             prompt = "\n".join(
@@ -913,6 +969,102 @@ class TestSilentRetrieval(WorkbookVersionFixtures, TransactionCase):
         context = thread.get_llm_messages()
         self.assertIn(assistant, context)
         self.assertIn(tool_message, context)
+
+    def test_route_b_context_keeps_thread_user_messages_beyond_100_messages(self):
+        """验证 Route B 长对话保留全部用户任务，同时只保留近期 assistant/tool 往返。"""
+        from odoo.addons.office_engine_m2.services.mapping_service import create_fileless_session
+
+        thread = self._thread()
+        original = thread.message_post(
+            body="Export confirmed orders for Project North during September, one row per order.",
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+        create_fileless_session(
+            self.env,
+            thread_id=thread.id,
+            intent_message_id=original.id,
+        )
+        clarification = thread.message_post(
+            body="Use the order date and keep the original project and date range.",
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+        unrelated = thread.message_post(
+            body="Create a separate personal workbook about office supplies.",
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+
+        old_assistant = False
+        for index in range(55):
+            assistant = thread.message_post(
+                body=f"Old assistant interaction {index}.",
+                llm_role="assistant",
+                author_id=False,
+            )
+            tool = thread.message_post(
+                body=f"Old tool interaction {index}.",
+                llm_role="tool",
+                author_id=False,
+            )
+            if index == 0:
+                old_assistant = assistant
+
+        recent_assistant = thread.message_post(
+            body="The current export still uses the agreed project and date range.",
+            llm_role="assistant",
+            author_id=False,
+        )
+        recent_tool = thread.message_post(
+            body="Current read-only query completed.",
+            llm_role="tool",
+            author_id=False,
+        )
+        latest = thread.message_post(
+            body="Add a total column and keep every other condition unchanged.",
+            llm_role="user",
+            author_id=self.env.user.partner_id.id,
+        )
+
+        self.assertGreater(latest.id - original.id, 100)
+        history = thread.get_llm_messages()
+        self.assertIn(original, history)
+        self.assertIn(clarification, history)
+        self.assertIn(unrelated, history)
+        self.assertIn(recent_assistant, history)
+        self.assertIn(recent_tool, history)
+        self.assertIn(latest, history)
+        self.assertNotIn(old_assistant, history)
+        self.assertLess(history.ids.index(original.id), history.ids.index(latest.id))
+
+        kwargs = thread._prepare_chat_kwargs(history, use_streaming=False)
+        prompt = "\n".join(
+            message.get("content", "")
+            for message in kwargs.get("prepend_messages", [])
+            if message.get("role") == "system"
+        )
+        self.assertIn("For every Office create, edit, or export_records call, pass `effective_task`", prompt)
+        self.assertIn("Before Office create, edit, or export_records, pass this task in `effective_task`", prompt)
+        self.assertIn("effective_task", prompt)
+        self.assertIn("latest explicit user instruction", prompt)
+        self.assertEqual(kwargs["messages"], history)
+
+    def test_office_only_tool_context_still_requests_effective_task(self):
+        """验证未绑定 Retriever 时，Office Tool 仍要求传递完整当前任务。"""
+        thread = self._thread()
+        office = thread.tool_ids.filtered(lambda tool: tool.name == "office")
+        thread.write({"tool_ids": [(6, 0, office.ids)]})
+
+        kwargs = thread._prepare_chat_kwargs([], use_streaming=False)
+        system_text = "\n".join(
+            message.get("content", "")
+            for message in kwargs.get("prepend_messages", [])
+            if message.get("role") == "system"
+        )
+
+        self.assertIn("Before every Office create, edit, or export_records call", system_text)
+        self.assertIn("effective_task", system_text)
 
     def test_retriever_error_stays_internal_and_final_failure_is_visible(self):
         """确认错误回执留在上下文，最终 assistant 失败说明仍对用户可见。"""

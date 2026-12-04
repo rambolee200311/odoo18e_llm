@@ -1,0 +1,424 @@
+{
+  "spike": "SPK-M4-DISCOVERY-01",
+  "method": "offline comparison of a test-only configurable alias mapping and current literal substring discovery against the same 12 synthetic phrases; semantic result copied from separately recorded real Provider response",
+  "provider_request_id": "chatcmpl-ElUuWjHbtQoCkyEYwdVw5aFtIrFuN",
+  "alias_config_test_only": {
+    "product.template": [
+      "product",
+      "products",
+      "item",
+      "items",
+      "goods",
+      "product catalog",
+      "catalog item",
+      "商品",
+      "产品",
+      "货品",
+      "商品目录"
+    ],
+    "product.product": [
+      "product variant",
+      "product variants",
+      "item variant",
+      "sku",
+      "商品变体",
+      "产品变体",
+      "具体商品"
+    ],
+    "sale.order": [
+      "sales order",
+      "sales orders",
+      "customer order",
+      "customer orders",
+      "sales document",
+      "sales documents",
+      "order placed by customer",
+      "销售订单",
+      "客户订单",
+      "销售单"
+    ],
+    "sale.order.line": [
+      "sales order line",
+      "order line",
+      "sales order lines",
+      "销售订单明细",
+      "订单行"
+    ],
+    "stock.picking": [
+      "transfer",
+      "transfers",
+      "delivery",
+      "deliveries",
+      "shipment",
+      "shipments",
+      "warehouse transfer",
+      "发货单",
+      "调拨单",
+      "库存调拨",
+      "出库单"
+    ],
+    "stock.move": [
+      "stock movement",
+      "stock movements",
+      "inventory movement",
+      "inventory movements",
+      "goods movement",
+      "warehouse stock movement",
+      "库存移动",
+      "库存变动",
+      "出库商品"
+    ],
+    "world.depot.outbound.order": [
+      "outbound order",
+      "outbound orders",
+      "dispatch order",
+      "dispatch orders",
+      "warehouse dispatch order",
+      "出库订单",
+      "出库单",
+      "出货单"
+    ],
+    "res.partner": [
+      "contact",
+      "contacts",
+      "business partner",
+      "business partners",
+      "customer profile",
+      "company contact",
+      "联系人",
+      "客户公司",
+      "客户资料"
+    ],
+    "account.move": [
+      "journal entry",
+      "journal entries",
+      "accounting entry",
+      "accounting entries",
+      "accounting document",
+      "posted entry",
+      "会计分录",
+      "账务凭证",
+      "会计凭证"
+    ],
+    "project.project": [
+      "project",
+      "projects",
+      "initiative",
+      "initiatives",
+      "项目"
+    ]
+  },
+  "summary": {
+    "current_literal_discover_nonempty": 2,
+    "mapping_has_candidate": 10,
+    "mapping_single_candidate_unambiguous_cases": 5,
+    "mapping_correctly_escalates_ambiguous_cases": 2,
+    "mapping_misleading_single_on_ambiguous": 3,
+    "mapping_no_match": 2,
+    "semantic_top1_correct_unambiguous": 6,
+    "semantic_ambiguity_correct": 11,
+    "semantic_ranker_calls": 1,
+    "semantic_ranker_query_count": 12,
+    "semantic_ranker_batch_latency_ms": 15359,
+    "limitations": [
+      "small fixed 10-model candidate pool, not full Odoo Registry",
+      "one provider batch only; no repeated stability/latency distribution",
+      "test-only alias configuration manually authored and may be incomplete",
+      "Oracle labels were not included in provider request, but use reviewer-defined intended ambiguity classes"
+    ],
+    "current_literal_discover_nonempty_query_ids": [
+      "Q05",
+      "Q10"
+    ],
+    "semantic_ranker_top1_unambiguous": "6/6",
+    "semantic_ranker_ambiguity_classification": "11/12 overall; 5/6 ambiguous cases",
+    "alias_mapping_unambiguous_single_candidate_recall": "5/6",
+    "alias_mapping_ambiguous_cases_multiple_candidates": "2/6 (['Q05', 'Q06'])",
+    "alias_mapping_ambiguous_cases_single_candidate": "3/6 (['Q01', 'Q02', 'Q11'])",
+    "alias_mapping_ambiguous_cases_no_candidate": "1/6 (['Q12'])",
+    "alias_mapping_cases_with_non_oracle_candidates": [
+      "Q05",
+      "Q06",
+      "Q11"
+    ],
+    "measurement_note": "Candidate relevance and ambiguity labels are reviewer Oracle judgments applied after the Provider call; no labels were sent in the Provider request.",
+    "literal_baseline_scope": "Offline exact-substring comparison over the fixed 10 candidate subset only; not a full live Registry query",
+    "semantic_ranker_scope": "Ranking/clarification over a fixed 10-model candidate list; no full Registry candidate retrieval was measured",
+    "semantic_ranker_top3_target_hit_on_fixed_pool": "12/12"
+  },
+  "cases": [
+    {
+      "id": "Q01",
+      "text": "请列出当前可供销售的商品及其名称。",
+      "oracle": {
+        "targets": [
+          "product.template",
+          "product.product"
+        ],
+        "ambiguous": true
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [
+        "product.template"
+      ],
+      "alias_mapping_outcome": "single_candidate",
+      "semantic_ranker_top3": [
+        "product.template",
+        "product.product"
+      ],
+      "semantic_ranker_needs_clarification": true,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q02",
+      "text": "List every item marked as saleable in the catalog.",
+      "oracle": {
+        "targets": [
+          "product.template",
+          "product.product"
+        ],
+        "ambiguous": true
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [
+        "product.template"
+      ],
+      "alias_mapping_outcome": "single_candidate",
+      "semantic_ranker_top3": [
+        "product.template",
+        "product.product"
+      ],
+      "semantic_ranker_needs_clarification": true,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q03",
+      "text": "Find active sales documents that customers have placed.",
+      "oracle": {
+        "targets": [
+          "sale.order"
+        ],
+        "ambiguous": false
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [
+        "sale.order"
+      ],
+      "alias_mapping_outcome": "single_candidate",
+      "semantic_ranker_top3": [
+        "sale.order"
+      ],
+      "semantic_ranker_needs_clarification": false,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q04",
+      "text": "Show the document for a sale agreed with a buyer.",
+      "oracle": {
+        "targets": [
+          "sale.order"
+        ],
+        "ambiguous": false
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [],
+      "alias_mapping_outcome": "no_match",
+      "semantic_ranker_top3": [
+        "sale.order"
+      ],
+      "semantic_ranker_needs_clarification": false,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q05",
+      "text": "List transfers that represent items sent to customers.",
+      "oracle": {
+        "targets": [
+          "stock.picking",
+          "world.depot.outbound.order"
+        ],
+        "ambiguous": true
+      },
+      "current_literal_discover_candidates": [
+        "stock.picking"
+      ],
+      "alias_mapping_candidates": [
+        "product.template",
+        "stock.picking"
+      ],
+      "alias_mapping_outcome": "ambiguous",
+      "semantic_ranker_top3": [
+        "stock.picking",
+        "world.depot.outbound.order"
+      ],
+      "semantic_ranker_needs_clarification": false,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": false
+    },
+    {
+      "id": "Q06",
+      "text": "出库单和出库商品",
+      "oracle": {
+        "targets": [
+          "world.depot.outbound.order",
+          "stock.picking",
+          "stock.move"
+        ],
+        "ambiguous": true
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [
+        "product.template",
+        "stock.picking",
+        "stock.move",
+        "world.depot.outbound.order"
+      ],
+      "alias_mapping_outcome": "ambiguous",
+      "semantic_ranker_top3": [
+        "world.depot.outbound.order",
+        "stock.picking",
+        "stock.move"
+      ],
+      "semantic_ranker_needs_clarification": true,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q07",
+      "text": "客户公司及其联系方式",
+      "oracle": {
+        "targets": [
+          "res.partner"
+        ],
+        "ambiguous": false
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [
+        "res.partner"
+      ],
+      "alias_mapping_outcome": "single_candidate",
+      "semantic_ranker_top3": [
+        "res.partner"
+      ],
+      "semantic_ranker_needs_clarification": false,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q08",
+      "text": "Posted accounting journal entries",
+      "oracle": {
+        "targets": [
+          "account.move"
+        ],
+        "ambiguous": false
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [
+        "account.move"
+      ],
+      "alias_mapping_outcome": "single_candidate",
+      "semantic_ranker_top3": [
+        "account.move"
+      ],
+      "semantic_ranker_needs_clarification": false,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q09",
+      "text": "当前项目计划",
+      "oracle": {
+        "targets": [
+          "project.project"
+        ],
+        "ambiguous": false
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [
+        "project.project"
+      ],
+      "alias_mapping_outcome": "single_candidate",
+      "semantic_ranker_top3": [
+        "project.project"
+      ],
+      "semantic_ranker_needs_clarification": false,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q10",
+      "text": "warehouse stock movements",
+      "oracle": {
+        "targets": [
+          "stock.move"
+        ],
+        "ambiguous": false
+      },
+      "current_literal_discover_candidates": [
+        "stock.move"
+      ],
+      "alias_mapping_candidates": [
+        "stock.move"
+      ],
+      "alias_mapping_outcome": "single_candidate",
+      "semantic_ranker_top3": [
+        "stock.move",
+        "stock.picking"
+      ],
+      "semantic_ranker_needs_clarification": false,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q11",
+      "text": "Goods shipped from the warehouse",
+      "oracle": {
+        "targets": [
+          "stock.picking",
+          "stock.move",
+          "world.depot.outbound.order"
+        ],
+        "ambiguous": true
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [
+        "product.template"
+      ],
+      "alias_mapping_outcome": "single_candidate",
+      "semantic_ranker_top3": [
+        "stock.picking",
+        "stock.move",
+        "world.depot.outbound.order"
+      ],
+      "semantic_ranker_needs_clarification": true,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    },
+    {
+      "id": "Q12",
+      "text": "orders",
+      "oracle": {
+        "targets": [
+          "sale.order",
+          "world.depot.outbound.order"
+        ],
+        "ambiguous": true
+      },
+      "current_literal_discover_candidates": [],
+      "alias_mapping_candidates": [],
+      "alias_mapping_outcome": "no_match",
+      "semantic_ranker_top3": [
+        "sale.order",
+        "world.depot.outbound.order"
+      ],
+      "semantic_ranker_needs_clarification": true,
+      "semantic_top1_in_oracle_targets": true,
+      "semantic_ambiguity_correct": true
+    }
+  ]
+}

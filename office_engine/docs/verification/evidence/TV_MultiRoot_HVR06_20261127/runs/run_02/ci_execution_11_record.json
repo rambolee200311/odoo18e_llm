@@ -1,0 +1,8 @@
+{
+  "code": "for i,r in enumerate(data['roots']):\n    fs=collections.Counter()\n    for rec in r['root']['records']:\n        fs.update(rec.get('fields',{}).keys())\n    print(i,fs)\n    # sample unique references containing service/test maybe\n    refs=[rec['fields'] for rec in r['root']['records']]\n    print(refs[:3])\n",
+  "container_id": "cntr_6b09207285cc81919d5a17fa2251c6d00303c33968fec978",
+  "id": "ci_07e4fefd1f84ff68016b092088fd6c87d0a1472429bc4d375a",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

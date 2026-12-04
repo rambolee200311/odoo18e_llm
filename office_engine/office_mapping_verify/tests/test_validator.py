@@ -1,3 +1,4 @@
+"""本模块包含 `test_validator` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 import ast
 import json
 from pathlib import Path
@@ -44,6 +45,7 @@ FORBIDDEN_IMPORTS = {
 
 
 def target(element_id, required=True, writable=True, allowed=("string", "number", "boolean"), approved=False):
+    """处理 `target` 所标识的输入、状态或结果。参数：`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`required`：参与该处理的输入值，具体格式沿用现有调用约定。；`writable`：参与该处理的输入值，具体格式沿用现有调用约定。；`allowed`：参与该处理的输入值，具体格式沿用现有调用约定。；`approved`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     return {
         "element_id": element_id,
         "required": required,
@@ -54,10 +56,12 @@ def target(element_id, required=True, writable=True, allowed=("string", "number"
 
 
 def mapping(element_id, source_field="name", value_type="string"):
+    """处理 `mapping` 所标识的输入、状态或结果。参数：`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`source_field`：参与该处理的输入值，具体格式沿用现有调用约定。；`value_type`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     return {"element_id": element_id, "source_field": source_field, "value_type": value_type}
 
 
 def proposal(mappings=None, clarifications=None, skipped=None, **overrides):
+    """处理 `proposal` 所标识的输入、状态或结果。参数：`mappings`：参与该处理的输入值，具体格式沿用现有调用约定。；`clarifications`：参与该处理的输入值，具体格式沿用现有调用约定。；`skipped`：参与该处理的输入值，具体格式沿用现有调用约定。；`overrides`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     value = {
         "schema_version": MAPPING_SCHEMA_VERSION,
         "mappings": [] if mappings is None else mappings,
@@ -69,6 +73,7 @@ def proposal(mappings=None, clarifications=None, skipped=None, **overrides):
 
 
 def validate(value, manifest=None, fields=None, **kwargs):
+    """校验 `validate` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`manifest`：参与该处理的输入值，具体格式沿用现有调用约定。；`fields`：需要读取或处理的字段集合。；`kwargs`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     return validate_proposal(
         value,
         manifest if manifest is not None else [target("xlsx:Sheet1!A1")],
@@ -78,6 +83,7 @@ def validate(value, manifest=None, fields=None, **kwargs):
 
 
 def test_valid_complete_proposal_is_ready_and_report_serializes():
+    """验证 `test_valid_complete_proposal_is_ready_and_report_serializes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(proposal([mapping("xlsx:Sheet1!A1")]))
     assert report.ready_for_review is True
     assert report.status == "ready"
@@ -85,6 +91,7 @@ def test_valid_complete_proposal_is_ready_and_report_serializes():
 
 
 def test_numeric_literal_is_valid_for_numeric_target_without_source_field():
+    """验证 `test_numeric_literal_is_valid_for_numeric_target_without_source_field` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         [{"element_id": "xlsx:Sheet1!B4", "literal_value": 3329.15, "value_type": "number"}]
     )
@@ -93,6 +100,7 @@ def test_numeric_literal_is_valid_for_numeric_target_without_source_field():
 
 
 def test_iso_date_literal_is_valid_for_date_target_and_rejected_when_invalid():
+    """验证 `test_iso_date_literal_is_valid_for_date_target_and_rejected_when_invalid` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         [{"element_id": "xlsx:Sheet1!B2", "literal_value": "2026-11-10", "value_type": "date"}]
     )
@@ -107,6 +115,7 @@ def test_iso_date_literal_is_valid_for_date_target_and_rejected_when_invalid():
 
 
 def test_date_offset_transform_is_a_bounded_typed_operation():
+    """验证 `test_date_offset_transform_is_a_bounded_typed_operation` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         [
             {
@@ -132,6 +141,7 @@ def test_date_offset_transform_is_a_bounded_typed_operation():
 
 
 def test_concatenated_mapping_requires_authorized_string_fields():
+    """验证 `test_concatenated_mapping_requires_authorized_string_fields` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal([{
         "element_id": "xlsx:Sheet1!A1",
         "concat_fields": ["comment", "name"],
@@ -154,12 +164,14 @@ def test_concatenated_mapping_requires_authorized_string_fields():
 
 
 def test_date_offset_applies_to_iso_date_without_changing_type():
+    """验证 `test_date_offset_applies_to_iso_date_without_changing_type` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     from mymodules.office_mapping_verify.transforms import apply_transform
 
     assert apply_transform("2026-11-03", {"type": "date_offset", "days": 7}, "date") == "2026-11-10"
 
 
 def test_number_format_patch_is_independent_of_value_mapping():
+    """验证 `test_number_format_patch_is_independent_of_value_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         [mapping("xlsx:Sheet1!B2", "amount_total", "number")],
         format_patches=[{"element_id": "xlsx:Sheet1!B2", "number_format": "0.0"}],
@@ -173,6 +185,7 @@ def test_number_format_patch_is_independent_of_value_mapping():
 
 
 def test_nonwritable_table_header_cannot_receive_mapping():
+    """验证 `test_nonwritable_table_header_cannot_receive_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     header = target("xlsx:Sheet1!A1")
     header["writable"] = False
     header["table_role"] = "table_header"
@@ -183,6 +196,7 @@ def test_nonwritable_table_header_cannot_receive_mapping():
 
 
 def test_explicit_header_edit_is_allowed_only_for_detected_header_text():
+    """验证 `test_explicit_header_edit_is_allowed_only_for_detected_header_text` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     header = {
         **target("xlsx:Orders!F1"),
         "writable": False,
@@ -198,6 +212,7 @@ def test_explicit_header_edit_is_allowed_only_for_detected_header_text():
 
 
 def test_explicit_cell_edit_accepts_authorized_data_and_rejects_unknown_targets():
+    """验证 `test_explicit_cell_edit_accepts_authorized_data_and_rejects_unknown_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[],
         header_edits=[{"element_id": "xlsx:Orders!F2", "value": "新标签"}],
@@ -212,6 +227,7 @@ def test_explicit_cell_edit_accepts_authorized_data_and_rejects_unknown_targets(
 
 
 def test_explicit_header_edit_does_not_make_ordinary_mapping_writable():
+    """验证 `test_explicit_header_edit_does_not_make_ordinary_mapping_writable` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     header = {
         **target("xlsx:Orders!F1"),
         "writable": False,
@@ -225,6 +241,7 @@ def test_explicit_header_edit_does_not_make_ordinary_mapping_writable():
 
 
 def test_explicit_cell_edit_overwrites_existing_header_or_data_only_when_in_manifest():
+    """验证 `test_explicit_cell_edit_overwrites_existing_header_or_data_only_when_in_manifest` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     manifest = [
         {
             **target("xlsx:Orders!F1", writable=False),
@@ -253,6 +270,7 @@ def test_explicit_cell_edit_overwrites_existing_header_or_data_only_when_in_mani
 
 
 def test_explicit_cell_edit_does_not_bypass_other_nonwritable_manifest_targets():
+    """验证 `test_explicit_cell_edit_does_not_bypass_other_nonwritable_manifest_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     protected = target("xlsx:Orders!F2", writable=False)
     value = proposal(
         mappings=[],
@@ -264,6 +282,7 @@ def test_explicit_cell_edit_does_not_bypass_other_nonwritable_manifest_targets()
 
 
 def test_mapping_and_cell_edit_overlap_requires_declared_execution_order():
+    """验证 `test_mapping_and_cell_edit_overlap_requires_declared_execution_order` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     target_id = "xlsx:Orders!B2"
     value = proposal(
         mappings=[mapping(target_id, "name")],
@@ -285,6 +304,7 @@ def test_mapping_and_cell_edit_overlap_requires_declared_execution_order():
 
 
 def test_record_target_requires_session_resolution_before_mapping_validation():
+    """验证 `test_record_target_requires_session_resolution_before_mapping_validation` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(
         mappings=[],
         cell_edits=[{
@@ -299,6 +319,7 @@ def test_record_target_requires_session_resolution_before_mapping_validation():
 
 
 def test_column_operations_expand_only_to_detected_writable_table_data():
+    """验证 `test_column_operations_expand_only_to_detected_writable_table_data` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     manifest = [
         {**target("xlsx:Orders!B1"), "writable": False, "table_role": "table_header", "table_header": "Amount"},
         {**target("xlsx:Orders!B2", allowed=("number",)), "table_role": "table_data", "table_header": "Amount"},
@@ -322,12 +343,14 @@ def test_column_operations_expand_only_to_detected_writable_table_data():
 
 
 def test_template_required_flag_does_not_block_an_unmapped_target():
+    """验证 `test_template_required_flag_does_not_block_an_unmapped_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(proposal(), [target("xlsx:Sheet1!F17", required=True)], {"name": "string"})
     assert report.ready_for_review is True
     assert report.missing_required == ()
 
 
 def test_merged_target_metadata_is_preserved_without_changing_write_authority():
+    """验证 `test_merged_target_metadata_is_preserved_without_changing_write_authority` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     merged_target = {
         **target("xlsx:Sheet1!E17"),
         "merge_range": "E17:H17",
@@ -369,6 +392,7 @@ def test_merged_target_metadata_is_preserved_without_changing_write_authority():
     ],
 )
 def test_invalid_or_unknown_target_metadata_fails_closed(metadata, expected):
+    """验证 `test_invalid_or_unknown_target_metadata_fails_closed` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`metadata`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected`：测试或校验所期望的结果。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate_proposal(
         proposal(),
         [dict(target("xlsx:Sheet1!E17"), **metadata)],
@@ -378,6 +402,7 @@ def test_invalid_or_unknown_target_metadata_fails_closed(metadata, expected):
 
 
 def test_fallback_requires_every_candidate_to_be_authorized_with_same_type():
+    """验证 `test_fallback_requires_every_candidate_to_be_authorized_with_same_type` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal(
             [
@@ -409,6 +434,7 @@ def test_fallback_requires_every_candidate_to_be_authorized_with_same_type():
 
 
 def test_arithmetic_formula_is_allowed_only_for_formula_enabled_target():
+    """验证 `test_arithmetic_formula_is_allowed_only_for_formula_enabled_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     formula_target = target("xlsx:Sheet1!G23", allowed=("formula",))
     report = validate(
         proposal(
@@ -441,6 +467,7 @@ def test_arithmetic_formula_is_allowed_only_for_formula_enabled_target():
 
 
 def test_report_status_is_invalid_for_structural_and_allowlist_errors():
+    """验证 `test_report_status_is_invalid_for_structural_and_allowlist_errors` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     assert validate({}, manifest=[], fields={}).status == "invalid"
     assert validate(proposal([mapping("unknown")]), manifest=[], fields={}).status == "invalid"
 
@@ -459,12 +486,14 @@ def test_report_status_is_invalid_for_structural_and_allowlist_errors():
     ],
 )
 def test_invalid_manifest_fails_closed(manifest, fields, expected):
+    """验证 `test_invalid_manifest_fails_closed` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`manifest`：参与该处理的输入值，具体格式沿用现有调用约定。；`fields`：需要读取或处理的字段集合。；`expected`：测试或校验所期望的结果。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate_proposal(proposal(), manifest, fields)
     assert expected in report.structural_errors
     assert report.ready_for_review is False
 
 
 def test_string_manifest_and_non_mapping_allowed_fields_fail_closed():
+    """验证 `test_string_manifest_and_non_mapping_allowed_fields_fail_closed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(proposal(), "not-a-manifest", {})
     assert "invalid_target_manifest" in report.structural_errors
     report = validate(proposal(), [], [])
@@ -472,6 +501,7 @@ def test_string_manifest_and_non_mapping_allowed_fields_fail_closed():
 
 
 def test_invalid_allowed_field_keys_and_types_fail_closed():
+    """验证 `test_invalid_allowed_field_keys_and_types_fail_closed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(proposal(), [], {"": "string", "bad": "date", 1: "boolean"})
     assert "invalid_allowed_field_id" in report.structural_errors
     assert "unsupported_allowed_field_type" not in report.structural_errors
@@ -491,11 +521,13 @@ def test_invalid_allowed_field_keys_and_types_fail_closed():
     ],
 )
 def test_invalid_proposal_shape_fails_closed(value, expected):
+    """验证 `test_invalid_proposal_shape_fails_closed` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`value`：待处理的值。；`expected`：测试或校验所期望的结果。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(value)
     assert expected in report.structural_errors
 
 
 def test_malformed_mapping_and_all_membership_type_edges():
+    """验证 `test_malformed_mapping_and_all_membership_type_edges` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     manifest = [
         target("read-only", writable=False),
         target("good"),
@@ -536,6 +568,7 @@ def test_malformed_mapping_and_all_membership_type_edges():
 
 
 def test_unknown_source_type_and_empty_target_types_reject_mapping():
+    """验证 `test_unknown_source_type_and_empty_target_types_reject_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal([mapping("empty", "name", "string")]),
         [target("empty", allowed=())],
@@ -545,6 +578,7 @@ def test_unknown_source_type_and_empty_target_types_reject_mapping():
 
 
 def test_invalid_clarifications_and_unknown_target_are_reported():
+    """验证 `test_invalid_clarifications_and_unknown_target_are_reported` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal(
             clarifications=[
@@ -570,6 +604,7 @@ def test_invalid_clarifications_and_unknown_target_are_reported():
 
 
 def test_skips_are_declarative_and_duplicate_or_unknown_skips_are_reported():
+    """验证 `test_skips_are_declarative_and_duplicate_or_unknown_skips_are_reported` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     manifest = [target("required"), target("optional", required=False), target("approved", required=False, approved=True)]
     report = validate(
         proposal(
@@ -589,6 +624,7 @@ def test_skips_are_declarative_and_duplicate_or_unknown_skips_are_reported():
 
 
 def test_approved_optional_skip_satisfies_only_that_target():
+    """验证 `test_approved_optional_skip_satisfies_only_that_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal(skipped=["optional"]),
         [target("required"), target("optional", required=False, approved=True)],
@@ -600,6 +636,7 @@ def test_approved_optional_skip_satisfies_only_that_target():
 
 
 def test_skip_does_not_require_template_approval_metadata():
+    """验证 `test_skip_does_not_require_template_approval_metadata` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal(skipped=["optional"]),
         [target("optional", required=True, writable=False, approved=False)],
@@ -610,6 +647,7 @@ def test_skip_does_not_require_template_approval_metadata():
 
 
 def test_required_flag_does_not_block_an_explicit_skip():
+    """验证 `test_required_flag_does_not_block_an_explicit_skip` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal(skipped=["required"]),
         [target("required", required=True, approved=False)],
@@ -621,6 +659,7 @@ def test_required_flag_does_not_block_an_explicit_skip():
 
 
 def test_explicit_mapping_can_replace_a_formula_or_locked_template_target():
+    """验证 `test_explicit_mapping_can_replace_a_formula_or_locked_template_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal([mapping("formula-cell")]),
         [target("formula-cell", required=True, writable=False, allowed=("string",))],
@@ -631,6 +670,7 @@ def test_explicit_mapping_can_replace_a_formula_or_locked_template_target():
 
 
 def test_5_of_20_partial_mapping_is_ready_and_leaves_other_targets_untouched():
+    """验证 `test_5_of_20_partial_mapping_is_ready_and_leaves_other_targets_untouched` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     manifest = [target(f"xlsx:Sheet1!A{index}") for index in range(1, 21)]
     fields = {f"field_{index}": "string" for index in range(1, 6)}
     mappings = [mapping(f"xlsx:Sheet1!A{index}", f"field_{index}") for index in range(1, 6)]
@@ -641,12 +681,14 @@ def test_5_of_20_partial_mapping_is_ready_and_leaves_other_targets_untouched():
 
 
 def test_explicit_clear_target_is_validated_without_mapping():
+    """验证 `test_explicit_clear_target_is_validated_without_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     value = proposal(mappings=[], clear_targets=["xlsx:Sheet1!A1"])
     report = validate(value)
     assert report.ready_for_review is True
 
 
 def test_explicit_clear_accepts_formula_target_and_empty_string_even_if_not_writable():
+    """验证 `test_explicit_clear_accepts_formula_target_and_empty_string_even_if_not_writable` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal(mappings=[], clear_targets=["xlsx:Sheet1!A1"]),
         [target("xlsx:Sheet1!A1", writable=False, allowed=("number",))],
@@ -658,6 +700,7 @@ def test_explicit_clear_accepts_formula_target_and_empty_string_even_if_not_writ
 
 
 def test_empty_value_mapping_clears_required_formula_target():
+    """验证 `test_empty_value_mapping_clears_required_formula_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     report = validate(
         proposal([{"element_id": "xlsx:Sheet1!A1", "value": ""}]),
         [target("xlsx:Sheet1!A1", required=True, writable=False, allowed=("formula",))],
@@ -670,6 +713,7 @@ def test_empty_value_mapping_clears_required_formula_target():
 
 
 def test_explicit_clear_rejects_duplicates_and_conflicts():
+    """验证 `test_explicit_clear_rejects_duplicates_and_conflicts` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     duplicate = validate(proposal(mappings=[], clear_targets=["xlsx:Sheet1!A1"] * 2))
     assert "duplicate_clear_target:xlsx:Sheet1!A1" in duplicate.duplicates
     overlap = validate(proposal([mapping("xlsx:Sheet1!A1")], clear_targets=["xlsx:Sheet1!A1"]))
@@ -677,6 +721,7 @@ def test_explicit_clear_rejects_duplicates_and_conflicts():
 
 
 def test_validator_enforces_manifested_proposal_collection_limits_when_parser_is_bypassed():
+    """验证 `test_validator_enforces_manifested_proposal_collection_limits_when_parser_is_bypassed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     empty_manifest = []
     too_many_mappings = proposal([mapping(f"t{i}") for i in range(201)])
     too_many_clarifications = proposal(
@@ -692,6 +737,7 @@ def test_validator_enforces_manifested_proposal_collection_limits_when_parser_is
 
 
 def test_manual_revision_accepts_frozen_edit_count_limit():
+    """验证 `test_manual_revision_accepts_frozen_edit_count_limit` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     edits = [mapping(f"target-{index}") for index in range(200)]
     report = validate_user_revision(proposal(), edits, [], {})
     assert "too_many_edits" not in report.structural_errors
@@ -699,6 +745,7 @@ def test_manual_revision_accepts_frozen_edit_count_limit():
 
 
 def test_manual_revision_adds_and_replaces_then_revalidates_without_stale_pass():
+    """验证 `test_manual_revision_adds_and_replaces_then_revalidates_without_stale_pass` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     manifest = [target("a"), target("b")]
     original = proposal(
         [mapping("a", "bad", "string")],
@@ -713,6 +760,7 @@ def test_manual_revision_adds_and_replaces_then_revalidates_without_stale_pass()
 
 
 def test_manual_mapping_edit_clears_prior_explicit_clear_for_same_target():
+    """验证 `test_manual_mapping_edit_clears_prior_explicit_clear_for_same_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     manifest = [target("xlsx:Sheet1!F17")]
     original = proposal(mappings=[], clear_targets=["xlsx:Sheet1!F17"])
     report = validate_user_revision(
@@ -744,6 +792,7 @@ def test_manual_mapping_edit_clears_prior_explicit_clear_for_same_target():
     ],
 )
 def test_manual_revision_rejects_invalid_shapes(revision, edits, manifest, expected):
+    """验证 `test_manual_revision_rejects_invalid_shapes` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`edits`：参与该处理的输入值，具体格式沿用现有调用约定。；`manifest`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected`：测试或校验所期望的结果。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     if expected == "x":
         assert validate_user_revision(revision, edits, manifest, {}).duplicates == ("x",)
     else:
@@ -751,6 +800,7 @@ def test_manual_revision_rejects_invalid_shapes(revision, edits, manifest, expec
 
 
 def test_manual_revision_reports_unknown_or_bad_type_edit():
+    """验证 `test_manual_revision_reports_unknown_or_bad_type_edit` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     base = proposal()
     report = validate_user_revision(base, [mapping("a", "bad", "string")], [target("a")], {})
     assert "bad" in report.unknown_fields
@@ -759,6 +809,7 @@ def test_manual_revision_reports_unknown_or_bad_type_edit():
 
 
 def test_static_import_guard_covers_production_and_test_python_files():
+    """验证 `test_static_import_guard_covers_production_and_test_python_files` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     violations = []
     for path in sorted(PACKAGE_ROOT.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))

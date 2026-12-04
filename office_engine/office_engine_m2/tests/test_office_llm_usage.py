@@ -1,3 +1,4 @@
+"""本模块包含 `test_office_llm_usage` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from uuid import uuid4
 
 from odoo.exceptions import AccessError, ValidationError
@@ -7,8 +8,10 @@ from ..services import record_usage
 
 
 class TestOfficeLlmUsage(TransactionCase):
+    """自动化测试类，覆盖 `TestOfficeLlmUsage` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestOfficeLlmUsage` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.group_user = cls.env.ref("base.group_user")
         cls.operator_group = cls.env.ref(
@@ -59,6 +62,7 @@ class TestOfficeLlmUsage(TransactionCase):
         )
 
     def test_cc_test_005_writes_minimal_usage_metadata_and_distinguishes_zero(self):
+        """验证 `test_cc_test_005_writes_minimal_usage_metadata_and_distinguishes_zero` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         result = self._record(
             usage={
                 "prompt_tokens": 0,
@@ -110,6 +114,7 @@ class TestOfficeLlmUsage(TransactionCase):
         self.assertNotEqual(result["call_uuid"], another["call_uuid"])
 
     def test_missing_partial_and_invalid_status_codes_use_error_code(self):
+        """验证 `test_missing_partial_and_invalid_status_codes_use_error_code` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         missing = self._record(usage=None, outcome="success")
         missing_record = self.env["office.llm.usage"].search(
             [("call_uuid", "=", missing["call_uuid"])]
@@ -154,6 +159,7 @@ class TestOfficeLlmUsage(TransactionCase):
         self.assertEqual(invalid_record.outcome, "processing_error")
 
     def test_service_rejects_prompts_business_data_raw_objects_and_unknown_keys(self):
+        """验证 `test_service_rejects_prompts_business_data_raw_objects_and_unknown_keys` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         existing_count = self.env["office.llm.usage"].search_count([])
         for forbidden in (
             {"prompt": "must never persist"},
@@ -183,6 +189,7 @@ class TestOfficeLlmUsage(TransactionCase):
         self.assertEqual(self.env["office.llm.usage"].search_count([]), existing_count)
 
     def test_cc_test_006_acl_and_internal_create_are_restricted(self):
+        """验证 `test_cc_test_006_acl_and_internal_create_are_restricted` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         user_env = self.env(user=self.user.id)
         created = self._record(
             env=user_env,
@@ -237,6 +244,7 @@ class TestOfficeLlmUsage(TransactionCase):
             )
 
     def test_addon_model_and_acl_schema_are_registered(self):
+        """验证 `test_addon_model_and_acl_schema_are_registered` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         self.assertIn("office.llm.usage", self.env.registry.models)
         self.assertIn("call_uuid", self.env["office.llm.usage"]._fields)
         self.assertNotIn("usage_status", self.env["office.llm.usage"]._fields)

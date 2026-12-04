@@ -1,0 +1,8 @@
+{
+  "code": "# Compare pair order and records order per picking\npairs_by_picking=defaultdict(list)\nfor pid,mlid in ds['relations']['move_lines']['pairs']:\n    pairs_by_picking[pid].append(mlid)\nrecords_by_picking=defaultdict(list)\nfor r in ml_records:\n    pid=r['picking_id'][0]\n    records_by_picking[pid].append(r['id'])\nsum(pairs_by_picking[k]==records_by_picking[k] for k in pairs_by_picking), len(pairs_by_picking), [(k, pairs_by_picking[k][:3], records_by_picking[k][:3]) for k in pairs_by_picking if pairs_by_picking[k]!=records_by_picking[k]][:2]\n",
+  "container_id": "cntr_6b08101b5964819193583b3f54cc1c7c04b6553831aa8f49",
+  "id": "ci_08a65541d34dbc8b016b081054abb087d0a39b98e6e9470c02",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -29,6 +29,7 @@ from .security import Package, _safe_xlsx_extension_list, inspect_package, rejec
 
 
 def _parser_warning_gate(caught: list[warnings.WarningMessage], stage: str) -> tuple[str, ...]:
+    """处理 `_parser_warning_gate` 所标识的输入、状态或结果。参数：`caught`：参与该处理的输入值，具体格式沿用现有调用约定。；`stage`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[str, ...]` 声明。"""
     messages = tuple(str(item.message) for item in caught)
     for item in caught:
         message = str(item.message).lower()
@@ -70,12 +71,14 @@ def _xlsx_row_is_summary_formula_row(formula_cells, row_number: int) -> bool:
 
 
 def _qname(node: etree._Element) -> str:
+    """处理 `_qname` 所标识的输入、状态或结果。参数：`node`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     if not isinstance(node.tag, str):
         return ""
     return etree.QName(node).localname
 
 
 def _xlsx_inspection(data: bytes, package: Package, budget: ResourceBudget) -> DocumentInspection:
+    """处理 `_xlsx_inspection` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`package`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `DocumentInspection` 声明。"""
     reject_unsupported_ooxml_nodes(package)
     caught: list[warnings.WarningMessage] = []
     try:
@@ -207,6 +210,7 @@ def _xlsx_inspection(data: bytes, package: Package, budget: ResourceBudget) -> D
 
 
 def _paragraph_text(paragraph: Paragraph) -> tuple[str, bool]:
+    """处理 `_paragraph_text` 所标识的输入、状态或结果。参数：`paragraph`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[str, bool]` 声明。"""
     p = paragraph._p
     simple_paragraph = True
     for child in p:
@@ -230,6 +234,7 @@ def _paragraph_text(paragraph: Paragraph) -> tuple[str, bool]:
 
 
 def _docx_inspection(data: bytes, package: Package, budget: ResourceBudget) -> DocumentInspection:
+    """处理 `_docx_inspection` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`package`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `DocumentInspection` 声明。"""
     reject_unsupported_ooxml_nodes(package)
     try:
         document = Document(BytesIO(data))
@@ -241,6 +246,7 @@ def _docx_inspection(data: bytes, package: Package, budget: ResourceBudget) -> D
     table_index = 0
 
     def add_paragraph(paragraph: Paragraph, element_id: str) -> None:
+        """处理 `add_paragraph` 所标识的输入、状态或结果。参数：`paragraph`：参与该处理的输入值，具体格式沿用现有调用约定。；`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
         nonlocal order
         value, writable = _paragraph_text(paragraph)
         if not value:
@@ -285,6 +291,7 @@ def _docx_inspection(data: bytes, package: Package, budget: ResourceBudget) -> D
 
 
 def inspect_inline(data: bytes, filename: str, mime_type: str, budget: ResourceBudget) -> DocumentInspection:
+    """检查 `inspect_inline` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `DocumentInspection` 声明。"""
     package = inspect_package(data, filename, mime_type, budget)
     if package.kind == "xlsx":
         return _xlsx_inspection(data, package, budget)
@@ -325,9 +332,11 @@ def _valid_arithmetic_formula(formula: object) -> bool:
     cursor = 0
 
     def peek(value=None):
+        """处理 `peek` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         return cursor < len(tokens) and (value is None or tokens[cursor] == value)
 
     def consume():
+        """处理 `consume` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         nonlocal cursor
         if cursor >= len(tokens):
             return None
@@ -336,6 +345,7 @@ def _valid_arithmetic_formula(formula: object) -> bool:
         return token
 
     def expression_rule():
+        """处理 `expression_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not term_rule():
             return False
         while peek("+") or peek("-"):
@@ -345,6 +355,7 @@ def _valid_arithmetic_formula(formula: object) -> bool:
         return True
 
     def term_rule():
+        """处理 `term_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not factor_rule():
             return False
         while peek("*") or peek("/"):
@@ -354,6 +365,7 @@ def _valid_arithmetic_formula(formula: object) -> bool:
         return True
 
     def factor_rule():
+        """处理 `factor_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if peek("+") or peek("-"):
             consume()
             return factor_rule()
@@ -373,6 +385,7 @@ def _validate_mapping(
     inspection: DocumentInspection,
     explicit_target_ids: frozenset[str] = frozenset(),
 ) -> list[tuple[Element, dict[str, object]]]:
+    """校验 `_validate_mapping` 所标识的输入、状态或结果。参数：`mapping`：参与该处理的输入值，具体格式沿用现有调用约定。；`inspection`：参与该处理的输入值，具体格式沿用现有调用约定。；`explicit_target_ids`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `list[tuple[Element, dict[str, object]]]` 声明。"""
     if not isinstance(mapping, dict) or not _has_exact_keys(mapping, {"schema_version", "template_sha256", "writes"}):
         raise _mapping_error("映射结构包含缺失或未知字段。")
     if mapping.get("schema_version") != "1":
@@ -521,6 +534,7 @@ def _validate_explicit_cell_edits(edits: object, inspection: DocumentInspection)
 
 
 def _repeat_rows_handler(source: bytes, operation: dict[str, object], budget: ResourceBudget):
+    """处理 `_repeat_rows_handler` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     from office_document_operations.errors import DocumentOperationError
 
     target = operation["target"]
@@ -550,6 +564,7 @@ def _repeat_rows_handler(source: bytes, operation: dict[str, object], budget: Re
 
 
 def _format_target_ids(operations: list[dict[str, object]], budget: ResourceBudget) -> set[str]:
+    '格式化 `_format_target_ids` 所标识的输入、状态或结果。参数：`operations`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `set[str]` 声明。'
     targets: set[str] = set()
     for operation in operations:
         if operation["type"] != "format":
@@ -580,6 +595,7 @@ def _numeric_write_pairs(operations: list[dict[str, object]]):
     # openpyxl's float serialization repair must reflect final ordered state.
     # A numeric mapping followed by a string clear/value is not a numeric
     # final write and must not be reinserted into the saved XLSX afterward.
+    """处理 `_numeric_write_pairs` 所标识的输入、状态或结果。参数：`operations`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     final_values: dict[tuple[str, str], tuple[object, object] | None] = {}
     for operation in operations:
         operation_type = operation["type"]
@@ -616,6 +632,7 @@ def _execute_xlsx_operations_inline(
     operation_list: object,
     budget: ResourceBudget,
 ) -> RenderCandidate:
+    """执行 `_execute_xlsx_operations_inline` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation_list`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `RenderCandidate` 声明。"""
     from office_document_operations import DocumentOperationEngine, validate_operation_list
     from office_document_operations.errors import DocumentOperationError
 
@@ -639,6 +656,7 @@ def _execute_xlsx_operations_inline(
             input_path.write_bytes(data)
 
             def preserve_core_ooxml(source: bytes, candidate: bytes, operations: list[dict[str, object]]) -> bytes:
+                """处理 `preserve_core_ooxml` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate`：参与该处理的输入值，具体格式沿用现有调用约定。；`operations`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
                 from office_document_operations.errors import DocumentOperationError
 
                 try:
@@ -686,6 +704,7 @@ def _execute_xlsx_operations_inline(
 
 
 def _mapping_operation_list(data: bytes, writes, preprocessing=None, explicit_cell_writes=()) -> dict[str, object]:
+    """处理 `_mapping_operation_list` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`writes`：参与该处理的输入值，具体格式沿用现有调用约定。；`preprocessing`：参与该处理的输入值，具体格式沿用现有调用约定。；`explicit_cell_writes`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `dict[str, object]` 声明。"""
     operations: list[dict[str, object]] = []
     if preprocessing is not None:
         if not isinstance(preprocessing, dict) or set(preprocessing) != {"action", "sheet", "start_row", "record_count", "columns"}:
@@ -749,6 +768,7 @@ def _render_xlsx(
     explicit_cell_edits=(),
     explicit_header_edits=(),
 ) -> RenderCandidate:
+    """渲染 `_render_xlsx` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`mapping`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`preprocessing`：参与该处理的输入值，具体格式沿用现有调用约定。；`authorized_blank_targets`：参与该处理的输入值，具体格式沿用现有调用约定。；`explicit_cell_edits`：参与该处理的输入值，具体格式沿用现有调用约定。；`explicit_header_edits`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `RenderCandidate` 声明。"""
     source_inspection = inspect_inline(data, filename, mime_type, budget)
     expanded = data
     repeat_instruction = preprocessing
@@ -825,6 +845,7 @@ def _attach_independent_verification(
     enabled_format: str,
     authorized_blank_targets: tuple[str, ...] = (),
 ) -> RenderCandidate:
+    """处理 `_attach_independent_verification` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate`：参与该处理的输入值，具体格式沿用现有调用约定。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`mapping`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`enabled_format`：参与该处理的输入值，具体格式沿用现有调用约定。；`authorized_blank_targets`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `RenderCandidate` 声明。"""
     try:
         from office_verify.errors import OfficeVerifyError
         from office_verify.models import VerificationBudget, VerificationPolicy
@@ -879,6 +900,7 @@ def _attach_independent_verification(
 
 
 def execute_operations_inline(data: bytes, filename: str, mime_type: str, operation_list: object, budget: ResourceBudget) -> RenderCandidate:
+    """执行 `execute_operations_inline` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation_list`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `RenderCandidate` 声明。"""
     inspection = inspect_inline(data, filename, mime_type, budget)
     if inspection.format != "xlsx":
         raise OfficeCoreError("OFFICE_UNSUPPORTED_FEATURE", "operations", "Document Operation Schema 1.1 currently supports XLSX only.")
@@ -886,6 +908,7 @@ def execute_operations_inline(data: bytes, filename: str, mime_type: str, operat
 
 
 def _xlsx_sheet_titles_by_part(archive: zipfile.ZipFile) -> dict[str, str]:
+    """处理 `_xlsx_sheet_titles_by_part` 所标识的输入、状态或结果。参数：`archive`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `dict[str, str]` 声明。"""
     parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
     workbook_root = etree.fromstring(archive.read("xl/workbook.xml"), parser=parser)
     rels_root = etree.fromstring(archive.read("xl/_rels/workbook.xml.rels"), parser=parser)
@@ -1240,6 +1263,7 @@ def _xlsx_cell_has_content(cell: etree._Element) -> bool:
 
 
 def _xlsx_column_number(coordinate: str) -> int:
+    """处理 `_xlsx_column_number` 所标识的输入、状态或结果。参数：`coordinate`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `int` 声明。"""
     match = re.match(r"([A-Z]+)", coordinate)
     if not match:
         return 0
@@ -1250,6 +1274,7 @@ def _xlsx_column_number(coordinate: str) -> int:
 
 
 def _locate_docx_paragraph(document, element_id: str) -> Paragraph:
+    """定位 `_locate_docx_paragraph` 所标识的输入、状态或结果。参数：`document`：参与该处理的输入值，具体格式沿用现有调用约定。；`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `Paragraph` 声明。"""
     if element_id.startswith("docx:p:"):
         wanted = int(element_id.rsplit(":", 1)[1])
         index = 0
@@ -1276,6 +1301,7 @@ def _locate_docx_paragraph(document, element_id: str) -> Paragraph:
 
 
 def _render_docx(data: bytes, filename: str, mime_type: str, mapping: object, budget: ResourceBudget) -> RenderCandidate:
+    """渲染 `_render_docx` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`mapping`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `RenderCandidate` 声明。"""
     inspection = inspect_inline(data, filename, mime_type, budget)
     writes = _validate_mapping(mapping, inspection)
     try:
@@ -1325,6 +1351,7 @@ def render_inline(
     explicit_cell_edits=(),
     explicit_header_edits=(),
 ) -> RenderCandidate:
+    """渲染 `render_inline` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`mapping`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`preprocessing`：参与该处理的输入值，具体格式沿用现有调用约定。；`authorized_blank_targets`：参与该处理的输入值，具体格式沿用现有调用约定。；`explicit_cell_edits`：参与该处理的输入值，具体格式沿用现有调用约定。；`explicit_header_edits`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `RenderCandidate` 声明。"""
     inspection = inspect_inline(data, filename, mime_type, budget)
     if inspection.format == "xlsx":
         return _render_xlsx(

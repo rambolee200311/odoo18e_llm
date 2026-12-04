@@ -1,5 +1,10 @@
 """实现受支持的非流式路径下 Retriever 消息的静默显示与审计保留。"""
 
+import json
+import logging
+import unicodedata
+from pathlib import Path
+
 from odoo import api, models, tools
 
 _RETRIEVER_TOOL = "odoo_record_retriever"
@@ -14,11 +19,136 @@ _M2_OFFICE_TOOL_NAMES = {
 }
 _FILE_FORMAT_TERMS = ("xlsx", "excel", "spreadsheet", "workbook", "电子表格", "工作簿", "表格")
 _ADDITIONAL_FILE_ACTION_TERMS = ("整理", "汇总", "归纳", "转换", "转成", "转为", "做成", "制成", "列成")
+_BUSINESS_MAPPING_PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts" / "business_semantic_mapping"
+_logger = logging.getLogger(__name__)
+
+
+def _normalize_mapping_match_text(value):
+    """标准化用于 Mapping 别名匹配的自然语言文本。
+
+    参数：``value`` 为用户消息或 Mapping 别名。返回：兼容全半角及大小写的匹配文本。
+    """
+    return " ".join(unicodedata.normalize("NFKC", str(value or "")).casefold().split())
+
+
+def _read_business_mapping_prompt(path):
+    """读取带 JSON front matter 的单个 Markdown Mapping 提示词。
+
+    参数：``path`` 为提示词路径。返回：包含标识、版本、别名和正文的字典；
+    文件无效时返回 ``None``，使调用方保留原有动态 Discovery。
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        _logger.warning("Business Mapping prompt could not be read: %s", path.name)
+        return None
+    if not text.startswith("---\n"):
+        _logger.warning("Business Mapping prompt has no front matter: %s", path.name)
+        return None
+    separator = text.find("\n---\n", 4)
+    if separator < 0:
+        _logger.warning("Business Mapping prompt has an incomplete front matter: %s", path.name)
+        return None
+    try:
+        metadata = json.loads(text[4:separator])
+    except (TypeError, ValueError):
+        _logger.warning("Business Mapping prompt front matter is invalid JSON: %s", path.name)
+        return None
+    if not isinstance(metadata, dict):
+        return None
+    mapping_id = metadata.get("mapping_id")
+    version = metadata.get("version")
+    aliases = metadata.get("aliases")
+    body = text[separator + len("\n---\n"):].strip()
+    if (
+        not isinstance(mapping_id, str)
+        or not mapping_id.strip()
+        or not isinstance(version, str)
+        or not version.strip()
+        or not isinstance(aliases, list)
+        or not aliases
+        or not all(isinstance(alias, str) and alias.strip() for alias in aliases)
+        or not body
+    ):
+        _logger.warning("Business Mapping prompt metadata is incomplete: %s", path.name)
+        return None
+    return {
+        "mapping_id": mapping_id.strip(),
+        "version": version.strip(),
+        "aliases": tuple(alias.strip() for alias in aliases),
+        "body": body,
+    }
 
 
 class LLMThread(models.Model):
-    """扩展 LLM Thread，提供附件上下文、Discovery 指引和 Retriever 静默消息处理。"""
+    """扩展 LLM Thread，提供附件、业务 Mapping、Discovery 指引和静默检索消息处理。"""
     _inherit = "llm.thread"
+
+    def _office_m3_business_mapping_task_text(self, message_history):
+        """从本次 Provider 历史中提取用户业务文本，供轻量别名选择使用。
+
+        只读取 user 消息，避免 assistant/tool 内容中的技术模型名误触发映射；
+        不改变发送给 Provider 的既有上下文。
+        """
+        texts = []
+        for message in message_history or []:
+            if isinstance(message, dict):
+                if message.get("role") != "user":
+                    continue
+                content = message.get("content")
+                if isinstance(content, str):
+                    texts.append(tools.html2plaintext(content))
+                elif isinstance(content, list):
+                    texts.extend(
+                        item.get("text", "")
+                        for item in content
+                        if isinstance(item, dict) and isinstance(item.get("text"), str)
+                    )
+                continue
+            if getattr(message, "llm_role", None) == "user":
+                body = getattr(message, "body", "") or ""
+                if body:
+                    texts.append(tools.html2plaintext(body))
+        return "\n".join(texts)
+
+    def _office_m3_business_mapping_messages(self, message_history):
+        """按当前 Thread 的用户表述加载命中的 Markdown 业务 Mapping。
+
+        Mapping 只补充已知业务结构，不产生筛选条件或业务限制。无匹配、
+        无效或不可读文件均返回空列表，不影响现有 Retriever 动态发现路径。
+        """
+        task_text = _normalize_mapping_match_text(
+            self._office_m3_business_mapping_task_text(message_history)
+        )
+        if not task_text or not _BUSINESS_MAPPING_PROMPT_DIR.is_dir():
+            return []
+
+        selected = []
+        try:
+            prompt_paths = sorted(_BUSINESS_MAPPING_PROMPT_DIR.glob("*.md"))
+        except OSError:
+            _logger.warning("Business Mapping prompt directory could not be listed")
+            return []
+        for path in prompt_paths:
+            mapping = _read_business_mapping_prompt(path)
+            if not mapping:
+                continue
+            if not any(
+                _normalize_mapping_match_text(alias) in task_text
+                for alias in mapping["aliases"]
+            ):
+                continue
+            selected.append({
+                "role": "system",
+                "content": (
+                    f"Business Mapping {mapping['mapping_id']} v{mapping['version']}: source-confirmed models, "
+                    "relations, business meanings, and formulas are usable facts; do not ask the user to reconfirm them. "
+                    "Use them when relevant, but never add filters or change the user's scope. Use describe for ordinary "
+                    "field details not listed here or to resolve a runtime conflict.\n\n"
+                    f"{mapping['body']}"
+                ),
+            })
+        return selected
 
     def _office_upload_from_thread(self, source_thread):
         """从当前用户拥有的完整 Thread 历史中查找最近的 Office 上传附件。
@@ -169,252 +299,72 @@ class LLMThread(models.Model):
         )
 
     def _prepare_chat_kwargs(self, message_history, use_streaming):
-        """为完整 Odoo 导出补充通用 Registry 发现、查询及 Office 交付指引。"""
+        """按当前业务表述注入相关 Mapping，并沿用 Registry 和 Office 上下文指引。"""
         values = super()._prepare_chat_kwargs(message_history, use_streaming)
         tools = values.get("tools") or self.tool_ids
         tool_names = set(tools.mapped("name"))
         if _RETRIEVER_TOOL in tool_names:
-            # 关系显示值与 ORM 外键值不同；显式要求按 Registry 关系元数据解析 ID 并读取子记录，避免错联或漏联。
-            # 自关联模型的查询深度会改变结果；“下面”等词未说明层级时不能自行选直接子项或全部后代。
-            # 业务名称匹配方式取决于用户措辞；零结果不得触发 Agent 自行改变范围。
-            # 文件投影通过也不能替代业务范围核验。
-            # 每项业务范围都须在查询计划中有对应依据，选对模型不等于记录子类型已过滤。
-            # Office 明确拒绝且报告未执行时，只允许依据工具契约做有界纠正，避免原样重发无效参数。
-            task_rules = {
-                "role": "system",
-                "content": (
-                    "Current-task continuity and instruction priority: treat the user's explicit goal and constraints "
-                    "in this conversation context as binding throughout the task. The latest explicit user instruction "
-                    "supersedes earlier instructions only where they conflict; keep every unaffected constraint. Your "
-                    "earlier plan and tool results cannot override a user instruction. Make one Retriever tool call per "
-                    "assistant response and wait for its corresponding result before planning the next Retriever call; "
-                    "this keeps relation-resolution evidence ordered and prevents a failed call from leaving sibling "
-                    "tool results unpaired. For a failed read-only operation, first inspect its exact error and any "
-                    "new Registry metadata or successful result before correcting it. For the same failed operation, "
-                    "allow at most two corrective retries after the original call; a new legitimate planning step or "
-                    "the next page is not a retry. If the same error repeats without new evidence, stop early. Preserve "
-                    "every user constraint; never remove a rejected condition just to obtain results. Treat a valid zero "
-                    "result as success, not as an error to retry. Select the name-matching semantics before the first "
-                    "business search from the user's wording; do not change that chosen semantic after a successful "
-                    "zero-result search merely to produce rows. Never change an explicit exact-name scope to a contains "
-                    "scope, drop or alter a predicate, or silently include similarly named, "
-                    "parent, child, or otherwise related business entities. This restriction does not override a later "
-                    "explicit user instruction that changes the match scope: when the user explicitly requests a name "
-                    "to contain/include text or confirms related entities, use that authorized scope and do not add "
-                    "unmentioned hierarchy levels. Name matching does not authorize adding parent/child relationships "
-                    "outside the selected name-match result. If the entity, field meaning, or relation scope is not uniquely "
-                    "supported by the user's wording and returned metadata, and alternatives would change the dataset, "
-                    "ask a concise clarification in business language before searching under an alternative scope. "
-                    "Distinct described fields for different business events (for example, different stages or dates) "
-                    "must not be treated as interchangeable when the user's time phrase does not identify one. Do not "
-                    "search a broader candidate set while waiting for that scope decision. On ACL or Record Rule denial, stop without changing "
-                    "identity or using another access path. For an operation with side effects, check its existing "
-                    "operation identifier, receipt, and relevant state before retrying. For Office file operations, use "
-                    "the existing Candidate/Current, attachment, version, and SHA state. If execution state remains "
-                    "unknown, do not resubmit blindly; stop and tell the user what needs checking. If an Office tool "
-                    "returns a validation rejection with operation_executed=false, do not resend the same rejected "
-                    "parameters. Re-read the tool schema and exact rejection details; make one targeted correction "
-                    "only when the valid value is unambiguous from that contract, preserving all accepted query and "
-                    "user constraints. If the correction is unclear or the same rejection repeats, stop and explain "
-                    "the issue. When a validation rejection gives one exact valid replacement and reports "
-                    "operation_executed=false, submit the corrected Office call instead of stopping after describing "
-                    "the correction. Use new Registry metadata and "
-                    "read-only results to revise the next step when needed. For Odoo reads, use only model, field, "
-                    "relation, and selection information returned by discover/describe or successful read-only results; "
-                    "do not guess technical names, relation paths, or record values. Discover returns model candidates, "
-                    "not field definitions or business-record matches. Describe is paginated: a field is known only "
-                    "after it appears in a returned fields page. Do not request an unnecessarily small limit; when "
-                    "has_more is true, continue from next_offset until the metadata needed for the query is available. "
-                    "Before using a relation in a Domain, inspect its described relation model and rec_name. Resolve a "
-                    "business label by searching that model's rec_name field with the label supplied by the user; do not "
-                    "reinterpret a name as an ID or reference value. Put only IDs returned by successful searches into "
-                    "ID-valued relation conditions; never substitute a display label, text fragment, or guessed value. "
-                    "Every ID in a query must come from the user or a successful prior read-only result. Do not probe "
-                    "arbitrary IDs or unrelated business records; every query must directly support the user's current "
-                    "task. When the user requests related child records for selected parents, use the described relation "
-                    "and inverse-field metadata to query the child model for those exact parent IDs, retrieve the fields "
-                    "needed for the requested output, and preserve each child's returned parent ID when grouping results. "
-                    "Do not reuse prior records as children unless their returned relation values prove that link. When "
-                    "describe confirms a self-referential relation on the target model, wording such as 'under', "
-                    "'related to', '下面', or '关联' without an explicit depth is a business-scope ambiguity, even if "
-                    "the most likely ORM condition would use the direct parent relation. The parent relation defines one "
-                    "edge only; deeper levels may exist. After discovering this ambiguity, do not search target records "
-                    "using either direct-child or descendant scope, do not choose a scope from the returned rows, and do "
-                    "not report a count/list. Ask the user to choose between records directly attached to the named "
-                    "parent and records attached under any descendant. You may still discover/describe metadata and "
-                    "resolve the named parent record before asking. A requested format such as 'number only' does not "
-                    "override this clarification requirement. Do not use a complete direct-child result as evidence that "
-                    "the all-descendant result is complete. Resume the scoped query only after the user specifies the "
-                    "depth. "
-                    "Refine technical interpretations only with metadata or results from queries that preserve the "
-                    "user's requested business scope; ask when unresolved business meaning could change the result. If a "
-                    "Retriever Domain search returns INVALID_QUERY, that failed call has no usable records for its "
-                    "rejected condition; never retry by silently dropping that condition. Prefer an equivalent searchable "
-                    "field or relation confirmed by metadata. Otherwise a broader candidate query is allowed only when "
-                    "every page is collected through has_more=false and the returned fields contain every value needed "
-                    "to filter that rejected condition plus all other user constraints exactly. Apply those filters before "
-                    "counting or claiming completion. A successful broad query proves only that candidates were read: its "
-                    "returned_count is not the requested count unless every predicate is represented in the Domain or "
-                    "has been deterministically applied to the complete candidate set. Never claim completion from a "
-                    "partial, ambiguous, or unfiltered superset; if completeness or filtering cannot be established, "
-                    "report the unresolved limitation. For a requested count, do not answer any number, especially zero, "
-                    "unless a successful complete search result or a complete deterministically filtered candidate set "
-                    "supports that exact count. No search result, a failed search, or an incomplete page set is not a "
-                    "zero-result answer. Before claiming completion, check the observable result against every applicable "
-                    "user constraint. A complete, successful zero-row result may be reported as zero; do not create an "
-                    "export from a broadened substitute query. Before any Office export, separately check that the "
-                    "selected business object, each explicit entity/value, time meaning, relation depth, and other user "
-                    "predicates still match the requested scope. File readability, SHA/integrity checks, row counts, or "
-                    "projection_verification=VERIFIED prove only that the workbook matches the dataset collected by "
-                    "the selected query; they do not prove that this dataset matches the user's business request or "
-                    "that the query was scope-complete. Do not call Office or claim task completion when the requested "
-                    "business scope is unresolved, changed, or supported only by a broader result. "
-                    "Before each business-record search, account for every explicit user condition that determines "
-                    "whether a record belongs in the result, including the requested business-object kind or category. "
-                    "Choosing a model satisfies that condition only when returned metadata establishes that the model "
-                    "contains only the requested kind; a model name or description alone does not prove exclusivity. "
-                    "Compare the user's wording with relevant described field and classification metadata, including "
-                    "Selection labels and values, and represent each unambiguous condition in the query plan, normally "
-                    "as a Domain predicate. A post-query filter is sufficient only when all pages and every value needed "
-                    "for that condition are collected and the filter is applied deterministically. If metadata does not "
-                    "support a unique mapping and alternatives change the business scope, ask a concise question in "
-                    "ordinary business language before searching. Never silently omit a condition or widen the result. "
-                    "Keep this scope check internal; do not reveal hidden reasoning. "
-                    "Do not expose hidden reasoning; report concise findings and evidence."
-                ),
-            }
+            # Mapping 资产由文件元数据驱动；新增业务知识只需新增 Markdown 文件。
+            mappings = self._office_m3_business_mapping_messages(message_history)
+            if mappings:
+                values["prepend_messages"] = [
+                    *mappings,
+                    *(values.get("prepend_messages") or []),
+                ]
+        if "office" in tool_names and _RETRIEVER_TOOL not in tool_names:
+            # Office 单独绑定时仍传递完整当前任务，并保留原确认边界。
             values["prepend_messages"] = [
-                task_rules,
+                {
+                    "role": "system",
+                    "content": (
+                        "Before every Office create, edit, or export_records call, pass optional `effective_task` as the "
+                        "complete current business task. The latest explicit user instruction overrides only conflicting "
+                        "earlier details; preserve the rest. This does not grant permission or Accept/Finalize authority."
+                    ),
+                },
                 *(values.get("prepend_messages") or []),
             ]
-        if self._office_is_active() and {"office", _RETRIEVER_TOOL} <= tool_names:
-            discovery_rules = {
-                "role": "system",
-                "content": (
-                    "Mandatory scope check before business-record search: map every user-stated entity and time range "
-                    "to metadata-supported business meanings first. If the user gives only a month or year and describe "
-                    "shows multiple date fields for distinct events (for example, order date and dispatch date), the "
-                    "date meaning is materially ambiguous even when one interpretation seems more likely. Do not search "
-                    "with a guessed date, report that guessed search's zero as the answer, or create a workbook; ask "
-                    "the user which business event date they mean, using ordinary language. For ordinary human-readable "
-                    "business names such as a project, customer, or product, default to Odoo `ilike` on the described "
-                    "related model's `rec_name`, a case-insensitive contains match. If the user explicitly requests an "
-                    "exact name, use Odoo `=ilike` on that `rec_name`, a case-insensitive exact match. Do not use "
-                    "case-sensitive `=` for a natural-language name. This rule does not apply to unique identifiers, "
-                    "document numbers, codes, statuses, dates, or other typed values; choose their operator from their "
-                    "business meaning and returned metadata. If the selected name search returns multiple plausible "
-                    "entities and those alternatives change the dataset, ask the user which entity or related scope they "
-                    "intend. A later explicit user instruction may change the match scope, but do not add unmentioned "
-                    "hierarchy levels. For a related entity "
-                    "represented by a described relation, resolve it through that relation's model and rec_name; do not "
-                    "silently replace the requested relation with a text field. "
-                    "After a successful zero result, keep the accepted scope unchanged and report zero only if all "
-                    "business meanings were already unambiguous. "
-                    "For a complete Odoo data export when the user gives a business name rather than a technical "
-                    "model, do not guess a model from a familiar Odoo app. First call the existing "
-                    "odoo_record_retriever with operation=discover using the user's natural business wording or a "
-                    "concise paraphrase that preserves its meaning. Discovery ranks registered model metadata "
-                    "semantically; do not translate the request into a guessed technical model name. Review the "
-                    "returned model names and descriptions and, when needed, call operation=describe on plausible "
-                    "candidates to compare their fields and relations. You may use read-only discover/describe to "
-                    "resolve technical uncertainty without asking the user for Odoo model or field names. If the "
-                    "business meaning remains ambiguous after read-only discovery and the alternatives would change "
-                    "the result, ask the user to clarify before searching business records. This includes materially "
-                    "different business fields such as separate dates for distinct process events, or a named business "
-                    "entity versus similarly named or related entities. Ask using ordinary business wording; never ask "
-                    "the user to supply a technical model, field, Domain, or relation path. Select a model only when "
-                    "the user's intent supports it, then use describe to choose query fields and child collections. "
-                    "Only then search records. "
-                    "Creating a new workbook from Odoo data does not require a source workbook or user upload. "
-                    "Set workbook_source=new and do not ask the user to upload a blank file or template. "
-                    "Choose the Office action from the work required in this turn. For an edit of an existing accepted workbook "
-                    "that does not read Odoo business records (for example, changing workbook presentation or formatting), "
-                    "call action=edit and do not call Retriever. Set export-only parameters to null when the schema requires "
-                    "their keys. The explicit action controls routing; nullable export parameters do not turn edit into export. "
-                    "For an Odoo record export, never use Office action=create or action=edit: create directly publishes "
-                    "a source-less V1 and bypasses the required Candidate review. Always use action=export_records, "
-                    "for every operation that uses Odoo records, including adding or refreshing Odoo-derived data in "
-                    "an accepted current workbook; use workbook_source=current for that case. Use action=edit only "
-                    "for workbook changes that do not query Odoo records. Supply all schema-required inputs: "
-                    "choose workbook_source=new for a requested new workbook and current only to modify an accepted current workbook; "
-                    "For one independent root, provide source_query (model, domain, fields, order) and its collections. "
-                    "For two or more independent business roots, set top-level source_query=null and collections=[], "
-                    "and provide sources[] with one unique key, source_query and collections per root. The request "
-                    "uses sources[]; the mounted data envelope expresses these datasets as roots[]. Provide one "
-                    "workbook tables plan. In multi-root tables use source_nodes[] (root_key,node_key) and each "
-                    "column's source_refs[] (root_key,node_key,field); these record selected data dependencies, "
-                    "not local join or calculation instructions. For a legacy single-root table, keep source and "
-                    "source_field. Provide a verification_profile appropriate "
-                    "to the requested transformation: use grouped_aggregate whenever any table column has an "
-                    "aggregate_operation; use record_projection for row-preserving source projections; use "
-                    "semantic_transform only for other transformations. The trusted Collector independently pages each root and "
-                    "collects its declared relation graph. For a legacy single-root root-model output table, set source to the exact schema value 'root'. "
-                    "Each root query's fields select only direct root-model values: selecting a Many2one field does not "
-                    "read the related target record's fields. Before the Office call, classify every output as either a "
-                    "direct root value, a related-record value, or a calculation; related-record values require a "
-                    "matching collection edge before file generation. For a relation several levels below the root, "
-                    "declare every edge needed to reach it in topological order and set parent_key to the previous "
-                    "edge key; omit parent_key or use 'root' only for a relation directly on the root model. A null "
-                    "One2many or Many2many field must never be included in a root query's fields or a collection's "
-                    "fields. Declare each such relation exactly once as its own collection edge; for an edge below "
-                    "a collection, set parent_key to that collection's key. "
-                    "source_field does not make missing related data available. For "
-                    # 每次导出前核对所有输出列的数据来源，多轮新增列也必须重新规划关联数据。
-                    "Mandatory data-dependency check before every export_records call: account for every requested output "
-                    "field and calculation across the task, including fields added in the current turn. Identify all raw "
-                    "root and related-record values required to produce them, then represent those inputs in the relevant "
-                    "root query fields or that root's collections. In a multi-root plan, source_refs[] must point to each "
-                    "already selected root/edge field used by a table column. If any requested output needs an attribute of a related record, "
-                    "that root's collections MUST include the relation using relation_field and relation_model confirmed by describe, "
-                    "plus every required target field; set inverse_field=null for Many2one or Many2many. Never call "
-                    "export_records with an empty collection plan when an output depends on related-record attributes. A related "
-                    "record ID/display value in a root query is not its status, date, or other attributes. This "
-                    "collection remains required even when the workbook keeps one row per root record: keep the table "
-                    "source node on that root while supplying the related data. Existing workbook values do not replace data needed "
-                    "for newly requested columns. A computed output must use only raw data included in the collected "
-                    "dataset; null output source references do not supply missing inputs. Before calling Office, confirm every "
-                    "output has its required source fields represented in the plan. If a relation or field is not known, "
-                    "continue read-only discover/describe; if it still cannot be established, ask a business-language "
-                    "clarification instead of guessing, omitting the dependency, or generating a candidate without it. "
-                    # 将 x2many 字段固定放在 collections，避免同一关系被错误地同时作为根字段和集合读取。
-                    "a One2many or Many2many field selected as a child collection, include it only in collections; "
-                    "never include that relation field in the parent's selected fields. The Collector reads the "
-                    "declared relation field while collecting that parent node. For each requested one-to-many or many-to-many "
-                    "detail collection, add a separate output table whose source is that collection's declared key "
-                    "when the user requests line-level output or a separate detail table. If the user requests one "
-                    "parent row with a computed value derived from related rows, keep the output table at source='root', "
-                    "set that computed column's source_field to null, and use semantic_transform; Hosted Code "
-                    "Interpreter must derive the value from the mounted dataset and user task. Never invent an Odoo "
-                    "field to represent a computed value. A separate collection table's columns may use discovered "
-                    "child field names, or "
-                    "parent.<field> when a selected immediate-parent field must appear beside each related row; this "
-                    "reference is resolved only through the Collector's exact direct parent-child pair. Keep the root table "
-                    "limited to directly selected root-model fields. Do not use guessed Odoo dotted relation paths, "
-                    "and do not map a requested value to a different field merely because it is related. For visible "
-                    "output, include only requested columns or columns needed to render a "
-                    "requested relationship; do not add raw IDs, duplicate fields, or generic display_name columns "
-                    "unless the user explicitly requests them. Prefer the discovered relational field itself for a "
-                    "requested related business entity. Internal identity columns are added by the Collector and "
-                    "must not be exposed as visible business columns. Do not invent fields or relations. Registry "
-                    "metadata is only a schema map: every "
-                    "business read still uses the current user's authorized ORM path."
-                ),
-            }
-            prepend_messages = list(values.get("prepend_messages") or [])
-            values["prepend_messages"] = [discovery_rules, *prepend_messages]
-            # M2 通用 Route B 指引处理空白工作簿；M3 的 Odoo 数据导出则必须走
-            # 受 Candidate 生命周期保护的 export_records 操作。
-            for message in values["prepend_messages"]:
-                if message.get("role") != "system":
-                    continue
-                message["content"] = message.get("content", "").replace(
-                    "When the user asks to create a new XLSX from scratch and provides no source workbook, call "
-                    "office(action='create') once. The service generates an actual XLSX, performs bounded file integrity "
-                    "checks, registers initial V1/Current and delivers it.",
-                    "For a blank XLSX with no Odoo data request, use office(action='create'). For a new workbook "
-                    "exporting Odoo records, use action=export_records with workbook_source=new; no source workbook "
-                    "or upload is required.",
+        if _RETRIEVER_TOOL in tool_names:
+            # Retriever 负责必要探索，Collector 执行完整分页和关系收集；不在模型上下文中搬运全量数据。
+            if "office" in tool_names and self._office_is_active():
+                instructions = (
+                    "Keep the user's complete task and scope; the latest explicit instruction overrides only conflicting "
+                    "details. Before Office create, edit, or export_records, pass this task in `effective_task`. Mapping "
+                    "facts confirmed from source—models, relations, business meanings, and formulas—are directly usable; "
+                    "do not ask the user to reconfirm them or use them to add filters. Use create for a blank workbook "
+                    "without Odoo data. Use edit for changes to an uploaded or Accepted Current workbook when a full "
+                    "Collector dataset is not needed; same-turn authorized Retriever context remains available to this "
+                    "existing edit path. Use export_records whenever the task needs a complete Odoo dataset collected "
+                    "through Collector, whether the workbook is new, Current, or an uploaded template. Set "
+                    "workbook_source=\"new\" for a blank carrier, workbook_source=\"current\" for the accepted "
+                    "Current workbook, and workbook_source=\"upload\" to fill the current Thread's raw uploaded XLSX "
+                    "with collected Odoo data. Never use create or edit "
+                    "to bypass a requested full Collector collection. The explicit action alone controls routing.\n\n"
+                    "Use Retriever discover when a relevant model is unknown, describe for needed ordinary fields/relations, "
+                    "and a few read-only samples with only needed fields when needed to resolve meaning or data grain. Do not read or carry the "
+                    "full business dataset through Retriever before planning. For export, include every required root, user "
+                    "filter, raw field, and relation edge in the Office plan. Collector performs full pagination and relation "
+                    "assembly; Hosted Code Interpreter performs requested calculations and builds the workbook.\n\n"
+                    "Keep search conditions, order, and source set stable across pages; continue while `has_more` is true "
+                    "when all matches are required. On `INVALID_QUERY`, correct the reported issue without dropping user "
+                    "conditions or widening scope. A valid zero result remains zero. Use `ilike` for natural-language names "
+                    "by default and `=ilike` when the user asks for an exact name. Clarify only a material business ambiguity "
+                    "that Mapping, metadata, or a bounded sample cannot resolve.\n\n"
+                    "Use the current user's Odoo permissions; never bypass ACL or Record Rules. Preserve the existing "
+                    "Candidate, Accept/Reject, Current, and Finalize lifecycle. Claim completion only from actual tool results."
                 )
+            else:
+                # 普通 Retriever 查询仍独立可用，不套用 Office 数据导出流程。
+                instructions = (
+                    "Use discover for model candidates, describe for needed fields/relations, and search for the user's "
+                    "records. Use returned metadata and values for technical query details. Preserve user conditions and "
+                    "stable pagination; correct `INVALID_QUERY` without dropping conditions. All reads use the current "
+                    "user's Odoo permissions."
+                )
+            values["prepend_messages"] = [
+                {"role": "system", "content": instructions},
+                *(values.get("prepend_messages") or []),
+            ]
         attachment_reference = self._office_m3_attachment_reference()
         if attachment_reference:
             values["prepend_messages"] = [

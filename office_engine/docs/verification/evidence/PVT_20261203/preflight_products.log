@@ -1,0 +1,394 @@
+{
+  "db": "odoo18e_llm",
+  "uid": 2,
+  "product_models": [
+    {
+      "model": "product.product",
+      "description": "Product Variant",
+      "access": true,
+      "fields": [
+        "message_partner_ids",
+        "default_code",
+        "code",
+        "partner_ref",
+        "active",
+        "product_tmpl_id",
+        "barcode",
+        "product_template_attribute_value_ids",
+        "product_template_variant_value_ids",
+        "is_product_variant",
+        "volume",
+        "weight",
+        "product_document_ids",
+        "product_document_count",
+        "additional_product_tag_ids",
+        "all_product_tag_ids",
+        "display_name",
+        "storage_category_capacity_ids",
+        "product_catalog_product_is_in_sale_order",
+        "un_code",
+        "hs_code",
+        "customs_code",
+        "product_description",
+        "adr_class_name",
+        "nine_digit_linglong_code",
+        "name",
+        "volume_uom_name",
+        "weight_uom_name",
+        "uom_id",
+        "uom_name",
+        "uom_category_id",
+        "uom_po_id",
+        "valid_product_template_attribute_line_ids",
+        "product_variant_ids",
+        "product_variant_id",
+        "product_variant_count",
+        "product_tooltip",
+        "product_tag_ids",
+        "product_properties",
+        "fiscal_country_codes",
+        "property_stock_production",
+        "optional_product_ids",
+        "project_id",
+        "project_template_id",
+        "gross_weight",
+        "product_dimensions",
+        "sunrise_english_name",
+        "sunrise_chinese_name",
+        "sunrise_main_uom_name",
+        "sunrise_uom_conversion_rate",
+        "sunrise_shelf_life_months",
+        "category_name",
+        "sunrise_product_category_name"
+      ]
+    },
+    {
+      "model": "product.supplierinfo",
+      "description": "Supplier Pricelist",
+      "access": true,
+      "fields": [
+        "partner_id",
+        "product_name",
+        "product_code",
+        "product_uom",
+        "product_id",
+        "product_tmpl_id",
+        "product_variant_count",
+        "display_name"
+      ]
+    },
+    {
+      "model": "product.template",
+      "description": "Product",
+      "access": true,
+      "fields": [
+        "message_partner_ids",
+        "name",
+        "volume",
+        "volume_uom_name",
+        "weight",
+        "weight_uom_name",
+        "uom_id",
+        "uom_name",
+        "uom_category_id",
+        "uom_po_id",
+        "active",
+        "is_product_variant",
+        "valid_product_template_attribute_line_ids",
+        "product_variant_ids",
+        "product_variant_id",
+        "product_variant_count",
+        "barcode",
+        "default_code",
+        "product_document_ids",
+        "product_document_count",
+        "product_tooltip",
+        "product_tag_ids",
+        "product_properties",
+        "display_name",
+        "fiscal_country_codes",
+        "property_stock_production",
+        "optional_product_ids",
+        "hs_code",
+        "project_id",
+        "project_template_id",
+        "un_code",
+        "gross_weight",
+        "product_dimensions",
+        "nine_digit_linglong_code",
+        "sunrise_english_name",
+        "sunrise_chinese_name",
+        "sunrise_main_uom_name",
+        "sunrise_uom_conversion_rate",
+        "sunrise_shelf_life_months",
+        "category_name",
+        "sunrise_product_category_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.actual.pallet.product",
+      "description": "Actual Inbound Pallet Product",
+      "access": true,
+      "fields": [
+        "product_id",
+        "product_tracking",
+        "available_product_line_ids",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.actual.pallet.product.serial",
+      "description": "Actual Inbound Pallet Product Serial",
+      "access": true,
+      "fields": [
+        "actual_pallet_product_id",
+        "product_id",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.product",
+      "description": "Inbound Order Product",
+      "access": true,
+      "fields": [
+        "project",
+        "project_category_id",
+        "project_name",
+        "product_id",
+        "weight_total",
+        "product_serial_number_ids",
+        "inbound_order_product_pallet_ids",
+        "product_description",
+        "display_name",
+        "gross_weight_total",
+        "package_barcode"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.product.details",
+      "description": "Inbound Order Product Details",
+      "access": true,
+      "fields": [
+        "product_id",
+        "product_name",
+        "barcode",
+        "default_code",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.product.serial.number",
+      "description": "Inbound Order Product Serial Number",
+      "access": true,
+      "fields": [
+        "inbound_order_product_id",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.products.pallet",
+      "description": "Inbound Order Products of Pallet",
+      "access": true,
+      "fields": [
+        "inbound_order_product_id",
+        "project",
+        "project_category_id",
+        "project_name",
+        "product_id",
+        "weight",
+        "weight_subtotal",
+        "display_name",
+        "source_product_code",
+        "product_ean",
+        "lot_name",
+        "cprojectid",
+        "vsourcebillcode",
+        "u8_aux_uom_name",
+        "gross_weight",
+        "stock_operation_gross_weight",
+        "stock_operation_net_weight"
+      ]
+    },
+    {
+      "model": "world.depot.linglong.product.temp",
+      "description": "Linglong Product Temporary Data",
+      "access": true,
+      "fields": [
+        "barcode",
+        "nine_digit_linglong_code",
+        "product_name",
+        "hs_code",
+        "category",
+        "product_id",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.outbound.order.pack.product",
+      "description": "Products in Outbound Order Pack",
+      "access": true,
+      "fields": [
+        "product_id",
+        "uom_id",
+        "weight",
+        "total_weight",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.outbound.order.product",
+      "description": "Outbound Order Product",
+      "access": true,
+      "fields": [
+        "message_partner_ids",
+        "project",
+        "project_category_id",
+        "project_name",
+        "product_id",
+        "pallet_prefix_code",
+        "barcode",
+        "default_code",
+        "weight",
+        "weight_subtotal",
+        "outbound_order_product_serial_numbers",
+        "display_name",
+        "package_barcode",
+        "source_product_code",
+        "product_ean",
+        "lot_name",
+        "cprojectid",
+        "vsourcebillcode",
+        "u8_aux_uom_name",
+        "gross_weight"
+      ]
+    },
+    {
+      "model": "world.depot.outbound.order.product.serial.number",
+      "description": "Outbound Order Product Serial Number",
+      "access": true,
+      "fields": [
+        "outbound_order_product_id",
+        "project",
+        "project_name",
+        "product_id",
+        "product_name",
+        "lot_name",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.product.duplicate",
+      "description": "Duplicate Products",
+      "access": false,
+      "fields": [
+        "product_id",
+        "product_name",
+        "barcode",
+        "nine_digit_linglong_code",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.product.template",
+      "description": "Product Import Template",
+      "access": true,
+      "fields": [
+        "product_name",
+        "product_category",
+        "barcode",
+        "gross_weight",
+        "net_weight",
+        "hs_code",
+        "un_code",
+        "product_id",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.store.report.hoymiles.products",
+      "description": "Stock Report Products for Hoymiles",
+      "access": true,
+      "fields": [
+        "product_uom_id",
+        "product_id",
+        "product_barcode",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.store.report.linglong.products",
+      "description": "Stock Report Products for Linglong",
+      "access": true,
+      "fields": [
+        "product_uom_id",
+        "product_id",
+        "product_barcode",
+        "display_name"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "customer": "Hoymiles Power Electronics B.V.",
+      "projects": [
+        {
+          "id": 1,
+          "name": "HOYMILES",
+          "owner": "Hoymiles Power Electronics B.V.",
+          "partner": "Hoymiles Power Electronics B.V.",
+          "product_templates": 0,
+          "product_variants": 0
+        }
+      ]
+    },
+    {
+      "customer": "SolaX Power NL Company B.V.",
+      "projects": [
+        {
+          "id": 3,
+          "name": "SOLAX",
+          "owner": "SolaX Power NL Company B.V.",
+          "partner": null,
+          "product_templates": 0,
+          "product_variants": 0
+        }
+      ]
+    },
+    {
+      "customer": "Sunwoda Europe GmbH",
+      "projects": [
+        {
+          "id": 24,
+          "name": "SUNWODA",
+          "owner": "Sunwoda Europe GmbH",
+          "partner": null,
+          "product_templates": 0,
+          "product_variants": 0
+        }
+      ]
+    },
+    {
+      "customer": "Recywatt B.V.",
+      "projects": []
+    },
+    {
+      "customer": "Pytes B.V. 派智",
+      "projects": [
+        {
+          "id": 19,
+          "name": "PYTES",
+          "owner": "Pytes B.V. 派智",
+          "partner": null,
+          "product_templates": 0,
+          "product_variants": 0
+        }
+      ]
+    }
+  ],
+  "pack_stats": {
+    "total_packs": 2001,
+    "packs_with_products": 0,
+    "sample": []
+  }
+}
+customers candidate sizes {'36': {'customer': 'Hoymiles Power Electronics B.V.', 'count': 115}, '118': {'customer': 'SolaX Power NL Company B.V.', 'count': 56}, '1487': {'customer': 'Sunwoda Europe GmbH', 'count': 0}, '44': {'customer': 'Recywatt B.V.', 'count': 0}, '1097': {'customer': 'Pytes B.V. 派智', 'count': 7}}

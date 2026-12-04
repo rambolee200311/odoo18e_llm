@@ -116,6 +116,7 @@ def _is_exact_cell_override_confirmation(body):
 
 
 def _latest_office_user_message(env, thread):
+    """处理 `_latest_office_user_message` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`thread`：当前对话 Thread。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     message = env["mail.message"].search(
         [
             ("model", "=", "llm.thread"),
@@ -148,6 +149,7 @@ def _cell_edit_signature(edits):
 
 
 def _cell_value_label(value):
+    """处理 `_cell_value_label` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if isinstance(value, dict) and isinstance(value.get("formula"), str):
         return "公式 " + value["formula"]
     if value is None or value == "":
@@ -289,6 +291,7 @@ def _cell_override_operation_scope(
 
 
 def _cell_override_risk_details(edits, observed_values):
+    """处理 `_cell_override_risk_details` 所标识的输入、状态或结果。参数：`edits`：参与该处理的输入值，具体格式沿用现有调用约定。；`observed_values`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     risk_reasons = {
         "table_header_change": "This changes a detected table heading and may change how users interpret the column.",
         "formula_replacement": "This replaces an existing formula and its future calculated behavior.",
@@ -335,6 +338,7 @@ def _confirmation_id(pending):
 
 
 def _cell_override_needs_confirmation(edits, observed_values, manifest):
+    """处理 `_cell_override_needs_confirmation` 所标识的输入、状态或结果。参数：`edits`：参与该处理的输入值，具体格式沿用现有调用约定。；`observed_values`：参与该处理的输入值，具体格式沿用现有调用约定。；`manifest`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     targets = {
         item.get("element_id"): item
         for item in manifest
@@ -875,6 +879,7 @@ def _repeat_mapping_context(env, session, specifications):
 
 
 def _shift_cell_target(element_id, sheet, first_row, amount):
+    """处理 `_shift_cell_target` 所标识的输入、状态或结果。参数：`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`first_row`：参与该处理的输入值，具体格式沿用现有调用约定。；`amount`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     match = re.fullmatch(r"xlsx:(.+)!([A-Z]{1,3})([1-9][0-9]*)", element_id or "")
     if not match or match.group(1) != sheet or int(match.group(3)) < first_row:
         return element_id
@@ -960,6 +965,7 @@ def _qualify_sheet_scoped_xlsx_targets(rules, manifest):
     }
 
     def qualify(element_id):
+        """处理 `qualify` 所标识的输入、状态或结果。参数：`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not isinstance(element_id, str) or element_id.startswith("xlsx:"):
             return element_id
         match = re.fullmatch(r"(.+)!([A-Z]{1,3}[1-9][0-9]*)", element_id)
@@ -989,6 +995,7 @@ def _shift_formula_rows(formula, first_row, amount):
     cell_ref = re.compile(r"(?<![A-Za-z0-9_!])(\$?)([A-Z]{1,3})(\$?)([1-9][0-9]*)")
 
     def replace(match):
+        """处理 `replace` 所标识的输入、状态或结果。参数：`match`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         row = int(match.group(4))
         if row < first_row:
             return match.group(0)
@@ -1015,6 +1022,7 @@ def _normalize_merged_target_aliases(rules, manifest):
             anchors.append((anchor[0], start, end, write_target))
 
     def resolve(element_id):
+        '解析并确定 `resolve` 所标识的输入、状态或结果。参数：`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         if isinstance(element_id, str):
             qualified_range = re.fullmatch(r"xlsx:(.+)!([A-Z]{1,3}[1-9][0-9]*:[A-Z]{1,3}[1-9][0-9]*)", element_id)
             bare_range = re.fullmatch(r"[A-Z]{1,3}[1-9][0-9]*:[A-Z]{1,3}[1-9][0-9]*", element_id)
@@ -1138,6 +1146,7 @@ def _merge_mapping_patch(current, patch):
             # instruction would create duplicate operations for the same
             # cells and reject a valid incremental edit.
             def is_superseded(item):
+                """处理 `is_superseded` 所标识的输入、状态或结果。参数：`item`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 if (item.get("sheet"), item.get("column")) in incoming_format_columns:
                     return True
                 element_id = item.get("element_id", "")
@@ -1315,6 +1324,7 @@ def _repeat_column_signature(mapping, group_id, target_id=None):
 
 
 def _incoming_repeat_column_signature(column):
+    """处理 `_incoming_repeat_column_signature` 所标识的输入、状态或结果。参数：`column`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     mode = next(
         (key for key in ("source_field", "fallback_fields", "concat_fields", "formula") if key in column),
         None,
@@ -1365,6 +1375,7 @@ def _changed_repeat_columns(stored_groups, persisted_rules, repeat_rows):
 
 
 def _drop_superseded_repeat_cell_edits(edits, group_id, changed_columns):
+    """处理 `_drop_superseded_repeat_cell_edits` 所标识的输入、状态或结果。参数：`edits`：参与该处理的输入值，具体格式沿用现有调用约定。；`group_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`changed_columns`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if not changed_columns:
         return edits
     return [
@@ -1493,6 +1504,7 @@ def _preview_delivery_metadata(env, session, attachment, message=None):
 
 
 def _repeat_formula_template(formula, element_id):
+    """处理 `_repeat_formula_template` 所标识的输入、状态或结果。参数：`formula`：参与该处理的输入值，具体格式沿用现有调用约定。；`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     match = re.fullmatch(r"xlsx:.+![A-Z]{1,3}([1-9][0-9]*)", element_id or "")
     if not match or not isinstance(formula, str):
         return None
@@ -1523,10 +1535,12 @@ def _aggregate_summary_optional_targets(manifest, template_text):
             result.add(target["element_id"])
     return result
 class LLMThreadOfficeTools(models.AbstractModel):
+    """扩展 Odoo 模型 `office.mapping.tool`，实现 `LLMThreadOfficeTools` 对应的 Office Engine 行为。"""
     _name = "office.mapping.tool"
     _description = "Office Mapping Native Assistant Tools"
 
     def _office_tool_context(self):
+        """处理 `_office_tool_context` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         message = self.env.context.get("message")
         if not message or message.model != "llm.thread" or not message.res_id:
             raise AccessError(_("The Office chat context is unavailable."))
@@ -1549,10 +1563,19 @@ class LLMThreadOfficeTools(models.AbstractModel):
                     "enum": ["status", "create", "edit", "accept", "reject", "finalize"],
                     "description": (
                         "The bounded Office action. Use create only when the user requests a new XLSX without a source workbook; "
-                        "use edit for a private uploaded workbook or Accepted Current. Candidate identity is resolved from this Thread's trusted tool history."
+                    "use edit for changes to a private uploaded workbook or Accepted Current that do not need full Collector data collection; "
+                    "when M3 is available, use export_records for a complete Odoo dataset and select its workbook_source explicitly. "
+                    "Candidate identity is resolved from this Thread's trusted tool history."
                     ),
                 },
-                "candidate_version_id": {"type": ["integer", "null"], "minimum": 1},
+                "candidate_version_id": {
+                    "type": ["integer", "null"],
+                    "minimum": 1,
+                    "description": (
+                        "Identifies the Candidate for accept/reject. When supplied with edit, it must match the Accepted Current source; "
+                        "an unaccepted Candidate is not an editable parent."
+                    ),
+                },
                 "confirmation_required": {
                     "type": ["boolean", "null"],
                     "description": "Optional. Set true only when the user request leaves a material business-risk decision unresolved; include a clear confirmation_reason. Ordinary explicit edits do not need a second confirmation.",
@@ -1562,23 +1585,31 @@ class LLMThreadOfficeTools(models.AbstractModel):
                     "maxLength": 2000,
                     "description": "A concise user-facing description of the unresolved business risk, required only when confirmation_required=true.",
                 },
+                "effective_task": {
+                    "type": ["string", "null"],
+                    "description": (
+                        "Optional self-contained current business task for create, edit, or export_records. "
+                        "New Agent calls should include the original goal and all still-valid clarifications and changes. "
+                        "Omit or set null only for compatibility with historical calls; this text grants no permission or confirmation."
+                    ),
+                },
             },
             "required": ["action"],
         },
         destructive_hint=True,
         description=(
-            "The Office file lifecycle facade. Odoo data reads use the separate existing odoo_record_retriever tool. "
-            "For a complete Odoo record export, use action=export_records, specify the resolved model, fields, relations, "
-            "tables and verification profile; the server collects all authorized pages and returns a reviewable Candidate "
-            "that requires explicit user acceptance before it becomes Current. "
+            "The Office file lifecycle facade. Bounded model discovery and samples use the separate existing odoo_record_retriever tool. "
+            "For create, edit, or export_records, new Agent calls should pass effective_task as the complete current business task, including still-valid earlier constraints and later clarifications; older calls may omit it. "
+            "For a complete Odoo dataset collected by the M3 Collector, use action=export_records and provide the query, relations and output plan; when M3 is available, choose workbook_source=new, current, or upload. Use upload for a raw uploaded XLSX that should be filled with Odoo data. "
+            "The server collects authorized pages and returns a reviewable Candidate that requires explicit user acceptance before it becomes Current. "
             "When the user requests a new XLSX from scratch without a workbook, call action=create; the service generates actual file bytes, "
             "performs bounded integrity checks, registers V1/Current directly, and delivers it without a user Candidate/Accept event. "
             "This legacy action=create behavior is not used for Odoo data exports. "
             "It never invents an input attachment, input SHA, or parent version. "
-            "Call action=edit once with the user's current request; the server selects the private uploaded workbook "
-            "or Accepted Current. An initial uploaded workbook "
+            "For an edit that does not need a full Collector dataset, call action=edit once with the user's current request; the server selects the private uploaded workbook "
+            "or Accepted Current and may use authorized same-turn Retriever context. M3 export_records is the complete data collection path, including for a raw uploaded template. An initial uploaded workbook edit "
             "creates a non-current Candidate; a workbook with an accepted Current is resolved by the server. Candidate review resolves the latest Candidate from this Thread's "
-            "persisted Office tool history and checks candidate_version_id as an assertion. The LLM owns intent ambiguity and business-risk judgment; "
+            "persisted Office tool history and checks candidate_version_id as an assertion. For edit, an explicitly named Candidate must match Accepted Current; a mismatch stops before Provider dispatch instead of silently falling back to another workbook. The LLM owns intent ambiguity and business-risk judgment; "
             "when a material business risk is not already authorized by the request, it may ask the user to confirm. "
             "The server binds that request to the authenticated user, Thread, Session, source version, and actual file bytes. "
             "An edit Candidate never advances Current until the user explicitly accepts it; fileless create is the scoped direct-V1 exception. "
@@ -1593,8 +1624,13 @@ class LLMThreadOfficeTools(models.AbstractModel):
         candidate_version_id: int | None = None,
         confirmation_required: bool | None = None,
         confirmation_reason: str | None = None,
+        effective_task: str | None = None,
     ) -> dict:
-        """Dispatch a bounded Office action through trusted services."""
+        """分发既有 Office 操作；``effective_task`` 仅传递业务任务，不承担授权。
+
+        参数：``action`` 选择现有操作；``effective_task`` 是新 Agent 提供的自包含
+        当前任务文本，可空以兼容旧调用。返回：既有可信服务的 Office 结果。
+        """
         thread, tool_message = self._office_tool_context()
         return dispatch_office_action(
             self.env,
@@ -1604,6 +1640,7 @@ class LLMThreadOfficeTools(models.AbstractModel):
             candidate_version_id=candidate_version_id,
             confirmation_required=confirmation_required,
             confirmation_reason=confirmation_reason,
+            effective_task=effective_task,
         )
 
     def _cell_override_confirmation_gate(
@@ -1849,6 +1886,7 @@ class LLMThreadOfficeTools(models.AbstractModel):
         return None
 
     def _office_source_upload(self, thread):
+        """处理 `_office_source_upload` 所标识的输入、状态或结果。参数：`thread`：当前对话 Thread。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         upload, office = thread._office_latest_upload()
         if not upload or not office:
             return None, None, {
@@ -3456,6 +3494,7 @@ class LLMThreadOfficeTools(models.AbstractModel):
 
 
 class LLMTool(models.Model):
+    """封装 `LLMTool` 对应的功能、状态或数据结构。"""
     _inherit = "llm.tool"
 
     def execute(self, parameters):

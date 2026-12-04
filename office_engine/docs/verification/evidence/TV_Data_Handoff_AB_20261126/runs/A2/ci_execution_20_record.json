@@ -1,0 +1,8 @@
+{
+  "code": "NS={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}\ndef cell_value(c):\n    t=c.get('t')\n    if t=='inlineStr':\n        return ''.join(c.itertext())\n    v=c.find('m:v',NS)\n    return v.text if v is not None else ''\nwith zipfile.ZipFile(xlsx) as z:\n    root=ET.fromstring(z.read('xl/worksheets/sheet1.xml'))\n    for row in root.find('m:sheetData',NS).findall('m:row',NS)[:5]:\n        print(row.attrib['r'], [(c.attrib['r'], c.attrib.get('t'), cell_value(c)) for c in row.findall('m:c',NS)])\n",
+  "container_id": "cntr_6b0809a72264819190707366f39d8d6400a3e22614d72ace",
+  "id": "ci_04bf527fde73e2cf016b0809d1e1cc87d08bfa6562ec41b623",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

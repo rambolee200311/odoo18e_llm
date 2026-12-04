@@ -1,0 +1,176 @@
+{
+  "accept_or_finalize_performed": false,
+  "candidate_artifact": "candidate_nested_dataset.xlsx",
+  "candidate_output_bytes": 6842,
+  "candidate_output_sha256": "3abfb3a3d34bb840b59d747f0f395a4648b39bf7c87aa509788978b972009ef3",
+  "candidate_version_state": "partially_verified",
+  "database": "odoo18e_llm",
+  "hosted_ci_execution_code_artifact": "hosted_ci_execution.json",
+  "model": "gpt-5.6-luna",
+  "oracle": {
+    "result": "PASS",
+    "sheets": {
+      "Children": {
+        "fields": [
+          "name",
+          "email"
+        ],
+        "identities": 2,
+        "rows": 2
+      },
+      "Grandchildren": {
+        "fields": [
+          "name",
+          "email"
+        ],
+        "identities": 2,
+        "rows": 2
+      },
+      "Parents": {
+        "fields": [
+          "name",
+          "email"
+        ],
+        "identities": 2,
+        "rows": 2
+      }
+    }
+  },
+  "outcome": "candidate_review_required",
+  "projection_result": "VERIFIED",
+  "provider": {
+    "candidate_present": true,
+    "candidate_sha256": "3abfb3a3d34bb840b59d747f0f395a4648b39bf7c87aa509788978b972009ef3",
+    "cleanup_state": "completed",
+    "container_id": "cntr_6b08b25fa8cc8191bd55a346f9e8f42a0d9292f9131ce79c",
+    "correlation_id": "2d0b9c11f2d99cb6cefabab4fe43d2f0d942015fdccecb947f6f6b7718a85051",
+    "download_request_id": "req_642ea4c23dc24d59add205b3aa432dce",
+    "duration_ms": 32865,
+    "error": null,
+    "input_file_ids": [
+      "file-244ngAExxBUkD2jVh17AHG"
+    ],
+    "input_sha256": "8765c9813e9a3917b518b7cdbd933dde62ed0215e44e5088e42f7b0e5d40bde6",
+    "operation_status": "candidate_received",
+    "provider_file_ids": [
+      "cfile_6b08b275968881918b016ac8c1d6317f"
+    ],
+    "provider_filename": "hosted_code_interpreter_output.xlsx",
+    "provider_response_id": "resp_01ad3f7cb6381763016b08b25cf62087d09569605afb1566b7",
+    "request_id": "req_011a8f0fbe384a7d9e5e145fbf79a44a",
+    "tool_call_ids": [
+      "ci_01ad3f7cb6381763016b08b263625487d0a89b77e046f90ed4",
+      "ci_01ad3f7cb6381763016b08b26536e087d0bfc4c78e2bba6b56",
+      "ci_01ad3f7cb6381763016b08b266d0b887d0ad6a1bd312477479",
+      "ci_01ad3f7cb6381763016b08b268fd8c87d080d4782acd39d9c8",
+      "ci_01ad3f7cb6381763016b08b26c266c87d0930e8824a8ba9556",
+      "ci_01ad3f7cb6381763016b08b273574487d087044361f6345810"
+    ],
+    "usage": {
+      "input_tokens": 4120,
+      "output_tokens": 1392,
+      "reasoning_tokens": 1367,
+      "total_tokens": 5512
+    }
+  },
+  "receipt": {
+    "candidate_version_id": 1221,
+    "collection_window": {
+      "completed_at": "2026-11-26 22:27:38",
+      "read_consistency": "repeatable_read",
+      "source_view": "single_odoo_transaction",
+      "started_at": "2026-11-26 22:27:38"
+    },
+    "freshness": {
+      "checked_at_collection": true,
+      "requeried_before_accept": false
+    },
+    "handoff": {
+      "payload_bytes": 1931,
+      "payload_file_bytes_identical": true,
+      "payload_sha256": "e23445d5a1d3dc7c966e2fc581da84f33e79b17ddf41d2b7087ec1db99c60289",
+      "profile": "hosted_ci_nested_dataset_json_v2",
+      "provider_dataset_file_bytes": 1931,
+      "provider_dataset_file_sha256": "e23445d5a1d3dc7c966e2fc581da84f33e79b17ddf41d2b7087ec1db99c60289",
+      "provider_dataset_filename": "dataset.json",
+      "provider_input_sha256": "8765c9813e9a3917b518b7cdbd933dde62ed0215e44e5088e42f7b0e5d40bde6",
+      "provider_instruction_bytes": 1721,
+      "provider_instruction_sha256": "974a09f3562e9d1f0c6f4849323dd53d8d3c517b01daaef70d41a4e2ad13a106",
+      "record_count": 6,
+      "submitted": true
+    },
+    "output_sha256": "3abfb3a3d34bb840b59d747f0f395a4648b39bf7c87aa509788978b972009ef3",
+    "schema_version": "office.data-handoff-receipt.v4",
+    "source": {
+      "collected_count": 2,
+      "identity_sha256": "19e34a4c73460bb187e6d213c40e604ce892f4b574482538a383126276f3cf5d",
+      "kind": "new",
+      "query_sha256": "618b219b1a36575415b85a7207cd3f5821dcaf72a3b55c9dbc76f27c36787a4c",
+      "relation_pair_count": 4,
+      "relation_sha256": "962b0832112ceea588f0ffb68b208636d0bcd8f12a773f388b6eff00efcc07c4",
+      "relations": {
+        "children": {
+          "identity_sha256": "d8f36d474beac2f9c1eb44c0d1933ec98f5b7ba4d95b81cd60a6e0b53ed41a27",
+          "pair_count": 2,
+          "pair_sha256": "3d666f7bbade4f7b0e390c53248cb477b56796eabe710108c9d240caa5067eb2",
+          "parent_key": "root",
+          "record_count": 2,
+          "relation_field": "child_ids",
+          "relation_model": "res.partner",
+          "relation_type": "one2many"
+        },
+        "grandchildren": {
+          "identity_sha256": "9ff42b262b2ea7d1366c629321dc564e8bc42d2255dd3b79a2a7f62ff1ea169f",
+          "pair_count": 2,
+          "pair_sha256": "2f176e065d34b489025282f7c3741acfa430f90763e13bb137750cb1d95db73e",
+          "parent_key": "children",
+          "record_count": 2,
+          "relation_field": "child_ids",
+          "relation_model": "res.partner",
+          "relation_type": "one2many"
+        }
+      },
+      "root_count": 2,
+      "security_scope_sha256": "c4253a4f1687392c815a3436cb225db365ad49f02c5f49dc51cbf775b7a826d8"
+    },
+    "workbook": {
+      "expected_records": 6,
+      "integrity_validation": "verified",
+      "matched_records": 6,
+      "profile": "record_projection",
+      "projection": {
+        "identity_verified": true,
+        "projected_rows": 6,
+        "result": "VERIFIED",
+        "verified_scope": [
+          "record_identity",
+          "selected_values",
+          "parent_child_identity"
+        ],
+        "verified_tables": [
+          "Parents",
+          "Children",
+          "Grandchildren"
+        ],
+        "worksheet_count": 3
+      },
+      "semantic_verification": "projection_verified",
+      "task_computation": "provider_generated",
+      "task_verification_result": "VERIFIED",
+      "unverified_scope": [],
+      "verified_scope": [
+        "record_identity",
+        "selected_values",
+        "parent_child_identity"
+      ]
+    }
+  },
+  "run_finished_utc": "2026-11-26T22:28:11.716093+00:00",
+  "run_started_utc": "2026-11-26T22:27:37.965668+00:00",
+  "synthetic_records": {
+    "child_count": 2,
+    "grandchild_count": 2,
+    "relationship_pairs": 4,
+    "root_count": 2
+  }
+}

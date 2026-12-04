@@ -1,0 +1,8 @@
+{
+  "code": "def get_locs(rec):\n    sp=rec.get('relations',{}).get('stock_picking_id',{})\n    ml=sp.get('relations',{}).get('move_line_ids',[])\n    out=[]\n    for line in ml:\n        loc=line.get('fields',{}).get('location_dest_id')\n        if isinstance(loc,dict):\n            name=loc.get('complete_name')\n            if name:\n                out.append(name)\n    # distinct preserve order\n    return list(dict.fromkeys(out))\nm={rec['record_id']:get_locs(rec) for rec in root['records']}\nprint(len(m), sum(bool(v) for v in m.values()), max(map(len,m.values())))\nprint(list(m.items())[:5])\nprint([x for x in m.items() if len(x[1])>1][:10])\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b081118b0f887d0bb2618728adf10d1",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

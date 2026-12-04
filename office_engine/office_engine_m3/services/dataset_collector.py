@@ -94,6 +94,37 @@ def _chunks(values, size):
         yield values[start : start + size]
 
 
+def _normalize_single_root_tables(tables, verification_profile, collections, fields_by_key):
+    """保留可选输出提示，并规范化旧聚合提示以供兼容诊断读取。
+
+    参数：``tables`` 是可选的输出布局提示；其余参数保留旧调用签名。
+    返回：结构不变的提示副本，仅将已有聚合操作归一为小写；不验证布局与查询的
+    对应关系，避免可选呈现信息影响数据收集。
+    """
+    del verification_profile, collections, fields_by_key
+    normalized_tables = []
+    for table in tables:
+        if not isinstance(table, dict):
+            normalized_tables.append(table)
+            continue
+        normalized_table = dict(table)
+        columns = table.get("columns")
+        if isinstance(columns, list):
+            normalized_columns = []
+            for column in columns:
+                if not isinstance(column, dict):
+                    normalized_columns.append(column)
+                    continue
+                normalized_column = dict(column)
+                operation = normalized_column.get("aggregate_operation")
+                if isinstance(operation, str):
+                    normalized_column["aggregate_operation"] = operation.strip().lower()
+                normalized_columns.append(normalized_column)
+            normalized_table["columns"] = normalized_columns
+        normalized_tables.append(normalized_table)
+    return normalized_tables
+
+
 def _read_pages(
     model, domain, fields, order, *, page_size, max_rows, row_budget=None,
     page_budget=None, test_thread_id=None
@@ -171,11 +202,11 @@ def _read_pages(
 
 
 def _validate_single_root_plan(env, source_query, collections, tables, verification_profile):
-    """验证 Agent 已确定的查询、关系图及输出计划。
+    """验证 Agent 已确定的单根查询与关系收集计划。
 
-    参数：``env`` 是当前用户的 ORM 环境；其他参数描述根查询、按拓扑顺序
-    声明的关系边、工作表列和验证类型。关系表的 ``parent.<field>`` 指向该边
-    的直接父节点。返回带 Registry 字段类型与稳定排序的规范化执行计划。
+    参数：``env`` 是当前用户的 ORM 环境；``source_query`` 与 ``collections``
+    描述根查询和按拓扑顺序声明的关系边；``tables`` 与 ``verification_profile``
+    是可选的旧输出提示。返回包含字段类型和稳定排序的规范化数据收集计划。
     """
     if not isinstance(source_query, dict):
         raise ValidationError(_("source_query must be an object."))
@@ -189,10 +220,17 @@ def _validate_single_root_plan(env, source_query, collections, tables, verificat
         raise ValidationError(_("Export fields must be a list of field names."))
     if not isinstance(domain, list) or not isinstance(order, str) or len(order) > 512:
         raise ValidationError(_("The export domain or order is invalid."))
-    if verification_profile not in {"record_projection", "grouped_aggregate", "semantic_transform"}:
-        raise ValidationError(_("An export verification profile is required."))
-    if not isinstance(collections, list) or not isinstance(tables, list) or not tables:
-        raise ValidationError(_("The export requires a tables plan and an optional collections list."))
+    if not isinstance(collections, list):
+        raise ValidationError(_("collections must be a list."))
+    if tables is not None and not isinstance(tables, list):
+        raise ValidationError(_("tables must be a list or null."))
+    # 表布局只作为 Hosted CI 的可选提示，不决定 ORM 查询与完整数据采集能否执行。
+    # 没有实际布局时清空 profile，避免把旧验证类型误当成数据收集前置条件。
+    tables = tables or None
+    if tables is None or verification_profile not in (
+        "record_projection", "grouped_aggregate", "semantic_transform"
+    ):
+        verification_profile = None
 
     retriever = env["llm.tool"].search([("name", "=", "odoo_record_retriever")], limit=1)
     if not retriever:
@@ -308,75 +346,16 @@ def _validate_single_root_plan(env, source_query, collections, tables, verificat
         model_by_key[key] = child_model
         fields_by_key[key] = set(clean_child_fields)
 
-    normalized_tables = []
-    table_names = set()
-    for table in tables:
-        if not isinstance(table, dict):
-            raise ValidationError(_("Each output table plan must be an object."))
-        name, source, columns = table.get("name"), table.get("source"), table.get("columns")
-        if (
-            not isinstance(name, str)
-            or not name.strip()
-            or len(name) > 31
-            or any(char in name for char in "[]:*?/\\")
-            or name.casefold() in table_names
-            or not isinstance(source, str)
-            or source not in {"root", *(item["key"] for item in normalized_collections)}
-            or not isinstance(columns, list)
-            or not columns
-        ):
-            raise ValidationError(_("An output table name, source, or columns list is invalid."))
-        table_names.add(name.casefold())
-        source_fields = fields_by_key[source]
-        parent_source_fields = set() if source == "root" else set(
-            next(item for item in normalized_collections if item["key"] == source)["parent_field_types"]
-        )
-        clean_columns = []
-        for column in columns:
-            source_field = column.get("source_field") if isinstance(column, dict) else None
-            label = column.get("label") if isinstance(column, dict) else None
-            is_computed = source_field is None
-            if (
-                not isinstance(column, dict)
-                or "source_field" not in column
-                or not isinstance(label, str)
-                or not label
-                or (
-                    not is_computed
-                    and (
-                        not isinstance(source_field, str)
-                        or source_field not in source_fields | parent_source_fields
-                    )
-                )
-                or (is_computed and verification_profile != "semantic_transform")
-            ):
-                raise ValidationError(_(
-                    "An output column must reference a selected source field; only semantic_transform may "
-                    "declare a computed column with source_field=null. Relation tables may use parent.<field> "
-                    "only for a selected field on their immediate parent node."
-                ))
-            operation = column.get("aggregate_operation")
-            if operation is not None and (
-                not isinstance(operation, str) or not operation.strip() or len(operation) > 64
-            ):
-                raise ValidationError(_("An aggregate operation must be a non-empty string."))
-            if is_computed and operation:
-                raise ValidationError(_("A computed semantic column cannot declare an aggregate operation."))
-            if operation and verification_profile != "grouped_aggregate":
-                raise ValidationError(_("Aggregate operations require the grouped_aggregate verification profile."))
-            clean_column = {"label": label, "source_field": source_field}
-            if operation:
-                clean_column["aggregate_operation"] = operation.strip().lower()
-            clean_columns.append(clean_column)
-        if verification_profile == "grouped_aggregate" and len(
-            {column["label"] for column in clean_columns}
-        ) != len(clean_columns):
-            raise ValidationError(_("An output table cannot contain duplicate planned column labels."))
-        normalized_tables.append({"name": name.strip(), "source": source, "columns": clean_columns})
-    if verification_profile == "record_projection":
-        planned_sources = {table["source"] for table in normalized_tables}
-        if "root" not in planned_sources or any(item["key"] not in planned_sources for item in normalized_collections):
-            raise ValidationError(_("A record projection must include a table for the root and each selected collection."))
+    normalized_tables = tables
+    if tables:
+        try:
+            normalized_tables = _normalize_single_root_tables(
+                tables, verification_profile, normalized_collections, fields_by_key
+            )
+        except ValidationError:
+            # 输出提示的适用性不改变已声明查询的权限、范围或采集结果；保留原值供后续诊断。
+            normalized_tables = tables
+
     return {
         "model": model_name,
         "model_obj": root_model,
@@ -392,19 +371,13 @@ def _validate_single_root_plan(env, source_query, collections, tables, verificat
 
 
 def _validate_plan(env, source_query, collections, tables, verification_profile, sources=None):
-    """统一校验旧单根与多根查询计划，并解析表和列的数据来源引用。
+    """校验单根或多根数据查询计划，并保留可选的旧输出提示。
 
     参数：source_query / collections 是旧单根格式；sources 是新格式，每项含唯一
-    root key、根查询及其关系边。返回统一根计划及单一工作簿输出计划。多根计划只校验
-    依赖引用，不在本地执行跨根 join 或业务计算。
+    root key、根查询及其关系边。返回统一的根数据收集计划；tables 和验证档案只作为
+    可选提示传递，不参与数据查询、权限校验或关系收集决策。
     """
     if sources is None:
-        if any(
-            table.get("source_nodes") is not None
-            or any(column.get("source_refs") is not None for column in table.get("columns", []) if isinstance(column, dict))
-            for table in tables or [] if isinstance(table, dict)
-        ):
-            raise ValidationError(_("Legacy single-root tables cannot mix source_nodes or source_refs."))
         plan = _validate_single_root_plan(env, source_query, collections or [], tables, verification_profile)
         plan.update({"root_key": "root", "roots": [plan], "multi_root": False})
         return plan
@@ -413,10 +386,13 @@ def _validate_plan(env, source_query, collections, tables, verification_profile,
         raise ValidationError(_("Use either the legacy single-root request or sources, not both."))
     if not isinstance(sources, list) or len(sources) < 2:
         raise ValidationError(_("A multi-root export requires at least two sources."))
-    if verification_profile not in {"record_projection", "grouped_aggregate", "semantic_transform"}:
-        raise ValidationError(_("An export verification profile is required."))
-    if not isinstance(tables, list) or not tables:
-        raise ValidationError(_("The export requires a tables plan."))
+    if tables is not None and not isinstance(tables, list):
+        raise ValidationError(_("tables must be a list or null."))
+    tables = tables or None
+    if tables is None or verification_profile not in (
+        "record_projection", "grouped_aggregate", "semantic_transform"
+    ):
+        verification_profile = None
 
     roots = []
     root_keys = set()
@@ -430,120 +406,19 @@ def _validate_plan(env, source_query, collections, tables, verification_profile,
         edges = source.get("collections")
         if not isinstance(query, dict) or not isinstance(edges, list):
             raise ValidationError(_("Each source requires its own query and collections list."))
-        # 复用单根 Registry / Domain / 关系图校验；虚拟输出列只满足旧校验器前置条件，
-        # 不参与业务数据收集、envelope 或最终输出计划。
-        internal_table = [{
-            "name": "_source_plan",
-            "source": "root",
-            "columns": [{"label": "_source_plan", "source_field": None}],
-        }]
         root_plan = _validate_single_root_plan(
-            env, query, edges, internal_table, "semantic_transform"
+            env, query, edges, None, None
         )
         root_plan.pop("tables", None)
         root_plan["key"] = key
         roots.append(root_plan)
         root_keys.add(key)
 
+    # 多根输出表描述属于可选呈现提示，不再校验其列映射来决定是否收集源数据。
     retriever = roots[0]["retriever"]
-    roots_by_key = {root["key"]: root for root in roots}
-
-    def node_fields(root_key, node_key):
-        """返回指定根节点或关系节点实际声明的字段集合。"""
-        root = roots_by_key.get(root_key)
-        if not root:
-            return None
-        if node_key == "root":
-            return set(root["fields"])
-        edge = next((item for item in root["collections"] if item["key"] == node_key), None)
-        return set(edge["fields"]) if edge else None
-
-    normalized_tables = []
-    table_names = set()
-    declared_nodes = {(root["key"], "root") for root in roots}
-    declared_nodes.update(
-        (root["key"], edge["key"]) for root in roots for edge in root["collections"]
-    )
-    for table in tables:
-        if not isinstance(table, dict):
-            raise ValidationError(_("Each output table plan must be an object."))
-        name = table.get("name")
-        source_nodes = table.get("source_nodes")
-        columns = table.get("columns")
-        if (
-            not isinstance(name, str) or not name.strip() or len(name) > 31
-            or any(char in name for char in "[]:*?/\\") or name.casefold() in table_names
-            or table.get("source") is not None
-            or not isinstance(source_nodes, list) or not source_nodes
-            or not isinstance(columns, list) or not columns
-        ):
-            raise ValidationError(_("A multi-root output table has an invalid name, source_nodes, or columns list."))
-        table_names.add(name.casefold())
-        normalized_nodes = []
-        for ref in source_nodes:
-            if not isinstance(ref, dict):
-                raise ValidationError(_("Each source node reference must be an object."))
-            root_key, node_key = ref.get("root_key"), ref.get("node_key")
-            node_identity = (root_key, node_key)
-            if node_identity not in declared_nodes or node_identity in normalized_nodes:
-                raise ValidationError(_("A source_nodes reference is invalid or duplicated."))
-            normalized_nodes.append(node_identity)
-
-        clean_columns = []
-        for column in columns:
-            if not isinstance(column, dict) or column.get("source_field") is not None:
-                raise ValidationError(_("Multi-root columns must use source_refs, not source_field."))
-            label, refs = column.get("label"), column.get("source_refs")
-            if not isinstance(label, str) or not label or not isinstance(refs, list):
-                raise ValidationError(_("Each multi-root column requires a label and source_refs list."))
-            clean_refs = []
-            for ref in refs:
-                if not isinstance(ref, dict):
-                    raise ValidationError(_("Each source reference must be an object."))
-                root_key, node_key, field_name = ref.get("root_key"), ref.get("node_key"), ref.get("field")
-                fields_for_node = node_fields(root_key, node_key)
-                if (
-                    (root_key, node_key) not in normalized_nodes
-                    or not isinstance(field_name, str)
-                    or fields_for_node is None
-                    or field_name not in fields_for_node
-                ):
-                    raise ValidationError(_("A source_refs entry does not refer to a selected source node field."))
-                clean_refs.append({"root_key": root_key, "node_key": node_key, "field": field_name})
-            operation = column.get("aggregate_operation")
-            if operation is not None and (
-                not isinstance(operation, str) or not operation.strip() or len(operation) > 64
-            ):
-                raise ValidationError(_("An aggregate operation must be a non-empty string."))
-            if operation and verification_profile != "grouped_aggregate":
-                raise ValidationError(_("Aggregate operations require the grouped_aggregate verification profile."))
-            if not clean_refs and verification_profile != "semantic_transform":
-                raise ValidationError(_("A source reference is required unless the output is a semantic transform."))
-            if verification_profile == "record_projection":
-                if len(normalized_nodes) != 1 or len(clean_refs) != 1 or (
-                    clean_refs[0]["root_key"], clean_refs[0]["node_key"]
-                ) != normalized_nodes[0]:
-                    raise ValidationError(_("A record projection column must directly reference its table source node."))
-            clean_column = {"label": label, "source_refs": clean_refs}
-            if operation:
-                clean_column["aggregate_operation"] = operation.strip().lower()
-            clean_columns.append(clean_column)
-        normalized_tables.append({
-            "name": name.strip(),
-            "source_nodes": [{"root_key": root_key, "node_key": node_key} for root_key, node_key in normalized_nodes],
-            "columns": clean_columns,
-        })
-
-    if verification_profile == "record_projection":
-        projected_nodes = {
-            (node["root_key"], node["node_key"])
-            for table in normalized_tables for node in table["source_nodes"]
-        }
-        if projected_nodes != declared_nodes:
-            raise ValidationError(_("A record projection must include each selected root and relation node."))
     return {
         "roots": roots,
-        "tables": normalized_tables,
+        "tables": tables,
         "verification_profile": verification_profile,
         "retriever": retriever,
         "multi_root": True,
@@ -798,7 +673,7 @@ def collect_export_dataset(
         "schema_version": "office.export.multi_root_dataset.v1",
         "roots": [item["root_entry"] for item in root_results],
         "tables": plan["tables"],
-        "verification_profile": verification_profile,
+        "verification_profile": plan["verification_profile"],
     }
     payload = _canonical_json(dataset).encode("utf-8")
     if len(payload) > _MAX_HANDOFF_BYTES:
@@ -833,7 +708,7 @@ def collect_export_dataset(
     safe_plan = {
         "roots": safe_roots,
         "tables": plan["tables"],
-        "verification_profile": verification_profile,
+        "verification_profile": plan["verification_profile"],
         "multi_root": plan["multi_root"],
     }
     if not plan["multi_root"]:

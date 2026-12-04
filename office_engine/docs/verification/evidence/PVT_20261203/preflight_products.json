@@ -1,0 +1,3449 @@
+{
+  "db": "odoo18e_llm",
+  "uid": 2,
+  "product_models": [
+    {
+      "model": "product.product",
+      "description": "Product Variant",
+      "access": true,
+      "fields": [
+        "message_partner_ids",
+        "default_code",
+        "code",
+        "partner_ref",
+        "active",
+        "product_tmpl_id",
+        "barcode",
+        "product_template_attribute_value_ids",
+        "product_template_variant_value_ids",
+        "is_product_variant",
+        "volume",
+        "weight",
+        "product_document_ids",
+        "product_document_count",
+        "additional_product_tag_ids",
+        "all_product_tag_ids",
+        "display_name",
+        "storage_category_capacity_ids",
+        "product_catalog_product_is_in_sale_order",
+        "un_code",
+        "hs_code",
+        "customs_code",
+        "product_description",
+        "adr_class_name",
+        "nine_digit_linglong_code",
+        "name",
+        "volume_uom_name",
+        "weight_uom_name",
+        "uom_id",
+        "uom_name",
+        "uom_category_id",
+        "uom_po_id",
+        "valid_product_template_attribute_line_ids",
+        "product_variant_ids",
+        "product_variant_id",
+        "product_variant_count",
+        "product_tooltip",
+        "product_tag_ids",
+        "product_properties",
+        "fiscal_country_codes",
+        "property_stock_production",
+        "optional_product_ids",
+        "project_id",
+        "project_template_id",
+        "gross_weight",
+        "product_dimensions",
+        "sunrise_english_name",
+        "sunrise_chinese_name",
+        "sunrise_main_uom_name",
+        "sunrise_uom_conversion_rate",
+        "sunrise_shelf_life_months",
+        "category_name",
+        "sunrise_product_category_name"
+      ]
+    },
+    {
+      "model": "product.supplierinfo",
+      "description": "Supplier Pricelist",
+      "access": true,
+      "fields": [
+        "partner_id",
+        "product_name",
+        "product_code",
+        "product_uom",
+        "product_id",
+        "product_tmpl_id",
+        "product_variant_count",
+        "display_name"
+      ]
+    },
+    {
+      "model": "product.template",
+      "description": "Product",
+      "access": true,
+      "fields": [
+        "message_partner_ids",
+        "name",
+        "volume",
+        "volume_uom_name",
+        "weight",
+        "weight_uom_name",
+        "uom_id",
+        "uom_name",
+        "uom_category_id",
+        "uom_po_id",
+        "active",
+        "is_product_variant",
+        "valid_product_template_attribute_line_ids",
+        "product_variant_ids",
+        "product_variant_id",
+        "product_variant_count",
+        "barcode",
+        "default_code",
+        "product_document_ids",
+        "product_document_count",
+        "product_tooltip",
+        "product_tag_ids",
+        "product_properties",
+        "display_name",
+        "fiscal_country_codes",
+        "property_stock_production",
+        "optional_product_ids",
+        "hs_code",
+        "project_id",
+        "project_template_id",
+        "un_code",
+        "gross_weight",
+        "product_dimensions",
+        "nine_digit_linglong_code",
+        "sunrise_english_name",
+        "sunrise_chinese_name",
+        "sunrise_main_uom_name",
+        "sunrise_uom_conversion_rate",
+        "sunrise_shelf_life_months",
+        "category_name",
+        "sunrise_product_category_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.actual.pallet.product",
+      "description": "Actual Inbound Pallet Product",
+      "access": true,
+      "fields": [
+        "product_id",
+        "product_tracking",
+        "available_product_line_ids",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.actual.pallet.product.serial",
+      "description": "Actual Inbound Pallet Product Serial",
+      "access": true,
+      "fields": [
+        "actual_pallet_product_id",
+        "product_id",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.product",
+      "description": "Inbound Order Product",
+      "access": true,
+      "fields": [
+        "project",
+        "project_category_id",
+        "project_name",
+        "product_id",
+        "weight_total",
+        "product_serial_number_ids",
+        "inbound_order_product_pallet_ids",
+        "product_description",
+        "display_name",
+        "gross_weight_total",
+        "package_barcode"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.product.details",
+      "description": "Inbound Order Product Details",
+      "access": true,
+      "fields": [
+        "product_id",
+        "product_name",
+        "barcode",
+        "default_code",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.product.serial.number",
+      "description": "Inbound Order Product Serial Number",
+      "access": true,
+      "fields": [
+        "inbound_order_product_id",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.inbound.order.products.pallet",
+      "description": "Inbound Order Products of Pallet",
+      "access": true,
+      "fields": [
+        "inbound_order_product_id",
+        "project",
+        "project_category_id",
+        "project_name",
+        "product_id",
+        "weight",
+        "weight_subtotal",
+        "display_name",
+        "source_product_code",
+        "product_ean",
+        "lot_name",
+        "cprojectid",
+        "vsourcebillcode",
+        "u8_aux_uom_name",
+        "gross_weight",
+        "stock_operation_gross_weight",
+        "stock_operation_net_weight"
+      ]
+    },
+    {
+      "model": "world.depot.linglong.product.temp",
+      "description": "Linglong Product Temporary Data",
+      "access": true,
+      "fields": [
+        "barcode",
+        "nine_digit_linglong_code",
+        "product_name",
+        "hs_code",
+        "category",
+        "product_id",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.outbound.order.pack.product",
+      "description": "Products in Outbound Order Pack",
+      "access": true,
+      "fields": [
+        "product_id",
+        "uom_id",
+        "weight",
+        "total_weight",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.outbound.order.product",
+      "description": "Outbound Order Product",
+      "access": true,
+      "fields": [
+        "message_partner_ids",
+        "project",
+        "project_category_id",
+        "project_name",
+        "product_id",
+        "pallet_prefix_code",
+        "barcode",
+        "default_code",
+        "weight",
+        "weight_subtotal",
+        "outbound_order_product_serial_numbers",
+        "display_name",
+        "package_barcode",
+        "source_product_code",
+        "product_ean",
+        "lot_name",
+        "cprojectid",
+        "vsourcebillcode",
+        "u8_aux_uom_name",
+        "gross_weight"
+      ]
+    },
+    {
+      "model": "world.depot.outbound.order.product.serial.number",
+      "description": "Outbound Order Product Serial Number",
+      "access": true,
+      "fields": [
+        "outbound_order_product_id",
+        "project",
+        "project_name",
+        "product_id",
+        "product_name",
+        "lot_name",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.product.duplicate",
+      "description": "Duplicate Products",
+      "access": false,
+      "fields": [
+        "product_id",
+        "product_name",
+        "barcode",
+        "nine_digit_linglong_code",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.product.template",
+      "description": "Product Import Template",
+      "access": true,
+      "fields": [
+        "product_name",
+        "product_category",
+        "barcode",
+        "gross_weight",
+        "net_weight",
+        "hs_code",
+        "un_code",
+        "product_id",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.store.report.hoymiles.products",
+      "description": "Stock Report Products for Hoymiles",
+      "access": true,
+      "fields": [
+        "product_uom_id",
+        "product_id",
+        "product_barcode",
+        "display_name"
+      ]
+    },
+    {
+      "model": "world.depot.store.report.linglong.products",
+      "description": "Stock Report Products for Linglong",
+      "access": true,
+      "fields": [
+        "product_uom_id",
+        "product_id",
+        "product_barcode",
+        "display_name"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "customer": "Hoymiles Power Electronics B.V.",
+      "projects": [
+        {
+          "id": 1,
+          "name": "HOYMILES",
+          "owner": "Hoymiles Power Electronics B.V.",
+          "partner": "Hoymiles Power Electronics B.V.",
+          "product_templates": 0,
+          "product_variants": 0
+        }
+      ]
+    },
+    {
+      "customer": "SolaX Power NL Company B.V.",
+      "projects": [
+        {
+          "id": 3,
+          "name": "SOLAX",
+          "owner": "SolaX Power NL Company B.V.",
+          "partner": null,
+          "product_templates": 0,
+          "product_variants": 0
+        }
+      ]
+    },
+    {
+      "customer": "Sunwoda Europe GmbH",
+      "projects": [
+        {
+          "id": 24,
+          "name": "SUNWODA",
+          "owner": "Sunwoda Europe GmbH",
+          "partner": null,
+          "product_templates": 0,
+          "product_variants": 0
+        }
+      ]
+    },
+    {
+      "customer": "Recywatt B.V.",
+      "projects": []
+    },
+    {
+      "customer": "Pytes B.V. 派智",
+      "projects": [
+        {
+          "id": 19,
+          "name": "PYTES",
+          "owner": "Pytes B.V. 派智",
+          "partner": null,
+          "product_templates": 0,
+          "product_variants": 0
+        }
+      ]
+    }
+  ],
+  "customer_product_candidates": {
+    "36": {
+      "customer": "Hoymiles Power Electronics B.V.",
+      "active_order_product_count": 115,
+      "products": [
+        {
+          "id": 1,
+          "name": "HOYMILES-CV120001 MS-A2-FX",
+          "default_code": "CV120001",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV120001",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 2,
+          "name": "HOYMILES-CA040030 HB-10C-G2",
+          "default_code": "CA040030",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA040030",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 3,
+          "name": "HOYMILES-CA010054 HB-3S-G2-PACK-A",
+          "default_code": "CA010054",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010054",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4,
+          "name": "HOYMILES-CA010055 HB-3S-G2-PACK-B",
+          "default_code": "CA010055",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010055",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5,
+          "name": "HOYMILES-CA010077 LB-5D-G2",
+          "default_code": "CA010077",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010077",
+          "weight": 45.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 8,
+          "name": "HOYMILES-A6050552",
+          "default_code": "A6050552",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A6050552",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 9,
+          "name": "HOYMILES-A7080216",
+          "default_code": "A7080216",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A7080216",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 935,
+          "name": "HOYMILES-CV120002 HB-1920-AC-SV",
+          "default_code": "CV120002",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV120002",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 937,
+          "name": "HOYMILES-CA040029 LB-7C-G1",
+          "default_code": "CA040029",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA040029",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 938,
+          "name": "HOYMILES-CA010052-H10-PackA",
+          "default_code": "CA010052",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010052",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 939,
+          "name": "HOYMILES-CA010053-H10-PackB",
+          "default_code": "CA010053",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010053",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 940,
+          "name": "HOYMILES-CA070020-HU01CUBE",
+          "default_code": "CA070020",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA070020",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 941,
+          "name": "HOYMILES-CA040031-LB-10C-G2",
+          "default_code": "CA040031",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA040031",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 942,
+          "name": "HOYMILES-CA010076-LB-5S-G2-PacK",
+          "default_code": "CA010076",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010076",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 943,
+          "name": "HOYMILES-CA080019-LB-(5-20)S-G2-Base",
+          "default_code": "CA080019",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA080019",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1099,
+          "name": "HOYMILES-AS020003-Battery Output Cables",
+          "default_code": "AS020003",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "AS020003",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1101,
+          "name": "HOYMILES-CA010088-LB-5D-G2",
+          "default_code": "CA010088",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010088",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1115,
+          "name": "HOYMILES-CV010146-1000S1221TM.SBS0.PL.HM",
+          "default_code": "CV010146",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV010146",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1116,
+          "name": "HOYMILES-CV011515-1000S1221TM.SBS0.FR.HM",
+          "default_code": "CV011515",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV011515",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1117,
+          "name": "HOYMILES-CV011559-1000S1221TM.SBS0.DE.HM",
+          "default_code": "CV011559",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV011559",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1118,
+          "name": "HOYMILES-CV010555-800S1221TM.WSS0.EUOR.HM",
+          "default_code": "CV010555",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV010555",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1119,
+          "name": "HOYMILES-CV010859-800S1221TM.WSS0.FR.HM",
+          "default_code": "CV010859",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV010859",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1122,
+          "name": "HOYMILES-CA070028",
+          "default_code": "CA070028",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA070028",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1123,
+          "name": "HOYMILES-CA010086",
+          "default_code": "CA010086",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010086",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1124,
+          "name": "HOYMILES-CA020025-HU01BCP",
+          "default_code": "CA020025",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA020025",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1141,
+          "name": "HOYMILES-AS020005-HB-1920-AC",
+          "default_code": "AS020005",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "AS020005",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1142,
+          "name": "HOYMILES-AS020006-HB-1920-AC-MountingSet",
+          "default_code": "AS020006",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "AS020006",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1143,
+          "name": "HOYMILES-A6050687-S3-PPCMS-EN15-500",
+          "default_code": "A6050687",
+          "categ_id": [
+            1,
+            "All"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A6050687",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1151,
+          "name": "HOYMILES-CV030174-HiOne-8B-G3.HM",
+          "default_code": "CV030174",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030174",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1152,
+          "name": "HOYMILES-A7080250-DTSD1352-CT/CF",
+          "default_code": "A7080250",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A7080250",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1175,
+          "name": "HOYMILES-CV011212-HMS-2000",
+          "default_code": "CV011212",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV011212",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1176,
+          "name": "HOYMILES-AS020002-MS-A2-MS-CY",
+          "default_code": "AS020002",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "AS020002",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1181,
+          "name": "HOYOMILES-CD041051-DTU",
+          "default_code": "CD041051",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CD041051",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1202,
+          "name": "HOYMILES-A7090059-HMeter-P1-W",
+          "default_code": "A7090059",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A7090059",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1203,
+          "name": "HOYMILES-CV011574-1000S1221TM",
+          "default_code": "CV011574",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV011574",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1206,
+          "name": "HOYMILES-A170100032-HMeter-CT-T120-RW",
+          "default_code": "A170100032",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A170100032",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1207,
+          "name": "HOYMILES-A170100031-HMeter-CT-S120-RW",
+          "default_code": "A170100031",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A170100031",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1208,
+          "name": "HOYMILES-AS020008-HiOne-accessory",
+          "default_code": "AS020008",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "AS020008",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1211,
+          "name": "HOYMILES-CV030175",
+          "default_code": "CV030175",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030175",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1215,
+          "name": "Battery Controller",
+          "default_code": "CA040026",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA040026",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1227,
+          "name": "Power Conversion System",
+          "default_code": "CQ020071",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CQ020071",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1232,
+          "name": "3KW Liquid-cooling unit",
+          "default_code": "CQ020170",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CQ020170",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1265,
+          "name": "Through-wall terminal",
+          "default_code": "A3050055",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A3050055",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1386,
+          "name": "HOYMILES-CV030210-HiOne-16T-G3",
+          "default_code": "CV030210",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030210",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1387,
+          "name": "HOYMILES-CV030209-HiOne-12T-G3",
+          "default_code": "CV030209",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030209",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1388,
+          "name": "HOYMILES-CV030207-HiOne-8T-G3",
+          "default_code": "CV030207",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030207",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1389,
+          "name": "HOYMILES-CV030208-HiOne-10T-G3",
+          "default_code": "CV030208",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030208",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1391,
+          "name": "HOYMILES-CV030173-HiBox-63T-G3",
+          "default_code": "CV030173",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030173",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1396,
+          "name": "HOYMILES-C230300488-HMS-450-1T",
+          "default_code": "C230300488",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C230300488",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1397,
+          "name": "HOYMILES-A3080662-MICROINVERTER ",
+          "default_code": "A3080662",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A3080662",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1398,
+          "name": "HOYMILES-A3080306-3P-ATrunk End Cap",
+          "default_code": "A3080306",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A3080306",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1402,
+          "name": "HOYMILES-C200300019",
+          "default_code": "C200300019",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C200300019",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1403,
+          "name": "HOY-CQ051132",
+          "default_code": "CQ051132",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CQ051132",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1404,
+          "name": "HOY-CQ051131",
+          "default_code": "CQ051131",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CQ051131",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1406,
+          "name": "HOY-C300100001",
+          "default_code": "C300100001",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300100001",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1407,
+          "name": "HOY-C300100018",
+          "default_code": "C300100018",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300100018",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1408,
+          "name": "HOY-C300100020",
+          "default_code": "C300100020",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300100020",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1409,
+          "name": "HOY-C300100021",
+          "default_code": "C300100021",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300100021",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1410,
+          "name": "HOY-C300100022",
+          "default_code": "C300100022",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300100022",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1411,
+          "name": "HOY-A6050721",
+          "default_code": "A6050721",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A6050721",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1412,
+          "name": "HOY-C110200013",
+          "default_code": "C110200013",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C110200013",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1413,
+          "name": "HOY-CV011211",
+          "default_code": "CV011211",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV011211",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1414,
+          "name": "HOY-C300100023",
+          "default_code": "C300100023",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300100023",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1415,
+          "name": "HOY-C110200024",
+          "default_code": "C110200024",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C110200024",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1416,
+          "name": "HOY-C300200049",
+          "default_code": "C300200049",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300200049",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1417,
+          "name": "HOY-C110200025",
+          "default_code": "C110200025",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C110200025",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1418,
+          "name": "HOY-C110200026",
+          "default_code": "C110200026",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C110200026",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1419,
+          "name": "HOY-C110200021",
+          "default_code": "C110200021",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C110200021",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1421,
+          "name": "HOY-CV030160",
+          "default_code": "CV030160",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030160",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1422,
+          "name": "HOY-CV030161",
+          "default_code": "CV030161",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030161",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1423,
+          "name": "HOY-CV030163",
+          "default_code": "CV030163",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030163",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1424,
+          "name": "HOY-CV030169",
+          "default_code": "CV030169",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030169",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1425,
+          "name": "HOY-CV030171",
+          "default_code": "CV030171",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030171",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1426,
+          "name": "HOY-CA010087",
+          "default_code": "CA010087",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CA010087",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1428,
+          "name": "HOY-CV031039",
+          "default_code": "CV031039",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV031039",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1430,
+          "name": "HOY-CV030168",
+          "default_code": "CV030168",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030168",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1431,
+          "name": "HOY-CV030100",
+          "default_code": "CV030100",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030100",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1433,
+          "name": "HOY-C220200006",
+          "default_code": "C220200006",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C220200006",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1434,
+          "name": "HOY-CD040049",
+          "default_code": "CD040049",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CD040049",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1438,
+          "name": "HOY-C200300021",
+          "default_code": "C200300021",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C200300021",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1440,
+          "name": "HOY-A300400708",
+          "default_code": "A300400708",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A300400708",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1444,
+          "name": "HOY-C010800001",
+          "default_code": "C010800001",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C010800001",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1445,
+          "name": "HOY-C110200018",
+          "default_code": "C110200018",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C110200018",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1447,
+          "name": "HOY-C110200027",
+          "default_code": "C110200027",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C110200027",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1450,
+          "name": "CV030167",
+          "default_code": "CV030167",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030167",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1451,
+          "name": "C180500031",
+          "default_code": "C180500031",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C180500031",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1452,
+          "name": "C180500032",
+          "default_code": "C180500032",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C180500032",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1453,
+          "name": "CV030164",
+          "default_code": "CV030164",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030164",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1454,
+          "name": "C220200003",
+          "default_code": "C220200003",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C220200003",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1455,
+          "name": "C220200004",
+          "default_code": "C220200004",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C220200004",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1456,
+          "name": "C220200005",
+          "default_code": "C220200005",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C220200005",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1457,
+          "name": "C200300026",
+          "default_code": "C200300026",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C200300026",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1458,
+          "name": "CV030108",
+          "default_code": "CV030108",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030108",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1459,
+          "name": "C180500037",
+          "default_code": "C180500037",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C180500037",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1460,
+          "name": "C180500036",
+          "default_code": "C180500036",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C180500036",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1461,
+          "name": "CV030099",
+          "default_code": "CV030099",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030099",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1462,
+          "name": "C180500038",
+          "default_code": "C180500038",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C180500038",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1463,
+          "name": "CV030106",
+          "default_code": "CV030106",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030106",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1464,
+          "name": "CV030107",
+          "default_code": "CV030107",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030107",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1465,
+          "name": "C180500035",
+          "default_code": "C180500035",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C180500035",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4979,
+          "name": "C300200050",
+          "default_code": "C300200050",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300200050",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4982,
+          "name": "C300100038",
+          "default_code": "C300100038",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300100038",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4984,
+          "name": "CV030241",
+          "default_code": "CV030241",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030241",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4985,
+          "name": " CV030240",
+          "default_code": "CV030240",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "CV030240",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4988,
+          "name": "AM300062",
+          "default_code": "AM300062",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "AM300062",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4989,
+          "name": "AM300061",
+          "default_code": "AM300061",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "AM300061",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4990,
+          "name": "A7080255",
+          "default_code": "A7080255",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A7080255",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4991,
+          "name": "A7080256",
+          "default_code": "A7080256",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "A7080256",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4992,
+          "name": "C180500033",
+          "default_code": "C180500033",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C180500033",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4993,
+          "name": "C180500034",
+          "default_code": "C180500034",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C180500034",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5066,
+          "name": "C300200034-HiBox-63T-G3（case）",
+          "default_code": "C300200034",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300200034",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5068,
+          "name": "C300100031",
+          "default_code": "C300100031",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C300100031",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5102,
+          "name": "C200300034",
+          "default_code": "C200300034",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C200300034",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5103,
+          "name": "C080500006",
+          "default_code": "C080500006",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C080500006",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5152,
+          "name": "C080500005",
+          "default_code": "C080500005",
+          "categ_id": [
+            4,
+            "All / Hoymiles"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "C080500005",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        }
+      ]
+    },
+    "118": {
+      "customer": "SolaX Power NL Company B.V.",
+      "active_order_product_count": 56,
+      "products": [
+        {
+          "id": 32,
+          "name": "SOLAX-HV10230-V2",
+          "default_code": "HV10230-V2-102004001701",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102004001701",
+          "weight": 35.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 33,
+          "name": "SOLAX-HV11550-V2 102003006301",
+          "default_code": "HV11550-V2-102003006301",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102003006301",
+          "weight": 80.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 34,
+          "name": "SOLAX-T-BAT-H-5.8-V2 102003006401",
+          "default_code": "T-BAT-H-5.8-V2-102003006401",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102003006401",
+          "weight": 80.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 35,
+          "name": "SOLAX-TP-HS25",
+          "default_code": "TP-HS25-102008020810",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102008020810",
+          "weight": 34.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 36,
+          "name": "SOLAX-TP-HS36",
+          "default_code": "TP-HS36-102007000100",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102007000100",
+          "weight": 34.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 37,
+          "name": "SOLAX-TP-LD53 102017000200",
+          "default_code": "TP-LD53-102017000200",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102017000200",
+          "weight": 60.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 38,
+          "name": "SOLAX-HS50E-AG-102012020310",
+          "default_code": "102012020310",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102012020310",
+          "weight": 50.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 40,
+          "name": "SOLAX-TB-HS51",
+          "default_code": "TB-HS51-102024000300",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102024000300",
+          "weight": 50.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 41,
+          "name": "SOLAX-TB-HR140",
+          "default_code": "TB-HR140-109001001220",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "109001001200",
+          "weight": 150.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 42,
+          "name": "SOLAX-TP-LD150",
+          "default_code": "TP-LD150-102025010300",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102025010300",
+          "weight": 135.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 43,
+          "name": "SOLAX-TRENA-P100B215-I",
+          "default_code": "TRENA-P100B215-I-107001011900",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107001011900",
+          "weight": 2830.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 44,
+          "name": "SOLAX-TRENE-P100B215",
+          "default_code": "TRENE-P100B215-107001011902",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107001011902",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 45,
+          "name": "SOLAX-TRENE-P125B261L-E 107001012000",
+          "default_code": "TRENE-P125B261L-E-107001012000",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107001012000",
+          "weight": 2900.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 46,
+          "name": "SOLAX-AELIO-B100-107002011100",
+          "default_code": "AELIO-B100-107002011100",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107002011100",
+          "weight": 1510.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 47,
+          "name": "SOLAX-Accessories-Pack-For-AELIO-B100-602006000500",
+          "default_code": "602006000500",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "602006000500",
+          "weight": 28.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 48,
+          "name": "SOLAX-Aelio-B200-107003000201",
+          "default_code": "107003000201",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107003000201",
+          "weight": 2730.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 49,
+          "name": "SOLAX-Accessory-Pack-for-AELIO-B200-602006001900",
+          "default_code": "602006001900",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "602006001900",
+          "weight": 50.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 54,
+          "name": "SOLAX-X3-NEO-8K-LV",
+          "default_code": "X3-NEO-8K-LV-101030000200",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "101030000200",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 55,
+          "name": "SOLAX-X3-NEO-10K-LV",
+          "default_code": "X3-NEO-10K-LV-101030000300",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "101030000300",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 57,
+          "name": "SOLAX-X1-Hybrid-6.0-D",
+          "default_code": "X1-Hybrid-6.0-D-101002020504",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "101002020504",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 58,
+          "name": "SOLAX-X3-Hybrid-6.0-D",
+          "default_code": "X3-Hybrid-6.0-D-101004020404",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "101004020404",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 59,
+          "name": "SOLAX-X3-Hybrid-15.0-D",
+          "default_code": "X3-Hybrid-15.0-D-101004022204",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "101004022204",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 60,
+          "name": "SOLAX-X3-HYB-8.0-P",
+          "default_code": "X3-HYB-8.0-P-101020001521",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "101020001521",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 61,
+          "name": "SOLAX-X3-Hybrid-10.0-D",
+          "default_code": "X3-Hybrid-10.0-D-101004020804",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "101004020804",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 62,
+          "name": "SOLAX-X3-AELIO-60K",
+          "default_code": "X3-AELIO-60K-108002001002",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "108002001002",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 63,
+          "name": "SOLAX-TBMS-MCS0800",
+          "default_code": "TBMS-MCS0800-106024000500",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "106024000500",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 72,
+          "name": "SOLAX-MC0600",
+          "default_code": "MC0600-102013003901",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102013003901",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 75,
+          "name": "SOLAX-X3-EPS BOX",
+          "default_code": "X3-EPS BOX-106009000101",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "106009000101",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 110,
+          "name": "SOLAX-TB-HS51O",
+          "default_code": "TB-HS51O-102024000310",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102024000310",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 111,
+          "name": "SOLAX-TRENE-P125B261L-E NP",
+          "default_code": "TRENE-P125B261L-E NP-107001012100",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107001012100",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 908,
+          "name": "SOLAX-AELIO-B100-NP-107002015000",
+          "default_code": "AELIO-B100-NP-107002015000",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107002015000",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 909,
+          "name": "SOLAX-AELIO-B200-NP-107003000401",
+          "default_code": "AELIO-B200-NP-107003000401",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107003000401",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 910,
+          "name": "SOLAX-TRENE-P100B215 NP",
+          "default_code": "TRENE-P100B215-NP-107001012702",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107001012702",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 915,
+          "name": "SOLAX-HV11550",
+          "default_code": "1020030030",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102003003000",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 916,
+          "name": "SOLAX-TB-HR140",
+          "default_code": "1090010012",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "109001001222",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1177,
+          "name": "Solax-other",
+          "default_code": "Solax-other",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "Solax-other",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1178,
+          "name": "SOLAX-STU1-C12R290-111001002300",
+          "default_code": "SOLAX-STU1-C12R290-111001002300",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "SOLAX-STU1-C12R290-111001002300",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1179,
+          "name": "SOLAX-STU3-C10R290-111001002700",
+          "default_code": "SOLAX-STU3-C10R290-111001002700",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "SOLAX-STU3-C10R290-111001002700",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1180,
+          "name": "SOLAX-STN3-C02(9)-111002000600",
+          "default_code": "SOLAX-STN3-C02(9)-111002000600",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "SOLAX-STN3-C02(9)-111002000600",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1198,
+          "name": "Solax-ODM-PL-Corab T-BAT-SYS-HV 3.0 G2 102004023300",
+          "default_code": "ODM-PL-Corab T-BAT-SYS-HV 3.0 G2 102004023300",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102004023300",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1199,
+          "name": "Solax-ODM-SP-VMC T-BAT-SYS-HV-(5.8) V2 102003021200",
+          "default_code": "ODM-SP-VMC T-BAT-SYS-HV-(5.8) V2 102003021200",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102003021200",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1200,
+          "name": "Solax-ODM-IT-Beghelli T-BAT-PACK-HV-(5.8) V2 102003021100",
+          "default_code": "ODM-IT-Beghelli T-BAT-PACK-HV-(5.8) V2 102003021100",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102003021100",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1201,
+          "name": "Solax-ODM-CZ-DZD-Trinity B58S T-BAT-SYS-HV-5.8 TP-HV11550 102003003130",
+          "default_code": "ODM-CZ-DZD-Trinity B58S T-BAT-SYS-HV-5.8 TP-HV11550 102003003130",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102003003130",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1204,
+          "name": "SOLAX TRENE-P65B261L-E 107001018300",
+          "default_code": "107001018300",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107001018300",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1212,
+          "name": "SOLAX TP-LD53 AG 102017000210",
+          "default_code": "TP-LD53 AG 102017000210",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102017000210",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1214,
+          "name": "SOLAX TRENE-P125B261L-E New 107001012003",
+          "default_code": "107001012003",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107001012003",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1400,
+          "name": "SOLAX-AELIO-B200-107003000212",
+          "default_code": "107003000212",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107003000212",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1401,
+          "name": "SOLAX-Aelio-B200-AccessoryPackage-106038012800",
+          "default_code": "106038012800",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "106038012800",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1405,
+          "name": "SOLAX-TB-HR76-109003000300",
+          "default_code": "TB-HR76-109003000300",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "109003000300",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1435,
+          "name": "SOLAX-Aelio-B100-107002011102",
+          "default_code": "Aelio-B100-107002011102",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107002011102",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1436,
+          "name": "SOLAX-T-BAT-H5.8H-V3-102003041501",
+          "default_code": "T-BAT H5.8H V3-102003041501",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102003041501",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1437,
+          "name": "SOLAX-HV11550H-V3-102003041601 ",
+          "default_code": "HV11550H-V3-102003041601",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102003041601",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1439,
+          "name": "SOLAX LD51C-102032004900",
+          "default_code": "LD51C-102032004900",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "LD51C-102032004900",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 1443,
+          "name": "SOLAX TRENE-P100B215-107001011909",
+          "default_code": "107001011909",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "107001011909",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4917,
+          "name": "SOLAX TB-LD160-102036000200",
+          "default_code": "102036000200",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102036000200",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5154,
+          "name": "LD16-ME ",
+          "default_code": "102036001704",
+          "categ_id": [
+            8,
+            "All / Solax"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "102036001704",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        }
+      ]
+    },
+    "1487": {
+      "customer": "Sunwoda Europe GmbH",
+      "active_order_product_count": 0,
+      "products": []
+    },
+    "44": {
+      "customer": "Recywatt B.V.",
+      "active_order_product_count": 0,
+      "products": []
+    },
+    "1097": {
+      "customer": "Pytes B.V. 派智",
+      "active_order_product_count": 7,
+      "products": [
+        {
+          "id": 4995,
+          "name": "PYTES-V16-110402100209",
+          "default_code": "110402100209",
+          "categ_id": [
+            23,
+            "All / PYTES"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "110402100209",
+          "weight": 130.5,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 4996,
+          "name": "PYTES-V5°α-Plus-110402100241",
+          "default_code": "110402100241",
+          "categ_id": [
+            23,
+            "All / PYTES"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "110402100241",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5065,
+          "name": "PYTES-E-Box 48100R TE+-110402100202",
+          "default_code": "110402100202",
+          "categ_id": [
+            23,
+            "All / PYTES"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "110402100202",
+          "weight": 50.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5101,
+          "name": "PYTES-V5-110402100135",
+          "default_code": "110402100135",
+          "categ_id": [
+            23,
+            "All / PYTES"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "110402100135",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5144,
+          "name": "PYTES-V5°α-1C-110402100134",
+          "default_code": "110402100134",
+          "categ_id": [
+            23,
+            "All / PYTES"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "110402100134",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5145,
+          "name": "PYTES-Positive AWG(M10)-TE+ Battery-to-inverter power cable 2m -161412101603",
+          "default_code": "161412101603",
+          "categ_id": [
+            23,
+            "All / PYTES"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "161412101603",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        },
+        {
+          "id": 5146,
+          "name": "PYTES-Negative 4AWG(M10)-TE+ Battery-to-inverter power cable 2m-161412101602",
+          "default_code": "161412101602",
+          "categ_id": [
+            23,
+            "All / PYTES"
+          ],
+          "uom_id": [
+            1,
+            "Units"
+          ],
+          "barcode": "161412101602",
+          "weight": 0.0,
+          "volume": 0.0,
+          "hs_code": false
+        }
+      ]
+    }
+  },
+  "pack_stats": {
+    "total_packs": 2001,
+    "packs_with_products": 0,
+    "sample": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "input": [
+    {
+      "content": [
+        {
+          "bytes": 15198,
+          "filename": "input.xlsx",
+          "sha256": "14eb1fe33010ef2ff7ba601a6f01ee9a4fca7f2b43a64b9467544fab58404629",
+          "type": "input_file"
+        },
+        {
+          "text": "Use Hosted Code Interpreter to update the attached XLSX workbook.\nFind the mounted JSON input file whose original filename is dataset.json and read it as data.\nKeep the existing worksheet, every existing cell value, and its row order unchanged.\nAdd a worksheet named 入库明细位置. Create exactly one data row for each detail record represented in the JSON.\nThe visible columns must be 订单编号, Ref, and 目标位置. Also include hidden identity columns named __office_order_id and __office_detail_id.\nResolve each detail row to its order only through explicit record identities and relationship data in the workbook and JSON; never infer a parent from row order or current sheet alignment.\nDo not aggregate or deduplicate detail rows, including when multiple rows share the same target location. Leave the target location blank only when the source detail has no target location.\nReturn the completed XLSX file. Do not print or restate business records.",
+          "type": "input_text"
+        }
+      ],
+      "role": "user"
+    }
+  ],
+  "max_output_tokens": 16384,
+  "redaction": "input.xlsx bytes represented by exact byte count and SHA-256; no Authorization headers or credentials captured.",
+  "request_model": "gpt-5.6-luna",
+  "sdk_max_retries": 0,
+  "sdk_timeout_seconds": 120,
+  "store": false,
+  "tool_choice": "required",
+  "tools": [
+    {
+      "container": {
+        "file_ids": [
+          "file-6EQLzBxRRbWF2YemS9EU7f"
+        ],
+        "memory_limit": "1g",
+        "network_policy": {
+          "type": "disabled"
+        },
+        "type": "auto"
+      },
+      "type": "code_interpreter"
+    }
+  ],
+  "uploaded_dataset_file": {
+    "bytes": 1214744,
+    "file_id": "file-6EQLzBxRRbWF2YemS9EU7f",
+    "filename": "dataset.json",
+    "purpose": "user_data",
+    "sha256": "1df5224fe13e94f974390f4ae64f20399c1e391d4a281177a7cabd5b8ad4ef0b"
+  }
+}

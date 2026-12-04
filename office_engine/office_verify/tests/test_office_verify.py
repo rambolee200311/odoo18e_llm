@@ -1,3 +1,4 @@
+"""本模块包含 `test_office_verify` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from __future__ import annotations
 
 import ast
@@ -20,6 +21,7 @@ DOC_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
 def make_zip(parts: dict[str, str | bytes]) -> bytes:
+    """生成 `make_zip` 所标识的输入、状态或结果。参数：`parts`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, value in parts.items():
@@ -28,6 +30,7 @@ def make_zip(parts: dict[str, str | bytes]) -> bytes:
 
 
 def xlsx(sheet_xml: str | None = None, styles_xml: str | None = None, extra: dict[str, str] | None = None) -> bytes:
+    """处理 `xlsx` 所标识的输入、状态或结果。参数：`sheet_xml`：参与该处理的输入值，具体格式沿用现有调用约定。；`styles_xml`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
     parts: dict[str, str] = {
         "[Content_Types].xml": f'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/></Types>',
         "_rels/.rels": f'<Relationships xmlns="{REL}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
@@ -43,6 +46,7 @@ def xlsx(sheet_xml: str | None = None, styles_xml: str | None = None, extra: dic
 
 
 def docx(document_xml: str | None = None, styles_xml: str | None = None) -> bytes:
+    """处理 `docx` 所标识的输入、状态或结果。参数：`document_xml`：参与该处理的输入值，具体格式沿用现有调用约定。；`styles_xml`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
     parts: dict[str, str] = {
         "[Content_Types].xml": '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
         "_rels/.rels": f'<Relationships xmlns="{REL}"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
@@ -55,6 +59,7 @@ def docx(document_xml: str | None = None, styles_xml: str | None = None) -> byte
 
 
 def plan_for(content: bytes, element_id: str, kind: str, data: object) -> dict[str, object]:
+    """处理 `plan_for` 所标识的输入、状态或结果。参数：`content`：待处理的文本或内容。；`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`kind`：参与该处理的输入值，具体格式沿用现有调用约定。；`data`：待处理的数据载荷。 返回：返回类型按注解 `dict[str, object]` 声明。"""
     return {
         "schema_version": "1",
         "template_sha256": hashlib.sha256(content).hexdigest(),
@@ -63,6 +68,7 @@ def plan_for(content: bytes, element_id: str, kind: str, data: object) -> dict[s
 
 
 def changed_xlsx(value: str = "new", formula: str = "SUM(A1:A1)", cache: str | None = "", other: str = "7") -> bytes:
+    """处理 `changed_xlsx` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`formula`：参与该处理的输入值，具体格式沿用现有调用约定。；`cache`：参与该处理的输入值，具体格式沿用现有调用约定。；`other`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
     formula_value = "" if cache is None else f"<v>{cache}</v>"
     return xlsx(
         f'<worksheet xmlns="{MAIN}"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>{value}</t></is></c><c r="B1"><f>{formula}</f>{formula_value}</c><c r="C1"><v>{other}</v></c></row><row r="2"/></sheetData><mergeCells count="1"><mergeCell ref="A2:B2"/></mergeCells></worksheet>'
@@ -70,6 +76,7 @@ def changed_xlsx(value: str = "new", formula: str = "SUM(A1:A1)", cache: str | N
 
 
 def xlsx_with_custom_properties(*, include_directories: bool = True, value: str = "stable") -> bytes:
+    """处理 `xlsx_with_custom_properties` 所标识的输入、状态或结果。参数：`include_directories`：参与该处理的输入值，具体格式沿用现有调用约定。；`value`：待处理的值。 返回：返回类型按注解 `bytes` 声明。"""
     base = xlsx()
     with zipfile.ZipFile(io.BytesIO(base), "r") as source:
         parts = {item.filename: source.read(item.filename) for item in source.infolist() if not item.is_dir()}
@@ -98,6 +105,7 @@ def xlsx_with_custom_properties(*, include_directories: bool = True, value: str 
 
 
 def replace_xlsx_text(source: bytes, old: bytes, new: bytes, *, include_directories: bool = False) -> bytes:
+    """处理 `replace_xlsx_text` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`old`：参与该处理的输入值，具体格式沿用现有调用约定。；`new`：参与该处理的输入值，具体格式沿用现有调用约定。；`include_directories`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
     output = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(source), "r") as original, zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as candidate:
         for item in original.infolist():
@@ -114,10 +122,13 @@ def replace_xlsx_text(source: bytes, old: bytes, new: bytes, *, include_director
 
 
 class OfficeVerifyTests(unittest.TestCase):
+    """自动化测试类，覆盖 `OfficeVerifyTests` 所代表的组件行为及回归场景。"""
     def verify(self, source: bytes, candidate: bytes, filename: str, mime: str, plan: dict[str, object], **kwargs):
+        """验证 `verify` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate`：参与该处理的输入值，具体格式沿用现有调用约定。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime`：参与该处理的输入值，具体格式沿用现有调用约定。；`plan`：参与该处理的输入值，具体格式沿用现有调用约定。；`kwargs`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         return verify_output(source, candidate, filename, mime, plan, **kwargs)
 
     def test_dependencies_and_package_boundary(self):
+        """验证 `test_dependencies_and_package_boundary` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         import lxml
 
         self.assertEqual(lxml.__version__, "4.9.3")
@@ -142,6 +153,7 @@ class OfficeVerifyTests(unittest.TestCase):
             self.assertIn(setting, parser_source)
 
     def test_valid_xlsx_value_formula_cache_and_structure(self):
+        """验证 `test_valid_xlsx_value_formula_cache_and_structure` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         candidate = changed_xlsx()
         before = hashlib.sha256(source).hexdigest()
@@ -162,6 +174,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(report.as_dict()["cached_value_changed"], True)
 
     def test_blank_cells_between_used_cells_are_valid_targets(self):
+        """验证 `test_blank_cells_between_used_cells_are_valid_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx(
             f'<worksheet xmlns="{MAIN}"><sheetData>'
             '<row r="1"><c r="A1" t="inlineStr"><is><t>客户名称</t></is></c><c r="C1"><f>B2*1.13</f></c></row>'
@@ -188,6 +201,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(report.checked_formulas, 2)
 
     def test_explicit_unstyled_blank_cell_is_a_valid_target(self):
+        """验证 `test_explicit_unstyled_blank_cell_is_a_valid_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx(
             f'<worksheet xmlns="{MAIN}"><sheetData>'
             '<row r="1"><c r="A1" t="inlineStr"><is><t>Header</t></is></c></row>'
@@ -213,6 +227,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(report.checked_targets, 1)
 
     def test_typed_date_and_datetime_targets_are_independently_verified(self):
+        """验证 `test_typed_date_and_datetime_targets_are_independently_verified` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source_sheet = (
             f'<worksheet xmlns="{MAIN}"><sheetData>'
             '<row r="1"><c r="A1" t="inlineStr"><is><t>Date</t></is></c>'
@@ -251,6 +266,7 @@ class OfficeVerifyTests(unittest.TestCase):
             self.verify(source, wrong_candidate, "typed-dates.xlsx", XLSX_MIME, plan)
 
     def test_missing_xlsx_cell_is_allowed_only_for_authorized_explicit_clear(self):
+        """验证 `test_missing_xlsx_cell_is_allowed_only_for_authorized_explicit_clear` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx(
             f'<worksheet xmlns="{MAIN}"><sheetData>'
             '<row r="1"><c r="A1" t="inlineStr"><is><t>Header</t></is></c></row>'
@@ -295,6 +311,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_MAPPING_INVALID")
 
     def test_hidden_sheet_visibility_change_fails(self):
+        """验证 `test_hidden_sheet_visibility_change_fails` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         with zipfile.ZipFile(io.BytesIO(source), "r") as archive:
             parts = {item.filename: archive.read(item.filename) for item in archive.infolist() if not item.is_dir()}
@@ -316,6 +333,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_STRUCTURE_MISMATCH")
 
     def test_custom_properties_and_explicit_zip_directories_are_supported(self):
+        """验证 `test_custom_properties_and_explicit_zip_directories_are_supported` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx_with_custom_properties()
         candidate = replace_xlsx_text(source, b">old</t>", b">new</t>")
         report = self.verify(
@@ -339,6 +357,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_STRUCTURE_MISMATCH")
 
     def test_xlsx_formula_change_fails_and_cache_value_not_exposed(self):
+        """验证 `test_xlsx_formula_change_fails_and_cache_value_not_exposed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         plan = plan_for(source, "xlsx:Sheet1!A1", "string", "new")
         with self.assertRaises(OfficeVerifyError) as caught:
@@ -347,6 +366,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertNotIn("3", str(caught.exception))
 
     def test_target_value_mismatch_and_non_target_mutation_fail(self):
+        """验证 `test_target_value_mismatch_and_non_target_mutation_fail` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         plan = plan_for(source, "xlsx:Sheet1!A1", "string", "expected")
         with self.assertRaises(OfficeVerifyError) as target:
@@ -358,6 +378,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(non_target.exception.code, "OFFICE_STRUCTURE_MISMATCH")
 
     def test_merge_structure_and_required_parts_are_enforced(self):
+        """验证 `test_merge_structure_and_required_parts_are_enforced` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         candidate = changed_xlsx()
         plan = plan_for(source, "xlsx:Sheet1!A1", "string", "new")
@@ -372,6 +393,7 @@ class OfficeVerifyTests(unittest.TestCase):
                         policy=VerificationPolicy(required_parts=("xl/styles.xml",)))
 
     def test_xlsx_unknown_mapping_fails(self):
+        """验证 `test_xlsx_unknown_mapping_fails` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         base = plan_for(source, "xlsx:Sheet1!A1", "string", "new")
         bad = dict(base, unexpected=True)
@@ -382,6 +404,7 @@ class OfficeVerifyTests(unittest.TestCase):
                 self.assertEqual(caught.exception.code, expected)
 
     def test_xlsx_explicit_write_can_clear_or_replace_existing_formula(self):
+        """验证 `test_xlsx_explicit_write_can_clear_or_replace_existing_formula` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         blank_candidate = xlsx(
             f'<worksheet xmlns="{MAIN}"><sheetData>'
@@ -416,6 +439,7 @@ class OfficeVerifyTests(unittest.TestCase):
         )
 
     def test_xlsx_null_string_mapping_is_read_back_as_blank(self):
+        """验证 `test_xlsx_null_string_mapping_is_read_back_as_blank` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         plan = plan_for(source, "xlsx:Sheet1!A1", "string", None)
         report = self.verify(
@@ -428,6 +452,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(report.status, "PASS")
 
     def test_xlsx_safe_formula_write_is_verified_and_unsafe_formula_rejected(self):
+        """验证 `test_xlsx_safe_formula_write_is_verified_and_unsafe_formula_rejected` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx(
             f'<worksheet xmlns="{MAIN}"><sheetData><row r="1">'
             '<c r="A1" t="inlineStr"><is><t>formula placeholder</t></is></c>'
@@ -459,6 +484,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_MAPPING_INVALID")
 
     def test_docx_plain_text_is_compared_across_run_splits(self):
+        """验证 `test_docx_plain_text_is_compared_across_run_splits` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = docx()
         candidate = docx(f'<w:document xmlns:w="{DOC}"><w:body><w:p><w:r><w:t>Hello </w:t></w:r><w:r><w:t>world</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>old cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>')
         report = self.verify(source, candidate, "sample.docx", DOCX_MIME, plan_for(source, "docx:p:1", "string", "Hello world"))
@@ -466,6 +492,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(report.checked_targets, 1)
 
     def test_docx_table_target_and_non_target_change(self):
+        """验证 `test_docx_table_target_and_non_target_change` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = docx()
         candidate_xml = f'<w:document xmlns:w="{DOC}"><w:body><w:p><w:r><w:t>Hello </w:t></w:r><w:r><w:t>there</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>new cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>'
         plan = plan_for(source, "docx:table:1:row:1:cell:1:p:1", "string", "new cell")
@@ -476,6 +503,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_STRUCTURE_MISMATCH")
 
     def test_docx_non_target_run_style_change_is_warning_or_fatal_by_policy(self):
+        """验证 `test_docx_non_target_run_style_change_is_warning_or_fatal_by_policy` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = docx()
         styled_xml = f'<w:document xmlns:w="{DOC}"><w:body><w:p><w:r><w:t>Hello </w:t></w:r><w:r><w:t>world</w:t></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>old cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>'
         candidate = docx(styled_xml)
@@ -487,6 +515,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_STRUCTURE_MISMATCH")
 
     def test_docx_unsupported_control_structure_fails_closed(self):
+        """验证 `test_docx_unsupported_control_structure_fails_closed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = docx()
         unsafe = docx(f'<w:document xmlns:w="{DOC}"><w:body><w:p><w:r><w:tab/></w:r></w:p><w:tbl><w:tr><w:tc><w:p><w:r><w:t>old cell</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:sectPr/></w:body></w:document>')
         with self.assertRaises(OfficeVerifyError) as caught:
@@ -494,6 +523,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_STRUCTURE_MISMATCH")
 
     def test_styles_are_warning_unless_policy_requires_them(self):
+        """验证 `test_styles_are_warning_unless_policy_requires_them` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         style_a = f'<styleSheet xmlns="{MAIN}"><fonts count="1"/></styleSheet>'
         style_b = f'<styleSheet xmlns="{MAIN}"><fonts count="2"/></styleSheet>'
         source = xlsx(styles_xml=style_a)
@@ -508,6 +538,7 @@ class OfficeVerifyTests(unittest.TestCase):
             self.verify(source, candidate, "sample.xlsx", XLSX_MIME, plan, policy=VerificationPolicy(require_styles=True))
 
     def test_empty_fake_truncated_crc_and_path_traversal_fail(self):
+        """验证 `test_empty_fake_truncated_crc_and_path_traversal_fail` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         valid = xlsx()
         plan = plan_for(valid, "xlsx:Sheet1!A1", "string", "new")
         for bad in (b"", b"not an office file", valid[:-12]):
@@ -524,6 +555,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_INVALID_OR_MISMATCHED")
 
     def test_unknown_parts_external_links_and_old_format_are_rejected(self):
+        """验证 `test_unknown_parts_external_links_and_old_format_are_rejected` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         plan = plan_for(source, "xlsx:Sheet1!A1", "string", "new")
         unknown = xlsx(extra={"xl/drawings/drawing1.xml": "<drawing/>"})
@@ -550,6 +582,7 @@ class OfficeVerifyTests(unittest.TestCase):
             self.verify(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", b"", "old.xls", "application/vnd.ms-excel", {})
 
     def test_doctype_entities_rejected_and_predefined_entities_accepted(self):
+        """验证 `test_doctype_entities_rejected_and_predefined_entities_accepted` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         safe_source = xlsx(sheet_xml=f'<worksheet xmlns="{MAIN}"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>A&amp;B</t></is></c></row></sheetData></worksheet>')
         safe_candidate = xlsx(sheet_xml=f'<worksheet xmlns="{MAIN}"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>A&amp;B!</t></is></c></row></sheetData></worksheet>')
         self.assertEqual(self.verify(safe_source, safe_candidate, "sample.xlsx", XLSX_MIME, plan_for(safe_source, "xlsx:Sheet1!A1", "string", "A&B!")).status, "PASS")
@@ -567,6 +600,7 @@ class OfficeVerifyTests(unittest.TestCase):
         self.assertNotIn("localhost", str(external_caught.exception))
 
     def test_resource_budgets_are_enforced_without_partial_pass(self):
+        """验证 `test_resource_budgets_are_enforced_without_partial_pass` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = xlsx()
         candidate = changed_xlsx()
         tiny = VerificationBudget(max_file_size=100, max_expanded_size=100, max_zip_entries=20, max_entry_size=80,

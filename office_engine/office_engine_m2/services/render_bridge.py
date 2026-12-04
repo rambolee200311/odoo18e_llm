@@ -45,6 +45,7 @@ _MIME = {
 
 
 def _m1_value(value, value_type):
+    """处理 `_m1_value` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`value_type`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if value is None:
         if value_type == "string":
             return ""
@@ -632,6 +633,7 @@ def render_preview(env, session_id, expected_revision):
 
 
 def _post_preview_message(session, body):
+    """处理 `_post_preview_message` 所标识的输入、状态或结果。参数：`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`body`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     preview = session.preview_attachment_id
     if not preview:
         raise UserError(_("The verified preview is unavailable."))

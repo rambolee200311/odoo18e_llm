@@ -1,0 +1,2103 @@
+{
+  "db": "odoo18e_llm",
+  "uid": 2,
+  "models": {
+    "product.template": {
+      "description": "Product",
+      "fields": {
+        "activity_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Activity State"
+        },
+        "activity_type_id": {
+          "type": "many2one",
+          "relation": "mail.activity.type",
+          "label": "Next Activity Type"
+        },
+        "activity_type_icon": {
+          "type": "char",
+          "relation": null,
+          "label": "Activity Type Icon"
+        },
+        "activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "Next Activity Deadline"
+        },
+        "my_activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "My Activity Deadline"
+        },
+        "message_partner_ids": {
+          "type": "many2many",
+          "relation": "res.partner",
+          "label": "Followers (Partners)"
+        },
+        "type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Product Type"
+        },
+        "volume": {
+          "type": "float",
+          "relation": null,
+          "label": "Volume"
+        },
+        "volume_uom_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Volume unit of measure label"
+        },
+        "weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Weight"
+        },
+        "weight_uom_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Weight unit of measure label"
+        },
+        "uom_category_id": {
+          "type": "many2one",
+          "relation": "uom.category",
+          "label": "UoM Category"
+        },
+        "packaging_ids": {
+          "type": "one2many",
+          "relation": "product.packaging",
+          "label": "Product Packages"
+        },
+        "is_product_variant": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Is a product variant"
+        },
+        "valid_product_template_attribute_line_ids": {
+          "type": "many2many",
+          "relation": "product.template.attribute.line",
+          "label": "Valid Product Attribute Lines"
+        },
+        "product_variant_ids": {
+          "type": "one2many",
+          "relation": "product.product",
+          "label": "Products"
+        },
+        "product_variant_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "product_variant_count": {
+          "type": "integer",
+          "relation": null,
+          "label": "# Product Variants"
+        },
+        "barcode": {
+          "type": "char",
+          "relation": null,
+          "label": "Barcode"
+        },
+        "product_document_ids": {
+          "type": "one2many",
+          "relation": "product.document",
+          "label": "Documents"
+        },
+        "product_document_count": {
+          "type": "integer",
+          "relation": null,
+          "label": "Documents Count"
+        },
+        "product_tooltip": {
+          "type": "char",
+          "relation": null,
+          "label": "Product Tooltip"
+        },
+        "product_tag_ids": {
+          "type": "many2many",
+          "relation": "product.tag",
+          "label": "Tags"
+        },
+        "product_properties": {
+          "type": "properties",
+          "relation": null,
+          "label": "Properties"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Last Updated on"
+        },
+        "property_stock_production": {
+          "type": "many2one",
+          "relation": "stock.location",
+          "label": "Production Location"
+        },
+        "location_id": {
+          "type": "many2one",
+          "relation": "stock.location",
+          "label": "Location"
+        },
+        "nbr_reordering_rules": {
+          "type": "integer",
+          "relation": null,
+          "label": "Reordering Rules"
+        },
+        "reordering_min_qty": {
+          "type": "float",
+          "relation": null,
+          "label": "Reordering Min Qty"
+        },
+        "reordering_max_qty": {
+          "type": "float",
+          "relation": null,
+          "label": "Reordering Max Qty"
+        },
+        "show_on_hand_qty_status_button": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Show On Hand Qty Status Button"
+        },
+        "show_forecasted_qty_status_button": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Show Forecasted Qty Status Button"
+        },
+        "use_expiration_date": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Use Expiration Date"
+        },
+        "expiration_time": {
+          "type": "integer",
+          "relation": null,
+          "label": "Expiration Date"
+        },
+        "lot_valuated": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Valuation by Lot/Serial number"
+        },
+        "service_type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Track Service"
+        },
+        "optional_product_ids": {
+          "type": "many2many",
+          "relation": "product.template",
+          "label": "Optional Products"
+        },
+        "hs_code": {
+          "type": "char",
+          "relation": null,
+          "label": "HS Code"
+        },
+        "project_id": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "project_template_id": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project Template"
+        },
+        "pcs_per_pallet": {
+          "type": "integer",
+          "relation": null,
+          "label": "Pcs/Pallet"
+        },
+        "gross_weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Gross Weight (kg)"
+        },
+        "product_dimensions": {
+          "type": "char",
+          "relation": null,
+          "label": "Product Dimensions (m)"
+        },
+        "sunrise_shelf_life_months": {
+          "type": "integer",
+          "relation": null,
+          "label": "Sunrise Shelf Life Months"
+        },
+        "category_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Sunrise Category Name"
+        },
+        "sunrise_product_category_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Sunrise Product Category"
+        }
+      }
+    },
+    "product.product": {
+      "description": "Product Variant",
+      "fields": {
+        "activity_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Activity State"
+        },
+        "activity_type_id": {
+          "type": "many2one",
+          "relation": "mail.activity.type",
+          "label": "Next Activity Type"
+        },
+        "activity_type_icon": {
+          "type": "char",
+          "relation": null,
+          "label": "Activity Type Icon"
+        },
+        "activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "Next Activity Deadline"
+        },
+        "my_activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "My Activity Deadline"
+        },
+        "message_partner_ids": {
+          "type": "many2many",
+          "relation": "res.partner",
+          "label": "Followers (Partners)"
+        },
+        "partner_ref": {
+          "type": "char",
+          "relation": null,
+          "label": "Customer Ref"
+        },
+        "product_tmpl_id": {
+          "type": "many2one",
+          "relation": "product.template",
+          "label": "Product Template"
+        },
+        "barcode": {
+          "type": "char",
+          "relation": null,
+          "label": "Barcode"
+        },
+        "product_template_attribute_value_ids": {
+          "type": "many2many",
+          "relation": "product.template.attribute.value",
+          "label": "Attribute Values"
+        },
+        "product_template_variant_value_ids": {
+          "type": "many2many",
+          "relation": "product.template.attribute.value",
+          "label": "Variant Values"
+        },
+        "is_product_variant": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Is Product Variant"
+        },
+        "volume": {
+          "type": "float",
+          "relation": null,
+          "label": "Volume"
+        },
+        "weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Weight"
+        },
+        "product_document_ids": {
+          "type": "one2many",
+          "relation": "product.document",
+          "label": "Documents"
+        },
+        "product_document_count": {
+          "type": "integer",
+          "relation": null,
+          "label": "Documents Count"
+        },
+        "packaging_ids": {
+          "type": "one2many",
+          "relation": "product.packaging",
+          "label": "Product Packages"
+        },
+        "additional_product_tag_ids": {
+          "type": "many2many",
+          "relation": "product.tag",
+          "label": "Variant Tags"
+        },
+        "all_product_tag_ids": {
+          "type": "many2many",
+          "relation": "product.tag",
+          "label": "All Product Tag"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Write Date"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "orderpoint_ids": {
+          "type": "one2many",
+          "relation": "stock.warehouse.orderpoint",
+          "label": "Minimum Stock Rules"
+        },
+        "nbr_reordering_rules": {
+          "type": "integer",
+          "relation": null,
+          "label": "Reordering Rules"
+        },
+        "reordering_min_qty": {
+          "type": "float",
+          "relation": null,
+          "label": "Reordering Min Qty"
+        },
+        "reordering_max_qty": {
+          "type": "float",
+          "relation": null,
+          "label": "Reordering Max Qty"
+        },
+        "storage_category_capacity_ids": {
+          "type": "one2many",
+          "relation": "stock.storage.category.capacity",
+          "label": "Storage Category Capacity"
+        },
+        "show_on_hand_qty_status_button": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Show On Hand Qty Status Button"
+        },
+        "show_forecasted_qty_status_button": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Show Forecasted Qty Status Button"
+        },
+        "lot_properties_definition": {
+          "type": "properties_definition",
+          "relation": null,
+          "label": "Lot Properties"
+        },
+        "quantity_svl": {
+          "type": "float",
+          "relation": null,
+          "label": "Quantity Svl"
+        },
+        "product_catalog_product_is_in_sale_order": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Product Catalog Product Is In Sale Order"
+        },
+        "pcs_per_pallet": {
+          "type": "integer",
+          "relation": null,
+          "label": "Pcs/Pallet"
+        },
+        "hs_code": {
+          "type": "char",
+          "relation": null,
+          "label": "HS Code"
+        },
+        "product_description": {
+          "type": "char",
+          "relation": null,
+          "label": "Product Description"
+        },
+        "adr_packing_group": {
+          "type": "selection",
+          "relation": null,
+          "label": "ADR Packing Group"
+        },
+        "type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Product Type"
+        },
+        "volume_uom_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Volume unit of measure label"
+        },
+        "weight_uom_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Weight unit of measure label"
+        },
+        "uom_category_id": {
+          "type": "many2one",
+          "relation": "uom.category",
+          "label": "UoM Category"
+        },
+        "valid_product_template_attribute_line_ids": {
+          "type": "many2many",
+          "relation": "product.template.attribute.line",
+          "label": "Valid Product Attribute Lines"
+        },
+        "product_variant_ids": {
+          "type": "one2many",
+          "relation": "product.product",
+          "label": "Products"
+        },
+        "product_variant_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "product_variant_count": {
+          "type": "integer",
+          "relation": null,
+          "label": "# Product Variants"
+        },
+        "product_tooltip": {
+          "type": "char",
+          "relation": null,
+          "label": "Product Tooltip"
+        },
+        "product_tag_ids": {
+          "type": "many2many",
+          "relation": "product.tag",
+          "label": "Tags"
+        },
+        "product_properties": {
+          "type": "properties",
+          "relation": null,
+          "label": "Properties"
+        },
+        "property_stock_production": {
+          "type": "many2one",
+          "relation": "stock.location",
+          "label": "Production Location"
+        },
+        "location_id": {
+          "type": "many2one",
+          "relation": "stock.location",
+          "label": "Location"
+        },
+        "use_expiration_date": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Use Expiration Date"
+        },
+        "expiration_time": {
+          "type": "integer",
+          "relation": null,
+          "label": "Expiration Date"
+        },
+        "lot_valuated": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Valuation by Lot/Serial number"
+        },
+        "service_type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Track Service"
+        },
+        "optional_product_ids": {
+          "type": "many2many",
+          "relation": "product.template",
+          "label": "Optional Products"
+        },
+        "project_id": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "project_template_id": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project Template"
+        },
+        "gross_weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Gross Weight (kg)"
+        },
+        "product_dimensions": {
+          "type": "char",
+          "relation": null,
+          "label": "Product Dimensions (m)"
+        },
+        "sunrise_shelf_life_months": {
+          "type": "integer",
+          "relation": null,
+          "label": "Sunrise Shelf Life Months"
+        },
+        "category_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Sunrise Category Name"
+        },
+        "sunrise_product_category_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Sunrise Product Category"
+        }
+      }
+    },
+    "world.depot.inbound.order": {
+      "description": "Inbound Order",
+      "fields": {
+        "activity_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Activity State"
+        },
+        "activity_type_id": {
+          "type": "many2one",
+          "relation": "mail.activity.type",
+          "label": "Next Activity Type"
+        },
+        "activity_type_icon": {
+          "type": "char",
+          "relation": null,
+          "label": "Activity Type Icon"
+        },
+        "activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "Next Activity Deadline"
+        },
+        "my_activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "My Activity Deadline"
+        },
+        "message_partner_ids": {
+          "type": "many2many",
+          "relation": "res.partner",
+          "label": "Followers (Partners)"
+        },
+        "type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Order Type"
+        },
+        "date": {
+          "type": "date",
+          "relation": null,
+          "label": "Order Date"
+        },
+        "a_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Arrival Date"
+        },
+        "i_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Inbound Date"
+        },
+        "i_datetime": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Inbound Date"
+        },
+        "project": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "project_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Project Name"
+        },
+        "project_category_id": {
+          "type": "many2one",
+          "relation": "product.category",
+          "label": "Project Category"
+        },
+        "pick_type": {
+          "type": "many2one",
+          "relation": "stock.picking.type",
+          "label": "Picking Type"
+        },
+        "owner": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "Owner"
+        },
+        "reference": {
+          "type": "char",
+          "relation": null,
+          "label": "Reference"
+        },
+        "pallets": {
+          "type": "float",
+          "relation": null,
+          "label": "Pallets"
+        },
+        "scanning_quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Scanning Quantity"
+        },
+        "weight_total": {
+          "type": "float",
+          "relation": null,
+          "label": "Total Net Weight (kg)"
+        },
+        "weight_total_input": {
+          "type": "float",
+          "relation": null,
+          "label": "Total Net Weight Input (kg)"
+        },
+        "state": {
+          "type": "selection",
+          "relation": null,
+          "label": "State"
+        },
+        "status": {
+          "type": "selection",
+          "relation": null,
+          "label": "Status"
+        },
+        "inbound_order_product_ids": {
+          "type": "one2many",
+          "relation": "world.depot.inbound.order.product",
+          "label": "Pallets of Inbound Order"
+        },
+        "inbound_order_doc_ids": {
+          "type": "one2many",
+          "relation": "world.depot.inbound.order.docs",
+          "label": "Inbound Order Documents"
+        },
+        "inbound_order_charge_ids": {
+          "type": "one2many",
+          "relation": "world.depot.inbound.order.charge",
+          "label": "Inbound Order Charges"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Last Updated on"
+        },
+        "set_status_to_confirmed": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Set Status to Confirmed"
+        },
+        "set_status_to_confirmed_time": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Status to Confirmed Time"
+        },
+        "status_to_confirmed_error_msg": {
+          "type": "text",
+          "relation": null,
+          "label": "Status to Confirmed Error Msg"
+        },
+        "source_sale_delivery_reference": {
+          "type": "char",
+          "relation": null,
+          "label": "Source Sale Delivery Reference"
+        },
+        "inbound_sunrise_ref": {
+          "type": "char",
+          "relation": null,
+          "label": "Inbound Sunrise Ref"
+        },
+        "project_package_generation_mode": {
+          "type": "selection",
+          "relation": null,
+          "label": "Package Generation Mode"
+        },
+        "project_stock_report_date_mode": {
+          "type": "selection",
+          "relation": null,
+          "label": "Inbound Date Management Mode"
+        },
+        "actual_inbound_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Manual Inbound Date"
+        },
+        "actual_inbound_datetime": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Actual Inbound Time"
+        },
+        "actual_inbound_confirmation_datetime": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Actual Inbound Confirmation Time"
+        },
+        "project_pallet_structure_mode": {
+          "type": "selection",
+          "relation": null,
+          "label": "Pallet Structure Mode"
+        },
+        "actual_pallet_lines": {
+          "type": "one2many",
+          "relation": "world.depot.inbound.order.actual.pallet",
+          "label": "Actual Pallets"
+        },
+        "actual_pallet_structure_validated": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Actual Pallet Structure Validated"
+        },
+        "actual_pallet_difference_confirmed": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Actual Pallet Difference Confirmed"
+        },
+        "actual_pallet_difference_confirmed_by_id": {
+          "type": "many2one",
+          "relation": "res.users",
+          "label": "Actual Pallet Difference Confirmed By"
+        },
+        "actual_pallet_difference_confirmed_datetime": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Actual Pallet Difference Confirmed At"
+        },
+        "actual_pallet_structure_locked": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Actual Pallet Structure Locked"
+        },
+        "actual_pallet_difference_lines": {
+          "type": "one2many",
+          "relation": "world.depot.inbound.order.actual.pallet.difference",
+          "label": "Actual Pallet Difference"
+        },
+        "receivable_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Receivable Status"
+        },
+        "statement_inbound_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Statement Inbound Date"
+        },
+        "statement_period_id": {
+          "type": "many2one",
+          "relation": "statement.period",
+          "label": "Statement Period"
+        },
+        "statement_period_id_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Statement Period State"
+        }
+      }
+    },
+    "world.depot.outbound.order": {
+      "description": "Outbound Order",
+      "fields": {
+        "activity_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Activity State"
+        },
+        "activity_type_id": {
+          "type": "many2one",
+          "relation": "mail.activity.type",
+          "label": "Next Activity Type"
+        },
+        "activity_type_icon": {
+          "type": "char",
+          "relation": null,
+          "label": "Activity Type Icon"
+        },
+        "activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "Next Activity Deadline"
+        },
+        "my_activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "My Activity Deadline"
+        },
+        "message_partner_ids": {
+          "type": "many2many",
+          "relation": "res.partner",
+          "label": "Followers (Partners)"
+        },
+        "type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Order Type"
+        },
+        "date": {
+          "type": "date",
+          "relation": null,
+          "label": "Order Date"
+        },
+        "p_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Planning Date"
+        },
+        "o_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Outbound Date"
+        },
+        "actual_outbound_datetime": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Actual Outbound Datetime"
+        },
+        "project": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "project_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Project Name"
+        },
+        "owner": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "Owner"
+        },
+        "pick_type": {
+          "type": "many2one",
+          "relation": "stock.picking.type",
+          "label": "Picking Type"
+        },
+        "reference": {
+          "type": "char",
+          "relation": null,
+          "label": "Reference"
+        },
+        "load_ref": {
+          "type": "char",
+          "relation": null,
+          "label": "Loading / Pickup / Courier Reference No."
+        },
+        "load_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Loading/Delivery Date"
+        },
+        "delivery_street": {
+          "type": "char",
+          "relation": null,
+          "label": "Delivery Street"
+        },
+        "delivery_city": {
+          "type": "char",
+          "relation": null,
+          "label": "Delivery City"
+        },
+        "delivery_zip": {
+          "type": "char",
+          "relation": null,
+          "label": "Delivery Zip"
+        },
+        "receiver_sign_back_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Receiver Sign Back Date"
+        },
+        "driver_sign_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Driver Sign Date"
+        },
+        "state": {
+          "type": "selection",
+          "relation": null,
+          "label": "State"
+        },
+        "outbound_order_product_ids": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.product",
+          "label": "Products of Outbound Order"
+        },
+        "outbound_order_docs_ids": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.docs",
+          "label": "Other Documents"
+        },
+        "picking_PICK_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Picking Date"
+        },
+        "picking_Out_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Outbound Date"
+        },
+        "status": {
+          "type": "selection",
+          "relation": null,
+          "label": "Status"
+        },
+        "pallets": {
+          "type": "float",
+          "relation": null,
+          "label": "Pallets"
+        },
+        "scanning_quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Scanning Quantity"
+        },
+        "outbound_pallet_type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Pallet Type"
+        },
+        "outbound_pallet_fee": {
+          "type": "float",
+          "relation": null,
+          "label": "Outbound Pallet Fee"
+        },
+        "outbound_palletizing_qty": {
+          "type": "float",
+          "relation": null,
+          "label": "Palletizing Qty"
+        },
+        "outbound_palletizing_charge": {
+          "type": "float",
+          "relation": null,
+          "label": "Palletizing Charge"
+        },
+        "pallet_prefix_code": {
+          "type": "char",
+          "relation": null,
+          "label": "Pallet Prefix"
+        },
+        "outbound_order_product_serial_numbers": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.product.serial.number",
+          "label": "Outbound Order Product Serial Numbers"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Last Updated on"
+        },
+        "set_status_to_confirmed": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Set Status to Confirmed"
+        },
+        "status_to_confirmed_time_user": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Status to Confirmed Time User"
+        },
+        "set_status_to_confirmed_time": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Set Status to Confirmed Time"
+        },
+        "status_to_confirmed_error_msg": {
+          "type": "text",
+          "relation": null,
+          "label": "Status to Confirmed Error Message"
+        },
+        "set_status_to_pick_finished": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Set Status to Pick Finished"
+        },
+        "status_to_pick_finished_time_user": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Status to Pick Finished Time User"
+        },
+        "set_status_to_pick_finished_time": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Set Status to Pick Finished Time"
+        },
+        "status_to_pick_finished_error_msg": {
+          "type": "text",
+          "relation": null,
+          "label": "Status to Pick Finished Error Message"
+        },
+        "set_outbound_pack_sync": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Set Outbound Pack Sync"
+        },
+        "set_outbound_pack_sync_time": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Set Outbound Pack Sync Time"
+        },
+        "outbound_pack_sync_time_user": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Outbound Pack Sync Time User"
+        },
+        "outbound_pack_sync_error_msg": {
+          "type": "text",
+          "relation": null,
+          "label": "Outbound Pack Sync Error Message"
+        },
+        "outbound_order_pack_ids": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.pack.info",
+          "label": "Pack Information"
+        },
+        "pallets_of_pick": {
+          "type": "float",
+          "relation": null,
+          "label": "Pallets of Pick"
+        },
+        "pallets_of_packed": {
+          "type": "float",
+          "relation": null,
+          "label": "Pallets of Packed"
+        },
+        "pack_type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Pack Type"
+        },
+        "pallet_type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Pallet Type"
+        },
+        "outbound_order_charge_ids": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.charge",
+          "label": "Outbound Order Charges"
+        },
+        "delivery_partner_id": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "Delivery Address"
+        },
+        "time_slot": {
+          "type": "char",
+          "relation": null,
+          "label": "Expected harvest time period"
+        },
+        "outbound_sunrise_ref": {
+          "type": "char",
+          "relation": null,
+          "label": "Outbound Sunrise Ref"
+        },
+        "ccustomerid": {
+          "type": "char",
+          "relation": null,
+          "label": "U8C Customer ID"
+        },
+        "transport_cost_reference": {
+          "type": "char",
+          "relation": null,
+          "label": "Transport Cost Reference"
+        },
+        "barcode_scan_mode": {
+          "type": "selection",
+          "relation": null,
+          "label": "Barcode Scan Mode"
+        },
+        "project_package_generation_mode": {
+          "type": "selection",
+          "relation": null,
+          "label": "Package Generation Mode"
+        },
+        "project_pallet_structure_mode": {
+          "type": "selection",
+          "relation": null,
+          "label": "Pallet Structure Mode"
+        },
+        "whole_pallet_picking_id": {
+          "type": "many2one",
+          "relation": "stock.picking",
+          "label": "Whole Pallet Picking"
+        },
+        "partial_pallet_picking_id": {
+          "type": "many2one",
+          "relation": "stock.picking",
+          "label": "Partial Pallet Picking"
+        },
+        "sunrise_pallet_count": {
+          "type": "integer",
+          "relation": null,
+          "label": "Sunrise Pallet Count"
+        },
+        "new_pallet_count_total": {
+          "type": "integer",
+          "relation": null,
+          "label": "New Pallet Count Total"
+        },
+        "payable_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Payable Status"
+        },
+        "receivable_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Receivable Status"
+        },
+        "project_stock_report_date_mode": {
+          "type": "selection",
+          "relation": null,
+          "label": "Stock Report Date Mode"
+        },
+        "statement_outbound_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Statement Outbound Date"
+        },
+        "statement_period_id": {
+          "type": "many2one",
+          "relation": "statement.period",
+          "label": "Statement Period"
+        },
+        "statement_period_id_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Statement Period State"
+        },
+        "status_to_confirmed_click_time": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Status to Confirmed Click Time"
+        },
+        "status_to_pick_finished_click_time": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Status to Pick Finished Click Time"
+        },
+        "outbound_pack_sync_click_time": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Outbound Pack Sync Click Time"
+        }
+      }
+    },
+    "world.depot.inbound.order.product": {
+      "description": "Inbound Order Product",
+      "fields": {
+        "inbound_order_id": {
+          "type": "many2one",
+          "relation": "world.depot.inbound.order",
+          "label": "Inbound Order"
+        },
+        "project": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "project_category_id": {
+          "type": "many2one",
+          "relation": "product.category",
+          "label": "Project Category"
+        },
+        "project_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Project Name"
+        },
+        "pallet_type": {
+          "type": "char",
+          "relation": null,
+          "label": "Pallet Type"
+        },
+        "pallet_no": {
+          "type": "char",
+          "relation": null,
+          "label": "Pallet No"
+        },
+        "pallets": {
+          "type": "float",
+          "relation": null,
+          "label": "Pallets"
+        },
+        "product_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Quantity"
+        },
+        "weight_total": {
+          "type": "float",
+          "relation": null,
+          "label": "Total Net Weight (kg)"
+        },
+        "inbound_handling_unit": {
+          "type": "selection",
+          "relation": null,
+          "label": "Unit"
+        },
+        "product_serial_number_ids": {
+          "type": "one2many",
+          "relation": "world.depot.inbound.order.product.serial.number",
+          "label": "Product Serial Numbers"
+        },
+        "inbound_order_product_pallet_ids": {
+          "type": "one2many",
+          "relation": "world.depot.inbound.order.products.pallet",
+          "label": "Products of Pallet"
+        },
+        "product_description": {
+          "type": "text",
+          "relation": null,
+          "label": "Product Description"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Last Updated on"
+        },
+        "gross_weight_total": {
+          "type": "float",
+          "relation": null,
+          "label": "Pallet Total Gross Weight (kg)"
+        },
+        "package_id": {
+          "type": "many2one",
+          "relation": "stock.quant.package",
+          "label": "Package"
+        },
+        "package_barcode": {
+          "type": "char",
+          "relation": null,
+          "label": "Package Barcode"
+        },
+        "is_reused_package": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Reused Package"
+        },
+        "inbound_sunrise_ref": {
+          "type": "char",
+          "relation": null,
+          "label": "Inbound Sunrise Ref"
+        },
+        "inbound_location": {
+          "type": "char",
+          "relation": null,
+          "label": "Inbound Location"
+        }
+      }
+    },
+    "world.depot.inbound.order.products.pallet": {
+      "description": "Inbound Order Products of Pallet",
+      "fields": {
+        "inbound_order_product_id": {
+          "type": "many2one",
+          "relation": "world.depot.inbound.order.product",
+          "label": "Inbound Order Pallet"
+        },
+        "project": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "project_category_id": {
+          "type": "many2one",
+          "relation": "product.category",
+          "label": "Project Category"
+        },
+        "project_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Project Name"
+        },
+        "product_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Quantity"
+        },
+        "weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Weight (kg)"
+        },
+        "weight_subtotal": {
+          "type": "float",
+          "relation": null,
+          "label": "Subtotal Net Weight (kg)"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Last Updated on"
+        },
+        "inbound_order_id": {
+          "type": "many2one",
+          "relation": "world.depot.inbound.order",
+          "label": "Inbound Order"
+        },
+        "pallet_no": {
+          "type": "char",
+          "relation": null,
+          "label": "Pallet No"
+        },
+        "source_product_code": {
+          "type": "char",
+          "relation": null,
+          "label": "Source Product Code"
+        },
+        "product_ean": {
+          "type": "char",
+          "relation": null,
+          "label": "Product EAN"
+        },
+        "is_lot": {
+          "type": "selection",
+          "relation": null,
+          "label": "Is Lot"
+        },
+        "lot_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Lot Name"
+        },
+        "cprojectid": {
+          "type": "char",
+          "relation": null,
+          "label": "Sunrise Ref"
+        },
+        "ndiscounttaxtype": {
+          "type": "char",
+          "relation": null,
+          "label": "Tax Deduction Type"
+        },
+        "box_type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Box Type"
+        },
+        "castunitid": {
+          "type": "char",
+          "relation": null,
+          "label": "Assistant Unit"
+        },
+        "m_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Manufacture Date"
+        },
+        "e_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Expiration Date"
+        },
+        "gross_weight": {
+          "type": "char",
+          "relation": null,
+          "label": "Gross Weight(kg)"
+        },
+        "pallet_dimensions": {
+          "type": "char",
+          "relation": null,
+          "label": "Carton Dimensions(m)"
+        },
+        "stock_operation_gross_weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Gross Weight (kg)"
+        },
+        "stock_operation_net_weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Net Weight (kg)"
+        }
+      }
+    },
+    "world.depot.outbound.order.product": {
+      "description": "Outbound Order Product",
+      "fields": {
+        "activity_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Activity State"
+        },
+        "activity_type_id": {
+          "type": "many2one",
+          "relation": "mail.activity.type",
+          "label": "Next Activity Type"
+        },
+        "activity_type_icon": {
+          "type": "char",
+          "relation": null,
+          "label": "Activity Type Icon"
+        },
+        "activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "Next Activity Deadline"
+        },
+        "my_activity_date_deadline": {
+          "type": "date",
+          "relation": null,
+          "label": "My Activity Deadline"
+        },
+        "message_partner_ids": {
+          "type": "many2many",
+          "relation": "res.partner",
+          "label": "Followers (Partners)"
+        },
+        "outbound_order_id": {
+          "type": "many2one",
+          "relation": "world.depot.outbound.order",
+          "label": "Outbound Order"
+        },
+        "project": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "project_category_id": {
+          "type": "many2one",
+          "relation": "product.category",
+          "label": "Project Category"
+        },
+        "project_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Project Name"
+        },
+        "product_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "pallets": {
+          "type": "float",
+          "relation": null,
+          "label": "Pallets"
+        },
+        "pallet_type": {
+          "type": "char",
+          "relation": null,
+          "label": "Pallet Type"
+        },
+        "pallet_no": {
+          "type": "char",
+          "relation": null,
+          "label": "Pallet No"
+        },
+        "quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Quantity"
+        },
+        "outbound_handling_unit": {
+          "type": "selection",
+          "relation": null,
+          "label": "Unit"
+        },
+        "pallet_prefix_code": {
+          "type": "char",
+          "relation": null,
+          "label": "Pallet Prefix"
+        },
+        "barcode": {
+          "type": "char",
+          "relation": null,
+          "label": "Barcode"
+        },
+        "weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Net Weight(kg)"
+        },
+        "weight_subtotal": {
+          "type": "float",
+          "relation": null,
+          "label": "Net Weight Subtotal(kg)"
+        },
+        "locations": {
+          "type": "char",
+          "relation": null,
+          "label": "Locations"
+        },
+        "outbound_order_product_serial_numbers": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.product.serial.number",
+          "label": "Outbound Order Product Serial Numbers"
+        },
+        "outbound_order_state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Outbound State"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Last Updated on"
+        },
+        "package_id": {
+          "type": "many2one",
+          "relation": "stock.quant.package",
+          "label": "Package"
+        },
+        "package_barcode": {
+          "type": "char",
+          "relation": null,
+          "label": "Package Barcode"
+        },
+        "source_product_code": {
+          "type": "char",
+          "relation": null,
+          "label": "Source Product Code"
+        },
+        "product_ean": {
+          "type": "char",
+          "relation": null,
+          "label": "Product EAN"
+        },
+        "de_palletize": {
+          "type": "selection",
+          "relation": null,
+          "label": "Depalletize"
+        },
+        "is_lot": {
+          "type": "selection",
+          "relation": null,
+          "label": "Is Lot"
+        },
+        "lot_name": {
+          "type": "char",
+          "relation": null,
+          "label": "Lot Name"
+        },
+        "m_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Manufacture Date"
+        },
+        "e_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Expiration Date"
+        },
+        "cprojectid": {
+          "type": "char",
+          "relation": null,
+          "label": "Sunrise Ref"
+        },
+        "ndiscounttaxtype": {
+          "type": "char",
+          "relation": null,
+          "label": "Tax Deduction Type"
+        },
+        "box_type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Box Type"
+        },
+        "castunitid": {
+          "type": "char",
+          "relation": null,
+          "label": "Assistant Unit"
+        },
+        "gross_weight": {
+          "type": "char",
+          "relation": null,
+          "label": "Gross Weight(kg)"
+        },
+        "pallet_dimensions": {
+          "type": "char",
+          "relation": null,
+          "label": "Carton Dimensions(m)"
+        }
+      }
+    },
+    "world.depot.outbound.order.pack.info": {
+      "description": "Outbound Order Pack Information",
+      "fields": {
+        "outbound_order_id": {
+          "type": "many2one",
+          "relation": "world.depot.outbound.order",
+          "label": "Outbound Order"
+        },
+        "pack_number": {
+          "type": "char",
+          "relation": null,
+          "label": "Pack Number"
+        },
+        "pack_owner": {
+          "type": "selection",
+          "relation": null,
+          "label": "Pack Owner"
+        },
+        "volume": {
+          "type": "float",
+          "relation": null,
+          "label": "Volume (m³)"
+        },
+        "gross_weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Gross Weight (kg)"
+        },
+        "net_weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Net Weight (kg)"
+        },
+        "tare_weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Tare Weight (kg)"
+        },
+        "pack_product_ids": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.pack.product",
+          "label": "Products in Pack"
+        },
+        "loading_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Loading Date"
+        },
+        "product_count": {
+          "type": "integer",
+          "relation": null,
+          "label": "Product Varieties"
+        },
+        "total_quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Total Quantity"
+        },
+        "product_description": {
+          "type": "text",
+          "relation": null,
+          "label": "Product Description"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Last Updated on"
+        }
+      }
+    },
+    "world.depot.outbound.order.pack.product": {
+      "description": "Products in Outbound Order Pack",
+      "fields": {
+        "pack_info_id": {
+          "type": "many2one",
+          "relation": "world.depot.outbound.order.pack.info",
+          "label": "Pack"
+        },
+        "product_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Quantity"
+        },
+        "lot_id": {
+          "type": "many2one",
+          "relation": "_unknown",
+          "label": "Lot/Serial Number"
+        },
+        "weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Unit Weight"
+        },
+        "total_weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Total Weight"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "write_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Last Updated on"
+        }
+      }
+    }
+  },
+  "runs": {
+    "world.depot.inbound.order": {
+      "jun_sep": {
+        "total": 470,
+        "groups": [
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 225
+          },
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 96
+          },
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "new",
+            "type": "inbound",
+            "count": 60
+          },
+          {
+            "owner": "chenyang-u8c",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 56
+          },
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "cancel",
+            "type": "inbound",
+            "count": 12
+          },
+          {
+            "owner": "RENON POWER TECHNOLOGY B.V",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 4
+          },
+          {
+            "owner": "Pytes B.V. 派智",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 4
+          },
+          {
+            "owner": "Seth Wang",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 3
+          },
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "confirm",
+            "type": "service",
+            "count": 3
+          },
+          {
+            "owner": "International Battery Solutions B.V.",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 2
+          },
+          {
+            "owner": "International Battery Solutions B.V.",
+            "state": "new",
+            "type": "inbound",
+            "count": 1
+          },
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "new",
+            "type": "service",
+            "count": 1
+          },
+          {
+            "owner": "chenyang-u8c",
+            "state": "cancel",
+            "type": "inbound",
+            "count": 1
+          },
+          {
+            "owner": "OFOUNDATION NL",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 1
+          },
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "new",
+            "type": "inbound",
+            "count": 1
+          }
+        ]
+      },
+      "nov": {
+        "total": 15,
+        "groups": [
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "confirm",
+            "type": "inbound",
+            "count": 10
+          },
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "new",
+            "type": "inbound",
+            "count": 4
+          },
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "new",
+            "type": "inbound",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "world.depot.outbound.order": {
+      "jun_sep": {
+        "total": 1373,
+        "groups": [
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 619
+          },
+          {
+            "owner": "chenyang-u8c",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 234
+          },
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 186
+          },
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "new",
+            "type": "outbound",
+            "count": 168
+          },
+          {
+            "owner": "M4TV-20261117-7F2A Synthetic Owner",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 42
+          },
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "cancel",
+            "type": "outbound",
+            "count": 34
+          },
+          {
+            "owner": "OFOUNDATION NL",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 20
+          },
+          {
+            "owner": "Linglong Netherlands B.V.",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 20
+          },
+          {
+            "owner": "M4TV-20261117-7F2A Synthetic Owner",
+            "state": "new",
+            "type": "outbound",
+            "count": 13
+          },
+          {
+            "owner": "RENON POWER TECHNOLOGY B.V",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 11
+          },
+          {
+            "owner": "M4TV-20261117-7F2A Synthetic Owner",
+            "state": "cancel",
+            "type": "outbound",
+            "count": 5
+          },
+          {
+            "owner": "International Battery Solutions B.V.",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 4
+          },
+          {
+            "owner": "Pytes B.V. 派智",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 3
+          },
+          {
+            "owner": "chenyang-u8c",
+            "state": "cancel",
+            "type": "outbound",
+            "count": 3
+          },
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "cancel",
+            "type": "outbound",
+            "count": 3
+          },
+          {
+            "owner": "OFOUNDATION NL",
+            "state": "new",
+            "type": "outbound",
+            "count": 3
+          },
+          {
+            "owner": "Seth Wang",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 2
+          },
+          {
+            "owner": "International Battery Solutions B.V.",
+            "state": "cancel",
+            "type": "outbound",
+            "count": 1
+          },
+          {
+            "owner": "OFOUNDATION NL",
+            "state": "cancel",
+            "type": "outbound",
+            "count": 1
+          },
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "new",
+            "type": "outbound",
+            "count": 1
+          }
+        ]
+      },
+      "nov": {
+        "total": 111,
+        "groups": [
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 45
+          },
+          {
+            "owner": "chenyang-u8c",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 31
+          },
+          {
+            "owner": "SolaX Power NL Company B.V.",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 15
+          },
+          {
+            "owner": "International Battery Solutions B.V.",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 12
+          },
+          {
+            "owner": "RENON POWER TECHNOLOGY B.V",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 5
+          },
+          {
+            "owner": "Hoymiles Power Electronics B.V.",
+            "state": "new",
+            "type": "outbound",
+            "count": 2
+          },
+          {
+            "owner": "Pytes B.V. 派智",
+            "state": "confirm",
+            "type": "outbound",
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "product_customer_rel_fields": {
+    "message_partner_ids": {
+      "type": "many2many",
+      "relation": "res.partner",
+      "label": "Followers (Partners)"
+    },
+    "project_id": {
+      "type": "many2one",
+      "relation": "project.project",
+      "label": "Project"
+    },
+    "project_template_id": {
+      "type": "many2one",
+      "relation": "project.project",
+      "label": "Project Template"
+    }
+  },
+  "llm_models": [
+    {
+      "id": 88,
+      "name": "gpt-6-luna",
+      "provider": "OpenAI GPT-5.6 Luna",
+      "service": "openai"
+    },
+    {
+      "id": 91,
+      "name": "gpt-6-sol",
+      "provider": "OpenAI GPT-5.6 Luna",
+      "service": "openai"
+    }
+  ]
+}

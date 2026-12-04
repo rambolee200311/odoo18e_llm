@@ -353,6 +353,7 @@ def _repeat_row_collection_candidates(env, target, requested_fields_by_collectio
         priority = {name: index for index, name in enumerate(_REPEAT_ROW_FIELD_PRIORITY)}
 
         def field_rank(name):
+            """处理 `field_rank` 所标识的输入、状态或结果。参数：`name`：目标名称。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             leaf = name.rsplit(".", 1)[-1]
             if leaf in priority:
                 semantic_rank = priority[leaf]
@@ -414,6 +415,7 @@ def _repeat_row_collection_candidates(env, target, requested_fields_by_collectio
 
 
 def _cell_coordinates(element_id):
+    """处理 `_cell_coordinates` 所标识的输入、状态或结果。参数：`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if not isinstance(element_id, str) or not element_id.startswith("xlsx:") or "!" not in element_id:
         return None
     sheet, coordinate = element_id[5:].rsplit("!", 1)

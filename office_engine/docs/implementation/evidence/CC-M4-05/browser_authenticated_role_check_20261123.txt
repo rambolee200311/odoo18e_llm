@@ -1,0 +1,21 @@
+CC-M4-05 — Authenticated Role Check
+Date: 2026-11-23 (Asia/Shanghai)
+
+Browser
+-------
+- Tool: mcp__cua_repl.js (unified-computer-use).
+- Browser: ChatGPT in-app browser, ID 2; existing Odoo tab ID 1.
+- After the user reported signing in, the same tab showed Odoo Home at
+  http://127.0.0.1:8091/odoo.
+- Opening the visible User menu and Preferences in Odoo UI showed the profile
+  heading “Administrator”. The email value was redacted in the browser snapshot.
+- This verifies that the session is authenticated, but it is not the required
+  non-Administrator business-user role in frozen CC-M4-05 §11.
+
+HVR boundary
+------------
+- No HVR task was sent and no Provider request or business tool call was made.
+- No data or preferences were changed. The Preferences dialog was opened only
+  to read the displayed account name.
+- HVR-01/02/03 remain unstarted until an existing non-Administrator business
+  account is signed in through the same Odoo UI.

@@ -1,0 +1,8 @@
+{
+  "code": "sheet_mod=sheet_mod.replace('autoFilter ref=\"A1:G226\"', 'autoFilter ref=\"A1:H226\"', 1)\nwbxml=z.read('xl/workbook.xml').decode('utf-8')\nwbxml=wbxml.replace(\"$A$1:$G$226\",\"$A$1:$H$226\",1)\n\nwith zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as zout:\n    for item in z.infolist():\n        data_bytes=z.read(item.filename)\n        if item.filename=='xl/worksheets/sheet1.xml':\n            data_bytes=sheet_mod.encode('utf-8')\n        elif item.filename=='xl/workbook.xml':\n            data_bytes=wbxml.encode('utf-8')\n        zout.writestr(item, data_bytes)\nprint(os.path.getsize(out))\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b081143e7e887d0824e9ae7b53c3871",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

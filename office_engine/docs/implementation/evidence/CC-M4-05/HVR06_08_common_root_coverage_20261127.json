@@ -1,0 +1,139 @@
+{
+  "database": "odoo18e_llm",
+  "access": "ordinary Odoo ORM, read-only, no sudo",
+  "domain": [
+    [
+      "project",
+      "=",
+      1
+    ],
+    [
+      "date",
+      ">=",
+      "2026-06-01"
+    ],
+    [
+      "date",
+      "<",
+      "2026-10-01"
+    ],
+    [
+      "state",
+      "=",
+      "confirm"
+    ]
+  ],
+  "target_order_types": {
+    "inbound": "inbound",
+    "outbound": "outbound"
+  },
+  "counts": {
+    "inbound": {
+      "order_count": 225,
+      "product_line_count": 354
+    },
+    "outbound": {
+      "order_count": 619,
+      "product_line_count": 1174
+    }
+  },
+  "common_relation_root_coverage": {
+    "statement.period": {
+      "inbound_order_lines": {
+        "type": "one2many",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 225,
+        "missing_target_orders": 225
+      },
+      "outbound_order_lines": {
+        "type": "one2many",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 619,
+        "missing_target_orders": 619
+      }
+    },
+    "stock.barcode.lite.sunrise.order.import": {
+      "inbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 225,
+        "missing_target_orders": 225
+      },
+      "outbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 619,
+        "missing_target_orders": 619
+      }
+    },
+    "stock.barcode.lite.sunrise.order.import.line": {
+      "inbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 225,
+        "missing_target_orders": 225
+      },
+      "outbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 619,
+        "missing_target_orders": 619
+      }
+    },
+    "stock.picking": {
+      "inbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 224,
+        "unique_target_orders_covered": 224,
+        "target_order_count": 225,
+        "missing_target_orders": 1
+      },
+      "outbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 628,
+        "unique_target_orders_covered": 616,
+        "target_order_count": 619,
+        "missing_target_orders": 3
+      }
+    },
+    "sunrise.stock.report.operation.line": {
+      "inbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 225,
+        "missing_target_orders": 225
+      },
+      "outbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 619,
+        "missing_target_orders": 619
+      }
+    },
+    "wd.vas.order": {
+      "inbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 225,
+        "missing_target_orders": 225
+      },
+      "outbound_order_id": {
+        "type": "many2one",
+        "matching_root_records": 0,
+        "unique_target_orders_covered": 0,
+        "target_order_count": 619,
+        "missing_target_orders": 619
+      }
+    }
+  },
+  "interpretation": "No common relational root tested in this registry scan covers all target inbound and outbound order identities. statement.period has zero linked target orders; stock.picking covers 224/225 inbound and 616/619 outbound; other common parents cover zero."
+}

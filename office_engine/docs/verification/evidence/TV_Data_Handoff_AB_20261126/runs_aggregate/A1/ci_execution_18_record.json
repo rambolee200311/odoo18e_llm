@@ -1,0 +1,8 @@
+{
+  "code": "# build location mapping\nmove_by_id={r['id']: r for r in records}\nroot_records=ds['root']['records']\nby_orderid={}\nfor rr in root_records:\n    oid, oname=rr['inbound_order_id']\n    locs=[]\n    seen=set()\n    for mid in rr.get('move_line_ids', []):\n        mr=move_by_id.get(mid)\n        if not mr: continue\n        loc=mr.get('location_dest_id')\n        name=loc[1] if isinstance(loc,list) and len(loc)>1 else (loc if isinstance(loc,str) else None)\n        if name and name not in seen:\n            seen.add(name); locs.append(name)\n    by_orderid[oid]='、'.join(locs)\nlen(by_orderid), list(by_orderid.items())[:5], sum(bool(v) for v in by_orderid.values())\n",
+  "container_id": "cntr_6b080f8017a4819187a44e55468f3310070c6601fe6e3c11",
+  "id": "ci_03c3e1e622978378016b080fab007487d0b50f4dee97b5f4c5",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

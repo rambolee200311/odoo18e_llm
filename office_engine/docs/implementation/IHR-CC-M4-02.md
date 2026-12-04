@@ -125,3 +125,35 @@ RUN-013 中发现 Agent 使用 `res.partner.company_type` 作为类型 Domain。
 ## 6. 当前状态
 
 Thread 1688 的错误关系值问题由 v1.1 复测通过；新增错误条件恢复和自关联澄清分别由 RUN-067、RUN-068 通过真实 Provider、普通用户 ORM 和独立 Oracle 验证。v0.4～v0.7 的失败仍保留为 Provider 行为不稳定证据，“客户总数”探索继续标为 NOT SCORABLE。项目负责人已于 2026-11-20 按冻结验收范围批准关闭 CC-M4-02；逐项关闭判断见 `FR-CC-M4-02.md`。
+
+
+## 7. CC-M4-02 当前任务上下文范围扩展实施记录（2026-12-02）
+
+**状态：实现与约定验收完成，提交负责人评审；不覆盖原 CC-M4-02 于 2026-11-20 的关闭记录。** 本节只记录 2026-12-01 冻结的 v0.2 范围扩展。
+
+### 7.1 实施内容
+
+- `office_engine_m2/models/llm_thread.py::get_llm_messages()` 在 Office Route B 相关对话中保留当前 Thread 的用户消息和近期原生交互消息；非 Office 路径沿用原限制。Provider 请求在 109 条消息的合成 Thread 上实际检查：原始要求已在原生 25 条窗口外，但原始要求、两轮修订/澄清和最新执行指令仍被送入 Provider。
+- 既有 `office` Tool Schema 增加可选、非 required 的 nullable `effective_task`。新 Agent 的 create/edit/export_records 请求传入完整自包含任务；显式 `action` 仍决定路由。
+- M2 `edit_orchestrator` 优先使用 Agent 传来的 `effective_task`，旧调用缺参时回退到已有的当前用户消息；该值只替换业务任务文本并纳入现有请求摘要，不改变身份、Thread、意图、版本及确认绑定。
+- M3 `office_action` 按显式 action 将可选任务传入现有 M2/M3 路径；M3 `export_orchestrator` 将完整任务写入既有 Hosted CI 指令，旧调用回退到已验证的当前用户消息。`dataset.json` 文件交付方式及 Collector/Handoff 处理未改变。
+
+### 7.2 验收结果
+
+- 自动化：`evidence/CC-M4-02/CTX-RUN-002_targeted_context_tests.log`，仅数据库 `odoo18e_llm`，M2 13 项 + M3 76 项，共 83 项，0 failed、0 error。首次运行 `CTX-RUN-001` 的两项旧断言失败已保留；一项断言更新以反映 `Markup` 文本接口，一项旧断言原本要求丢弃超过 25 条的用户消息，按冻结设计更新为上下文保留断言后通过。
+- M2 真实 Provider create→edit：Thread 4764，有 109 条消息；create 生成 V1，edit 产生待复核 Candidate。真实任务、Tool Call、Hosted CI 输入及两份候选 XLSX 均保存。独立 Oracle 核对 create 文件为一个 `Summary` 工作表、A1=`Current Status`、B1=`Region`；edit 文件只将 A1 改为 `Revised Status`，B1 仍为 `Region`，工作表不变。Provider 输出 SHA 分别为 `23f4cb2fa581259873709dea7f4658f1adcf58ae7679b34486516733b7512c79` 和 `39a3f082e989ba6a2d655a67e5cf857b9b0213ee9ef103e805d297e196a90e23`。
+- M3 真实 Provider export_records：Thread 4762；调用前 Thread 包含 3 条用户任务消息和 30 条无关状态消息，首条原始要求已越过原生 25 条窗口。实际 Provider 请求包含 30 条消息并保留全部 3 条用户任务/澄清/继续消息。Agent 实际执行 `discover → describe（两页）→ search → export_records`，最终工具参数含完整 `effective_task`。Collector 收到 2 条 synthetic `res.partner` 根记录；`dataset.json` 文件 SHA 与 Handoff receipt SHA 均为 `fe67fd9c517966ce6420b83e574cad0c15cdf98d8042928485f03f5bd8973e0c`，通过 `container.file_ids` 挂载到 Hosted CI。Candidate XLSX SHA 为 `41ff5b349dc9efe0d606e62007740fd3625f19c08ef2d83a8f6ede9cff944b9b`；独立 Oracle 核对两条联系人 Name/City、无额外行，PASS。
+- 数据库核对：Provider harness 明确 `env.cr.rollback()`；之后 ORM 只读查询确认 Thread 4764、M2 版本 1592/1593、M3 Candidate 1589 和 marker `M4CTX093D239D56` 的合成联系人均不存在；审计 allowlist 恢复到运行前未设置状态。审计文件没有发现 API key、Bearer 凭据或 `OPENAI_API_KEY` 值。
+
+### 7.3 非阻断事项与边界
+
+M3 的既有投影诊断回执仍报告缺少 `__office_root_key`，Candidate 状态为 `partially_verified`，并沿用既有确认生命周期。独立 Oracle 已证明本次 synthetic Name/City 投影正确；该身份辅助列诊断不是上下文丢失，也未阻止 Candidate 创建，按 CC v0.2 的根因归属规则记录为 M3 既有非阻断诊断，不在本范围内修改。未执行 UI HVR、Accept 或 Finalize；这是冻结 CC 的明确范围边界。
+
+### 7.4 证据索引
+
+- 自动化：`evidence/CC-M4-02/CTX-RUN-001_targeted_context_tests.log`、`CTX-RUN-002_targeted_context_tests.log`
+- M2 Provider 与 Oracle：`evidence/CC-M4-02/CTX-RUN-003_provider_component_20261202T011624Z.json`、`CTX-RUN-005_chat_sdk_audit.jsonl`、`CTX-RUN-003_m2_ci_sdk_audit_20261202T011624Z.jsonl`、`CTX-RUN-003_m2_candidate_20261202T011624Z.xlsx`、`CTX-RUN-003_m2_edit_candidate_20261202T011624Z.xlsx`
+- M3 Provider 与 Oracle：`evidence/CC-M4-02/CTX-RUN-003_provider_component_20261202T011124Z.json`、`CTX-RUN-004_chat_sdk_audit.jsonl`、`CTX-RUN-003_m3_ci_sdk_audit_20261202T011124Z.jsonl`、`CTX-RUN-003_dataset_20261202T011124Z.json`、`CTX-RUN-003_m3_candidate_20261202T011124Z.xlsx`
+- ORM rollback 复核：本轮 `odoo18e_llm` shell 只读核验；provider trace 另记录 transaction rollback 和 adapter cleanup 状态。
+
+无代码提交或推送。本节结论为“申请范围扩展验收”，不自行宣布 CC 关闭。

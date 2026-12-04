@@ -17,6 +17,7 @@ _logger = logging.getLogger(__name__)
 
 
 def _xlsx(value):
+    """处理 `_xlsx` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Data"
@@ -29,6 +30,7 @@ def _xlsx(value):
 
 
 class TestCandidateValidator(WorkbookVersionFixtures, TransactionCase):
+    """自动化测试类，覆盖 `TestCandidateValidator` 所代表的组件行为及回归场景。"""
     def _candidate(self, candidate_bytes=None, *, tag=None):
         from ..services.workbook_version_service import register_initial_v1
 
@@ -52,6 +54,7 @@ class TestCandidateValidator(WorkbookVersionFixtures, TransactionCase):
         return env, session, parent, candidate, input_bytes
 
     def test_verified_receipt_is_bound_and_does_not_advance_current(self):
+        """验证 `test_verified_receipt_is_bound_and_does_not_advance_current` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from ..services.candidate_validator import validate_workbook_candidate
 
         env, session, parent, candidate, input_bytes = self._candidate()
@@ -89,6 +92,7 @@ class TestCandidateValidator(WorkbookVersionFixtures, TransactionCase):
         self.assertTrue(execution["worker_exited"])
 
     def test_all_valid_workbook_differences_are_recorded_without_range_rejection(self):
+        """验证 `test_all_valid_workbook_differences_are_recorded_without_range_rejection` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from ..services.candidate_validator import validate_workbook_candidate
 
         candidate_bytes = _xlsx(15)
@@ -112,6 +116,7 @@ class TestCandidateValidator(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.document_revision, 1)
 
     def test_other_session_owner_cannot_read_or_validate_candidate(self):
+        """验证 `test_other_session_owner_cannot_read_or_validate_candidate` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from ..services.candidate_validator import validate_workbook_candidate
 
         env, session, _parent, candidate, _input = self._candidate()
@@ -120,6 +125,7 @@ class TestCandidateValidator(WorkbookVersionFixtures, TransactionCase):
             validate_workbook_candidate(other_env, session.id, candidate.id)
 
     def test_malformed_candidate_registers_failed_receipt_and_keeps_parent_current(self):
+        """验证 `test_malformed_candidate_registers_failed_receipt_and_keeps_parent_current` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from ..services.candidate_validator import validate_workbook_candidate
 
         env, session, parent, candidate, _input = self._candidate(candidate_bytes=b"not-a-workbook")
@@ -135,6 +141,7 @@ class TestCandidateValidator(WorkbookVersionFixtures, TransactionCase):
         self.assertTrue(outcome["execution"]["worker_exited"])
 
     def test_no_agent_effect_contract_is_needed_to_register_validation(self):
+        """验证 `test_no_agent_effect_contract_is_needed_to_register_validation` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from ..services.candidate_validator import validate_workbook_candidate
 
         env, session, parent, candidate, _input = self._candidate()

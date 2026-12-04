@@ -16,6 +16,7 @@ MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _xlsx(a1=10, a2="KEEP", *, sheet_name="Data"):
+    """处理 `_xlsx` 所标识的输入、状态或结果。参数：`a1`：参与该处理的输入值，具体格式沿用现有调用约定。；`a2`：参与该处理的输入值，具体格式沿用现有调用约定。；`sheet_name`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = sheet_name
@@ -37,6 +38,7 @@ class _FakeAdapter:
         self.calls = []
 
     def execute(self, **kwargs):
+        """执行 `execute` 所标识的输入、状态或结果。参数：`kwargs`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         self.calls.append(kwargs)
         data = self.candidate_bytes if self.status == "candidate_received" else None
         return SimpleNamespace(
@@ -58,8 +60,10 @@ class _FakeAdapter:
 
 
 class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
+    """自动化测试类，覆盖 `TestEditOrchestration` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestEditOrchestration` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls._fake_limits = SimpleNamespace()
 
@@ -82,14 +86,24 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
             body_json={"type": "tool_execution", "tool_name": "office", "status": "completed"},
         )
 
-    def _edit(self, env, thread, adapter, *, confirmation_required=False, confirmation_reason=None):
+    def _edit(
+        self, env, thread, adapter, *, confirmation_required=False,
+        confirmation_reason=None, candidate_version_id=None, effective_task=None,
+    ):
+        """通过现有 Tool 执行一次合成编辑。
+
+        参数：``env``、``thread`` 和 ``adapter`` 是测试环境、Thread 与 Provider 替身；
+        可选确认参数、来源 Candidate ID 及 ``effective_task`` 原样传给 Tool。返回：Tool 结果与执行消息。
+        """
         tool_message = self._tool(thread)
         dependencies = (adapter, object(), "synthetic-route-b", self._fake_limits)
         with patch("odoo.addons.office_engine_m2.services.edit_orchestrator._provider_dependencies", return_value=dependencies):
             result = env["office.mapping.tool"].with_context(message=tool_message).office(
                 action="edit",
+                candidate_version_id=candidate_version_id,
                 confirmation_required=confirmation_required,
                 confirmation_reason=confirmation_reason,
+                effective_task=effective_task,
             )
         tool_message.write({"body_json": {
             "type": "tool_execution", "tool_name": "office", "status": "completed", "result": result,
@@ -109,17 +123,22 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         return result
 
     def test_office_schema_exposes_one_direct_edit_action_without_effect_contract(self):
+        """验证 `test_office_schema_exposes_one_direct_edit_action_without_effect_contract` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         _env, _session, thread, _parent, _bytes = self._versioned()
         thread._office_bind_tools()
         schema = self.env["llm.tool"].search([("name", "=", "office")], limit=1).get_input_schema()
         action_enum = schema["properties"]["action"]["enum"]
         self.assertEqual(action_enum[:6], ["status", "create", "edit", "accept", "reject", "finalize"])
         self.assertNotIn("expected_effect", schema["properties"])
+        self.assertEqual(schema["properties"]["effective_task"]["type"], ["string", "null"])
+        self.assertNotIn("effective_task", schema["required"])
+        self.assertIn("Accepted Current", schema["properties"]["candidate_version_id"]["description"])
         self.assertNotIn("interpretation", schema["properties"])
         self.assertNotIn("effect_digest", schema["properties"])
         self.assertNotIn("workbook_inspection_id", schema["properties"])
 
     def test_fileless_create_registers_and_delivers_v1_without_candidate_or_fake_source(self):
+        """验证 `test_fileless_create_registers_and_delivers_v1_without_candidate_or_fake_source` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env = self.env(user=self.owner.id, context={"allowed_company_ids": [self.owner.company_id.id]})
         thread = env["llm.thread"].create({
             "name": "Route B fileless " + uuid4().hex,
@@ -140,6 +159,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         version = session.current_version_id
         self.assertEqual(result["operation_status"], "created_v1_and_delivered", result)
         self.assertEqual(adapter.calls[0]["operation"], "create")
+        self.assertIn("Create a simple XLSX with a title and today's date.", adapter.calls[0]["instruction"])
         self.assertIsNone(adapter.calls[0]["input_xlsx"])
         self.assertIsNone(adapter.calls[0]["input_sha256"])
         self.assertEqual(session.origin_kind, "fileless")
@@ -162,6 +182,26 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertTrue(result["attachment_posted_to_thread"])
         self.assertEqual(hashlib.sha256(version.final_attachment_id.raw).hexdigest(), version.output_sha256)
 
+        # 新 Agent 可以把由多轮对话形成的完整任务交给同一 Hosted CI 入口。
+        second_thread = env["llm.thread"].create({
+            "name": "Route B full task " + uuid4().hex,
+            "provider_id": self.provider.id,
+            "model_id": self.model.id,
+        })
+        self._user(second_thread, "继续刚才的工作。")
+        effective_task = "Create a monthly workbook from the earlier approved scope and preserve its stated columns."
+        second_adapter = _FakeAdapter(_xlsx("Title", "Monthly workbook"))
+        second_tool_message = self._tool(second_thread)
+        with patch(
+            "odoo.addons.office_engine_m2.services.edit_orchestrator._provider_dependencies",
+            return_value=(second_adapter, object(), "synthetic-route-b", self._fake_limits),
+        ):
+            second_result = env["office.mapping.tool"].with_context(
+                message=second_tool_message
+            ).office(action="create", effective_task=effective_task)
+        self.assertEqual(second_result["operation_status"], "created_v1_and_delivered", second_result)
+        self.assertIn(effective_task, second_adapter.calls[0]["instruction"])
+
         # Replaying the same user intent is idempotent: reuse V1 and its final
         # attachment without a second Provider request or duplicate version.
         with patch("odoo.addons.office_engine_m2.services.edit_orchestrator._provider_dependencies", return_value=dependencies):
@@ -173,6 +213,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(retry["attachment_id"], result["attachment_id"])
 
     def test_fileless_current_is_used_as_parent_for_next_edit(self):
+        """验证 `test_fileless_current_is_used_as_parent_for_next_edit` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env = self.env(user=self.owner.id, context={"allowed_company_ids": [self.owner.company_id.id]})
         thread = env["llm.thread"].create({
             "name": "Route B fileless then edit " + uuid4().hex,
@@ -232,6 +273,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(candidate.state, "finalized")
 
     def test_initial_upload_single_edit_creates_candidate_then_accepts_v1(self):
+        """验证 `test_initial_upload_single_edit_creates_candidate_then_accepts_v1` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from odoo.addons.office_engine_m2.services.mapping_service import create_session
 
         env = self.env(user=self.owner.id, context={"allowed_company_ids": [self.owner.company_id.id]})
@@ -252,15 +294,21 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
             env, thread_id=thread.id, source_message_id=upload.id, source_attachment_id=source.id,
             target_model="ir.attachment", target_record_id=source.id,
         )
-        self._user(thread, "Fill the workbook with authorized data and let me review it.")
+        intent = self._user(thread, "Fill the workbook with authorized data and let me review it.")
         candidate_bytes = _xlsx("Name", "Contact A")
         adapter = _FakeAdapter(candidate_bytes)
-        result, _tool = self._edit(env, thread, adapter)
+        complete_task = (
+            "Fill the uploaded workbook with the authorized contact data requested earlier, "
+            "preserve its existing layout, and let me review the result."
+        )
+        result, _tool = self._edit(env, thread, adapter, effective_task=complete_task)
         self.assertEqual(result["operation_status"], "candidate_review_required", result)
         self.assertEqual(len(adapter.calls), 1)
         self.assertEqual(adapter.calls[0]["input_xlsx"], source_bytes)
+        self.assertIn(complete_task, adapter.calls[0]["instruction"])
         session = env["office.mapping.session"].search([("thread_id", "=", thread.id)], limit=1)
         candidate = env["office.workbook.version"].browse(result["candidate_version_id"])
+        self.assertEqual(candidate.intent_message_id, intent)
         self.assertFalse(session.current_version_id)
         self.assertEqual(candidate.version_kind, "initial")
         self.assertEqual(candidate.state, "partially_verified")
@@ -274,6 +322,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(hashlib.sha256(candidate.output_attachment_id.raw).hexdigest(), candidate.output_sha256)
 
     def test_one_call_edit_uses_accepted_current_and_records_all_observed_changes(self):
+        """验证 `test_one_call_edit_uses_accepted_current_and_records_all_observed_changes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, parent, input_bytes = self._versioned()
         self._user(thread, "Change the first cell and preserve the rest of the workbook.")
         candidate_bytes = _xlsx(15)
@@ -292,6 +341,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(candidate.validation_result, "PARTIALLY_VERIFIED")
 
     def test_two_successive_edits_use_successive_accepted_workbook_bytes(self):
+        """验证 `test_two_successive_edits_use_successive_accepted_workbook_bytes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, parent, input_bytes = self._versioned()
         self._user(thread, "Set A1 to 15.")
         first_bytes = _xlsx(15)
@@ -309,7 +359,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         book.save(out)
         book.close()
         second_adapter = _FakeAdapter(out.getvalue())
-        second, _ = self._edit(env, thread, second_adapter)
+        second, _ = self._edit(env, thread, second_adapter, candidate_version_id=v2.id)
         v3 = env["office.workbook.version"].browse(second["candidate_version_id"])
         self.assertEqual(second_adapter.calls[0]["input_xlsx"], v2_bytes)
         self.assertEqual(v3.parent_version_id, v2)
@@ -325,7 +375,53 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.document_revision, 3)
         self.assertEqual(parent.version_no, 1)
 
+    def test_edit_candidate_id_mismatch_does_not_fall_back_to_initial_upload(self):
+        """指定待审 Candidate 时，来源不符必须在 Provider 调用前返回。"""
+        from odoo.addons.office_engine_m2.services.mapping_service import create_session
+
+        env = self.env(user=self.owner.id, context={"allowed_company_ids": [self.owner.company_id.id]})
+        thread = env["llm.thread"].create({
+            "name": "Route B pending Candidate source " + uuid4().hex,
+            "provider_id": self.provider.id,
+            "model_id": self.model.id,
+        })
+        source_bytes = _xlsx("CMR template")
+        source = env["ir.attachment"].create(attachment_values(
+            "pending-candidate-source-" + uuid4().hex + ".xlsx", source_bytes, company_id=env.company.id,
+        ))
+        upload = thread.message_post(
+            body="Uploaded workbook", llm_role="user", author_id=env.user.partner_id.id,
+            attachment_ids=[source.id],
+        )
+        create_session(
+            env, thread_id=thread.id, source_message_id=upload.id, source_attachment_id=source.id,
+            target_model="ir.attachment", target_record_id=source.id,
+        )
+
+        self._user(thread, "Fill this uploaded workbook and let me review the Candidate.")
+        first, _ = self._edit(env, thread, _FakeAdapter(_xlsx("CMR template", "First candidate")))
+        self.assertEqual(first["operation_status"], "candidate_review_required", first)
+        pending_id = first["candidate_version_id"]
+        pending = env["office.workbook.version"].browse(pending_id)
+        pending_sha = pending.output_sha256
+
+        self._user(thread, "Continue editing the current Candidate and preserve its existing content.")
+        adapter = _FakeAdapter(_xlsx("CMR template", "Must not be sent"))
+        result, _ = self._edit(env, thread, adapter, candidate_version_id=pending_id)
+
+        self.assertEqual(result["status"], "clarification_required", result)
+        self.assertEqual(result["operation_status"], "edit_source_mismatch", result)
+        self.assertFalse(result["operation_executed"])
+        self.assertEqual(adapter.calls, [])
+        self.assertFalse(result["current_version_id"])
+        pending.invalidate_recordset()
+        self.assertEqual(pending.output_sha256, pending_sha)
+        session = env["office.mapping.session"].search([("thread_id", "=", thread.id)], limit=1)
+        self.assertFalse(session.current_version_id)
+        self.assertEqual(env["office.workbook.version"].search_count([("session_id", "=", session.id)]), 1)
+
     def test_reject_does_not_advance_current_or_last_valid(self):
+        """验证 `test_reject_does_not_advance_current_or_last_valid` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, current, _input = self._versioned()
         before = (session.current_version_id.id, session.last_valid_version_id.id, session.document_revision)
         self._user(thread, "Make another edit for review.")
@@ -339,6 +435,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.current_version_id, current)
 
     def test_failed_xlsx_is_blocked_but_valid_unexpected_changes_are_review_data(self):
+        """验证 `test_failed_xlsx_is_blocked_but_valid_unexpected_changes_are_review_data` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, parent, _input = self._versioned()
         self._user(thread, "Rearrange this workbook.")
         out = load_workbook(BytesIO(_xlsx(15)))
@@ -359,6 +456,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.current_version_id, parent)
 
     def test_confirmation_is_only_requested_when_agent_reports_a_business_risk(self):
+        """验证 `test_confirmation_is_only_requested_when_agent_reports_a_business_risk` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, parent, _input = self._versioned()
         self._user(thread, "Clear the existing values in the requested area.")
         adapter = _FakeAdapter(_xlsx(None))
@@ -378,6 +476,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(len(adapter.calls), 1)
 
     def test_provider_failure_and_dispatch_disabled_leave_current_unchanged(self):
+        """验证 `test_provider_failure_and_dispatch_disabled_leave_current_unchanged` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, current, _input = self._versioned()
         self._user(thread, "Make a file edit.")
         result, _ = self._edit(env, thread, _FakeAdapter(None, status="indeterminate"))
@@ -392,6 +491,7 @@ class TestEditOrchestration(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.current_version_id, current)
 
     def test_finalize_delivers_exact_accepted_current(self):
+        """验证 `test_finalize_delivers_exact_accepted_current` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, current, _ = self._versioned()
         self._user(thread, "Please finalize and deliver the accepted workbook.")
         tool_message = self._tool(thread)

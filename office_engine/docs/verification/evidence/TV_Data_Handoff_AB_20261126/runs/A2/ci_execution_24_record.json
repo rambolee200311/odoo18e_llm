@@ -1,0 +1,8 @@
+{
+  "code": "details=[]\nmissing=[]\nfor rec in ml['records']:\n    picking_id=rec['picking_id'][0]\n    if picking_id not in pmap:\n        missing.append(rec)\n    else:\n        oid, oname=pmap[picking_id]\n        d=order_by_id.get(oid)\n        details.append((rec['id'],oid,oname,rec.get('location_dest_id',[None,''])[1] if rec.get('location_dest_id') else ''))\nlen(details), len(missing), missing[:2], details[:3]\n",
+  "container_id": "cntr_6b0809a72264819190707366f39d8d6400a3e22614d72ace",
+  "id": "ci_04bf527fde73e2cf016b0809dcdcec87d0bd7cd363547c87ae",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

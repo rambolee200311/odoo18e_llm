@@ -1,0 +1,190 @@
+{
+  "label": "B",
+  "started_at_utc": "2026-11-25T06:41:25.305021+00:00",
+  "provider": {
+    "id": 1,
+    "name": "OpenAI GPT-5.6 Luna",
+    "service": "openai",
+    "api_base": "https://api.openai.com/v1",
+    "model": "gpt-5.6-luna"
+  },
+  "input_files": {
+    "dataset.json": {
+      "bytes": 48958,
+      "sha256": "4f8d1a620af277e8efce1a47696c145e7abee8b37b48b937d329e22087b481e0"
+    },
+    "blank_carrier_input.xlsx": {
+      "bytes": 1512,
+      "sha256": "8765c9813e9a3917b518b7cdbd933dde62ed0215e44e5088e42f7b0e5d40bde6"
+    },
+    "instruction": {
+      "bytes": 743,
+      "sha256": "07f7e1babd6231cd3a83831ea047538fd8403ff368df2d8de0069a0610d1e75b"
+    }
+  },
+  "request_settings": {
+    "endpoint": "https://api.openai.com/v1/responses",
+    "http_method": "POST",
+    "timeout_seconds": 120,
+    "max_retries": 0,
+    "max_output_tokens": 16384,
+    "container": {
+      "type": "auto",
+      "memory_limit": "1g",
+      "network_policy": {
+        "type": "disabled"
+      },
+      "file_ids": "the uploaded dataset.json file id recorded below"
+    },
+    "tool_choice": "required",
+    "store": false,
+    "sampling_parameters": "not supplied; Provider defaults used, matching version 1113 adapter path"
+  },
+  "dataset_upload": {
+    "method": "POST",
+    "endpoint": "https://api.openai.com/v1/files",
+    "request": {
+      "purpose": "user_data",
+      "filename": "dataset.json",
+      "content_type": "application/json",
+      "bytes": 48958,
+      "sha256": "4f8d1a620af277e8efce1a47696c145e7abee8b37b48b937d329e22087b481e0"
+    },
+    "response": {
+      "id": "file-2HEyB3UnFSBTyKRSFutUTf",
+      "bytes": 48958,
+      "created_at": 1795588886,
+      "filename": "dataset.json",
+      "object": "file",
+      "purpose": "user_data",
+      "status": "processed",
+      "expires_at": null,
+      "status_details": null
+    },
+    "elapsed_ms": 1619
+  },
+  "responses_request": {
+    "model": "gpt-5.6-luna",
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_file",
+            "filename": "input.xlsx",
+            "file_data": "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,UEsDBBQAAAAIABOnb11uYbgN/gAAAC0CAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbK2RzU7DMBCEX8XytYqdckAIJe2BnyNwKA+w2JvEiv/kdUv69jhp4YAKXDit7JnZb2Q328lZdsBEJviWr0XNGXoVtPF9y193j9UNZ5TBa7DBY8uPSHy7aXbHiMRK1lPLh5zjrZSkBnRAIkT0RelCcpDLMfUyghqhR3lV19dSBZ/R5yrPO/imuccO9jazh6lcn3oktMTZ3ck4s1oOMVqjIBddHrz+RqnOBFGSi4cGE2lVDFxeJMzKz4Bz7rk8TDIa2Quk/ASuuORk5XtI41sIo/h9yYWWoeuMQh3U3pWIoJgQNA2I2VmxTOHA+NXf/MVMchnrfy7ytf+zh1y+e/MBUEsDBBQAAAAIABOnb12Y2uuLrgAAACcBAAALAAAAX3JlbHMvLnJlbHONz8EOgjAMBuBXWXqXgQdjDIOLMeFq8AHmVgYB1mWbCm/vjmI8eGz69/vTsl7miT3Rh4GsgCLLgaFVpAdrBNzay+4ILERptZzIooAVA9RVecVJxnQS+sEFlgwbBPQxuhPnQfU4y5CRQ5s2HflZxjR6w51UozTI93l+4P7TgK3JGi3AN7oA1q4O/7Gp6waFZ1KPGW38UfGVSLL0BqOAZeIv8uOdaMwSCrwq+ebB6g1QSwMEFAAAAAgAE6dvXZ1sQ725AAAAGwEAAA8AAAB4bC93b3JrYm9vay54bWyNT0uuwjAMvErkPaRlgZ6qtmwQEmvgAKFxaURjV3b4vNsTfntWM9ZoxjP16h5Hc0XRwNRAOS/AIHXsA50aOOw3sz8wmhx5NzJhA/+osGrrG8v5yHw22U7awJDSVFmr3YDR6ZwnpKz0LNGlfMrJ6iTovA6IKY52URRLG10geCdU8ksG933ocM3dJSKld4jg6FIur0OYFNr69UE/aMjFXHr35GUe8sStzzvBSBUyka0vwba1/drsd1n7AFBLAwQUAAAACAATp29dWv2Ca7EAAAAoAQAAGgAAAHhsL19yZWxzL3dvcmtib29rLnhtbC5yZWxzjc/JCsJADAbgVxlyt2k9iEinXkToVeoDDNN0oZ2Fybj07R08iAUPnkLyky+kPD7NLO4UeHRWQpHlIMhq1462l3Btzps9CI7Ktmp2liQsxHCsygvNKqYVHkbPIhmWJQwx+gMi64GM4sx5sinpXDAqpjb06JWeVE+4zfMdhm8D1qaoWwmhbgsQzeLpH9t13ajp5PTNkI0/TuDDhYkHophQFXqKEj4jxncpsqQCViWuPqxeUEsDBBQAAAAIABOnb12ejKhOggAAAJwAAAAYAAAAeGwvd29ya3NoZWV0cy9zaGVldDEueG1sPYxLDsIwDAWvEnlPHVgghJJ0gzgBHMBqTFvROFUc8bk9URcs34zmuf6TFvPionMWD/vOgmEZcpxl9HC/XXcnMFpJIi1Z2MOXFfrg3rk8dWKupvWiHqZa1zOiDhMn0i6vLM08cklU2ywj6lqY4halBQ/WHjHRLBDcxi5UCYPD/3P4AVBLAQIUAxQAAAAIABOnb11uYbgN/gAAAC0CAAATAAAAAAAAAAAAAACAAQAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQDFAAAAAgAE6dvXZja64uuAAAAJwEAAAsAAAAAAAAAAAAAAIABLwEAAF9yZWxzLy5yZWxzUEsBAhQDFAAAAAgAE6dvXZ1sQ725AAAAGwEAAA8AAAAAAAAAAAAAAIABBgIAAHhsL3dvcmtib29rLnhtbFBLAQIUAxQAAAAIABOnb11a/YJrsQAAACgBAAAaAAAAAAAAAAAAAACAAewCAAB4bC9fcmVscy93b3JrYm9vay54bWwucmVsc1BLAQIUAxQAAAAIABOnb12ejKhOggAAAJwAAAAYAAAAAAAAAAAAAACAAdUDAAB4bC93b3Jrc2hlZXRzL3NoZWV0MS54bWxQSwUGAAAAAAUABQBFAQAAjQQAAAAA"
+          },
+          {
+            "type": "input_text",
+            "text": "Use the Hosted Code Interpreter to create one XLSX workbook from the attached blank workbook and the mounted `/mnt/data/dataset.json` file. Read the JSON file. Its `dataset.root.records` array contains the source records, and `provider_projection.worksheets[0]` defines the output worksheet, visible column labels, source-field mapping, and hidden identity column. Write exactly one output row for every source record, in the supplied order, using the specified source-field values exactly as supplied and the record's supplied identity value. The source count is 225. Do not filter, clean, deduplicate, sort, truncate, aggregate, or otherwise change or substitute any source value. Do not invent rows. Return only the completed XLSX artifact."
+          }
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "type": "code_interpreter",
+        "container": {
+          "type": "auto",
+          "memory_limit": "1g",
+          "network_policy": {
+            "type": "disabled"
+          },
+          "file_ids": [
+            "file-2HEyB3UnFSBTyKRSFutUTf"
+          ]
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "max_output_tokens": 16384,
+    "store": false
+  },
+  "response_summary": {
+    "id": "resp_024cde64b441d5dc016b068317137c87d0b2ba1b83b2b248fc",
+    "request_id": "req_bb0e45c4d328453eaab5ff8b7764b7f9",
+    "model": "gpt-5.6-luna",
+    "status": "completed",
+    "incomplete_details": null,
+    "usage": {
+      "input_tokens": 11340,
+      "input_tokens_details": {
+        "cache_write_tokens": 1274,
+        "cached_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 1274
+        }
+      },
+      "output_tokens": 3464,
+      "output_tokens_details": {
+        "reasoning_tokens": 1400
+      },
+      "total_tokens": 14804
+    },
+    "elapsed_ms": 61546,
+    "code_interpreter_call_count": 16,
+    "tool_call_ids": [
+      "ci_024cde64b441d5dc016b06831dd41087d084b07bcb1d4e3559",
+      "ci_024cde64b441d5dc016b06831ff8b087d0a84ddf281bf67f65",
+      "ci_024cde64b441d5dc016b068321f46887d08bb057fc1d3a209a",
+      "ci_024cde64b441d5dc016b0683240f6c87d081503a9a9b2e6bba",
+      "ci_024cde64b441d5dc016b068325c75087d084ce1dc2546d97b6",
+      "ci_024cde64b441d5dc016b068327cef487d09d0635526b32c340",
+      "ci_024cde64b441d5dc016b06832a09ac87d09af24ee4b64d5fad",
+      "ci_024cde64b441d5dc016b06832c10ec87d0b14781840b68fd4b",
+      "ci_024cde64b441d5dc016b06832e14b087d08511b32e0b78a2e4",
+      "ci_024cde64b441d5dc016b068330ae9087d0b0c36abaaf7394b8",
+      "ci_024cde64b441d5dc016b0683340b4087d08f35b49e896d77f2",
+      "ci_024cde64b441d5dc016b068336c62887d0841915398542f3e9",
+      "ci_024cde64b441d5dc016b0683391e8c87d0a680c81d78a9fde9",
+      "ci_024cde64b441d5dc016b06833c0bec87d0a0bd0d0ce613dd88",
+      "ci_024cde64b441d5dc016b06833fea2c87d0849d75cd50a592c1",
+      "ci_024cde64b441d5dc016b06834f37c487d0ad74498fec4053c1"
+    ],
+    "container_ids": [
+      "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1"
+    ],
+    "xlsx_output_refs": [
+      {
+        "filename": "completed_workbook.xlsx",
+        "file_id": "cfile_6b0683523854819196ed7d5ea4ff4bcd",
+        "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1"
+      }
+    ],
+    "response_file": "response_B.json",
+    "ci_evidence_file": "B_ci_calls_and_outputs.json"
+  },
+  "status": "response_received",
+  "output_downloads": [
+    {
+      "filename": "completed_workbook.xlsx",
+      "file_id": "cfile_6b0683523854819196ed7d5ea4ff4bcd",
+      "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+      "local_file": "candidate_B.xlsx",
+      "bytes": 9216,
+      "sha256": "cda69ae8f14e7bb501370ad62735f00f616d12b3767e3ea14499171667f7a8f2",
+      "download_request_id": "req_3805e8ab62c949aabbeddee8269f91be",
+      "download_elapsed_ms": 1810
+    }
+  ],
+  "cleanup": {
+    "container_ids": [
+      "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1"
+    ],
+    "uploaded_file_id": "file-2HEyB3UnFSBTyKRSFutUTf",
+    "attempts": [
+      {
+        "resource": "container",
+        "id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+        "status": "deleted"
+      },
+      {
+        "resource": "file",
+        "id": "file-2HEyB3UnFSBTyKRSFutUTf",
+        "status": "deleted"
+      }
+    ]
+  },
+  "finished_at_utc": "2026-11-25T06:42:31.875347+00:00"
+}

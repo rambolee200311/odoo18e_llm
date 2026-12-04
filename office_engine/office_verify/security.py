@@ -26,6 +26,7 @@ CT_NS = "{http://schemas.openxmlformats.org/package/2006/content-types}"
 
 @dataclass(frozen=True)
 class Package:
+    """封装 `Package` 对应的功能、状态或数据结构。"""
     kind: str
     entries: tuple[str, ...]
     raw_parts: dict[str, bytes]
@@ -47,6 +48,7 @@ def _resource(stage: str) -> OfficeVerifyError:
 
 
 def _safe_name(name: str) -> bool:
+    """处理 `_safe_name` 所标识的输入、状态或结果。参数：`name`：目标名称。 返回：返回类型按注解 `bool` 声明。"""
     if not name or "\\" in name or name.startswith("/") or "\x00" in name:
         return False
     normalized = posixpath.normpath(name)
@@ -54,6 +56,7 @@ def _safe_name(name: str) -> bool:
 
 
 def _allowed_part(kind: str, name: str) -> bool:
+    """处理 `_allowed_part` 所标识的输入、状态或结果。参数：`kind`：参与该处理的输入值，具体格式沿用现有调用约定。；`name`：目标名称。 返回：返回类型按注解 `bool` 声明。"""
     if name in {"[Content_Types].xml", "_rels/.rels", "docProps/app.xml", "docProps/core.xml", "docProps/custom.xml"}:
         return True
     if kind == "xlsx":
@@ -101,6 +104,7 @@ def _safe_candidate_part_name(name: str) -> bool:
 
 
 def _parse_xml(data: bytes, budget: VerificationBudget) -> etree._Element:
+    """解析 `_parse_xml` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `etree._Element` 声明。"""
     if len(data) > budget.max_entry_size:
         raise _resource("xml")
     parser = etree.XMLParser(
@@ -129,6 +133,7 @@ def _parse_xml(data: bytes, budget: VerificationBudget) -> etree._Element:
 
 
 def _relationship_source(rel_name: str) -> str:
+    """处理 `_relationship_source` 所标识的输入、状态或结果。参数：`rel_name`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     if rel_name == "_rels/.rels":
         return ""
     match = re.fullmatch(r"(.+)/_rels/([^/]+)\.rels", rel_name)
@@ -138,6 +143,7 @@ def _relationship_source(rel_name: str) -> str:
 
 
 def _resolve_target(source: str, target: str) -> str:
+    '解析并确定 `_resolve_target` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`target`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。'
     if not target or "\\" in target or "\x00" in target or target.startswith("//"):
         raise _invalid("relationships")
     if target.startswith("/"):
@@ -151,6 +157,7 @@ def _resolve_target(source: str, target: str) -> str:
 
 
 def _read_relationships(rel_name: str, root: etree._Element, names: set[str]) -> tuple[tuple[str, str, str], ...]:
+    """读取 `_read_relationships` 所标识的输入、状态或结果。参数：`rel_name`：参与该处理的输入值，具体格式沿用现有调用约定。；`root`：参与该处理的输入值，具体格式沿用现有调用约定。；`names`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[tuple[str, str, str], ...]` 声明。"""
     if root.tag != REL_NS + "Relationships":
         raise _invalid("relationships")
     source = _relationship_source(rel_name)
@@ -173,6 +180,7 @@ def _read_relationships(rel_name: str, root: etree._Element, names: set[str]) ->
 
 
 def _validate_docx_media_signatures(raw_parts: dict[str, bytes]) -> None:
+    """校验 `_validate_docx_media_signatures` 所标识的输入、状态或结果。参数：`raw_parts`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     for name, data in raw_parts.items():
         if not name.startswith("word/media/"):
             continue
@@ -183,6 +191,7 @@ def _validate_docx_media_signatures(raw_parts: dict[str, bytes]) -> None:
 
 
 def _is_safe_picture_drawing(node: etree._Element, part_name: str, package: Package) -> bool:
+    """处理 `_is_safe_picture_drawing` 所标识的输入、状态或结果。参数：`node`：参与该处理的输入值，具体格式沿用现有调用约定。；`part_name`：参与该处理的输入值，具体格式沿用现有调用约定。；`package`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bool` 声明。"""
     namespaces = {
         "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing": {
             "inline", "extent", "docPr", "cNvGraphicFramePr", "effectExtent",
@@ -229,6 +238,7 @@ def _is_safe_picture_drawing(node: etree._Element, part_name: str, package: Pack
 
 
 def _validate_content_types(root: etree._Element, names: set[str], *, allow_candidate_features: bool = False) -> None:
+    """校验 `_validate_content_types` 所标识的输入、状态或结果。参数：`root`：参与该处理的输入值，具体格式沿用现有调用约定。；`names`：参与该处理的输入值，具体格式沿用现有调用约定。；`allow_candidate_features`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     if root.tag != CT_NS + "Types":
         raise _invalid("content_types")
     defaults: dict[str, str] = {}
@@ -258,6 +268,7 @@ def _validate_content_types(root: etree._Element, names: set[str], *, allow_cand
 
 
 def _validate_docx_content_types(root: etree._Element, names: set[str]) -> None:
+    """校验 `_validate_docx_content_types` 所标识的输入、状态或结果。参数：`root`：参与该处理的输入值，具体格式沿用现有调用约定。；`names`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     defaults: dict[str, str] = {}
     overrides: dict[str, str] = {}
     for node in root:
@@ -286,6 +297,7 @@ def read_package(
     data: bytes, filename: str, mime_type: str, budget: VerificationBudget,
     *, allow_candidate_features: bool = False,
 ) -> Package:
+    """读取 `read_package` 所标识的输入、状态或结果。参数：`data`：待处理的数据载荷。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`allow_candidate_features`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `Package` 声明。"""
     budget.validate()
     if not isinstance(data, bytes) or not data or not isinstance(filename, str) or not isinstance(mime_type, str):
         raise _invalid("input")
@@ -398,6 +410,7 @@ BLOCKED_LOCAL_NAMES = {
 
 
 def reject_unsupported_nodes(package: Package) -> None:
+    """处理 `reject_unsupported_nodes` 所标识的输入、状态或结果。参数：`package`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     safe_word_fields = {"TOC", "PAGEREF", "PAGE", "NUMPAGES", "DATE", "TIME", "SEQ", "REF", "STYLEREF", "NOTEREF", "SECTION", "SECTIONPAGES"}
     for part_name, root in package.roots.items():
         for node in root.iter():
@@ -425,6 +438,7 @@ def reject_unsupported_nodes(package: Package) -> None:
 
 
 def _safe_xlsx_extension_list(node: etree._Element) -> bool:
+    """处理 `_safe_xlsx_extension_list` 所标识的输入、状态或结果。参数：`node`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bool` 声明。"""
     main_ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
     safe_extensions = {
         "{http://schemas.microsoft.com/office/spreadsheetml/2018/calcfeatures}calcFeatures": {"feature"},

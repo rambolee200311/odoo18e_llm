@@ -13,6 +13,7 @@ _MAX_RULE_BYTES = 256 * 1024
 
 
 class OfficeExportSkill(models.Model):
+    """扩展 Odoo 模型 `office.export.skill`，实现 `OfficeExportSkill` 对应的 Office Engine 行为。"""
     _name = "office.export.skill"
     _description = "Private Office Export Mapping Skill"
     _order = "write_date desc, id desc"
@@ -56,6 +57,7 @@ class OfficeExportSkill(models.Model):
     def create(self, vals_list):
         # Ordinary users have read-only ACLs. The only create path is the
         # private service after it has verified a completed, delivered M1 run.
+        '创建 `create` 所标识的输入、状态或结果。参数：`vals_list`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         if not self.env.su or not self.env.context.get(_CREATE_FROM_SERVICE):
             raise AccessError(_("Private Skills can only be created by the validated service."))
         allowed = {
@@ -110,7 +112,9 @@ class OfficeExportSkill(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        '写入 `write` 所标识的输入、状态或结果。参数：`vals`：需要写入的字段值。 返回：无显式返回值；通过现有副作用或状态更新完成处理。'
         raise AccessError(_("Private Skill rules are immutable in this version."))
 
     def unlink(self):
+        """解除关联 `unlink` 所标识的输入、状态或结果。返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         raise AccessError(_("Private Skills cannot be deleted through this interface."))

@@ -19,7 +19,6 @@ _RETRIEVER_TOOL = "odoo_record_retriever"
 _OPERATIONS = {"discover", "describe", "search"}
 _LOGIC_TOKENS = {"|", "&", "!"}
 _MAX_LIMIT = 500
-_MAX_DOMAIN_LIST = 1000
 _DISCOVERY_SCORE_PRECISION = 0
 _DISCOVERY_SNAPSHOT_TYPE = "office_m4_discovery_order_snapshot"
 _DISCOVERY_RERANK_SYSTEM_PROMPT = (
@@ -38,6 +37,42 @@ _DISCOVERY_RERANK_SYSTEM_PROMPT = (
     "Never invent an ID. "
     "Do not explain your reasoning or include any other text."
 )
+
+
+def _odoo_domain_schema():
+    """返回兼容 Odoo 原生值语义的 Domain JSON Schema。
+
+    Domain 外层及每个条件项仍需保持标准结构；条件值交由 ORM 按字段和操作符解释，
+    因此数组既可表示 ``in`` 值，也可在 ``any`` / ``not any`` 中表示嵌套 Domain。
+    """
+    return {
+        "type": "array",
+        "description": (
+            "Odoo domain: [field, operator, value]. Use arrays for in/not in and nested domains for any/not any."
+        ),
+        "items": {
+            # 上游 OpenAI Adapter 会给缺少 type 的 items 默认补 string，声明 union 避免它
+            # 把合法的数组 Domain term 错误收窄为只有逻辑字符串。
+            "type": ["string", "array"],
+            "oneOf": [
+                {"type": "string", "enum": ["|", "&", "!"]},
+                {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "prefixItems": [
+                        {"type": "string"},
+                        {"type": "string"},
+                        {
+                            "description": (
+                                "For any/not any, provide a nested Odoo domain."
+                            )
+                        },
+                    ],
+                },
+            ]
+        },
+    }
 
 
 class LLMTool(models.Model):
@@ -62,55 +97,25 @@ class LLMTool(models.Model):
             if isinstance(action, dict) and isinstance(action.get("enum"), list):
                 action["enum"] = list(dict.fromkeys([*action["enum"], "export_records"]))
                 action["description"] = (
-                    "The selected action is authoritative. Use export_records only when this operation reads Odoo business records; use edit for changes to an existing workbook that do not query Odoo. Nullable export-only parameters do not change the action."
+                    "Action is the explicit route: create makes a blank workbook without Odoo collection; edit modifies an uploaded or Accepted Current workbook without full Collector collection (same-turn Retriever context remains supported); export_records collects the complete planned Odoo dataset and generates a workbook. For export_records choose workbook_source=\"new\", workbook_source=\"current\", or workbook_source=\"upload\". Use upload when the user asks to fill the current raw uploaded XLSX with Odoo data. Nullable export parameters never change action."
                 )
             properties.update({
                 "workbook_source": {
-                    "anyOf": [{"type": "string", "enum": ["new", "current"]}, {"type": "null"}],
-                    "description": "Export-only. Set null for actions other than export_records.",
+                    "anyOf": [{"type": "string", "enum": ["new", "current", "upload"]}, {"type": "null"}],
+                    "description": "For export_records only: new uses a blank workbook carrier; current uses the accepted Current workbook; upload uses the current Thread's private raw XLSX upload. Set null for other actions.",
                 },
                 "source_query": {"anyOf": [{
                     "type": "object",
                     "additionalProperties": False,
                     "properties": {
                         "model": {"type": "string"},
-                        "domain": {
-                            "type": "array",
-                            "items": {
-                                "oneOf": [
-                                    {"type": "string", "enum": ["|", "&", "!"]},
-                                    {
-                                        "type": "array",
-                                        "minItems": 3,
-                                        "maxItems": 3,
-                                        "prefixItems": [
-                                            {"type": "string"},
-                                            {"type": "string"},
-                                            {
-                                                "oneOf": [
-                                                    {"type": ["string", "integer", "number", "boolean", "null"]},
-                                                    {
-                                                        "type": "array",
-                                                        "maxItems": _MAX_DOMAIN_LIST,
-                                                        "items": {"type": ["string", "integer", "number", "boolean", "null"]},
-                                                    },
-                                                ]
-                                            },
-                                        ],
-                                    },
-                                ]
-                            },
-                        },
+                        "domain": _odoo_domain_schema(),
                         "fields": {
                             "type": "array",
                             "items": {"type": "string"},
                             "description": (
-                                "Root-model fields only, selected from describe. This reads direct root values and "
-                                "Many2one identity/display values; it does not read attributes from the related target. "
-                                "Do not include One2many or Many2many fields here; declare each such relationship once "
-                                "as a collection edge. "
-                                "If a requested output needs a target record's fields, declare that relation and those "
-                                "fields in collections instead."
+                                "Root fields from describe. Many2one gives the related identity/display value; for its "
+                                "attributes, or for One2many/Many2many data, declare a collection edge."
                             ),
                         },
                         "order": {"anyOf": [{"type": "string"}, {"type": "null"}]},
@@ -121,23 +126,11 @@ class LLMTool(models.Model):
                 },
                 "collections": {
                     "description": (
-                        "Export-only. Set null unless action is export_records. "
-                        "Explicitly request fields from Odoo records related at any declared depth. Use a collection when an output "
-                        "needs attributes of a Many2one target record beyond its ID/display value, or fields from "
-                        "One2many/Many2many related records. A collection supplies source data; it does not itself "
-                        "create an output worksheet. Before export_records, map every requested output and calculation "
-                        "to its raw source fields. If any output depends on a related-record attribute, this array must "
-                        "include every relation edge needed to reach it, with relation_field and relation_model from "
-                        "describe, inverse_field, and all required target fields in fields. Use parent_key when an edge "
-                        "starts from a previously declared related record; omit parent_key or use 'root' for a root edge. "
-                        "Each collection declares exactly one relationship edge. Its fields are attributes of that "
-                        "related record, not another One2many or Many2many field. If another collection is needed below "
-                        "it, declare a separate edge with parent_key set to this collection key; do not repeat that "
-                        "relationship field in fields. "
-                        "Use inverse_field=null for Many2one and Many2many. Do not "
-                        "treat a relation ID/display value in source_query.fields as the related record's attributes. "
-                        "This requirement still applies when the output keeps one row per root record. Leave the array "
-                        "empty only when no requested output or calculation depends on related-record data."
+                        "Export-only relation data; null otherwise. Declare every related field needed by outputs/calculations, "
+                        "including Many2one target attributes and One2many/Many2many records. Each item is one edge: use "
+                        "relation metadata from describe, parent_key for deeper edges, and include required target fields. "
+                        "Many2one/Many2many use inverse_field=null. Collections supply data, not worksheet layout; they are "
+                        "needed even when output keeps one row per root."
                     ),
                     "anyOf": [{
                     "type": "array",
@@ -145,52 +138,46 @@ class LLMTool(models.Model):
                         "type": "object",
                         "additionalProperties": False,
                         "description": (
-                            "One explicitly selected relation edge to collect and nest under its parent node. "
-                            "Edges are declared in topological order: parent_key may be root or an earlier collection key. "
-                            "This also applies when the final workbook keeps one row per root record."
+                            "One relation edge. Declare parent edges before child edges; parent_key is root or an earlier key."
                         ),
                         "properties": {
                             "key": {
                                 "type": "string",
-                                "description": "Unique plan key used to identify this collection in the dataset.",
+                                "description": "Unique edge key.",
                             },
                             "parent_key": {
                                 "anyOf": [{"type": "string"}, {"type": "null"}],
                                 "description": (
-                                    "Optional parent node key. Omit or use 'root' for a relation on the root model; "
-                                    "otherwise use the key of an earlier collection edge."
+                                    "Parent edge key; omit/use 'root' for a root relation, otherwise use an earlier key."
                                 ),
                             },
                             "relation_field": {
                                 "type": "string",
                                 "description": (
-                                    "Relation field on the model identified by parent_key, as returned by describe. "
-                                    "The Collector reads it to resolve the related record identities."
+                                    "Relation field on the parent model, from describe."
                                 ),
                             },
                             "relation_model": {
                                 "type": "string",
-                                "description": "The exact related model reported by the relation metadata.",
+                                "description": "Related model from describe.",
                             },
                             "inverse_field": {
                                 "anyOf": [{"type": "string"}, {"type": "null"}],
                                 "description": (
-                                    "Required inverse field for One2many; use null for Many2one and Many2many."
+                                    "One2many inverse field; null for Many2one/Many2many."
                                 ),
                             },
                             "fields": {
                                 "type": "array",
                                 "items": {"type": "string"},
                                 "description": (
-                                    "Fields to read from the related model, based on its describe metadata. "
-                                    "Include every scalar or Many2one source value needed by requested output columns or calculations. "
-                                    "Declare a further One2many or Many2many relation as another collection edge with "
-                                    "parent_key set to this collection key, rather than including it in fields."
+                                    "Related-model fields from describe needed by outputs/calculations. Declare deeper "
+                                    "One2many/Many2many relations as separate edges with this key as parent_key."
                                 ),
                             },
                             "order": {
                                 "anyOf": [{"type": "string"}, {"type": "null"}],
-                                "description": "Optional ordering for related records; the Collector makes it stable.",
+                                "description": "Optional related-record ordering; Collector stabilizes it.",
                             },
                         },
                         "required": ["key", "relation_field", "relation_model", "inverse_field", "fields", "order"],
@@ -230,13 +217,8 @@ class LLMTool(models.Model):
                                                 {"type": "null"},
                                             ],
                                             "description": (
-                                                "Use a selected field on the table source for a direct projection. "
-                                                "For a collection table, a selected field from its immediate parent record "
-                                                "may be referenced as parent.<field>. Set null only for a user-requested "
-                                                "computed output column under semantic_transform; derive it from the "
-                                                "user task and the supplied dataset, and do not invent an Odoo field. "
-                                                "If the computation needs related-record attributes, those records and "
-                                                "fields must first be present in collections; null does not retrieve them."
+                                                "Direct projection: selected source field (or parent.<field> on a collection). "
+                                                "For a requested computed output, use null and collect its raw inputs in collections."
                                             ),
                                         },
                                         "source_refs": {"anyOf": [{
@@ -252,17 +234,13 @@ class LLMTool(models.Model):
                                                 "required": ["root_key", "node_key", "field"],
                                             },
                                             "description": (
-                                                "For a multi-root table, each output column declares its selected "
-                                                "source fields by root_key, node_key and field. These are data "
-                                                "dependencies, not local join or calculation instructions."
+                                                "Multi-root source fields for this column; dependencies only, not local joins or calculations."
                                             ),
                                         }, {"type": "null"}]},
                                         "aggregate_operation": {
                                             "anyOf": [{"type": "string", "maxLength": 64}, {"type": "null"}],
                                             "description": (
-                                                "Optional explicit aggregate operation for this output metric. "
-                                                "Columns without it are grouping keys. The verifier only certifies "
-                                                "operations it can independently evaluate."
+                                                "Optional aggregate for a metric column; columns without one are grouping keys."
                                             ),
                                         },
                                     },
@@ -334,41 +312,18 @@ class LLMTool(models.Model):
                 },
                 "domain": {
                     "anyOf": [
-                        {
-                            "type": "array",
-                            "description": "Standard Odoo domain. Use JSON scalar arrays for in/not in values.",
-                            "items": {
-                                "oneOf": [
-                                    {"type": "string", "enum": ["|", "&", "!"]},
-                                    {
-                                        "type": "array",
-                                        "minItems": 3,
-                                        "maxItems": 3,
-                                        "prefixItems": [
-                                            {"type": "string"},
-                                            {"type": "string"},
-                                            {
-                                                "oneOf": [
-                                                    {"type": ["string", "integer", "number", "boolean", "null"]},
-                                                    {
-                                                        "type": "array",
-                                                        "maxItems": _MAX_DOMAIN_LIST,
-                                                        "items": {"type": ["string", "integer", "number", "boolean", "null"]},
-                                                    },
-                                                ]
-                                            },
-                                        ],
-                                    },
-                                ]
-                            },
-                        },
+                        _odoo_domain_schema(),
                         {"type": "null"},
                     ]
                 },
                 "fields": {
-                    "anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "null"}]
+                    "anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "null"}],
+                    "description": "Fields to return; select only those needed. Omit to read all readable fields (legacy behavior).",
                 },
-                "limit": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": _MAX_LIMIT}, {"type": "null"}]},
+                "limit": {
+                    "anyOf": [{"type": "integer", "minimum": 1, "maximum": _MAX_LIMIT}, {"type": "null"}],
+                    "description": "Page size, maximum 500; use a small page for sample checks.",
+                },
                 "offset": {"type": "integer", "minimum": 0},
                 "order": {"anyOf": [{"type": "string", "maxLength": 512}, {"type": "null"}]},
                 "include_pagination": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
@@ -879,7 +834,7 @@ class LLMTool(models.Model):
         else:
             selected_names = all_names
         page_limit = self._retriever_limit(limit, default=200)
-        field_rows = [self._retriever_field_schema(model_obj._fields[name], name) for name in selected_names]
+        field_rows = [self._retriever_field_schema(model_obj._fields[name], name, model_obj) for name in selected_names]
         page = field_rows[offset : offset + page_limit]
         model_class = type(model_obj)
         result = self._retriever_page("describe", page, len(field_rows), offset, page_limit, "fields")
@@ -993,13 +948,31 @@ class LLMTool(models.Model):
         }
 
     @staticmethod
-    def _retriever_field_schema(field, name):
-        """将 Odoo 字段定义转换为稳定的描述元数据。
+    def _retriever_field_schema(field, name, model=None):
+        """将 Odoo Registry 字段转换为 JSON 安全的描述元数据。
 
-        参数：field 为 Registry 字段对象；name 为字段技术名。返回：包含标签和类型，
-        并按字段类型补充 Selection 或关联定义的字典；不读取字段值。
+        参数：field 为 Registry 字段；name 为技术名；model 为所属 Registry 模型。
+        返回：兼容既有标签、类型、关系和 Selection 的字段说明，并附加帮助、计算、
+        存储和 Related 来源信息；不读取业务记录。
         """
-        result = {"name": name, "label": str(field.string or name), "type": field.type}
+        related = getattr(field, "related", None)
+        related_path = (
+            ".".join(related) if isinstance(related, (tuple, list))
+            else related if isinstance(related, str)
+            else None
+        )
+        result = {
+            "name": name,
+            "label": str(field.string or name),
+            "type": field.type,
+            "help": str(getattr(field, "help", None) or ""),
+            "computed": bool(getattr(field, "compute", None)),
+            "stored": bool(getattr(field, "store", False)),
+            "related_path": related_path,
+        }
+        dependencies = LLMTool._retriever_declared_dependencies(field, model)
+        if dependencies is not None:
+            result["declared_dependencies"] = dependencies
         if field.type in {"many2one", "one2many", "many2many"}:
             result["relation"] = field.comodel_name
         if field.type == "one2many":
@@ -1020,6 +993,69 @@ class LLMTool(models.Model):
             else:
                 result["selection_dynamic"] = True
         return result
+
+    @staticmethod
+    def _retriever_declared_dependencies(field, model):
+        """只读取静态声明的字段依赖，跳过可能执行代码的动态依赖回调。
+
+        参数：field 为 Registry 字段；model 为对应 Registry 模型。
+        返回：可稳定序列化的字段路径列表；未知、动态或缺失时返回 None，
+        让调用方省略该非核心元数据而不阻断 describe。
+        """
+        related = getattr(field, "related", None)
+        if related:
+            if isinstance(related, str):
+                return [related]
+            if isinstance(related, (tuple, list)) and all(isinstance(item, str) for item in related):
+                return [".".join(related)]
+            return None
+
+        explicit = getattr(field, "_depends", None)
+        if explicit is not None:
+            if isinstance(explicit, (tuple, list)) and all(isinstance(item, str) for item in explicit):
+                return list(dict.fromkeys(explicit))
+            return None
+
+        compute = getattr(field, "compute", None)
+        if not compute or model is None:
+            return None
+        if isinstance(compute, str):
+            methods = []
+            for model_class in getattr(model, "_model_classes__", ()):
+                method = model_class.__dict__.get(compute)
+                if method is None:
+                    continue
+                if not callable(method):
+                    break
+                methods.append(method)
+        elif callable(compute):
+            methods = [compute]
+        else:
+            return None
+
+        if not methods:
+            return None
+        dependencies = []
+        has_static_declaration = False
+        for method in methods:
+            declared = getattr(method, "_depends", None)
+            if callable(declared):
+                # Odoo 允许此处使用 Python 回调；执行它会运行模型代码，因此只记录边界并跳过。
+                _logger.debug(
+                    "Omitting dynamic declared dependencies for Registry field %s.%s",
+                    getattr(model, "_name", "<unknown>"),
+                    getattr(field, "name", "<unknown>"),
+                )
+                return None
+            if declared is None:
+                continue
+            if not isinstance(declared, (tuple, list)) or any(not isinstance(item, str) for item in declared):
+                return None
+            has_static_declaration = True
+            dependencies.extend(declared)
+        if not has_static_declaration:
+            return None
+        return list(dict.fromkeys(dependencies))
 
     @staticmethod
     def _retriever_stable_order(order):
@@ -1056,46 +1092,109 @@ class LLMTool(models.Model):
             cls._retriever_validate_field_path(model, tokens[0])
 
     @classmethod
-    def _retriever_validate_domain(cls, model, domain):
-        """验证并返回符合 Odoo Domain 语法的 JSON 条件。
+    def _retriever_validate_domain(cls, model, domain, path="domain"):
+        """检查 Domain 的基本结构、字段路径及嵌套关系 Domain，再交给 Odoo 解析。
 
-        参数：model 为用于检查字段路径的 ORM 模型；domain 为三元组项与逻辑运算符
-        组成的列表，``in`` / ``not in`` 值必须是有界 JSON 标量数组。返回：标准化前
-        的合法 Domain；语法、字段或值不合法时抛出 INVALID_QUERY / FIELD_NOT_FOUND。
+        参数：``model`` 为当前 Domain 所属 ORM 模型，``domain`` 为 Odoo Domain，
+        ``path`` 用于指出嵌套项位置。返回：原始 Domain；基础结构不合法时抛出带位置
+        和实际类型的 ``INVALID_QUERY``，字段问题保留原有错误分类；操作符和值语义由 ORM 处理。
         """
         if domain is None:
             return []
-        if not isinstance(domain, list):
-            raise RetrieverToolError("INVALID_QUERY", "domain must be an Odoo domain list.")
-        for item in domain:
+        if not isinstance(domain, (list, tuple)):
+            raise RetrieverToolError(
+                "INVALID_QUERY",
+                f"{path} must be an Odoo Domain array; got {cls._retriever_json_type(domain)}.",
+            )
+        for index, item in enumerate(domain):
+            item_path = f"{path}[{index}]"
             if isinstance(item, str) and item in _LOGIC_TOKENS:
                 continue
-            if not isinstance(item, (list, tuple)) or len(item) != 3:
-                raise RetrieverToolError("INVALID_QUERY", "domain must contain valid Odoo domain terms.")
+            if not isinstance(item, (list, tuple)):
+                raise RetrieverToolError(
+                    "INVALID_QUERY",
+                    f"{item_path} must be a logic token ('|', '&', '!') or a 3-item term "
+                    f"[field, operator, value]; got {cls._retriever_json_type(item)}.",
+                )
+            if len(item) != 3:
+                raise RetrieverToolError(
+                    "INVALID_QUERY",
+                    f"{item_path} must have exactly 3 items [field, operator, value]; "
+                    f"got array with {len(item)} items.",
+                )
             field_name, operator, value = item
-            if not isinstance(field_name, str) or not field_name or not isinstance(operator, str):
-                raise RetrieverToolError("INVALID_QUERY", "domain fields and operators must be strings.")
-            cls._retriever_validate_field_path(model, field_name, require_searchable=True)
-            if operator in {"in", "not in"} and not isinstance(value, list):
-                raise RetrieverToolError("INVALID_QUERY", "The value for in/not in must be a JSON array.")
-            if isinstance(value, list):
-                if len(value) > _MAX_DOMAIN_LIST:
-                    raise RetrieverToolError("INVALID_QUERY", "A domain value array exceeds 1000 items.")
-                if any(not isinstance(entry, (str, int, float, bool)) and entry is not None for entry in value):
-                    raise RetrieverToolError("INVALID_QUERY", "Domain arrays may contain JSON scalar values only.")
-            elif not isinstance(value, (str, int, float, bool)) and value is not None:
-                raise RetrieverToolError("INVALID_QUERY", "Domain values must be JSON scalar values or arrays.")
+            if not isinstance(field_name, str) or not field_name:
+                raise RetrieverToolError(
+                    "INVALID_QUERY",
+                    f"{item_path}[0] must be a non-empty field-name string; "
+                    f"got {cls._retriever_json_type(field_name)}.",
+                )
+            if not isinstance(operator, str):
+                raise RetrieverToolError(
+                    "INVALID_QUERY",
+                    f"{item_path}[1] must be an operator string; got {cls._retriever_json_type(operator)}.",
+                )
+            try:
+                field = cls._retriever_validate_field_path(model, field_name, require_searchable=True)
+            except RetrieverToolError as exc:
+                raise RetrieverToolError(
+                    exc.error_code,
+                    f"{item_path}[0] field path '{field_name}': {exc.message}",
+                    diagnostic_id=exc.diagnostic_id,
+                ) from exc
+            if operator in {"any", "not any"}:
+                if not isinstance(value, (list, tuple)):
+                    raise RetrieverToolError(
+                        "INVALID_QUERY",
+                        f"{item_path}[2] for operator '{operator}' must be a nested Odoo Domain array; "
+                        f"got {cls._retriever_json_type(value)}. Expected [field, operator, value] terms.",
+                    )
+                if (
+                    field.type in {"many2one", "one2many", "many2many"}
+                    and field.comodel_name in model.env.registry.models
+                ):
+                    cls._retriever_validate_domain(
+                        model.env[field.comodel_name],
+                        value,
+                        path=f"{item_path}[2]",
+                    )
         try:
             expression.normalize_domain(domain)
         except Exception as exc:
-            raise RetrieverToolError("INVALID_QUERY", "The Odoo domain syntax is invalid.") from exc
+            raise RetrieverToolError(
+                "INVALID_QUERY",
+                f"{path} is not a valid Odoo boolean Domain expression. Keep each condition as "
+                "[field, operator, value] and place prefix operators ('|', '&', '!') correctly.",
+            ) from exc
         return domain
+
+    @staticmethod
+    def _retriever_json_type(value):
+        """返回错误反馈中稳定、易读的 JSON 类型名称。"""
+        if value is None:
+            return "null"
+        if isinstance(value, bool):
+            return "boolean"
+        if isinstance(value, str):
+            return "string"
+        if isinstance(value, int):
+            return "integer"
+        if isinstance(value, float):
+            return "number"
+        if isinstance(value, list):
+            return "array"
+        if isinstance(value, tuple):
+            return "array"
+        if isinstance(value, dict):
+            return "object"
+        return type(value).__name__
 
     @staticmethod
     def _retriever_validate_field_path(model, path, require_searchable=False):
         """校验字段名及其点分隔的关系路径。
 
-        参数：model 为起始 ORM 模型；path 为字段技术名或关联字段路径。返回：无；
+        参数：model 为起始 ORM 模型；path 为字段技术名或关联字段路径。返回：末端
+        Registry 字段，用于解释 any/not any 的子 Domain 所属关系模型；
         字段缺失或中间字段不是有效关系时抛出 FIELD_NOT_FOUND；当用于 Domain 时，
         还会按 Odoo ORM 的 ``store or search`` 规则拒绝不可搜索字段。
         """
@@ -1119,3 +1218,4 @@ class LLMTool(models.Model):
                 if field.type not in {"many2one", "one2many", "many2many"} or field.comodel_name not in current.env.registry.models:
                     raise RetrieverToolError("FIELD_NOT_FOUND", "The requested field path is not a valid relation.")
                 current = current.env[field.comodel_name]
+        return field

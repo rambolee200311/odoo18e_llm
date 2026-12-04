@@ -1,0 +1,8 @@
+{
+  "code": "for rec in root['records'][:3]:\n    print(rec['record_id'], rec.keys())\n    print(rec.get('fields'))\n    print(rec.get('relations',{}).keys())\n    print({k: (type(v).__name__, len(v) if isinstance(v,list) else v.keys() if isinstance(v,dict) else v) for k,v in rec.get('relations',{}).items()})\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b081115b89087d0846f03c7e5e75b54",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

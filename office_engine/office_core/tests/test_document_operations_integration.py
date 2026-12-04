@@ -1,3 +1,4 @@
+"""本模块包含 `test_document_operations_integration` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from __future__ import annotations
 
 import hashlib
@@ -27,6 +28,7 @@ def _budget():
 
 
 def _source():
+    """处理 `_source` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Ledger"
@@ -51,6 +53,7 @@ def _header_only_source():
 
 
 def test_office_core_executes_operations_and_validates_saved_bytes():
+    """验证 `test_office_core_executes_operations_and_validates_saved_bytes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _source()
     operation_list = {
         "schema_version": "1.1",
@@ -87,6 +90,7 @@ def test_office_core_executes_operations_and_validates_saved_bytes():
 
 
 def test_operation_list_supports_formula_write_and_reopens_formula_text():
+    """验证 `test_operation_list_supports_formula_write_and_reopens_formula_text` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _source()
     operation_list = {
         "schema_version": "1.1",
@@ -111,6 +115,7 @@ def test_operation_list_supports_formula_write_and_reopens_formula_text():
 
 
 def test_repeat_rows_is_an_ordered_core_operation_before_mapping_writes():
+    """验证 `test_repeat_rows_is_an_ordered_core_operation_before_mapping_writes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _source()
     operation_list = {
         "schema_version": "1.1",
@@ -149,6 +154,7 @@ def test_repeat_rows_is_an_ordered_core_operation_before_mapping_writes():
 
 
 def test_legacy_mapping_writes_and_repeat_rows_use_the_same_core_operation_path():
+    """验证 `test_legacy_mapping_writes_and_repeat_rows_use_the_same_core_operation_path` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _source()
     repeat_instruction = {
         "action": "insert_repeat_rows",
@@ -184,6 +190,7 @@ def test_legacy_mapping_writes_and_repeat_rows_use_the_same_core_operation_path(
 
 
 def test_repeat_rows_materializes_default_targets_when_template_has_only_headers():
+    """验证 `test_repeat_rows_materializes_default_targets_when_template_has_only_headers` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _header_only_source()
     repeat = {
         "action": "insert_repeat_rows",
@@ -240,6 +247,7 @@ def test_repeat_rows_materializes_default_targets_when_template_has_only_headers
 
 
 def test_repeat_rows_preserves_existing_style_prototype_copy_behavior():
+    """验证 `test_repeat_rows_preserves_existing_style_prototype_copy_behavior` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Contacts"
@@ -279,6 +287,7 @@ def test_repeat_rows_preserves_existing_style_prototype_copy_behavior():
 
 
 def test_repeat_rows_without_prototype_still_rejects_content_below_target_region():
+    """验证 `test_repeat_rows_without_prototype_still_rejects_content_below_target_region` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Contacts"
@@ -308,6 +317,7 @@ def test_repeat_rows_without_prototype_still_rejects_content_below_target_region
 
 
 def test_mapping_candidate_runs_independent_office_verify_and_reports_both_checks():
+    """验证 `test_mapping_candidate_runs_independent_office_verify_and_reports_both_checks` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _source()
     inspection = inspect_document(source, "ledger.xlsx", MIME, _budget())
     mapping = {
@@ -339,6 +349,7 @@ def test_mapping_candidate_runs_independent_office_verify_and_reports_both_check
 
 
 def test_mapping_can_write_an_explicit_unformatted_coordinate_in_an_existing_sheet():
+    """验证 `test_mapping_can_write_an_explicit_unformatted_coordinate_in_an_existing_sheet` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _source()
     inspection = inspect_document(source, "ledger.xlsx", MIME, _budget())
     mapping = {
@@ -358,6 +369,7 @@ def test_mapping_can_write_an_explicit_unformatted_coordinate_in_an_existing_she
 
 
 def test_core_mapping_can_authorize_clear_of_an_unserialized_coordinate():
+    """验证 `test_core_mapping_can_authorize_clear_of_an_unserialized_coordinate` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _source()
     inspection = inspect_document(source, "ledger.xlsx", MIME, _budget())
     target = "xlsx:Ledger!M12"
@@ -385,6 +397,7 @@ def test_core_mapping_can_authorize_clear_of_an_unserialized_coordinate():
 
 
 def test_operation_list_rejects_stale_source_fingerprint():
+    """验证 `test_operation_list_rejects_stale_source_fingerprint` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = _source()
     operation_list = {
         "schema_version": "1.1",

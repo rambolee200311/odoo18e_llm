@@ -18,6 +18,7 @@ _REJECT_MESSAGE = _(
 
 
 class LLMThread(models.Model):
+    """封装 `LLMThread` 对应的功能、状态或数据结构。"""
     _inherit = "llm.thread"
 
     def _office_engine_attachment_header(self, attachment):
@@ -57,6 +58,7 @@ class LLMThread(models.Model):
         return office
 
     def _office_engine_message_has_office(self, message):
+        """处理 `_office_engine_message_has_office` 所标识的输入、状态或结果。参数：`message`：当前消息或提示内容。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         try:
             return bool(self._office_engine_classify_attachments(message.attachment_ids))
         except (AccessError, OSError, UserError, ValueError):
@@ -107,6 +109,7 @@ class LLMThread(models.Model):
         return super().get_llm_messages(limit=limit)
 
     def _check_unsupported_attachments(self, message=None):
+        """检查 `_check_unsupported_attachments` 所标识的输入、状态或结果。参数：`message`：当前消息或提示内容。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         self.ensure_one()
         messages = message if message else self._get_context_messages()
         self._office_engine_classify_attachments(
@@ -123,6 +126,7 @@ class LLMThread(models.Model):
 
 
 class MailMessage(models.Model):
+    """封装 `MailMessage` 对应的功能、状态或数据结构。"""
     _inherit = "mail.message"
 
     def openai_format_message(self, is_multimodal=False, is_audio_model=False):
@@ -198,9 +202,11 @@ class MailMessage(models.Model):
 
 
 class MailMessage(models.Model):
+    """封装 `MailMessage` 对应的功能、状态或数据结构。"""
     _inherit = "mail.message"
 
     def _extras_to_store(self, store, format_reply):
+        """处理 `_extras_to_store` 所标识的输入、状态或结果。参数：`store`：参与该处理的输入值，具体格式沿用现有调用约定。；`format_reply`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         super()._extras_to_store(store, format_reply)
         for message in self:
             if message.model == "llm.thread" and message.is_error:

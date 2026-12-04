@@ -19,7 +19,9 @@ from ..services.workbook_version_service import (
 
 
 class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
+    """自动化测试类，覆盖 `TestWorkbookVersionState` 所代表的组件行为及回归场景。"""
     def test_candidate_b_finalize_delivers_exact_current_and_is_idempotent(self):
+        """验证 `test_candidate_b_finalize_delivers_exact_current_and_is_idempotent` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, _upload, _source, _request, _m1_output, current = self._versioned_session_fixture()
         initial_revision = session.document_revision
         initial_sha = current.output_sha256
@@ -71,6 +73,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
         )
 
     def test_candidate_b_finalize_preserves_partially_verified_grade(self):
+        """验证 `test_candidate_b_finalize_preserves_partially_verified_grade` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, _upload, _source, _request, _output, parent = self._versioned_session_fixture()
         candidate = self._register_candidate(
             env,
@@ -109,6 +112,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(candidate.final_attachment_id, candidate.output_attachment_id)
 
     def test_candidate_attachment_creation_failure_rolls_back_metadata(self):
+        """验证 `test_candidate_attachment_creation_failure_rolls_back_metadata` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         before_count = env["office.workbook.version"].search_count([("session_id", "=", session.id)])
         with patch(
@@ -134,6 +138,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.last_valid_version_id, v1)
 
     def test_acceptance_rollback_preserves_prior_effective_version(self):
+        """验证 `test_acceptance_rollback_preserves_prior_effective_version` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         candidate = self._register_candidate(
             env, session,
@@ -163,6 +168,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(candidate.state, "verified")
 
     def test_partial_receipt_waits_for_user_decision_and_failed_results_never_advance(self):
+        """验证 `test_partial_receipt_waits_for_user_decision_and_failed_results_never_advance` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         for result in ("PARTIALLY_VERIFIED", "FAILED", "REJECTED"):
             candidate = self._register_candidate(
@@ -194,6 +200,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
             self.assertEqual(session.current_version_id, v1)
             self.assertEqual(session.document_revision, 1)
     def test_finalized_reference_matches_current_bytes_and_is_immutable(self):
+        """验证 `test_finalized_reference_matches_current_bytes_and_is_immutable` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, _message, _source, _request, output, version = self._versioned_session_fixture()
         message = thread.message_post(
             body="Synthetic final workbook delivery.",
@@ -214,6 +221,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
             output.write({"name": "mutated-after-finalize.xlsx"})
 
     def test_finalization_rejects_mismatched_bytes_or_wrong_thread_message(self):
+        """验证 `test_finalization_rejects_mismatched_bytes_or_wrong_thread_message` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, _message, _source, _request, _output, version = self._versioned_session_fixture()
         wrong_bytes = self.env["ir.attachment"].create(
             {
@@ -234,6 +242,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(version.delivery_state, "not_finalized")
 
     def test_new_current_supersedes_finalized_version_without_losing_delivery_reference(self):
+        """验证 `test_new_current_supersedes_finalized_version_without_losing_delivery_reference` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, thread, _message, _source, _request, output, version = self._versioned_session_fixture()
         message = thread.message_post(
             body="Synthetic final workbook delivery.",
@@ -259,6 +268,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.current_version_id, candidate)
 
     def test_restore_creates_new_child_and_requires_fresh_confirmation_and_proof(self):
+        """验证 `test_restore_creates_new_child_and_requires_fresh_confirmation_and_proof` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         v2 = self._register_candidate(
             env, session, parent_version_id=v1.id,
@@ -314,6 +324,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(v3.state, "superseded")
 
     def test_restore_rejects_old_confirmation_and_stale_revision(self):
+        """验证 `test_restore_rejects_old_confirmation_and_stale_revision` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         v2 = self._register_candidate(
             env, session, parent_version_id=v1.id,
@@ -348,6 +359,7 @@ class TestWorkbookVersionState(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.document_revision, 3)
 
     def test_failed_receipt_and_attachment_write_do_not_mutate_last_valid(self):
+        """验证 `test_failed_receipt_and_attachment_write_do_not_mutate_last_valid` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         candidate = self._register_candidate(
             env, session, parent_version_id=v1.id,

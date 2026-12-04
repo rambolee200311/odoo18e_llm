@@ -1,0 +1,17 @@
+CC-M4-06 测试清理检查
+日期：2026-12-02
+数据库：odoo18e_llm
+
+在 Provider 批次完成后，由新 Odoo Shell 只读复核：
+- sale.order 合成夹具残留：0
+- sale.order.line 合成夹具残留：0
+- res.partner 合成夹具残留：0
+- res.partner.category 合成夹具残留：0
+- product.template 合成夹具残留：0
+- product.product 合成夹具残留：0
+- 临时升级管理员残留：0
+- Thread 5266、5267、5268、5269、5270、5271 遗留在 Provider 审计 allowlist：否
+- office_engine_m3 installed_version/latest_version：18.0.7.0.41 / 18.0.7.0.41
+
+Odoo 服务复核：测试命令使用 --stop-after-init；本次收尾检查时 8091 与 8092 均无监听进程。
+Provider 批次 finally 执行 ORM rollback；本检查确认合成业务记录与 Thread 未残留。

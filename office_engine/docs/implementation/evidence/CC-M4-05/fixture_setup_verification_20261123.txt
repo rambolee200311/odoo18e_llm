@@ -1,0 +1,37 @@
+CC-M4-05 synthetic business-user fixture setup verification
+Date: 2026-11-23
+Environment: Odoo 18, database odoo18e_llm, config odoo.conf
+
+Test account
+- res.users id: 629
+- Login: m4.hvr.tester
+- Display name: M4 HVR Synthetic Tester
+- Company: World Depot B.V. (id 1)
+- Groups: Internal User (base.group_user), Sales / User (sales_team.group_sale_salesman)
+- Administrator/system group: absent
+- LLM manager group: absent
+- Password: intentionally unset; no invitation or email was sent.
+- Read-only ORM ACL preflight under this user confirmed: sale.order read/create/write (no unlink); sale.order.line read/create/write/unlink; product.product and res.partner read-only; llm.thread, office.document.request, office.workbook.version, and office.mapping.session read/create/write.
+
+Synthetic sales data
+- Fixture marker: 1F31FE4E
+- Target quotations: 148 draft orders in the test date window
+- Target order lines: 296
+- Distinct customer/product summary groups: 12
+- Same-window sent decoy quotations: 12
+- Out-of-window draft decoy quotations: 15
+- Total synthetic quotations: 175
+- Data was created in the existing development database only. No existing real business records were modified.
+- The independent Oracle is stored separately at sales_hvr_oracle.json and is not supplied to the Agent.
+- Oracle SHA-256: 2fbaecb7f74ebc6203e20caca29626ce80666380bb00d6e3c3260ea2906192b9
+
+Execution note
+- The initial fixture-preparation shell process returned InvalidSavepointSpecification while releasing a savepoint after its explicit commit.
+- A separate read-only ORM verification as the test user then confirmed 175 visible fixture orders, including 148 target orders and 296 target lines; the decoy counts also matched.
+- The preparation script was corrected so commit occurs after savepoint exit. It was syntax-checked but not rerun, because the fixture already existed and rerunning would duplicate test data.
+- This setup evidence is not an HVR result. No browser business task, Provider request, tool call, Candidate, Accept, Finalize, or download occurred.
+
+Current user handoff
+- The same in-app Odoo tab is at the login page after the prior Administrator session expired.
+- The synthetic account has no password. The user must set its password and sign in through the Odoo UI; credentials were not created, read, or entered by the agent.
+- HVR-01 through HVR-03 remain blocked/not run until that UI authentication step is complete.

@@ -1,0 +1,8 @@
+{
+  "code": "agg=defaultdict(lambda:[0.0,0.0])\nfor bill,ref,d,code,name,q in in_rows:\n    agg[(d.strftime('%Y-%m'),code,name)][0]+=q\nfor bill,ref,d,code,name,q in out_rows:\n    agg[(d.strftime('%Y-%m'),code,name)][1]+=q\nsummary=[]\nfor (m,code,name),(iq,oq) in sorted(agg.items()):\n    summary.append([m,code,name,iq,oq,iq-oq])\nlen(summary), summary[:3], summary[-3:]\n",
+  "container_id": "cntr_6b09202793fc8191a4e912a51f5cfb32033a0b171cee5edb",
+  "id": "ci_0f297d22d47985a7016b09205b7f6c87d0b230e1c29c2f141a",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

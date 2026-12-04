@@ -104,6 +104,7 @@ def _public_result(outcome: str, operation_status: str, **values) -> dict[str, A
 
 
 def _latest_user_message(env, thread):
+    """处理 `_latest_user_message` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`thread`：当前对话 Thread。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     message_model = env["mail.message"]
     # The native chat loop can execute the tool in the same transaction that
     # posted the user turn. llm_role is a stored computed field derived from
@@ -131,7 +132,20 @@ def _message_text(message):
     return tools.html2plaintext(message.body or "").strip()
 
 
+def _effective_task_text(effective_task, intent_message):
+    """选取 Office Provider 的业务任务文本，同时保留消息级授权绑定。
+
+    参数：``effective_task`` 是 Agent 可选传入的完整当前任务；``intent_message``
+    是现有流程认证的用户意图消息。返回：非空有效任务文本，或旧调用的意图消息正文。
+    该函数只决定 Provider 指令内容，不改变 intent、confirmation 或版本身份。
+    """
+    if isinstance(effective_task, str) and effective_task.strip():
+        return effective_task.strip()
+    return _message_text(intent_message)
+
+
 def _candidate_artifact_review_fields(env, candidate, edit_result):
+    """处理 `_candidate_artifact_review_fields` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`candidate`：参与该处理的输入值，具体格式沿用现有调用约定。；`edit_result`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     attachment = candidate.output_attachment_id
     if not attachment:
         raise ValidationError(_("The Candidate workbook file is unavailable."))
@@ -289,6 +303,7 @@ def _resolve_initial_source(env, thread):
 
 
 def _initial_session(env, context):
+    """处理 `_initial_session` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`context`：当前调用上下文。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     session = context["session"]
     if session:
         return session
@@ -321,6 +336,7 @@ def _version_facts(context):
 
 
 def _tool_results_before(env, thread, before_id):
+    """处理 `_tool_results_before` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`thread`：当前对话 Thread。；`before_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
     message_model = env["mail.message"]
     # The native chat loop may create the Tool result and the user's decision
     # in one transaction. ``llm_role`` is stored and derived from subtype_id;
@@ -387,6 +403,7 @@ def _authorized_retriever_context(env, thread, intent_message_id, before_tool_me
 
 
 def _provider_instruction(user_instruction, retriever_context):
+    """处理 `_provider_instruction` 所标识的输入、状态或结果。参数：`user_instruction`：参与该处理的输入值，具体格式沿用现有调用约定。；`retriever_context`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if not retriever_context:
         return user_instruction
     context_json = json.dumps(
@@ -401,6 +418,7 @@ def _provider_instruction(user_instruction, retriever_context):
 
 
 def _fileless_creation_instruction(user_instruction, retriever_context):
+    """处理 `_fileless_creation_instruction` 所标识的输入、状态或结果。参数：`user_instruction`：参与该处理的输入值，具体格式沿用现有调用约定。；`retriever_context`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     instruction = (
         "Create a new, usable XLSX workbook from scratch for the user's request. "
         "There is no source workbook or template. Produce the actual XLSX file with the Hosted Code Interpreter "
@@ -421,6 +439,7 @@ def _fileless_creation_instruction(user_instruction, retriever_context):
 
 
 def _fileless_create_context(env, thread):
+    """处理 `_fileless_create_context` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`thread`：当前对话 Thread。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     thread.ensure_one()
     thread.check_access("read")
     if thread.user_id.id != env.uid:
@@ -477,8 +496,16 @@ def _fileless_delivery_result(env, thread, tool_message, session, version, provi
     return result
 
 
-def execute_fileless_creation(env, thread, tool_message, *, adapter=None, provider_client=None, model=None, limits=None):
-    """Create, integrity-check, publish as initial V1, and deliver a source-less XLSX."""
+def execute_fileless_creation(
+    env, thread, tool_message, *, adapter=None, provider_client=None, model=None, limits=None,
+    effective_task=None,
+):
+    """创建并交付无源 XLSX，允许主 Agent 传入完整当前任务。
+
+    参数：``effective_task`` 可选；提供时仅替代 Hosted CI 的业务指令文本，缺省时
+    使用当前已验证用户消息以兼容旧调用。Thread、用户及 intent_message_id 仍由可信
+    Office 服务绑定。返回：既有 V1 创建/交付结果。
+    """
     if adapter is None or provider_client is None or not model or limits is None:
         return _public_result(
             "blocked", "provider_dispatch_disabled", action="create",
@@ -488,6 +515,7 @@ def execute_fileless_creation(env, thread, tool_message, *, adapter=None, provid
     try:
         context = _fileless_create_context(env, thread)
         intent_id = context.id
+        user_instruction = _effective_task_text(effective_task, context)
         retriever_context, retriever_sha = _authorized_retriever_context(env, thread, intent_id, tool_message)
         facts = {
             "thread_id": thread.id,
@@ -495,6 +523,7 @@ def execute_fileless_creation(env, thread, tool_message, *, adapter=None, provid
             "intent_message_id": intent_id,
             "model": model,
             "retriever_context_sha256": retriever_sha,
+            "effective_task_sha256": digest_json(user_instruction),
         }
         idempotency_key = "fileless:" + digest_json(facts)[:48]
         request_digest = digest_json({"kind": "fileless_xlsx_create.v1", **facts})
@@ -515,7 +544,7 @@ def execute_fileless_creation(env, thread, tool_message, *, adapter=None, provid
                     provider_client=provider_client,
                     model=model,
                     input_xlsx=None,
-                    instruction=_fileless_creation_instruction(_message_text(context), retriever_context),
+                    instruction=_fileless_creation_instruction(user_instruction, retriever_context),
                     limits=limits,
                     operation="create",
                     input_sha256=None,
@@ -619,6 +648,7 @@ def execute_fileless_creation(env, thread, tool_message, *, adapter=None, provid
 
 
 def _latest_edit(env, thread, tool_message):
+    """处理 `_latest_edit` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`thread`：当前对话 Thread。；`tool_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     for message, result in _tool_results_before(env, thread, tool_message.id):
         if result.get("action") in {"edit", "export_records"} and result.get("candidate_version_id"):
             return message, result
@@ -626,6 +656,7 @@ def _latest_edit(env, thread, tool_message):
 
 
 def _latest_pending_confirmation(env, thread, tool_message):
+    """处理 `_latest_pending_confirmation` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`thread`：当前对话 Thread。；`tool_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     for message, result in _tool_results_before(env, thread, tool_message.id):
         if result.get("action") != "edit":
             continue
@@ -691,6 +722,7 @@ def _confirmation_receipt(binding, *, decision_message_id=None, confirmed_by_use
 
 
 def _confirmation_binding_matches(context, binding, intent_message):
+    """处理 `_confirmation_binding_matches` 所标识的输入、状态或结果。参数：`context`：当前调用上下文。；`binding`：参与该处理的输入值，具体格式沿用现有调用约定。；`intent_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if not isinstance(binding, dict):
         return False
     expected = _edit_confirmation_binding(context, intent_message, binding.get("confirmation_reason", ""))
@@ -706,9 +738,35 @@ def _candidate_existing(env, session, idempotency_key):
 def execute_candidate_edit(
     env, thread, tool_message, *, adapter=None, provider_client=None, model=None,
     limits=None, confirmation_required=False, confirmation_reason=None,
+    candidate_version_id=None, effective_task=None,
 ):
-    """Create a Candidate directly from the latest user request and trusted source bytes."""
+    """用当前有效任务和可信源文件生成 Candidate，保持原用户消息授权绑定。
+
+    参数：``effective_task`` 可选，供新 Agent 传递跨多轮形成的完整业务任务；
+    ``candidate_version_id`` 可选，作为用户明确指定的编辑来源断言；它必须是 Accepted
+    Current。旧调用仍以已验证的 ``intent_message`` 正文作为 Provider 指令。返回：原有
+    Candidate 执行结果；错误来源断言会在 Provider 调用前返回澄清，不改变版本状态。
+    """
     context = _resolve_edit_source(env, thread)
+    current = context.get("current")
+    # 不能把 Agent 明确指定的待审 Candidate 静默替换成原始上传文件。
+    # 版本服务只允许从 Accepted Current 创建下一版，因此来源不匹配时先停止外部处理。
+    if candidate_version_id is not None and (
+        type(candidate_version_id) is not int
+        or candidate_version_id < 1
+        or not current
+        or current.id != candidate_version_id
+    ):
+        return _public_result(
+            "clarification_required", "edit_source_mismatch", action="edit",
+            operation_executed=False,
+            candidate_version_id=candidate_version_id,
+            current_version_id=current.id if current else False,
+            message=(
+                "The requested Candidate is not the Accepted Current workbook. "
+                "No Provider request was sent; accept it first or choose the current uploaded workbook."
+            ),
+        )
     user_message = context["user_message"]
     pending_message, pending_result = _latest_pending_confirmation(env, thread, tool_message)
     effective_confirmation_id = False
@@ -749,6 +807,8 @@ def execute_candidate_edit(
     else:
         intent_message = user_message
 
+    user_instruction = _effective_task_text(effective_task, intent_message)
+
     confirmation_required = confirmation_required is True
     if confirmation_required and not effective_confirmation_id:
         reason = confirmation_reason.strip() if isinstance(confirmation_reason, str) else ""
@@ -782,7 +842,6 @@ def execute_candidate_edit(
     retriever_context, retriever_context_sha = _authorized_retriever_context(
         env, thread, intent_id, tool_message
     )
-    current = context.get("current")
     parent_id = current.id if current else 0
     idempotency_facts = {
         "session_id": session.id,
@@ -791,6 +850,7 @@ def execute_candidate_edit(
         "input_sha256": context["input_sha256"],
         "retriever_context_sha256": retriever_context_sha,
         "confirmation_receipt_id": effective_confirmation_id or False,
+        "effective_task_sha256": digest_json(user_instruction),
     }
     idempotency_key = "routeb:" + digest_json(idempotency_facts)[:48]
     request_digest = digest_json({
@@ -854,7 +914,7 @@ def execute_candidate_edit(
             provider_client=provider_client,
             model=model,
             input_xlsx=fresh["input_bytes"],
-            instruction=_provider_instruction(_message_text(intent_message), retriever_context),
+            instruction=_provider_instruction(user_instruction, retriever_context),
             limits=limits,
             input_sha256=fresh["input_sha256"],
             correlation_id=digest_json({
@@ -936,7 +996,7 @@ def execute_candidate_edit(
                 f"Technical file validation status: {validation_result}.",
             ],
             "actual_effects": validation["report"].get("actual_effects", []),
-            "model_claims": [{"kind": "user_edit_request", "text": _message_text(intent_message)}],
+            "model_claims": [{"kind": "user_edit_request", "text": user_instruction}],
             "unverified_aspects": validation["report"].get("unknowns", []),
         })
         base = {
@@ -953,7 +1013,7 @@ def execute_candidate_edit(
             "feature_results": validation["report"].get("feature_results", []),
             "risk_facts": validation["report"].get("risk_facts", []),
             "unknowns": validation["report"].get("unknowns", []),
-            "model_claims": [{"kind": "user_edit_request", "text": _message_text(intent_message)}],
+            "model_claims": [{"kind": "user_edit_request", "text": user_instruction}],
             "unverified_aspects": list(validation["report"].get("unknowns", [])),
             "provider": provider_result.to_dict(),
             "current_version_id": session.current_version_id.id or False,
@@ -1046,6 +1106,7 @@ def _resolve_review_context(env, thread, tool_message):
 
 
 def review_candidate(env, thread, tool_message, decision, candidate_version_id=None):
+    """处理 `review_candidate` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`thread`：当前对话 Thread。；`tool_message`：参与该处理的输入值，具体格式沿用现有调用约定。；`decision`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_version_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     thread.ensure_one()
     thread.check_access("read")
     if thread.user_id.id != env.uid:
@@ -1138,9 +1199,14 @@ def review_candidate(env, thread, tool_message, decision, candidate_version_id=N
 
 def dispatch_office_action(
     env, thread, tool_message, action, candidate_version_id=None,
-    confirmation_required=False, confirmation_reason=None,
+    confirmation_required=False, confirmation_reason=None, effective_task=None,
 ):
-    """Entry used only by the single ``office`` Agent Tool facade."""
+    """由唯一 `office` Tool 分发受限操作。
+
+    参数：``effective_task`` 是可选业务任务描述，仅传递给 create/edit 执行器；
+    ``candidate_version_id`` 标识 accept/reject Candidate，并可作为 edit 的来源断言。
+    其他身份、权限、确认和生命周期参数继续由既有可信流程决定。返回：原操作结果。
+    """
     try:
         if action in {"accept", "reject"}:
             if type(candidate_version_id) is not int or candidate_version_id < 1:
@@ -1172,6 +1238,8 @@ def dispatch_office_action(
                 limits=limits,
                 confirmation_required=confirmation_required,
                 confirmation_reason=confirmation_reason,
+                candidate_version_id=candidate_version_id,
+                effective_task=effective_task,
             )
 
         if action == "create":
@@ -1188,6 +1256,7 @@ def dispatch_office_action(
                 provider_client=provider_client,
                 model=model,
                 limits=limits,
+                effective_task=effective_task,
             )
 
         context = _resolve_current(env, thread)

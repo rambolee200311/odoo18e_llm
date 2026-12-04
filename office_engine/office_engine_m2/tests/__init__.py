@@ -1,3 +1,4 @@
+"""本模块初始化 `office_engine_m2/tests` 包，并集中导入该包需要公开注册的组件。"""
 from . import test_provider_usage
 from . import test_office_llm_usage
 from . import test_response_compatibility

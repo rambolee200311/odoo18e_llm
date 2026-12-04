@@ -413,6 +413,57 @@ class TestRetriever(TransactionCase):
         self.assertIn("selection", fields_by_name["company_type"])
         json.dumps(described)
 
+    def test_describe_reports_field_source_and_computation_metadata(self):
+        """验证 describe 可解释直接、计算和 Related 字段的来源特征。"""
+        described = self.tool.execute(
+            {
+                "operation": "describe",
+                "model": "res.partner",
+                "fields": ["parent_id", "country_code", "company_type"],
+            }
+        )
+        fields_by_name = {item["name"]: item for item in described["fields"]}
+
+        direct = fields_by_name["parent_id"]
+        self.assertFalse(direct["computed"])
+        self.assertTrue(direct["stored"])
+        self.assertIsNone(direct["related_path"])
+        self.assertEqual(direct["help"], "")
+
+        related = fields_by_name["country_code"]
+        self.assertTrue(related["computed"])
+        self.assertFalse(related["stored"])
+        self.assertEqual(related["related_path"], "country_id.code")
+        self.assertEqual(related["declared_dependencies"], ["country_id.code"])
+
+        computed = fields_by_name["company_type"]
+        self.assertTrue(computed["computed"])
+        self.assertFalse(computed["stored"])
+        self.assertIsNone(computed["related_path"])
+        self.assertEqual(computed["declared_dependencies"], ["is_company"])
+        json.dumps(described)
+
+    def test_dynamic_compute_dependency_callback_is_not_executed(self):
+        """确认动态 @api.depends 回调不会在读取元数据时执行，并可安全降级。"""
+        from types import SimpleNamespace
+
+        invoked = []
+
+        def dynamic_dependencies(model):
+            invoked.append(model)
+            return ["name"]
+
+        def compute_value(records):
+            return records
+
+        compute_value._depends = dynamic_dependencies
+        registry_class = type("SyntheticModel", (), {"_compute_value": compute_value})
+        model = SimpleNamespace(_name="synthetic.model", _model_classes__=[registry_class])
+        field = SimpleNamespace(name="value", related=None, _depends=None, compute="_compute_value")
+
+        self.assertIsNone(self.tool._retriever_declared_dependencies(field, model))
+        self.assertEqual(invoked, [])
+
     def test_structured_query_errors_and_empty_results(self):
         """验证有效零结果与模型、字段、权限及 Domain 错误采用不同结果语义。"""
         cases = [
@@ -692,11 +743,155 @@ class TestRetriever(TransactionCase):
         self.assertNotIn("synthetic secret detail", str(caught.exception))
 
     def test_tool_schema_exposes_array_valued_domain(self):
-        """验证公开 Tool Schema 接受 `in` / `not in` 所需的数组 Domain 值。"""
+        """验证 Retriever 与 Office Schema 均可表达嵌套 Odoo Domain 值。"""
         schema = self.tool.get_input_schema()
-        value_schema = schema["properties"]["domain"]["anyOf"][0]["items"]["oneOf"][1]["prefixItems"][2]
-        self.assertEqual(value_schema["oneOf"][1]["type"], "array")
-        self.assertEqual(value_schema["oneOf"][1]["maxItems"], 1000)
+        retriever_domain = schema["properties"]["domain"]["anyOf"][0]
+        retriever_value = retriever_domain["items"]["oneOf"][1]["prefixItems"][2]
+        self.assertIn("any/not any", retriever_domain["description"])
+        self.assertNotIn("maxItems", retriever_value)
+
+        office_tool = self.env["llm.tool"].search([("name", "=", "office")], limit=1)
+        office_schema = office_tool.get_input_schema()
+        source_query = office_schema["properties"]["source_query"]["anyOf"][0]
+        office_domain = source_query["properties"]["domain"]
+        office_value = office_domain["items"]["oneOf"][1]["prefixItems"][2]
+        self.assertIn("any/not any", office_domain["description"])
+        self.assertEqual(retriever_value, office_value)
+
+        provider_office = self.provider._openai_format_tool(office_tool)
+        provider_office_domain = provider_office["function"]["parameters"]["properties"]["source_query"]["anyOf"][0]["properties"]["domain"]
+        provider_office_value = provider_office_domain["items"]["oneOf"][1]["prefixItems"][2]
+        self.assertEqual(provider_office_domain["items"]["type"], ["string", "array"])
+        self.assertEqual(provider_office_value, office_value)
+
+        provider_tool = self.provider._openai_format_tool(self.tool)
+        provider_domain = provider_tool["function"]["parameters"]["properties"]["domain"]["anyOf"][0]
+        provider_value = (
+            provider_domain["items"]["oneOf"][1]["prefixItems"][2]
+        )
+        self.assertEqual(provider_domain["items"]["type"], ["string", "array"])
+        self.assertEqual(provider_value, retriever_value)
+
+    def test_domain_accepts_multi_level_any_and_not_any(self):
+        """验证 One2many → Many2many 多层子 Domain 与 Odoo ORM 结果一致。"""
+        suffix = uuid4().hex
+        tag = self.env["res.partner.category"].create({"name": f"M3 nested domain {suffix}"})
+        parent = self.env["res.partner"].create({"name": f"M3 nested parent {suffix}", "is_company": True})
+        matching_child = self.env["res.partner"].create(
+            {
+                "name": f"M3 nested child {suffix}",
+                "parent_id": parent.id,
+                "category_id": [(6, 0, [tag.id])],
+            }
+        )
+        unmatched_parent = self.env["res.partner"].create(
+            {"name": f"M3 nested unmatched {suffix}", "is_company": True}
+        )
+        self.assertEqual(matching_child.parent_id, parent)
+
+        child_tag_domain = [["category_id", "any", [["name", "=", tag.name]]]]
+        parent_domain = [["child_ids", "any", child_tag_domain]]
+        scoped_domain = [["id", "in", [parent.id, unmatched_parent.id]], *parent_domain]
+        expected = self.env["res.partner"].search(scoped_domain)
+        actual = self.tool.execute(
+            {
+                "operation": "search",
+                "model": "res.partner",
+                "domain": scoped_domain,
+                "fields": ["id"],
+            }
+        )
+        self.assertEqual(set(actual["records"][i]["id"] for i in range(len(actual["records"]))), set(expected.ids))
+        self.assertEqual(expected.ids, [parent.id])
+
+        negative_domain = [
+            ["id", "in", [parent.id, unmatched_parent.id]],
+            ["child_ids", "not any", child_tag_domain],
+        ]
+        expected_negative = self.env["res.partner"].search(negative_domain)
+        actual_negative = self.tool.execute(
+            {
+                "operation": "search",
+                "model": "res.partner",
+                "domain": negative_domain,
+                "fields": ["id"],
+            }
+        )
+        self.assertEqual(
+            {row["id"] for row in actual_negative["records"]},
+            set(expected_negative.ids),
+        )
+        self.assertEqual(expected_negative.ids, [unmatched_parent.id])
+
+    def test_domain_structure_error_identifies_item_type_and_expected_shape(self):
+        """验证畸形 Domain 回执指出索引、类型、原因和合法项形状。"""
+        with self.assertRaises(RetrieverToolError) as caught:
+            self.tool.execute(
+                {
+                    "operation": "search",
+                    "model": "res.partner",
+                    "domain": [["id", "=", 1], "fields:["],
+                }
+            )
+        self.assertEqual(caught.exception.error_code, "INVALID_QUERY")
+        message = str(caught.exception)
+        self.assertIn("domain[1]", message)
+        self.assertIn("got string", message)
+        self.assertIn("3-item term [field, operator, value]", message)
+        self.assertIn("diagnostic_id=", message)
+
+    def test_nested_domain_field_error_identifies_nested_path(self):
+        """验证多层关系子 Domain 中的字段错误保留原错误码并指出精确位置。"""
+        with self.assertRaises(RetrieverToolError) as caught:
+            self.tool.execute(
+                {
+                    "operation": "search",
+                    "model": "res.partner",
+                    "domain": [["child_ids", "any", [["m3_missing_nested_field", "=", "x"]]]],
+                }
+            )
+        self.assertEqual(caught.exception.error_code, "FIELD_NOT_FOUND")
+        self.assertIn("domain[0][2][0][0]", str(caught.exception))
+        self.assertIn("m3_missing_nested_field", str(caught.exception))
+
+    def test_domain_values_are_delegated_to_orm_without_a_local_array_cap(self):
+        """验证超过旧本地数组上限的查询值由 Odoo ORM 处理。"""
+        partner = self._partners()[0]
+        values = list(range(2_000_000, 2_001_000)) + [partner.id]
+        result = self.tool.execute(
+            {
+                "operation": "search",
+                "model": "res.partner",
+                "domain": [["id", "in", values]],
+                "fields": ["id"],
+            }
+        )
+        self.assertEqual([row["id"] for row in result["records"]], [partner.id])
+
+    def test_invalid_query_error_is_returned_to_thread_and_does_not_stop_generation(self):
+        """验证 INVALID_QUERY 工具回执保留在 LLM 上下文且 Thread 可继续生成。"""
+        thread = self._discovery_thread()
+        tool_call = {
+            "id": "call-m3-domain-invalid-recovery",
+            "type": "function",
+            "function": {
+                "name": "odoo_record_retriever",
+                "arguments": {
+                    "operation": "search",
+                    "model": "res.partner",
+                    "domain": ["bad-domain-item"],
+                },
+            },
+        }
+        message = self.env["mail.message"].post_tool_call(tool_call, thread_model=thread)
+        events = list(message.execute_tool_call(thread_model=thread))
+        message.invalidate_recordset(["body_json"])
+        self.assertEqual(message.body_json["status"], "error")
+        self.assertEqual(message.body_json["error_code"], "INVALID_QUERY")
+        self.assertIn("domain[0]", message.body_json["error"])
+        self.assertTrue(thread._should_continue(message))
+        self.assertIn(message, thread.get_llm_messages(limit=25))
+        self.assertEqual(events[-1]["type"], "message_update")
 
     def test_retriever_error_message_retains_error_code_and_diagnostic_id(self):
         """验证 Retriever 错误消息保留稳定错误码与诊断 ID。"""

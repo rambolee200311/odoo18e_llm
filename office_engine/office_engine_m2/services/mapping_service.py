@@ -1,3 +1,4 @@
+"""本模块实现 Office Engine 中 `mapping_service` 对应的服务层处理。"""
 import json
 import re
 
@@ -10,6 +11,7 @@ _UNAVAILABLE = "The mapping session context is unavailable."
 
 
 def _positive_id(value, label):
+    """处理 `_positive_id` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`label`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if type(value) is not int or value < 1:
         raise ValidationError(_("Invalid %s reference.") % label)
     return value
@@ -201,6 +203,7 @@ def transition_session(env, session_id, target_state, expected_revision, *, erro
 
 
 def _owned_session(env, session_id):
+    """处理 `_owned_session` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     session_id = _positive_id(session_id, "mapping session")
     session = env["office.mapping.session"].browse(session_id).exists()
     if not session:
@@ -212,6 +215,7 @@ def _owned_session(env, session_id):
 
 
 def _load_mapping_data(session):
+    '加载 `_load_mapping_data` 所标识的输入、状态或结果。参数：`session`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
     try:
         rules = json.loads(session.mapping_rules_json or "{}")
         context = json.loads(session.context_json or "{}")
@@ -254,6 +258,7 @@ def _load_mapping_data(session):
 
 
 def _validate_mapping_groups(mapping_groups, target_manifest=None):
+    """校验 `_validate_mapping_groups` 所标识的输入、状态或结果。参数：`mapping_groups`：参与该处理的输入值，具体格式沿用现有调用约定。；`target_manifest`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if mapping_groups is None:
         return []
     if not isinstance(mapping_groups, list) or len(mapping_groups) > 50:
@@ -693,6 +698,7 @@ def _template_display_labels(session, manifest):
 
 
 def get_mapping_card_context(env, session_id, expected_revision):
+    """获取 `get_mapping_card_context` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     session = _owned_session(env, session_id)
     if type(expected_revision) is not int or expected_revision < 1:
         raise ValidationError(_("Invalid mapping session revision."))
@@ -826,6 +832,7 @@ def get_mapping_card_context(env, session_id, expected_revision):
 
 
 def save_mapping_edits(env, session_id, expected_revision, edits):
+    """保存 `save_mapping_edits` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`edits`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     session = _owned_session(env, session_id)
     if type(expected_revision) is not int or expected_revision < 1:
         raise ValidationError(_("Invalid mapping session revision."))
@@ -876,6 +883,7 @@ def save_mapping_edits(env, session_id, expected_revision, edits):
 
 
 def confirm_mapping(env, session_id, expected_revision):
+    """处理 `confirm_mapping` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     session = _owned_session(env, session_id)
     if type(expected_revision) is not int or expected_revision < 1:
         raise ValidationError(_("Invalid mapping session revision."))

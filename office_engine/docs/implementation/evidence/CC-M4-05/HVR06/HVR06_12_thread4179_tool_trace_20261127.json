@@ -1,0 +1,757 @@
+{
+  "title": "HVR-06 Thread 4179 actual UI / Retriever trace summary",
+  "date": "2026-11-27",
+  "database": "odoo18e_llm",
+  "ui": {
+    "url": "http://localhost:8091/odoo/action-960?active_id=llm.thread_4179",
+    "thread_id": 4179,
+    "user": "Administrator",
+    "provider": "OpenAI GPT-5.6 Luna",
+    "model": "gpt-5.6-luna",
+    "selected_tools": [
+      "odoo_record_retriever",
+      "office"
+    ]
+  },
+  "business_scope": {
+    "project": "HOYMILES main project, exact name",
+    "order_date_start_inclusive": "2026-06-01",
+    "order_date_end_exclusive": "2026-10-01",
+    "state": "confirm",
+    "order_types": [
+      "inbound",
+      "outbound"
+    ],
+    "exclude_services_and_test_projects": true,
+    "quantity_basis": "product quantity"
+  },
+  "persisted_tool_events": [
+    {
+      "message_id": 544817,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_xVIiArSBV3iNKJ1QZGm25mSl",
+      "status": "error",
+      "operation": "search",
+      "model": "world.depot.inbound.order",
+      "domain": [
+        {
+          "field": "&",
+          "operator": "&",
+          "value": "&"
+        }
+      ],
+      "fields": [
+        "id",
+        "billno",
+        "reference",
+        "date",
+        "project",
+        "state",
+        "type"
+      ],
+      "limit": 500,
+      "offset": 0,
+      "order": "date asc, billno asc",
+      "result_count": null,
+      "returned_count": null,
+      "has_more": null,
+      "record_count": null,
+      "unique_record_ids": null,
+      "duplicate_rows": null,
+      "distinct_parent_ids": null,
+      "project_name_counts": null,
+      "error": "INVALID_QUERY: domain must contain valid Odoo domain terms. (diagnostic_id=f9ac6a24e6f84501b83ba648b5a7cfcd)"
+    },
+    {
+      "message_id": 544819,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_AeItvBLpIvyjD90QhoLnYrlw",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.inbound.order",
+      "domain": [
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "field": "date",
+          "operator": ">=",
+          "value": "2026-06-01"
+        },
+        {
+          "field": "date",
+          "operator": "<=",
+          "value": "2026-09-30"
+        },
+        {
+          "field": "state",
+          "operator": "=",
+          "value": "confirm"
+        },
+        {
+          "field": "type",
+          "operator": "=",
+          "value": "inbound"
+        },
+        {
+          "field": "project",
+          "operator": "=",
+          "value": 1
+        }
+      ],
+      "fields": [
+        "id",
+        "billno",
+        "reference",
+        "date",
+        "project",
+        "state",
+        "type"
+      ],
+      "limit": 500,
+      "offset": 0,
+      "order": "date asc, billno asc",
+      "result_count": 225,
+      "returned_count": 225,
+      "has_more": false,
+      "record_count": 225,
+      "unique_record_ids": 225,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": null,
+      "project_name_counts": null,
+      "error": null
+    },
+    {
+      "message_id": 544821,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_ky1ZmcZWVTUMBgVRLKTHORVi",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.outbound.order",
+      "domain": [
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "field": "date",
+          "operator": ">=",
+          "value": "2026-06-01"
+        },
+        {
+          "field": "date",
+          "operator": "<=",
+          "value": "2026-09-30"
+        },
+        {
+          "field": "state",
+          "operator": "=",
+          "value": "confirm"
+        },
+        {
+          "field": "type",
+          "operator": "=",
+          "value": "outbound"
+        },
+        {
+          "field": "project",
+          "operator": "=",
+          "value": 1
+        }
+      ],
+      "fields": [
+        "id",
+        "billno",
+        "reference",
+        "date",
+        "project",
+        "state",
+        "type"
+      ],
+      "limit": 500,
+      "offset": 0,
+      "order": "date asc, billno asc",
+      "result_count": 619,
+      "returned_count": 500,
+      "has_more": true,
+      "record_count": 500,
+      "unique_record_ids": 500,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": null,
+      "project_name_counts": null,
+      "error": null
+    },
+    {
+      "message_id": 544823,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_CSHCVS8MIK2NsET6l8quzCEZ",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.outbound.order",
+      "domain": [
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "raw_operator": "&"
+        },
+        {
+          "field": "date",
+          "operator": ">=",
+          "value": "2026-06-01"
+        },
+        {
+          "field": "date",
+          "operator": "<=",
+          "value": "2026-09-30"
+        },
+        {
+          "field": "state",
+          "operator": "=",
+          "value": "confirm"
+        },
+        {
+          "field": "type",
+          "operator": "=",
+          "value": "outbound"
+        },
+        {
+          "field": "project",
+          "operator": "=",
+          "value": 1
+        }
+      ],
+      "fields": [
+        "id",
+        "billno",
+        "reference",
+        "date",
+        "project",
+        "state",
+        "type"
+      ],
+      "limit": 500,
+      "offset": 500,
+      "order": "date asc, billno asc",
+      "result_count": 619,
+      "returned_count": 119,
+      "has_more": false,
+      "record_count": 119,
+      "unique_record_ids": 119,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": null,
+      "project_name_counts": null,
+      "error": null
+    },
+    {
+      "message_id": 544827,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_E6185FffqcCU44WZ0edLcG3d",
+      "status": "error",
+      "operation": "search",
+      "model": "world.depot.inbound.order.product",
+      "domain": [
+        {
+          "raw_operator": "inbound_order_id"
+        },
+        {
+          "raw_operator": "in"
+        },
+        {
+          "field": 1371,
+          "operator": 1374,
+          "value": 1375
+        }
+      ],
+      "fields": [
+        "id",
+        "inbound_order_id",
+        "product_id",
+        "product_description",
+        "quantity",
+        "pallets",
+        "project_name"
+      ],
+      "limit": 500,
+      "offset": 0,
+      "order": "inbound_order_id asc, id asc",
+      "result_count": null,
+      "returned_count": null,
+      "has_more": null,
+      "record_count": null,
+      "unique_record_ids": null,
+      "duplicate_rows": null,
+      "distinct_parent_ids": null,
+      "project_name_counts": null,
+      "error": "INVALID_QUERY: domain must contain valid Odoo domain terms. (diagnostic_id=f8af3c834fb7443b9f664c7769147d25)"
+    },
+    {
+      "message_id": 544833,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_WXqzAEjC4lVqv1IjxQz4bbxg",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.inbound.order.product",
+      "domain": [
+        {
+          "field": "inbound_order_id",
+          "operator": "in",
+          "value": {
+            "item_count": 225
+          }
+        }
+      ],
+      "fields": [
+        "id",
+        "inbound_order_id",
+        "product_id",
+        "product_description",
+        "quantity",
+        "pallets",
+        "project_name"
+      ],
+      "limit": 500,
+      "offset": 0,
+      "order": "inbound_order_id asc, id asc",
+      "result_count": 354,
+      "returned_count": 354,
+      "has_more": false,
+      "record_count": 354,
+      "unique_record_ids": 354,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": null,
+      "project_name_counts": {
+        "HOYMILES": 354
+      },
+      "error": null
+    },
+    {
+      "message_id": 544845,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_nqmUkfvKuzKspad5b53ZomnN",
+      "status": "error",
+      "operation": "search",
+      "model": "world.depot.outbound.order.product",
+      "domain": [
+        {
+          "field": "outbound_order_id",
+          "operator": "in",
+          "value": {
+            "item_count": 617
+          }
+        },
+        {
+          "raw_operator": "fields:["
+        }
+      ],
+      "fields": null,
+      "limit": 1,
+      "offset": 0,
+      "order": null,
+      "result_count": null,
+      "returned_count": null,
+      "has_more": null,
+      "record_count": null,
+      "unique_record_ids": null,
+      "duplicate_rows": null,
+      "distinct_parent_ids": null,
+      "project_name_counts": null,
+      "error": "INVALID_QUERY: domain must contain valid Odoo domain terms. (diagnostic_id=5e3688b711554505b9ac09c7afd8aed3)"
+    },
+    {
+      "message_id": 544849,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_FaRUKEITyDqCnIXgM5DGIz9R",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.outbound.order.product",
+      "domain": [
+        {
+          "field": "outbound_order_id",
+          "operator": "in",
+          "value": {
+            "item_count": 617
+          }
+        }
+      ],
+      "fields": [
+        "id",
+        "outbound_order_id",
+        "product_id",
+        "default_code",
+        "quantity",
+        "project_name"
+      ],
+      "limit": 500,
+      "offset": 0,
+      "order": "outbound_order_id asc, id asc",
+      "result_count": 1174,
+      "returned_count": 500,
+      "has_more": true,
+      "record_count": 500,
+      "unique_record_ids": 500,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": 240,
+      "project_name_counts": {
+        "HOYMILES": 493,
+        "SOLAX": 2,
+        "SUNRISE": 5
+      },
+      "error": null
+    },
+    {
+      "message_id": 544851,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_J7xsAeurOPPLIDfB6x1En0hO",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.outbound.order.product",
+      "domain": [
+        {
+          "field": "outbound_order_id",
+          "operator": "in",
+          "value": {
+            "item_count": 627
+          }
+        }
+      ],
+      "fields": [
+        "id",
+        "outbound_order_id",
+        "product_id",
+        "default_code",
+        "quantity",
+        "project_name"
+      ],
+      "limit": 500,
+      "offset": 500,
+      "order": "outbound_order_id asc, id asc",
+      "result_count": 1200,
+      "returned_count": 500,
+      "has_more": true,
+      "record_count": 500,
+      "unique_record_ids": 500,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": 274,
+      "project_name_counts": {
+        "HOYMILES": 500
+      },
+      "error": null
+    },
+    {
+      "message_id": 544853,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_zCot6NhnKr1YauPfjhL1Jij6",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.outbound.order.product",
+      "domain": [
+        {
+          "field": "outbound_order_id",
+          "operator": "in",
+          "value": {
+            "item_count": 627
+          }
+        }
+      ],
+      "fields": [
+        "id",
+        "outbound_order_id",
+        "product_id",
+        "default_code",
+        "quantity",
+        "project_name"
+      ],
+      "limit": 500,
+      "offset": 1000,
+      "order": "outbound_order_id asc, id asc",
+      "result_count": 1200,
+      "returned_count": 200,
+      "has_more": false,
+      "record_count": 200,
+      "unique_record_ids": 200,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": 114,
+      "project_name_counts": {
+        "HOYMILES": 200
+      },
+      "error": null
+    },
+    {
+      "message_id": 544857,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_ZePj7ceztjXT2Xkxey7OHmKl",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.outbound.order.product",
+      "domain": [
+        {
+          "field": "outbound_order_id",
+          "operator": "in",
+          "value": {
+            "item_count": 626
+          }
+        },
+        {
+          "field": "project_name",
+          "operator": "=",
+          "value": "HOYMILES"
+        }
+      ],
+      "fields": [
+        "id",
+        "outbound_order_id",
+        "product_id",
+        "default_code",
+        "quantity",
+        "project_name"
+      ],
+      "limit": 500,
+      "offset": 0,
+      "order": "outbound_order_id asc, id asc",
+      "result_count": 1170,
+      "returned_count": 500,
+      "has_more": true,
+      "record_count": 500,
+      "unique_record_ids": 500,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": 241,
+      "project_name_counts": {
+        "HOYMILES": 500
+      },
+      "error": null
+    },
+    {
+      "message_id": 544861,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_FYcsKzcPyMQiu0XXf22StuAJ",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.outbound.order.product",
+      "domain": [
+        {
+          "field": "outbound_order_id",
+          "operator": "in",
+          "value": {
+            "item_count": 627
+          }
+        },
+        {
+          "field": "project_name",
+          "operator": "=",
+          "value": "HOYMILES"
+        }
+      ],
+      "fields": [
+        "id",
+        "outbound_order_id",
+        "product_id",
+        "default_code",
+        "quantity",
+        "project_name"
+      ],
+      "limit": 500,
+      "offset": 500,
+      "order": "outbound_order_id asc, id asc",
+      "result_count": 1173,
+      "returned_count": 500,
+      "has_more": true,
+      "record_count": 500,
+      "unique_record_ids": 500,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": 277,
+      "project_name_counts": {
+        "HOYMILES": 500
+      },
+      "error": null
+    },
+    {
+      "message_id": 544863,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_PNZrU8MC9iqbN9mUkAKMYzAT",
+      "status": "completed",
+      "operation": "search",
+      "model": "world.depot.outbound.order.product",
+      "domain": [
+        {
+          "field": "outbound_order_id",
+          "operator": "in",
+          "value": {
+            "item_count": 628
+          }
+        },
+        {
+          "field": "project_name",
+          "operator": "=",
+          "value": "HOYMILES"
+        }
+      ],
+      "fields": [
+        "id",
+        "outbound_order_id",
+        "product_id",
+        "default_code",
+        "quantity",
+        "project_name"
+      ],
+      "limit": 500,
+      "offset": 1000,
+      "order": "outbound_order_id asc, id asc",
+      "result_count": 1173,
+      "returned_count": 173,
+      "has_more": false,
+      "record_count": 173,
+      "unique_record_ids": 173,
+      "duplicate_rows": 0,
+      "distinct_parent_ids": 102,
+      "project_name_counts": {
+        "HOYMILES": 173
+      },
+      "error": null
+    },
+    {
+      "message_id": 544867,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_R7FlSOWSU8VyuvQTYbiXguio",
+      "status": "completed",
+      "operation": "describe",
+      "model": "world.depot.inbound.order.product",
+      "domain": [],
+      "fields": null,
+      "limit": 100,
+      "offset": 0,
+      "order": null,
+      "result_count": 37,
+      "returned_count": 37,
+      "has_more": false,
+      "record_count": null,
+      "unique_record_ids": null,
+      "duplicate_rows": null,
+      "distinct_parent_ids": null,
+      "project_name_counts": null,
+      "error": null
+    },
+    {
+      "message_id": 544869,
+      "tool_name": "odoo_record_retriever",
+      "tool_call_id": "call_9wHHWRqGJy6tGzfz2tQpkfdO",
+      "status": "completed",
+      "operation": "describe",
+      "model": "world.depot.outbound.order.product",
+      "domain": [],
+      "fields": null,
+      "limit": 100,
+      "offset": 0,
+      "order": null,
+      "result_count": 84,
+      "returned_count": 84,
+      "has_more": false,
+      "record_count": null,
+      "unique_record_ids": null,
+      "duplicate_rows": null,
+      "distinct_parent_ids": null,
+      "project_name_counts": null,
+      "error": null
+    }
+  ],
+  "independent_orm_oracle": {
+    "project_id": 1,
+    "inbound_orders": 225,
+    "outbound_orders": 619,
+    "inbound_parent_lines": 354,
+    "inbound_nested_product_lines": 354,
+    "inbound_parent_line_product_missing": 354,
+    "inbound_nested_product_missing": 0,
+    "outbound_product_lines": 1174,
+    "outbound_line_product_missing": 0,
+    "inbound_parent_quantity_total": 78404.0,
+    "inbound_nested_quantity_total": 78404.0,
+    "outbound_quantity_total": 32818.0
+  },
+  "outbound_page_comparisons": {
+    "outbound_first_attempt": {
+      "message_ids": [
+        544849,
+        544851,
+        544853
+      ],
+      "requested_parent_id_counts": [
+        617,
+        627,
+        627
+      ],
+      "requested_parent_id_set_symmetric_differences": [
+        10,
+        10,
+        0
+      ],
+      "returned_rows": 1200,
+      "unique_line_ids": 1174,
+      "duplicate_rows": 26,
+      "oracle_lines": 1174,
+      "missing_line_ids": 7,
+      "extra_line_ids": 7,
+      "returned_distinct_parent_ids": 617,
+      "oracle_order_count": 619,
+      "out_of_scope_parent_ids": 2
+    },
+    "outbound_scope_retry": {
+      "message_ids": [
+        544857,
+        544861,
+        544863
+      ],
+      "requested_parent_id_counts": [
+        626,
+        627,
+        628
+      ],
+      "requested_parent_id_set_symmetric_differences": [
+        1,
+        2,
+        1
+      ],
+      "returned_rows": 1173,
+      "unique_line_ids": 1173,
+      "duplicate_rows": 0,
+      "oracle_lines": 1174,
+      "missing_line_ids": 2,
+      "extra_line_ids": 1,
+      "returned_distinct_parent_ids": 618,
+      "oracle_order_count": 619,
+      "out_of_scope_parent_ids": 1
+    }
+  },
+  "delivery": {
+    "office_export_records_calls": 0,
+    "candidate_created": false,
+    "accept": false,
+    "finalize": false,
+    "download": false,
+    "result": "No workbook generated; no Excel-level Oracle validation possible."
+  },
+  "provider_request_id": "not captured in persisted Odoo UI thread record; tool_call_id values are retained per event."
+}

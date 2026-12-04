@@ -1,0 +1,114 @@
+[
+  {
+    "id": "ci_024cde64b441d5dc016b06831dd41087d084b07bcb1d4e3559",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "import os, json, glob, textwrap, pathlib\nfiles = glob.glob('/mnt/data/*')\nfiles\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b06831ff8b087d0a84ddf281bf67f65",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "print(open('/home/oai/skills/spreadsheets/skill.md').read())\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b068321f46887d08bb057fc1d3a209a",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "import os\nfor p in ['/home/oai/skills','/home/oai/share']:\n    print(p, os.path.exists(p), os.listdir(p)[:20] if os.path.exists(p) else None)\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b0683240f6c87d081503a9a9b2e6bba",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "os.listdir('/home/oai/skills/spreadsheets')\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b068325c75087d084ce1dc2546d97b6",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "print(open('/home/oai/skills/spreadsheets/SKILL.md').read())\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b068327cef487d09d0635526b32c340",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "print(open('/home/oai/skills/spreadsheets/API_QUICK_START.md').read())\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b06832a09ac87d09af24ee4b64d5fad",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "json_path='/mnt/data/file-2HEyB3UnFSBTyKRSFutUTf-dataset.json'\ndata=json.load(open(json_path))\ndata.keys(), data['dataset'].keys(), data['provider_projection'].keys()\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b06832c10ec87d0b14781840b68fd4b",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "records=data['dataset']['root']['records']\nlen(records), records[0]\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b06832e14b087d08511b32e0b78a2e4",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "wsproj=data['provider_projection']['worksheets'][0]\nwsproj\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b068330ae9087d0b0c36abaaf7394b8",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "from artifact_tool import Blob, SpreadsheetFile\nwb0=SpreadsheetFile.import_xlsx(Blob.load('/mnt/data/cdcdfdd441249e7a780827e014a6085c-input.xlsx'))\nprint(wb0.inspect({\"kind\":\"sheet\",\"include\":\"id,name\"}).ndjson)\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b0683340b4087d08f35b49e896d77f2",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "from artifact_tool import Blob, SpreadsheetFile\nwb = SpreadsheetFile.import_xlsx(Blob.load('/mnt/data/cdcdfdd441249e7a780827e014a6085c-input.xlsx'))\nprint(wb.inspect({\"kind\":\"sheet\",\"include\":\"id,name\"}).ndjson)\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b068336c62887d0841915398542f3e9",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "import zipfile, re, os, xml.etree.ElementTree as ET, json, shutil, tempfile, pathlib, collections\nxlsx='/mnt/data/cdcdfdd441249e7a780827e014a6085c-input.xlsx'\nz=zipfile.ZipFile(xlsx)\nz.namelist()\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b0683391e8c87d0a680c81d78a9fde9",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "for n in ['xl/workbook.xml','xl/worksheets/sheet1.xml','[Content_Types].xml']:\n print(n, z.read(n).decode()[:2000])\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b06833c0bec87d0a0bd0d0ce613dd88",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "data['provider_projection']['root_rows'][:2] if 'root_rows' in data['provider_projection'] else None, data['dataset']['root'].keys()\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b06833fea2c87d0849d75cd50a592c1",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "import json, zipfile, os, html, re\nfrom xml.sax.saxutils import escape as xescape\n\ninput_xlsx = \"/mnt/data/cdcdfdd441249e7a780827e014a6085c-input.xlsx\"\njson_path = \"/mnt/data/file-2HEyB3UnFSBTyKRSFutUTf-dataset.json\"\noutput_xlsx = \"/mnt/data/completed_workbook.xlsx\"\n\nwith open(json_path, \"r\", encoding=\"utf-8\") as f:\n    payload = json.load(f)\n\nrecords = payload[\"dataset\"][\"root\"][\"records\"]\nprojection = payload[\"provider_projection\"][\"worksheets\"][0]\nassert len(records) == 225\n\nvisible_columns = projection[\"visible_columns\"]\nidentity_column = projection[\"identity_columns\"][0]\nassert identity_column[\"hidden\"] is True\nassert identity_column[\"value_from\"] == \"record_id\"\n\n# Use the projection's root_rows for the supplied identity values.\nroot_rows = payload[\"provider_projection\"][\"root_rows\"]\nassert len(root_rows) == len(records)\n\ndef col_letter(n):\n    s = \"\"\n    while n:\n        n, rem = divmod(n - 1, 26)\n        s = chr(65 + rem) + s\n    return s\n\ndef inline_string_cell(ref, value, style=None):\n    style_attr = f' s=\"{style}\"' if style is not None else \"\"\n    text = \"\" if value is None else str(value)\n    return f'<c r=\"{ref}\" t=\"inlineStr\"{style_attr}><is><t>{xescape(text)}</t></is></c>'\n\ndef number_cell(ref, value, style=None):\n    style_attr = f' s=\"{style}\"' if style is not None else \"\"\n    return f'<c r=\"{ref}\"{style_attr}><v>{xescape(str(value))}</v></c>'\n\n# Header row + 225 data rows; visible columns A:D, hidden identity column E.\nheaders = [c[\"label\"] for c in visible_columns] + [identity_column[\"header\"]]\nrow_xml = []\nrow_xml.append(\n    '<row r=\"1\">' +\n    \"\".join(inline_string_cell(f\"{col_letter(i+1)}1\", h, style=1) for i, h in enumerate(headers)) +\n    '</row>'\n)\n\nfor row_num, (record, root_row) in enumerate(zip(records, root_rows), start=2):\n    cells = []\n    for col_num, col_def in enumerate(visible_columns, start=1):\n        field = col_def[\"source_field\"]\n        value = record[field]\n        ref = f\"{col_letter(col_num)}{row_num}\"\n        if isinstance(value, bool):\n            cells.append(number_cell(ref, 1 if value else 0))\n        elif isinstance(value, (int, float)) and not isinstance(value, bool):\n            cells.append(number_cell(ref, value))\n        else:\n            cells.append(inline_string_cell(ref, value))\n    identity_ref = f\"{col_letter(len(headers))}{row_num}\"\n    identity_value = root_row[\"record_id\"]\n    cells.append(number_cell(identity_ref, identity_value))\n    row_xml.append(f'<row r=\"{row_num}\">' + \"\".join(cells) + '</row>')\n\nsheet_name = xescape(projection[\"name\"])\nsheet_xml = f'''<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n  <dimension ref=\"A1:E{len(records)+1}\"/>\n  <sheetViews>\n    <sheetView workbookViewId=\"0\">\n      <pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/>\n      <selection pane=\"bottomLeft\" activeCell=\"A2\" sqref=\"A2\"/>\n    </sheetView>\n  </sheetViews>\n  <cols>\n    <col min=\"1\" max=\"1\" width=\"20\" customWidth=\"1\"/>\n    <col min=\"2\" max=\"2\" width=\"16\" customWidth=\"1\"/>\n    <col min=\"3\" max=\"3\" width=\"14\" customWidth=\"1\"/>\n    <col min=\"4\" max=\"4\" width=\"12\" customWidth=\"1\"/>\n    <col min=\"5\" max=\"5\" hidden=\"1\" width=\"14\" customWidth=\"1\"/>\n  </cols>\n  <sheetData>\n    {''.join(row_xml)}\n  </sheetData>\n  <autoFilter ref=\"A1:D{len(records)+1}\"/>\n</worksheet>'''\n\nworkbook_xml = f'''<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"\n xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n  <sheets><sheet name=\"{sheet_name}\" sheetId=\"1\" r:id=\"rId1\"/></sheets>\n</workbook>'''\n\n# Add minimal styles for a readable header and preserve a valid XLSX package.\nstyles_xml = '''<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n  <fonts count=\"2\">\n    <font><sz val=\"11\"/><name val=\"Calibri\"/></font>\n    <font><b/><sz val=\"11\"/><color rgb=\"FFFFFFFF\"/><name val=\"Calibri\"/></font>\n  </fonts>\n  <fills count=\"2\">\n    <fill><patternFill patternType=\"none\"/></fill>\n    <fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF1F4E78\"/><bgColor indexed=\"64\"/></patternFill></fill>\n  </fills>\n  <borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>\n  <cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>\n  <cellXfs count=\"2\">\n    <xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>\n    <xf numFmtId=\"0\" fontId=\"1\" fillId=\"1\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\"/>\n  </cellXfs>\n</styleSheet>'''\n\ncontent_types_xml = '''<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n  <Default Extension=\"xml\" ContentType=\"application/xml\"/>\n  <Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>\n  <Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>\n  <Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>\n</Types>'''\n\nrels_xml = '''<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n  <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>\n</Relationships>'''\n\nworkbook_rels_xml = '''<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n  <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet1.xml\"/>\n  <Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>\n</Relationships>'''\n\nwith zipfile.ZipFile(input_xlsx, \"r\") as zin, zipfile.ZipFile(output_xlsx, \"w\", zipfile.ZIP_DEFLATED) as zout:\n    for item in zin.infolist():\n        if item.filename in {\"xl/workbook.xml\", \"xl/worksheets/sheet1.xml\", \"[Content_Types].xml\", \"_rels/.rels\", \"xl/_rels/workbook.xml.rels\"}:\n            continue\n        zout.writestr(item, zin.read(item.filename))\n    zout.writestr(\"[Content_Types].xml\", content_types_xml)\n    zout.writestr(\"_rels/.rels\", rels_xml)\n    zout.writestr(\"xl/workbook.xml\", workbook_xml)\n    zout.writestr(\"xl/_rels/workbook.xml.rels\", workbook_rels_xml)\n    zout.writestr(\"xl/worksheets/sheet1.xml\", sheet_xml)\n    zout.writestr(\"xl/styles.xml\", styles_xml)\n",
+    "outputs": null
+  },
+  {
+    "id": "ci_024cde64b441d5dc016b06834f37c487d0ad74498fec4053c1",
+    "container_id": "cntr_6b068319e26481919015ae329c59d9190154e858eb651ed1",
+    "status": "completed",
+    "code": "with zipfile.ZipFile('/mnt/data/completed_workbook.xlsx') as z:\n    root=ET.fromstring(z.read('xl/worksheets/sheet1.xml'))\n    ns={'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}\n    rows=root.findall('.//m:sheetData/m:row',ns)\n    print(len(rows), rows[0].attrib, rows[-1].attrib)\n    print(z.read('xl/workbook.xml').decode())\n    print('hidden col:', b'hidden=\"1\"' in z.read('xl/worksheets/sheet1.xml'))\n",
+    "outputs": null
+  }
+]

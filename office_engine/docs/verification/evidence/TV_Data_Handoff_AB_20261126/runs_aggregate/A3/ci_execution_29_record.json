@@ -1,0 +1,8 @@
+{
+  "code": "zfi=zipfile.ZipFile(xlsx)\norig=ET.fromstring(zfi.read('xl/worksheets/sheet1.xml'))\ndef map_cells(root, upto='G'):\n    out={}\n    for row in root.find(f'{{{MAIN}}}sheetData'):\n        for c in row:\n            ref=c.get('r')\n            if ref[0] <= upto:\n                out[ref]=(c.get('t'), c.get('s'), cell_text(c))\n    return out\nm1=map_cells(orig); m2=map_cells(s2)\nlen(m1), len(m2), m1==m2\n",
+  "container_id": "cntr_6b08101b5964819193583b3f54cc1c7c04b6553831aa8f49",
+  "id": "ci_08a65541d34dbc8b016b08106bdee887d08f94ccc713ccc6d5",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

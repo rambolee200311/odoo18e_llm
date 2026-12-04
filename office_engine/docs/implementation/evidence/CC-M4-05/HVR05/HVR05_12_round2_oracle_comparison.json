@@ -1,0 +1,82 @@
+{
+  "date": "2026-11-26",
+  "thread_id": 3307,
+  "candidate_version_id": 1187,
+  "session_id": 1038,
+  "database": "odoo18e_llm",
+  "oracle_method": "read-only Odoo ORM search/mapped; no direct SQL or record writes",
+  "scope": {
+    "model": "world.depot.inbound.order",
+    "domain_business_language": "HOYMILES project; 2026-06-01 through 2026-09-30 inclusive; confirmed inbound orders",
+    "domain_effective": [["project", "=", 1], ["date", ">=", "2026-06-01"], ["date", "<", "2026-10-01"], ["state", "=", "confirm"], ["type", "=", "inbound"]],
+    "order": "date asc, billno asc, id asc",
+    "record_count": 225,
+    "record_id_sha256": "27b106efe9f4fa8fea4aa0139120415cb4475dd125d309b4a437b0e7481623d0",
+    "first_ids": [1371, 1374, 1375, 1376, 1377],
+    "last_ids": [1840, 1841, 1842, 1843, 1849]
+  },
+  "related_picking_oracle": {
+    "relation_field": "stock_picking_id",
+    "unique_related_records": 224,
+    "parent_relation_pairs": 224,
+    "orders_without_related_record": 1,
+    "state_counts": {"done": 217, "cancel": 5, "draft": 2},
+    "done_with_date_done": 217,
+    "parent_pair_sha256": "4849eb50729a796d53e5f98ebc2eb55b53210f380783b1a06c4f679b1430c19a"
+  },
+  "downloaded_workbook": {
+    "filename": "inbound_orders_version2_candidates.xlsx",
+    "retrieval": "Odoo UI attachment Download button in Thread 3307 after Finalize",
+    "bytes": 15198,
+    "sha256": "14eb1fe33010ef2ff7ba601a6f01ee9a4fca7f2b43a64b9467544fab58404629",
+    "sheets": ["入库订单"],
+    "headers": ["订单编号", "Ref", "订单日期", "托盘数量", "__office_record_id", "是否完成入库", "入库单完成日期"],
+    "identity_column_hidden": true,
+    "data_rows": 225,
+    "unique_record_id_count": 225,
+    "duplicate_record_id_count": 0,
+    "missing_record_ids": 0,
+    "unexpected_record_ids": 0,
+    "original_field_mismatches": {"订单编号": 0, "Ref": 0, "订单日期": 0, "托盘数量": 0},
+    "completion_values": {"是": 217, "否": 8},
+    "completion_mismatches": 0,
+    "completion_date_nonblank_rows": 217,
+    "completion_date_mismatches": 0
+  },
+  "first_round_preservation": {
+    "v1_file": "HVR05_round1_downloaded.xlsx",
+    "v1_sha256": "970aaa90c223f64066d0bee8e1f7d76ea367db21a390a32c2036cf0afe3e1224",
+    "v1_rows": 225,
+    "v1_unique_identity_count": 225,
+    "v1_headers": ["订单编号", "Ref", "订单日期", "托盘数量", "__office_record_id"],
+    "v2_identity_count": 225,
+    "missing_or_unexpected_ids": 0,
+    "duplicate_ids_v1_and_v2": 0,
+    "preserved_field_value_mismatches": {"订单编号": 0, "Ref": 0, "订单日期": 0, "托盘数量": 0},
+    "v2_input_sha256_matches_v1_sha256": true
+  },
+  "version_continuity": {
+    "provider_input_sha256": "970aaa90c223f64066d0bee8e1f7d76ea367db21a390a32c2036cf0afe3e1224",
+    "same_as_first_version_provider_input_sha256": true,
+    "current_after_v2_accept": 1187,
+    "last_valid_after_v2_accept": 1187,
+    "v1_exact_file_vs_v2_base_column_byte_comparison": "not performed; v2 base columns were instead compared field-by-field to the independent ORM Oracle and all matched"
+  },
+  "tool_call": {
+    "call_id": "call_TjpjD3UbO6Ockb8PaLZs67wl",
+    "provider_request_id": "req_0e39d134b55d43949ebb3a880ac246fa",
+    "provider_response_id": "resp_03019b2936f73e1f016b07d31a263c87d0a38591c82197962f",
+    "duration_ms": 59936,
+    "usage": {"input_tokens": 53628, "output_tokens": 2704, "total_tokens": 56332},
+    "handoff_sha256": "de95b80d5ae8af752210ac7e6c1362f14ac442acda0f69f5ecdafd29fbffe81f",
+    "source_record_count": 225,
+    "source_relation_record_count": 224,
+    "source_relation_pair_count": 224,
+    "verifier_result": "INSUFFICIENT_EVIDENCE",
+    "verifier_reason": "The current request does not express independently verifiable transformation rules.",
+    "candidate_state_before_accept": "partially_verified",
+    "accepted_and_finalized_in_ui": true
+  },
+  "plan_artifact_observation": "The persisted Office tables plan listed three extra metadata columns (project, order status, and order type) that were not requested, while the downloaded workbook omitted them. The workbook's visible columns match the requested four first-round fields plus the two added fields; the technical identity column is hidden. This plan/output discrepancy is recorded and did not alter the user-facing worksheet data.",
+  "business_result": "All 225 identities, four first-round requested fields, the completion flag, and date_done values in the downloaded v2 matched the independent ORM Oracle. The four original field values and all identities also match the downloaded v1 exactly. The requested label '入库单生效日期' was rendered as '入库单完成日期'; the values map to the user-confirmed completion date, but this label difference is recorded. The existing verifier remained PARTIALLY_VERIFIED / INSUFFICIENT_EVIDENCE; the independent Oracle comparison is the evidence for these assertions."
+}

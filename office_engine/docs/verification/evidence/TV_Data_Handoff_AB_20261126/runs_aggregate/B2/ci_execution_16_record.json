@@ -1,0 +1,8 @@
+{
+  "code": "ns={'main':'http://schemas.openxmlformats.org/spreadsheetml/2006/main','r':'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}\nwbxml=ET.fromstring(zf.read('xl/workbook.xml'))\nfor s in wbxml.find('main:sheets',ns):\n    print(s.attrib)\nsheetxml=ET.fromstring(zf.read('xl/worksheets/sheet1.xml'))\nprint(sheetxml.find('main:dimension',ns).attrib)\n# print first rows/cells\nfor row in sheetxml.find('main:sheetData',ns)[:3]:\n    print(row.attrib)\n    for c in row:\n        print(c.attrib, ''.join(c.itertext()))\n",
+  "container_id": "cntr_6b0810ac95e88191a51d80ceaa586aac0d0a2a1454f0d431",
+  "id": "ci_01e11051ca10aeb3016b0810d26b3887d0b1a946aa72a19eb4",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

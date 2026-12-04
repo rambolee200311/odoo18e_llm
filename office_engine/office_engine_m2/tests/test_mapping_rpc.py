@@ -1,3 +1,4 @@
+"""本模块包含 `test_mapping_rpc` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 import base64
 import json
 from uuid import uuid4
@@ -70,8 +71,10 @@ def _create_mapping_session(env, provider, model, label, target=None):
 
 
 class TestOfficeMappingRpcTransactions(TransactionCase):
+    """自动化测试类，覆盖 `TestOfficeMappingRpcTransactions` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestOfficeMappingRpcTransactions` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.provider = cls.env["llm.provider"].create(
             {"name": "M2 RPC Provider " + uuid4().hex, "service": "openai"}
@@ -84,6 +87,7 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
         return _create_mapping_session(self.env, self.provider, self.model, "unit")
 
     def test_mapping_fields_are_service_managed_and_context_is_server_owned(self):
+        """验证 `test_mapping_fields_are_service_managed_and_context_is_server_owned` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         self.assertEqual(session.confirmed_revision, 0)
         self.assertEqual(json.loads(session.mapping_rules_json)["mappings"], [])
@@ -95,6 +99,7 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
             session.write({"confirmed_revision": session.revision})
 
     def test_card_context_returns_multiple_rows_and_server_loop_summary(self):
+        """验证 `test_card_context_returns_multiple_rows_and_server_loop_summary` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         manifest = [
             {
@@ -150,6 +155,7 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
             )
 
     def test_collection_group_exposes_independent_target_rows_and_namespaced_fields(self):
+        """验证 `test_collection_group_exposes_independent_target_rows_and_namespaced_fields` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         target = self.env[session.target_model].browse(session.target_record_id)
         self.env["res.partner"].create(
@@ -194,6 +200,7 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
         self.assertIn("order_lines::name", [field["field_id"] for field in result["fields"]])
 
     def test_legal_edit_is_validated_persisted_and_revision_increments(self):
+        """验证 `test_legal_edit_is_validated_persisted_and_revision_increments` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         context = get_mapping_card_context(self.env, session.id, 1)
         self.assertEqual(context["fields"][0]["field_id"], "display_name")
@@ -222,6 +229,7 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
         self.assertEqual(session.confirmed_revision, 0)
 
     def test_illegal_field_is_rejected_without_persistence(self):
+        """验证 `test_illegal_field_is_rejected_without_persistence` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         before = (session.mapping_rules_json, session.revision, session.state)
         with self.assertRaises(ValidationError):
@@ -239,6 +247,7 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
         self.assertEqual((session.mapping_rules_json, session.revision, session.state), before)
 
     def test_stale_revision_is_rejected_without_overwriting_first_update(self):
+        """验证 `test_stale_revision_is_rejected_without_overwriting_first_update` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         edits = [{
             "element_id": "xlsx:Sheet1!B1",
@@ -254,6 +263,7 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
         self.assertEqual(session.revision, 2)
 
     def test_confirmation_requires_matching_preview_and_failure_is_service_only(self):
+        """验证 `test_confirmation_requires_matching_preview_and_failure_is_service_only` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         save_mapping_edits(
             self.env,
@@ -273,6 +283,7 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
         self.assertEqual(session.state, "failed")
 
     def test_incomplete_mapping_cannot_be_confirmed(self):
+        """验证 `test_incomplete_mapping_cannot_be_confirmed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         from ..services.mapping_service import confirm_mapping
 
@@ -284,12 +295,14 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
         self.assertEqual(session.confirmed_revision, 0)
 
     def test_legacy_post_mapping_card_helper_posts_plain_chat_message(self):
+        """验证 `test_legacy_post_mapping_card_helper_posts_plain_chat_message` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         message = post_mapping_card(self.env, session.id)
         self.assertIn("预览", message.body)
         self.assertNotIn("office_mapping_card", message.body_json or {})
 
     def test_session_and_conversation_persist_only_mapping_schema_metadata(self):
+        """验证 `test_session_and_conversation_persist_only_mapping_schema_metadata` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread = self._session()
         context = json.loads(session.context_json)
         rules = json.loads(session.mapping_rules_json)
@@ -317,8 +330,10 @@ class TestOfficeMappingRpcTransactions(TransactionCase):
 
 
 class TestOfficeMappingRpcHttp(HttpCase):
+    """自动化测试类，覆盖 `TestOfficeMappingRpcHttp` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestOfficeMappingRpcHttp` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.provider = cls.env["llm.provider"].create(
             {"name": "M2 RPC HTTP Provider " + uuid4().hex, "service": "openai"}
@@ -359,6 +374,7 @@ class TestOfficeMappingRpcHttp(HttpCase):
         )
 
     def test_cross_user_context_rpc_raises_access_error(self):
+        """验证 `test_cross_user_context_rpc_raises_access_error` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         self.authenticate(self.other_user.login, "test-password")
         with self.assertRaises(JsonRpcException) as error:
             self.make_jsonrpc_request(
@@ -368,6 +384,7 @@ class TestOfficeMappingRpcHttp(HttpCase):
         self.assertIn("odoo.exceptions.AccessError", str(error.exception))
 
     def test_http_update_rejects_old_revision(self):
+        """验证 `test_http_update_rejects_old_revision` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         self.authenticate(self.other_user.login, "test-password")
         edits = [{
             "element_id": "xlsx:Sheet1!B1",
@@ -397,6 +414,7 @@ class TestOfficeMappingRpcHttp(HttpCase):
         self.assertIn("MAPPING_REVISION_STALE", error["data"]["message"])
 
     def test_real_backend_browser_renders_select_and_saves_over_rpc(self):
+        """验证 `test_real_backend_browser_renders_select_and_saves_over_rpc` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         action_id = self.env.ref("llm_thread.llm_thread_action").id
         url = f"/odoo/action-{action_id}?active_id=llm.thread_{self.other_mapping_thread.id}"
         code = r"""

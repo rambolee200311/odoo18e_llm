@@ -1,0 +1,8 @@
+{
+  "code": "orig=openpyxl.load_workbook(input_xlsx, data_only=False)\nnew=openpyxl.load_workbook(output_xlsx, data_only=False)\nwo=orig['入库订单']; wn=new['入库订单']\nassert wn.max_row==226 and wn.max_column==8\nassert [wn.cell(1,c).value for c in range(1,9)]==['订单编号','Ref','订单日期','托盘数量','__office_record_id','是否完成入库','入库单完成日期','目标位置']\nfor r in range(1,227):\n    for c in range(1,8):\n        assert wn.cell(r,c).value==wo.cell(r,c).value,(r,c,wn.cell(r,c).value,wo.cell(r,c).value)\n# check first and missing row locations\n[(r, wn.cell(r,5).value, wn.cell(r,8).value) for r in [2,3,226]], len([1 for r in range(2,227) if wn.cell(r,8).value])\n",
+  "container_id": "cntr_6b080f8017a4819187a44e55468f3310070c6601fe6e3c11",
+  "id": "ci_03c3e1e622978378016b080fc7e18887d0bafb200284d0de79",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -1,0 +1,16 @@
+CC-M4-05 browser preflight
+Date: 2026-11-23 Asia/Shanghai
+
+Attempted tool: mcp__node_repl__js
+Attempted call:
+  const agent = await setupBrowserRuntime();
+  const browser = await agent.browsers.get("extension");
+  await nodeRepl.write(await browser.documentation());
+
+Raw tool result:
+  isError: true
+  content text: setupBrowserRuntime is not defined
+
+The call failed at setupBrowserRuntime before browsers.get("extension") ran. No browser was selected, no tab was listed, and no Odoo page snapshot, click, input, or download observation occurred. The current ALL_TOOLS listing did not expose a Browser control tool; mcp__node_repl__js only described browser use in conjunction with the Browser Plugin.
+
+HVR impact: blocked before the first UI step. This record is not an E2E result and is not counted as HVR evidence.

@@ -1,6 +1,6 @@
 # Office Engine 项目授权登记册（M2 / M3）
 
-本文件仅记录负责人明确批准的未通过项处置，不改变原始测试、HVR 或上游阶段 Gate 状态。
+本文件记录负责人明确批准的工作流授权及未通过项处置，不改变原始测试、HVR 或上游阶段 Gate 状态。
 
 ## EXEMPTION-CC-M2-004-001
 
@@ -384,3 +384,142 @@
 | 授权人 | Li Jianqiang（项目工作区账号 `lijianqiang`；Git 身份 `rambolee200311 <rambolee200311@hotmail.com>`） |
 | 授权证据 | 负责人于 2026-11-16 明确指示：“冻结cc-03,进入实施”。结合此前 CC-M3-03 v0.2 要求将开发、Provider、Hosted CI 与 HVR 合并为一次授权，该指示批准冻结本 CC 并一次性授权上述完整范围。 |
 | 经办人确认 | 同一授权记录覆盖本 CC 规定的编码、现有开发库合成 fixture、Provider / Hosted CI、内置浏览器 HVR、定向回归、证据维护及范围内 Git 提交推送；不逐次请求同一授权。测试结果依实际证据记录，授权不代表任何测试已通过。 |
+
+## M3 根记录中心嵌套 JSON — v0.7 / v0.8 / Plan v0.4 / CC-M3-05 v0.2
+
+### TDD-M3-004
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | M3 TDD v0.7；负责人批准以通用根记录中心嵌套 JSON 作为 Provider 数据交付结构 |
+| 冻结结果 | FROZEN WITH OPEN ITEMS；历史版本保留，未决状态按文档原义保留 |
+| 批准范围 | 冻结路线决策及其关系图、Collector / Data Handoff 边界和逐 edge 客观 receipt 原则；详细 payload 契约在 v0.8 中版本化补齐 |
+| 授权证据 | 负责人已批准两轮 A/B TV 结论并指示以根记录中心嵌套 JSON 为 Provider 数据交付结构。 |
+
+### TDD-M3-005
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | office_engine/docs/design/TDD_office_engine_m3_v0.8.md |
+| 冻结结果 | FROZEN WITH OPEN ITEMS；直接基线为 v0.7 / TDD-M3-004 |
+| 修订范围 | 明确 Collector 独占 ORM 读取、分页、批量关联、嵌套组装及 canonical payload；Data Handoff 仅校验字节数 / SHA 并原样传递；明确 parent_key、office.export.dataset.v2、receipt v4 及客观完整性范围。保留其余 TDD 能力与 OPEN 状态。 |
+| 批准证据 | 负责人当前指示要求版本化修订 M3 TDD、Implementation Plan 和 CC，冻结文档并修改产品代码。 |
+| 经办人确认 | v0.7 保留不变；v0.8 是当前冻结技术基线。文档冻结不代表实施验收通过。 |
+
+### PLAN-M3-004
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | office_engine/docs/implementation/IMPLEMENTATION_PLAN_office_engine_m3_v0.4.md |
+| 冻结结果 | FROZEN WITH OPEN ITEMS；基线为 TDD v0.8 / TDD-M3-005 |
+| 批准范围 | 记录 M3-05 新增实施范围、组件职责、关系图和 receipt 契约、测试策略及当前 CC 状态；不改写已关闭 CC 状态，不扩大 HVR 范围。 |
+| 实施授权 | 仅 CC-M3-05 按 CC-M3-05-001 实施。 |
+| 批准证据 | 负责人当前指示要求版本化修订并冻结 Implementation Plan。 |
+
+### CC-M3-05-001
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | office_engine/docs/implementation/CC-M3-05_业务根记录嵌套JSON数据交付_v0.2.md |
+| 冻结结果 | FROZEN；基线为 TDD v0.8 / Plan v0.4 |
+| 一次性 Coding Authorization | 授权按 CC-M3-05 v0.2 修改 office_engine_m3 中列明的 Tool Schema、Agent 规划指引、Collector、Data Handoff、receipt 接线和对应测试；完成自动化、受影响回归、真实 Provider / Hosted CI 合成数据组件集成，更新 IHR / ATR / Final Report 并提交负责人关闭评审。 |
+| 数据库边界 | 仅使用现有开发数据库 odoo18e_llm；不得创建数据库或访问生产。测试数据为合成数据，按事务回滚或有证据地清理。 |
+| Provider 边界 | 授权本 CC 所需的真实 Provider / Hosted Code Interpreter 组件测试，仅发送合成数据；不修改持久 Provider 设置，不发送真实业务记录或凭据。 |
+| 验收边界 | 不进行 HVR 或浏览器 UI 验收；完整业务 UI HVR 归 CC-M4-05。保留现有 Candidate、用户确认、版本、安全和验证契约，不新增业务门禁。 |
+| Git 边界 | 未授权 Git 提交、推送、部署或发布。 |
+| 授权证据 | 负责人当前指示：“修订TDD、Implementation Plan 和 CC后，冻结文档和修改产品代码。” |
+| 经办人确认 | 授权只覆盖冻结 CC v0.2 列明的实施、测试与证据更新；实际测试状态以 ATR / 原始证据为准，不预先代表通过或关闭。 |
+
+### CC-M3-05-002
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | CC-M3-05 v0.2 正式关闭 |
+| 负责人决定 | 关闭评审通过；确认 `office_engine_m3/services/export_verification.py` 为适配嵌套数据结构所作的必要修改，纳入本 CC 实施范围。 |
+| 范围边界 | 保留已披露遗留事项及测试边界；不得扩大 CC-M3-05 的实施或测试范围。 |
+| 后续授权 | 返回 CC-M4-05，先完成 HVR-05 第三轮，再进行 HVR-04 补测；真实 Provider、真实 Odoo UI、独立 Oracle。 |
+| 日期 | 2026-11-27 |
+
+## M3 多根嵌套 JSON — TDD-M3-006 / PLAN-M3-005 / CC-M3-06-001
+
+### TDD-M3-006
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | `office_engine/docs/design/TDD_office_engine_m3_v0.10.md` |
+| 冻结结果 | FROZEN WITH OPEN ITEMS；基线为 TDD v0.8 / TDD-M3-005，保留 v0.8 与 CC-M3-05 历史事实 |
+| 修订与冻结范围 | 冻结 CC-M3-06 多根 Tool 请求 `sources[]`、数据 envelope `roots[]`、receipt v5、累计现有资源预算、单根兼容、投影行复合身份边界及自动化 / Provider 组件验收要求；聚合结果不伪造源身份；Candidate 生命周期不变 |
+| 授权证据 | 负责人于 2026-11-27 指示：“原则批准 CC-M3-06 v0.1……统一术语……确保新增可空参数不影响显式 action 路由……复合来源身份及隐藏身份列仅适用于可直接追溯原始记录的投影行……同步修订 TDD、Implementation Plan 和 CC-M3-06，冻结 v0.2。” |
+| 授权人 | Li Jianqiang（项目工作区账号 `lijianqiang`；对应负责人既有记录） |
+
+### PLAN-M3-005
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | `office_engine/docs/implementation/IMPLEMENTATION_PLAN_office_engine_m3_v0.6.md` |
+| 冻结结果 | FROZEN WITH OPEN ITEMS；基线为 TDD v0.10 / TDD-M3-006；历史 Plan v0.4 保留 |
+| 批准范围 | 将 CC-M3-06 纳入实施计划，统一 `sources[]` 请求与 `roots[]` envelope 术语；HVR-06 保留在 CC-M4-05 |
+| 批准证据 | 同一负责人指令批准同步修订并冻结 Implementation Plan；没有授权 Git 提交 / 推送 |
+| 授权人 | Li Jianqiang（项目工作区账号 `lijianqiang`；对应负责人既有记录） |
+
+### CC-M3-06-001
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | `office_engine/docs/implementation/CC-M3-06_通用多根嵌套JSON数据交付_v0.2.md` |
+| 冻结结果 | FROZEN；实施按冻结 CC v0.2 执行；关闭须另交负责人验收 |
+| 一次性实施授权 | 修改 CC 范围内现有 Office Tool Schema / dispatch、Collector、Handoff、receipt、验证器及测试；完成自动化回归、真实 Provider / Hosted CI 组件集成、IHR / ATR / Final Report。Tool action 显式路由回归与投影身份范围属于强制验收。 |
+| 技术 / 业务边界 | 仅复用现有 Tool、Collector、Handoff、Route B 和 Candidate 生命周期；不新增业务模型、公开 Tool、业务门禁或并行机制；不执行或关闭 HVR-06。 |
+| 数据库与 Provider | 仅使用现有开发数据库 `odoo18e_llm`；不得创建数据库或访问其他业务数据库/生产环境。真实 Provider 组件集成只使用 CC 测试所需的合成数据。 |
+| Git 边界 | 不授权 Git 提交或推送。 |
+| 授权证据 | 负责人于 2026-11-27 指示：“授权按冻结契约实施，完成自动化回归、真实 Provider 组件集成及 CC 交付报告，提交负责人验收。” |
+| 授权人 | Li Jianqiang（项目工作区账号 `lijianqiang`；对应负责人既有记录） |
+| 经办人确认 | 仅在 v0.2 列明的范围内修改。授权不预示任何测试通过或 CC 关闭。 |
+
+
+## M3 表级行粒度与关系探索 A/B TV — TDD-M3-007 / PLAN-M3-006 / CC-M3-07-FREEZE-001
+
+### TDD-M3-007
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | `office_engine/docs/design/TDD_office_engine_m3_v0.11.md` |
+| 冻结结果 | FROZEN WITH OPEN ITEMS；以 TDD v0.10 / TDD-M3-006 为直接冻结基线；历史版本保留 |
+| 冻结范围 | row_source 表级行粒度、旧请求缺属性兼容、Handoff/Verifier 对齐、受限 Hosted CI 执行证据、indeterminate 现有字段持久化；Agent 关系探索候选不采纳，能力缺口保持 OPEN |
+| 评审证据 | `office_engine/docs/verification/TV_M4_Relationship_Exploration_AB_20261201.md`；A/B 各 3 个独立 Thread，均 1/3 综合 PASS，入库关系续探均 0/2，B 组一例范围偏离；无 Provider timeout |
+| 授权证据 | 负责人于 2026-12-01 指示：“根据 TV 结果决定是否采纳新指引，再完成 TDD v0.11、Plan v0.7 和 CC-M3-07 的评审冻结。” |
+| 授权人 | Li Jianqiang（项目工作区账号 `lijianqiang`；对应负责人既有记录） |
+| 实施授权 | 未授权；本记录只冻结设计基线 |
+
+### PLAN-M3-006
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | `office_engine/docs/implementation/IMPLEMENTATION_PLAN_office_engine_m3_v0.7.md` |
+| 冻结结果 | FROZEN WITH OPEN ITEMS；基线为 TDD v0.11 / TDD-M3-007；历史 Plan v0.6 / PLAN-M3-005 保留 |
+| 冻结范围 | 建立 CC-M3-07 的实施范围和验收顺序；排除 A/B TV 不支持的 Agent 指引修改与关系探索回归；Agent 关系探索能力仍为 OPEN |
+| 授权证据 | 与 TDD-M3-007 同一负责人指示；明确要求根据 TV 结果决定指引采纳并完成 Plan v0.7 评审冻结 |
+| 授权人 | Li Jianqiang（项目工作区账号 `lijianqiang`；对应负责人既有记录） |
+| 实施授权 | 未授权；后续须取得 CC 实施授权 |
+
+### CC-M3-07-FREEZE-001
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | `office_engine/docs/implementation/CC-M3-07_表级行粒度与执行证据_v0.2.md` |
+| 冻结结果 | FROZEN；TDD v0.11 / TDD-M3-007 与 Plan v0.7 / PLAN-M3-006 为基线 |
+| 冻结范围 | row_source、旧请求兼容、Handoff/Verifier 对齐、HVR-04 action 路由回归、受限 Hosted CI audit、indeterminate 现有字段持久化及受影响回归。排除 Agent 关系指引/策略修改及其能力验收；相关 OPEN 未豁免、未宣称通过 |
+| 授权证据 | 与 TDD-M3-007 同一负责人指示；明确要求完成 CC-M3-07 评审冻结 |
+| 授权人 | Li Jianqiang（项目工作区账号 `lijianqiang`；对应负责人既有记录） |
+| 实施授权 | 未授权；CC 冻结不构成开工、Provider 测试或 Git 授权 |
+
+### HVR07-ACL-20261203-001
+
+| 字段 | 记录 |
+|---|---|
+| 批准事项 | 在本地开发数据库 `odoo18e_llm` 为 `world.depot.outbound.order.pack.product` 增加 `stock.group_stock_manager` 只读 ACL |
+| 权限范围 | read=1，write/create/unlink=0；不使用 `sudo()`，不修改现有用户密码 |
+| 授权证据 | 负责人于 2026-12-03 明确回复“批准这一授权范围”，对应此前提交的最小只读 ACL 方案 |
+| 实施证据 | `office_engine/docs/implementation/evidence/CC-M4-08/ACL_UPGRADE_20261203/worlddepot_upgrade.log`；升级后 uid 2 read=True，其余三项 False |
+| 关联验收 | CC-M4-05 下 HVR-07；不改变 CC-M4-08 已关闭状态，也不降低 HVR 验收标准 |
+| Git | 未提交、未推送 |

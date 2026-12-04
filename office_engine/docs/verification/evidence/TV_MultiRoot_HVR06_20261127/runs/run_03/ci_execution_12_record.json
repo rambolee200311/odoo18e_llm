@@ -1,0 +1,8 @@
+{
+  "code": "import re, collections\nfor i,r in enumerate(data['roots']):\n    vals=[]\n    for rec in r['root']['records']:\n        vals.append(rec['fields'])\n        for line in rec['relations'].get('order_lines',[]):\n            vals.append(line['fields'])\n            for pi in line['relations'].get('product_items',[]) if 'product_items' in line['relations'] else []:\n                vals.append(pi['fields'])\n                p=pi['relations'].get('products')\n                if p: vals.append(p['fields'])\n            p=line['relations'].get('products')\n            if p: vals.append(p['fields'])\n    print(i, [v for v in vals if any(re.search('service|test|测试|服务', str(x), re.I) for x in v.values())][:10])\n",
+  "container_id": "cntr_6b0920c64c5c8191a32faec10e4530c303558f1b4f96b5db",
+  "id": "ci_02b9854cf37fffa7016b0920dfa97c87d0b04441cd34c0d662",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

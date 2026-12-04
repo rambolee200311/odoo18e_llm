@@ -1,0 +1,8 @@
+{
+  "code": "# collect unique product names/codes and references\nfor i,r in enumerate(data['roots']):\n    names=[]\n    for rec in r['root']['records']:\n        for line in rec['relations'].get('order_lines',[]):\n            for pi in line['relations'].get('product_items', [line]): # inbound\n                p=pi['relations'].get('products')\n                if p: names.append(p['fields'])\n            # outbound products direct\n            p=line['relations'].get('products')\n            if p: names.append(p['fields'])\n    # dedupe\n    uniq={(x.get('default_code'),x.get('name')) for x in names}\n    print(i,len(names),len(uniq))\n    print([x for x in uniq if any(k in (x[0] or '')+(x[1] or '') for k in ['TEST','Test','test','服务','service','Service'])][:20])\n",
+  "container_id": "cntr_6b09207285cc81919d5a17fa2251c6d00303c33968fec978",
+  "id": "ci_07e4fefd1f84ff68016b09208b9d9c87d0a52aa80d0e87402a",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

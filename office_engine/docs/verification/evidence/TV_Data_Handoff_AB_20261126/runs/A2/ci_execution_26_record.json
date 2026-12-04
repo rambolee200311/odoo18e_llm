@@ -1,0 +1,8 @@
+{
+  "code": "# verification via XML\nwith zipfile.ZipFile(out) as z:\n    print(z.namelist()[-3:])\n    wbv=ET.fromstring(z.read('xl/workbook.xml'))\n    print([(s.attrib['name'],s.attrib['sheetId']) for s in wbv.find(f'{{{NS[\"m\"]}}}sheets')])\n    s2=ET.fromstring(z.read('xl/worksheets/sheet2.xml'))\n    print(s2.find(f'{{{NS[\"m\"]}}}dimension').attrib)\n    rows2=s2.find(f'{{{NS[\"m\"]}}}sheetData').findall(f'{{{NS[\"m\"]}}}row')\n    print(len(rows2), [cell_value(c) for c in rows2[0].findall(f'{{{NS[\"m\"]}}}c')])\n    print([cell_value(c) for c in rows2[1].findall(f'{{{NS[\"m\"]}}}c')])\n    cols=s2.find(f'{{{NS[\"m\"]}}}cols')\n    print([c.attrib for c in cols])\n    # compare original sheet1\n    with zipfile.ZipFile(xlsx) as zo:\n        print(z.read('xl/worksheets/sheet1.xml') == zo.read('xl/worksheets/sheet1.xml'))\n",
+  "container_id": "cntr_6b0809a72264819190707366f39d8d6400a3e22614d72ace",
+  "id": "ci_04bf527fde73e2cf016b0809ebdcc087d0a3352777ad22d202",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

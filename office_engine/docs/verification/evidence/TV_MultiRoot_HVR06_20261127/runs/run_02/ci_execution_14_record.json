@@ -1,0 +1,8 @@
+{
+  "code": "for i,r in enumerate(data['roots']):\n    recs=r['root']['records']\n    print(i, sum(1 for x in recs if not x['relations'].get('order_lines')), sum(1 for x in recs if x['relations'].get('order_lines')))\n    dates=collections.Counter(x['fields']['date'][:7] for x in recs)\n    print(dates)\n",
+  "container_id": "cntr_6b09207285cc81919d5a17fa2251c6d00303c33968fec978",
+  "id": "ci_07e4fefd1f84ff68016b092094458c87d0b368b3b344431cfb",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -15,7 +15,9 @@ from ..services.chat_entrypoint import (
 
 
 class TestOfficeToolContextHelpers(TransactionCase):
+    """自动化测试类，覆盖 `TestOfficeToolContextHelpers` 所代表的组件行为及回归场景。"""
     def test_template_context_returns_only_schema_targets_and_bounded_visible_text(self):
+        """验证 `test_template_context_returns_only_schema_targets_and_bounded_visible_text` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         inspection = SimpleNamespace(
             elements=[
                 SimpleNamespace(kind="cell", element_id="xlsx:Sheet1!A1", value="客户名称", writable=True),
@@ -74,6 +76,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         self.assertEqual(_cell_coordinates("xlsx:Sheet1!B1"), ("Sheet1", 2, 1, "B1"))
 
     def test_formula_summary_row_does_not_turn_blank_neighbors_into_required_targets(self):
+        """验证 `test_formula_summary_row_does_not_turn_blank_neighbors_into_required_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         inspection = SimpleNamespace(
             elements=[
                 SimpleNamespace(kind="cell", element_id="xlsx:Blad1!B26", value="Total Pallet", writable=True),
@@ -93,6 +96,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         self.assertTrue(by_id["xlsx:Blad1!E26"]["approved_to_skip"])
 
     def test_field_candidates_use_current_orm_rights_and_exclude_sensitive_fields(self):
+        """验证 `test_field_candidates_use_current_orm_rights_and_exclude_sensitive_fields` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         partner = self.env["res.partner"].create({"name": "Office tool target"})
         result = _field_candidates(self.env, partner)
         self.assertIn("name", result)
@@ -100,6 +104,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         self.assertNotIn("password", result)
 
     def test_field_metadata_uses_dynamic_odoo_label_and_help(self):
+        """验证 `test_field_metadata_uses_dynamic_odoo_label_and_help` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         result = _field_metadata(
             self.env,
             "res.partner",
@@ -118,6 +123,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         )
 
     def test_template_context_exposes_merged_anchor_and_above_label(self):
+        """验证 `test_template_context_exposes_merged_anchor_and_above_label` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         inspection = SimpleNamespace(
             elements=[
                 SimpleNamespace(
@@ -149,6 +155,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         self.assertNotEqual(report.status, "invalid", report.to_dict())
 
     def test_template_context_marks_headers_read_only_and_exposes_data_row_labels(self):
+        """验证 `test_template_context_marks_headers_read_only_and_exposes_data_row_labels` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         inspection = SimpleNamespace(
             format="xlsx",
             elements=[
@@ -184,6 +191,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
     def test_field_candidate_budget_is_shared_fairly_across_relations(self):
         # Reproduce the old failure: a large first relation exhausted the
         # global 500-field cap before later useful relations were considered.
+        """验证 `test_field_candidate_budget_is_shared_fairly_across_relations` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         first_fields = {
             **{f"zz_field_{index:03d}": object() for index in range(600)},
             "name": object(),
@@ -196,6 +204,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         }
 
         class FakeEnv:
+            """封装 `FakeEnv` 对应的功能、状态或数据结构。"""
             def __getitem__(self, model_name):
                 return models[model_name]
 
@@ -209,6 +218,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         )
 
         def authorized_field_type(record, field_name):
+            """处理 `authorized_field_type` 所标识的输入、状态或结果。参数：`record`：待处理的 Odoo 记录。；`field_name`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             if field_name.lower().split(".")[-1] == "password":
                 return None
             if "." not in field_name:
@@ -227,6 +237,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         self.assertNotIn("a_first.password", result)
 
     def test_nested_full_address_keeps_budget_ahead_of_large_one_hop_relation(self):
+        """验证 `test_nested_full_address_keeps_budget_ahead_of_large_one_hop_relation` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         nested_models = {
             f"x.large.leaf.{relation_index}": SimpleNamespace(
                 _fields={
@@ -261,6 +272,7 @@ class TestOfficeToolContextHelpers(TransactionCase):
         }
 
         class FakeEnv:
+            """封装 `FakeEnv` 对应的功能、状态或数据结构。"""
             def __getitem__(self, model_name):
                 return models[model_name]
 

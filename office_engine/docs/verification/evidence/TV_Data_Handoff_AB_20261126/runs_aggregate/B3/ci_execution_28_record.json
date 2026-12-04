@@ -1,0 +1,8 @@
+{
+  "code": "# verify each H equals map based on E, and 225 data rows\nrt=ET.fromstring(new_sheet)\nrows=list(rt.find(q('sheetData')))\nassert len(rows)==226\nerrors=[]\nh_by_row={}\nfor row in rows[1:]:\n    r=int(row.attrib['r'])\n    e=None; h=None\n    for c in row:\n        if c.attrib['r'].startswith('E'):\n            v=c.find(q('v')); e=v.text if v is not None else ''\n        if c.attrib['r'].startswith('H'):\n            t=c.find(q('is')+'/'+q('t')); h=t.text if t is not None else ''\n    expected=locmap.get(e,'')\n    if h is None: h=''\n    h_by_row[r]=h\n    if h!=expected: errors.append((r,e,h,expected))\nprint('errors',len(errors),'blank',sum(v=='' for v in h_by_row.values()),'nonblank',sum(v!='' for v in h_by_row.values()))\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b08114fc75087d0aa246a3373e5e5e7",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

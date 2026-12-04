@@ -15,6 +15,7 @@ EXTENDED_ROOT_KEYS = ROOT_KEYS | OPTIONAL_ROOT_KEYS
 
 
 def has_valid_root_keys(keys: Any) -> bool:
+    """处理 `has_valid_root_keys` 所标识的输入、状态或结果。参数：`keys`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bool` 声明。"""
     return ROOT_KEYS.issubset(keys) and keys.issubset(EXTENDED_ROOT_KEYS)
 MAPPING_KEYS = frozenset({"element_id", "source_field", "value_type"})
 FALLBACK_MAPPING_KEYS = frozenset({"element_id", "source_fields", "value_type"})
@@ -123,6 +124,7 @@ class ParseLimits:
     max_question_chars: int = 2_000
 
     def __post_init__(self) -> None:
+        """处理 `__post_init__` 所标识的输入、状态或结果。返回：返回类型按注解 `None` 声明。"""
         for value in asdict(self).values():
             if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
                 raise ValueError("parse limits must be positive integers")
@@ -144,6 +146,7 @@ class ValidationReport:
 
     @property
     def status(self) -> str:
+        """处理 `status` 所标识的输入、状态或结果。返回：返回类型按注解 `str` 声明。"""
         if self.ready_for_review:
             return "ready"
         if (
@@ -158,6 +161,7 @@ class ValidationReport:
         return "incomplete"
 
     def to_dict(self) -> dict[str, Any]:
+        """处理 `to_dict` 所标识的输入、状态或结果。返回：返回类型按注解 `dict[str, Any]` 声明。"""
         result = asdict(self)
         for key, value in result.items():
             if isinstance(value, tuple):

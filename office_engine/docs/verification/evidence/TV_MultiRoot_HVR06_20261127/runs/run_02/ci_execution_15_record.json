@@ -1,0 +1,8 @@
+{
+  "code": "from datetime import datetime\nstart=datetime(2026,6,1); end=datetime(2026,9,30)\nin_rows=[]; out_rows=[]; in_orders=collections.Counter(); out_orders=collections.Counter()\nfor rec in data['roots'][0]['root']['records']:\n    f=rec['fields']; d=datetime.fromisoformat(f['date'])\n    if start<=d<=end:\n        in_orders[f['date'][:7]]+=1\n        for line in rec['relations']['order_lines']:\n            for pi in line['relations'].get('product_items',[]):\n                pf=pi['relations']['products']['fields']\n                in_rows.append([f['billno'], f['reference'], datetime.fromisoformat(f['date']), pf['default_code'], pf['name'], pi['fields']['quantity']])\nfor rec in data['roots'][1]['root']['records']:\n    f=rec['fields']; d=datetime.fromisoformat(f['date'])\n    if start<=d<=end:\n        out_orders[f['date'][:7]]+=1\n        for line in rec['relations']['order_lines']:\n            pf=line['relations']['products']['fields']\n            out_rows.append([f['billno'], f['reference'], datetime.fromisoformat(f['date']), pf['default_code'], pf['name'], line['fields']['quantity']])\nlen(in_rows),len(out_rows),in_orders,out_orders\n",
+  "container_id": "cntr_6b09207285cc81919d5a17fa2251c6d00303c33968fec978",
+  "id": "ci_07e4fefd1f84ff68016b092098ed8087d0aedb6f7e6ac361b1",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

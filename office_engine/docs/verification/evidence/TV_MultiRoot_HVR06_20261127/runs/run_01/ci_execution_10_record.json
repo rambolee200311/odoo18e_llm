@@ -1,0 +1,8 @@
+{
+  "code": "def flatten_orders(root):\n    out=[]\n    for rec in root['records']:\n        f=rec['fields']; date=f.get('date')\n        for line in rec.get('relations',{}).get('order_lines',[]):\n            lf=line['fields']\n            # inbound product_items nested; outbound products direct\n            pis=line.get('relations',{}).get('product_items')\n            if pis is not None:\n                for pi in pis:\n                    pf=pi['fields']; prod=pi.get('relations',{}).get('products',{}).get('fields',{})\n                    out.append((f, lf, pf, prod))\n            else:\n                prod=line.get('relations',{}).get('products',{}).get('fields',{})\n                out.append((f, lf, None, prod))\n    return out\nins=flatten_orders(data['roots'][0]['root'])\nouts=flatten_orders(data['roots'][1]['root'])\nlen(ins),len(outs)\n",
+  "container_id": "cntr_6b09202793fc8191a4e912a51f5cfb32033a0b171cee5edb",
+  "id": "ci_0f297d22d47985a7016b09203c297c87d0aa989e47ae070309",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

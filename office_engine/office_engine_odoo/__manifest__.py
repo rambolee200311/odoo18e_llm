@@ -1,3 +1,4 @@
+# 本文件声明 Odoo 模块 `office_engine_odoo` 的清单元数据；以下中文注释说明该清单用途。
 {
     "name": "Office Engine Odoo Request Persistence",
     "version": "18.0.1.4.2",

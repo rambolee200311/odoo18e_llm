@@ -1,0 +1,194 @@
+{
+  "candidate_sha256": "9d7aa156952dc2968b444a40eb1263882aa63464e6e66e21030aa2ec26ee27a2",
+  "oracle_source": "TV_MultiRoot_HVR06_20261127/oracle_raw_source.json; not supplied to Agent or Hosted CI",
+  "worksheet_names": [
+    "月度汇总",
+    "入库订单明细",
+    "出库订单明细"
+  ],
+  "expected_worksheet_names": [
+    "月度汇总",
+    "入库订单明细",
+    "出库订单明细"
+  ],
+  "actual_detail_rows": {
+    "inbound": 354,
+    "outbound": 1174
+  },
+  "expected_detail_rows": {
+    "inbound": 354,
+    "outbound": 1174
+  },
+  "detail_diffs": {
+    "inbound": {
+      "missing_rows": 1,
+      "extra_rows": 1,
+      "missing_samples": [
+        [
+          "IO202609200799",
+          "HMO2607279",
+          "2026-09-20",
+          "CV030240",
+          " CV030240",
+          "3E+1"
+        ]
+      ],
+      "extra_samples": [
+        [
+          "IO202609200799",
+          "HMO2607279",
+          "2026-09-20",
+          "CV030240",
+          "CV030240",
+          "3E+1"
+        ]
+      ]
+    },
+    "outbound": {
+      "missing_rows": 4,
+      "extra_rows": 4,
+      "missing_samples": [
+        [
+          "OO202609232201",
+          "YNL260828102",
+          "2026-09-23",
+          "CV030240",
+          " CV030240",
+          "1"
+        ],
+        [
+          "OO202609232204",
+          "YNL260521101",
+          "2026-09-23",
+          "CV030240",
+          " CV030240",
+          "1"
+        ],
+        [
+          "OO202609232205",
+          "YNL260603102",
+          "2026-09-23",
+          "CV030240",
+          " CV030240",
+          "1"
+        ],
+        [
+          "OO202609282233",
+          "PINL260702102-2",
+          "2026-09-28",
+          "CV030240",
+          " CV030240",
+          "3"
+        ]
+      ],
+      "extra_samples": [
+        [
+          "OO202609232201",
+          "YNL260828102",
+          "2026-09-23",
+          "CV030240",
+          "CV030240",
+          "1"
+        ],
+        [
+          "OO202609232204",
+          "YNL260521101",
+          "2026-09-23",
+          "CV030240",
+          "CV030240",
+          "1"
+        ],
+        [
+          "OO202609232205",
+          "YNL260603102",
+          "2026-09-23",
+          "CV030240",
+          "CV030240",
+          "1"
+        ],
+        [
+          "OO202609282233",
+          "PINL260702102-2",
+          "2026-09-28",
+          "CV030240",
+          "CV030240",
+          "3"
+        ]
+      ]
+    }
+  },
+  "actual_summary_rows": 285,
+  "expected_summary_rows": 285,
+  "summary_diff": {
+    "missing_rows": 1,
+    "extra_rows": 1,
+    "missing_samples": [
+      [
+        "2026-09",
+        "CV030240",
+        " CV030240",
+        "3E+1",
+        "6",
+        "24"
+      ]
+    ],
+    "extra_samples": [
+      [
+        "2026-09",
+        "CV030240",
+        "CV030240",
+        "3E+1",
+        "6",
+        "24"
+      ]
+    ]
+  },
+  "monthly_summary_sorted": true,
+  "monthly_order_counts_match": true,
+  "actual_monthly_order_counts": {
+    "2026-06": [
+      101,
+      143
+    ],
+    "2026-07": [
+      46,
+      184
+    ],
+    "2026-08": [
+      38,
+      127
+    ],
+    "2026-09": [
+      40,
+      165
+    ]
+  },
+  "expected_monthly_order_counts": {
+    "2026-06": [
+      101,
+      143
+    ],
+    "2026-07": [
+      46,
+      184
+    ],
+    "2026-08": [
+      38,
+      127
+    ],
+    "2026-09": [
+      40,
+      165
+    ]
+  },
+  "balance_header_actual": "结余",
+  "balance_header_expected": "结余数量",
+  "exact_required_header_match": false,
+  "source_quantity_consistency": {
+    "inbound_parent_quantity_mismatches": []
+  },
+  "duplicate_visible_product_identities": [],
+  "business_values_match_oracle": false,
+  "task_result_status": "FAIL",
+  "failure_detail": "Oracle found business data differences; see the row diffs."
+}

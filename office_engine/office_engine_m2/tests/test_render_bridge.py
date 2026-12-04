@@ -1,3 +1,4 @@
+"""本模块包含 `test_render_bridge` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 import base64
 import hashlib
 import json
@@ -26,8 +27,10 @@ from ..services.render_bridge import _stable_request_uuid, render_confirmed_mapp
 
 
 class TestOfficeRenderBridge(TransactionCase):
+    """自动化测试类，覆盖 `TestOfficeRenderBridge` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestOfficeRenderBridge` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.provider = cls.env["llm.provider"].create(
             {"name": "M2-005 Render Provider " + uuid4().hex, "service": "openai"}
@@ -38,6 +41,7 @@ class TestOfficeRenderBridge(TransactionCase):
         cls.retriever = cls.env.ref("llm_tool.llm_tool_odoo_record_retriever")
 
     def _session(self):
+        """处理 `_session` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         target = self.env["res.partner"].create(
             {"name": "Fresh value " + uuid4().hex, "company_id": self.env.company.id}
         )
@@ -105,6 +109,7 @@ class TestOfficeRenderBridge(TransactionCase):
         return patch.object(self.env.cr, "commit")
 
     def test_preview_filename_uses_any_target_model_display_name(self):
+        """验证 `test_preview_filename_uses_any_target_model_display_name` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, _message, _source, target, _revision = self._session()
         safe_name = re.sub(r"[^A-Za-z0-9_-]+", "_", target.display_name).strip("_")[:48]
 
@@ -112,6 +117,7 @@ class TestOfficeRenderBridge(TransactionCase):
         self.assertTrue(session.preview_attachment_id.name.endswith(".xlsx"))
 
     def test_confirmed_revision_retrieves_fresh_data_and_calls_m1_idempotently(self):
+        """验证 `test_confirmed_revision_retrieves_fresh_data_and_calls_m1_idempotently` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, thread, message, source, target, revision = self._session()
         request_model = self.env["office.document.request"]
         source_hash = session.template_fingerprint
@@ -121,6 +127,7 @@ class TestOfficeRenderBridge(TransactionCase):
             _request_recordset, request_uuid, source_attachment_id, plan, thread_id,
             message_id, version_binding=None,
         ):
+            """处理 `fake_m1` 所标识的输入、状态或结果。参数：`_request_recordset`：参与该处理的输入值，具体格式沿用现有调用约定。；`request_uuid`：参与该处理的输入值，具体格式沿用现有调用约定。；`source_attachment_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`plan`：参与该处理的输入值，具体格式沿用现有调用约定。；`thread_id`：目标对话 Thread 的标识。；`message_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`version_binding`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             calls.append((request_uuid, plan, source_attachment_id, thread_id, message_id))
             from odoo.addons.office_engine_m2.services.workbook_version_service import (
                 M1_VALIDATOR_POLICY_VERSION,
@@ -225,6 +232,7 @@ class TestOfficeRenderBridge(TransactionCase):
         self.assertEqual(calls[0][2:], (source.id, thread.id, message.id))
 
     def test_list_rows_expand_to_explicit_m1_writes_in_relation_order(self):
+        """验证 `test_list_rows_expand_to_explicit_m1_writes_in_relation_order` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, thread, message, source, target, _revision = self._session()
         workbook = Workbook()
         worksheet = workbook.active
@@ -350,6 +358,7 @@ class TestOfficeRenderBridge(TransactionCase):
             preprocessing=None,
             version_binding=None,
         ):
+            """处理 `fake_m1` 所标识的输入、状态或结果。参数：`_request_recordset`：参与该处理的输入值，具体格式沿用现有调用约定。；`_request_uuid`：参与该处理的输入值，具体格式沿用现有调用约定。；`_attachment_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`plan`：参与该处理的输入值，具体格式沿用现有调用约定。；`_thread_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`_message_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`preprocessing`：参与该处理的输入值，具体格式沿用现有调用约定。；`version_binding`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             self.assertEqual(version_binding["session_id"], session.id)
             self.assertEqual(version_binding["session_revision"], session.revision)
             self.assertEqual(version_binding["proposal_revision"], session.proposal_revision)
@@ -420,6 +429,7 @@ class TestOfficeRenderBridge(TransactionCase):
             rendered.close()
 
     def test_m1_failure_preserves_confirmation_state_and_returns_no_download(self):
+        """验证 `test_m1_failure_preserves_confirmation_state_and_returns_no_download` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, _message, _source, _target, revision = self._session()
         request_model = self.env["office.document.request"]
         with self._synthetic_context(), patch.object(
@@ -438,6 +448,7 @@ class TestOfficeRenderBridge(TransactionCase):
         self.assertTrue(session.preview_attachment_id)
 
     def test_retriever_failure_stops_before_m1_and_does_not_complete_session(self):
+        """验证 `test_retriever_failure_stops_before_m1_and_does_not_complete_session` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, _message, _source, _target, revision = self._session()
         request_model = self.env["office.document.request"]
         retriever = self.env.ref("llm_tool.llm_tool_odoo_record_retriever")
@@ -455,11 +466,13 @@ class TestOfficeRenderBridge(TransactionCase):
         self.assertEqual(self.env["office.document.request"].search_count([]), before_requests)
 
     def test_m1_delivery_exception_returns_retryable_failure_and_preserves_preview(self):
+        """验证 `test_m1_delivery_exception_returns_retryable_failure_and_preserves_preview` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, _message, _source, _target, revision = self._session()
         request_model = self.env["office.document.request"]
         observed_states = []
 
         def fail_render(*_args, **_kwargs):
+            """处理 `fail_render` 所标识的输入、状态或结果。参数：`_args`：传递给下游调用的位置参数。；`_kwargs`：传递给下游调用的扩展关键字参数。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
             session.invalidate_recordset(["state", "revision"])
             observed_states.append((session.state, session.revision))
             raise RuntimeError("synthetic handoff failure")
@@ -479,6 +492,7 @@ class TestOfficeRenderBridge(TransactionCase):
         self.assertEqual(self.env["office.document.request"].search_count([]), before_requests)
 
     def test_failed_finalize_can_retry_with_a_new_idempotency_key(self):
+        """验证 `test_failed_finalize_can_retry_with_a_new_idempotency_key` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, _message, _source, _target, revision = self._session()
         request_model = self.env["office.document.request"]
         summary = {
@@ -517,6 +531,7 @@ class TestOfficeRenderBridge(TransactionCase):
         )
 
     def test_generated_output_without_chat_message_retries_same_request(self):
+        """验证 `test_generated_output_without_chat_message_retries_same_request` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, _message, _source, _target, revision = self._session()
         request_model = self.env["office.document.request"]
         summary = {
@@ -543,6 +558,7 @@ class TestOfficeRenderBridge(TransactionCase):
         rendered_request_uuids = []
 
         def fake_m1(_request_model, request_uuid, *_args, **_kwargs):
+            """处理 `fake_m1` 所标识的输入、状态或结果。参数：`_request_model`：参与该处理的输入值，具体格式沿用现有调用约定。；`request_uuid`：参与该处理的输入值，具体格式沿用现有调用约定。；`_args`：传递给下游调用的位置参数。；`_kwargs`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             rendered_request_uuids.append(request_uuid)
             return {**results[len(rendered_request_uuids) - 1], "request_uuid": request_uuid}
 
@@ -579,6 +595,7 @@ class TestOfficeRenderBridge(TransactionCase):
         )
 
     def test_completed_finalize_uses_persisted_request_identity(self):
+        """验证 `test_completed_finalize_uses_persisted_request_identity` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, message, source, _target, revision = self._session()
         marked = session._mark_confirmed_from_service(revision)
         session.invalidate_recordset(["revision", "state"])
@@ -630,17 +647,20 @@ class TestOfficeRenderBridge(TransactionCase):
         self.assertIn(output, delivered.attachment_ids)
 
     def test_m1_finalize_commits_generating_checkpoint_before_subcursor_handoff_and_registers_v1(self):
+        """验证 `test_m1_finalize_commits_generating_checkpoint_before_subcursor_handoff_and_registers_v1` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, thread, message, source, _target, revision = self._session()
         events = []
         generated_output = source.raw
 
         def fake_commit():
+            """处理 `fake_commit` 所标识的输入、状态或结果。返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
             events.append("checkpoint_commit" if not events else "post_worker_snapshot_rebase")
 
         def fake_m1(
             request_model, request_uuid, source_attachment_id, _plan, thread_id,
             input_message_id, version_binding=None, **_kwargs,
         ):
+            """处理 `fake_m1` 所标识的输入、状态或结果。参数：`request_model`：参与该处理的输入值，具体格式沿用现有调用约定。；`request_uuid`：参与该处理的输入值，具体格式沿用现有调用约定。；`source_attachment_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`_plan`：参与该处理的输入值，具体格式沿用现有调用约定。；`thread_id`：目标对话 Thread 的标识。；`input_message_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`version_binding`：参与该处理的输入值，具体格式沿用现有调用约定。；`_kwargs`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             events.append("subcursor_handoff")
             self.assertEqual(events, ["checkpoint_commit", "subcursor_handoff"])
             self.assertEqual(session.state, "generating")
@@ -748,6 +768,7 @@ class TestOfficeRenderBridge(TransactionCase):
         self.assertEqual(session.state, "completed")
 
     def test_completed_card_reload_restores_verified_download_link(self):
+        """验证 `test_completed_card_reload_restores_verified_download_link` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, message, source, _target, confirmed_revision = self._session()
         confirmed = session._mark_confirmed_from_service(confirmed_revision)
         session.invalidate_recordset(["revision", "state"])

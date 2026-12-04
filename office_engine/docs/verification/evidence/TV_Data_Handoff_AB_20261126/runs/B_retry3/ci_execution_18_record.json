@@ -1,0 +1,8 @@
+{
+  "code": "missing_loc=0\nfor r in records:\n    for d in ((r.get('relations',{}).get('stock_picking_id') or {}).get('relations',{}).get('move_line_ids',[]) or []):\n        f=d.get('fields') or {}\n        if not (f.get('location_dest_id') or {}).get('complete_name'):\n            missing_loc+=1\nmissing_loc\n",
+  "container_id": "cntr_6b080b4bea048191a3d781587ff682bd0d728e8f92e0efda",
+  "id": "ci_080cc164c366aaa6016b080b754d5887d088f5ee27be2bfc37",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

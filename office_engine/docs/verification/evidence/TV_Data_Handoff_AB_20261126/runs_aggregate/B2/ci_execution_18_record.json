@@ -1,0 +1,8 @@
+{
+  "code": "mapping={}\nfor rec in records:\n    locs=[]\n    sp=(rec.get('relations') or {}).get('stock_picking_id') or {}\n    rel=sp.get('relations') or {}\n    for ml in rel.get('move_line_ids') or []:\n        loc=((ml.get('fields') or {}).get('location_dest_id') or {}).get('complete_name')\n        if loc is not None and loc not in locs:\n            locs.append(loc)\n    mapping[str(rec['record_id'])]='、'.join(locs)\nlen(mapping), sum(bool(v) for v in mapping.values()), [ (k,v) for k,v in mapping.items() if v][:10]\n",
+  "container_id": "cntr_6b0810ac95e88191a51d80ceaa586aac0d0a2a1454f0d431",
+  "id": "ci_01e11051ca10aeb3016b0810d7df1c87d09903979b24fa944a",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

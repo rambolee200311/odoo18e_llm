@@ -1,0 +1,683 @@
+[
+  {
+    "id": 577243,
+    "thread_id": 5724,
+    "role": "assistant",
+    "body": "",
+    "body_json_keys": [
+      "tool_calls"
+    ],
+    "tool_name": null,
+    "status": null,
+    "error": null,
+    "arguments": null,
+    "result": null
+  },
+  {
+    "id": 577244,
+    "thread_id": 5724,
+    "role": "tool",
+    "body": "<p>Executing office</p>",
+    "body_json_keys": [
+      "arguments",
+      "error",
+      "status",
+      "tool_call",
+      "tool_call_id",
+      "tool_name",
+      "type"
+    ],
+    "tool_name": "office",
+    "status": "error",
+    "error": "This upload has no accepted, versioned workbook.",
+    "arguments": {
+      "action": "export_records",
+      "tables": [
+        {
+          "name": "CMR Consignment Note",
+          "source": "root",
+          "columns": [
+            {
+              "label": "Reference",
+              "source_refs": null,
+              "source_field": "billno",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Order date",
+              "source_refs": null,
+              "source_field": "date",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Planned outbound date",
+              "source_refs": null,
+              "source_field": "o_date",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Planned date",
+              "source_refs": null,
+              "source_field": "p_date",
+              "aggregate_operation": null
+            },
+            {
+              "label": "ETA",
+              "source_refs": null,
+              "source_field": "eta",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Delivery recipient",
+              "source_refs": null,
+              "source_field": "delivery_partner_id",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Delivery snapshot address",
+              "source_refs": null,
+              "source_field": null,
+              "aggregate_operation": null
+            },
+            {
+              "label": "Delivery company",
+              "source_refs": null,
+              "source_field": "delivery_company",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Consignee",
+              "source_refs": null,
+              "source_field": "consignee_id",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Sender / owner",
+              "source_refs": null,
+              "source_field": "owner",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Warehouse / loading location",
+              "source_refs": null,
+              "source_field": "warehouse",
+              "aggregate_operation": null
+            },
+            {
+              "label": "Order products",
+              "source_refs": null,
+              "source_field": null,
+              "aggregate_operation": null
+            },
+            {
+              "label": "Pack records",
+              "source_refs": null,
+              "source_field": null,
+              "aggregate_operation": null
+            },
+            {
+              "label": "Picking execution details",
+              "source_refs": null,
+              "source_field": null,
+              "aggregate_operation": null
+            },
+            {
+              "label": "Delivery instructions / remarks",
+              "source_refs": null,
+              "source_field": "delivery_remark",
+              "aggregate_operation": null
+            }
+          ],
+          "source_nodes": [
+            {
+              "node_key": "order_lines",
+              "root_key": "root"
+            },
+            {
+              "node_key": "pack_info",
+              "root_key": "root"
+            },
+            {
+              "node_key": "pickings",
+              "root_key": "root"
+            }
+          ]
+        }
+      ],
+      "sources": null,
+      "collections": [
+        {
+          "key": "deliver_to",
+          "order": null,
+          "fields": [
+            "name",
+            "street",
+            "street2",
+            "city",
+            "zip",
+            "country_id",
+            "phone",
+            "email"
+          ],
+          "parent_key": "root",
+          "inverse_field": null,
+          "relation_field": "delivery_partner_id",
+          "relation_model": "res.partner"
+        },
+        {
+          "key": "consignee",
+          "order": null,
+          "fields": [
+            "name",
+            "street",
+            "street2",
+            "city",
+            "zip",
+            "country_id",
+            "phone",
+            "email"
+          ],
+          "parent_key": "root",
+          "inverse_field": null,
+          "relation_field": "consignee_id",
+          "relation_model": "res.partner"
+        },
+        {
+          "key": "delivery_company",
+          "order": null,
+          "fields": [
+            "name",
+            "street",
+            "street2",
+            "city",
+            "zip",
+            "country_id",
+            "phone",
+            "email"
+          ],
+          "parent_key": "root",
+          "inverse_field": null,
+          "relation_field": "delivery_company",
+          "relation_model": "res.partner"
+        },
+        {
+          "key": "unload_company",
+          "order": null,
+          "fields": [
+            "name",
+            "street",
+            "street2",
+            "city",
+            "zip",
+            "country_id",
+            "phone",
+            "email"
+          ],
+          "parent_key": "root",
+          "inverse_field": null,
+          "relation_field": "unload_company",
+          "relation_model": "res.partner"
+        },
+        {
+          "key": "project",
+          "order": null,
+          "fields": [
+            "name",
+            "owner",
+            "warehouse",
+            "outbound_pick_type"
+          ],
+          "parent_key": "root",
+          "inverse_field": null,
+          "relation_field": "project",
+          "relation_model": "project.project"
+        },
+        {
+          "key": "project_owner",
+          "order": null,
+          "fields": [
+            "name",
+            "street",
+            "street2",
+            "city",
+            "zip",
+            "country_id",
+            "phone",
+            "email",
+            "vat"
+          ],
+          "parent_key": "project",
+          "inverse_field": null,
+          "relation_field": "owner",
+          "relation_model": "res.partner"
+        },
+        {
+          "key": "warehouse",
+          "order": null,
+          "fields": [
+            "name",
+            "partner_id"
+          ],
+          "parent_key": "root",
+          "inverse_field": null,
+          "relation_field": "warehouse",
+          "relation_model": "stock.warehouse"
+        },
+        {
+          "key": "warehouse_address",
+          "order": null,
+          "fields": [
+            "name",
+            "street",
+            "street2",
+            "city",
+            "zip",
+            "country_id",
+            "phone",
+            "email"
+          ],
+          "parent_key": "warehouse",
+          "inverse_field": null,
+          "relation_field": "partner_id",
+          "relation_model": "res.partner"
+        },
+        {
+          "key": "order_lines",
+          "order": "id asc",
+          "fields": [
+            "product_id",
+            "quantity",
+            "pallets",
+            "weight_subtotal",
+            "gross_weight",
+            "remark",
+            "un_number",
+            "adr",
+            "is_serial_tracked",
+            "serial_numbers",
+            "cntr_no"
+          ],
+          "parent_key": "root",
+          "inverse_field": "outbound_order_id",
+          "relation_field": "outbound_order_product_ids",
+          "relation_model": "world.depot.outbound.order.product"
+        },
+        {
+          "key": "line_product",
+          "order": null,
+          "fields": [
+            "name",
+            "default_code",
+            "barcode",
+            "weight",
+            "uom_id",
+            "is_dg",
+            "un_code"
+          ],
+          "parent_key": "order_lines",
+          "inverse_field": null,
+          "relation_field": "product_id",
+          "relation_model": "product.product"
+        },
+        {
+          "key": "line_uom",
+          "order": null,
+          "fields": [
+            "name"
+          ],
+          "parent_key": "line_product",
+          "inverse_field": null,
+          "relation_field": "uom_id",
+          "relation_model": "uom.uom"
+        },
+        {
+          "key": "line_serials",
+          "order": "id asc",
+          "fields": [
+            "lot_name",
+            "product_name",
+            "product_id",
+            "quantity",
+            "reference",
+            "type"
+          ],
+          "parent_key": "order_lines",
+          "inverse_field": "outbound_order_product_id",
+          "relation_field": "outbound_order_product_serial_numbers",
+          "relation_model": "world.depot.outbound.order.product.serial.number"
+        },
+        {
+          "key": "pack_info",
+          "order": "id asc",
+          "fields": [
+            "count",
+            "pack_number",
+            "product_description",
+            "product_count",
+            "total_quantity",
+            "net_weight",
+            "gross_weight",
+            "tare_weight",
+            "length",
+            "width",
+            "height",
+            "volume",
+            "remark",
+            "pack_owner"
+          ],
+          "parent_key": "root",
+          "inverse_field": "outbound_order_id",
+          "relation_field": "outbound_order_pack_ids",
+          "relation_model": "world.depot.outbound.order.pack.info"
+        },
+        {
+          "key": "pack_products",
+          "order": "id asc",
+          "fields": [
+            "product_id",
+            "quantity",
+            "weight",
+            "total_weight",
+            "uom_id"
+          ],
+          "parent_key": "pack_info",
+          "inverse_field": "pack_info_id",
+          "relation_field": "pack_product_ids",
+          "relation_model": "world.depot.outbound.order.pack.product"
+        },
+        {
+          "key": "pack_product",
+          "order": null,
+          "fields": [
+            "name",
+            "default_code",
+            "weight",
+            "uom_id"
+          ],
+          "parent_key": "pack_products",
+          "inverse_field": null,
+          "relation_field": "product_id",
+          "relation_model": "product.product"
+        },
+        {
+          "key": "pack_uom",
+          "order": null,
+          "fields": [
+            "name"
+          ],
+          "parent_key": "pack_product",
+          "inverse_field": null,
+          "relation_field": "uom_id",
+          "relation_model": "uom.uom"
+        },
+        {
+          "key": "order_serials",
+          "order": "id asc",
+          "fields": [
+            "lot_name",
+            "product_name",
+            "product_id",
+            "quantity",
+            "reference",
+            "type"
+          ],
+          "parent_key": "root",
+          "inverse_field": "outbound_order_id",
+          "relation_field": "outbound_order_product_serial_numbers",
+          "relation_model": "world.depot.outbound.order.product.serial.number"
+        },
+        {
+          "key": "pickings",
+          "order": "id asc",
+          "fields": [
+            "name",
+            "origin",
+            "scheduled_date",
+            "date_done",
+            "carrier_tracking_ref",
+            "weight",
+            "shipping_weight",
+            "state",
+            "partner_id",
+            "location_id",
+            "location_dest_id",
+            "move_ids",
+            "move_line_ids"
+          ],
+          "parent_key": "root",
+          "inverse_field": "outbound_order_id",
+          "relation_field": "outgoing_picking_lines",
+          "relation_model": "stock.picking"
+        },
+        {
+          "key": "picking_partner",
+          "order": null,
+          "fields": [
+            "name",
+            "street",
+            "street2",
+            "city",
+            "zip",
+            "country_id"
+          ],
+          "parent_key": "pickings",
+          "inverse_field": null,
+          "relation_field": "partner_id",
+          "relation_model": "res.partner"
+        },
+        {
+          "key": "picking_moves",
+          "order": "id asc",
+          "fields": [
+            "name",
+            "product_id",
+            "product_uom_qty",
+            "quantity",
+            "product_uom",
+            "weight",
+            "location_id",
+            "location_dest_id",
+            "move_line_ids"
+          ],
+          "parent_key": "pickings",
+          "inverse_field": "picking_id",
+          "relation_field": "move_ids",
+          "relation_model": "stock.move"
+        },
+        {
+          "key": "move_product",
+          "order": null,
+          "fields": [
+            "name",
+            "default_code",
+            "weight",
+            "uom_id"
+          ],
+          "parent_key": "picking_moves",
+          "inverse_field": null,
+          "relation_field": "product_id",
+          "relation_model": "product.product"
+        },
+        {
+          "key": "move_uom",
+          "order": null,
+          "fields": [
+            "name"
+          ],
+          "parent_key": "picking_moves",
+          "inverse_field": null,
+          "relation_field": "product_uom",
+          "relation_model": "uom.uom"
+        },
+        {
+          "key": "move_lines",
+          "order": "id asc",
+          "fields": [
+            "quantity",
+            "product_id",
+            "lot_id",
+            "package_id",
+            "result_package_id",
+            "product_uom_id",
+            "weight"
+          ],
+          "parent_key": "picking_moves",
+          "inverse_field": "move_id",
+          "relation_field": "move_line_ids",
+          "relation_model": "stock.move.line"
+        },
+        {
+          "key": "move_line_product",
+          "order": null,
+          "fields": [
+            "name",
+            "default_code",
+            "weight"
+          ],
+          "parent_key": "move_lines",
+          "inverse_field": null,
+          "relation_field": "product_id",
+          "relation_model": "product.product"
+        },
+        {
+          "key": "move_line_lot",
+          "order": null,
+          "fields": [
+            "name",
+            "ref"
+          ],
+          "parent_key": "move_lines",
+          "inverse_field": null,
+          "relation_field": "lot_id",
+          "relation_model": "stock.lot"
+        },
+        {
+          "key": "move_line_package",
+          "order": null,
+          "fields": [
+            "name",
+            "barcode"
+          ],
+          "parent_key": "move_lines",
+          "inverse_field": null,
+          "relation_field": "result_package_id",
+          "relation_model": "stock.quant.package"
+        }
+      ],
+      "source_query": {
+        "model": "world.depot.outbound.order",
+        "order": null,
+        "domain": [
+          [
+            "billno",
+            "=",
+            "OO202611092750"
+          ]
+        ],
+        "fields": [
+          "billno",
+          "date",
+          "o_date",
+          "p_date",
+          "eta",
+          "delivery_company",
+          "delivery_partner_id",
+          "delivery_street",
+          "delivery_city",
+          "delivery_zip",
+          "delivery_country_id",
+          "delivery_phone",
+          "delivery_email",
+          "delivery_mobile",
+          "delivery_number",
+          "delivery_method",
+          "delivery_issuance_time",
+          "unload_company",
+          "consignee_id",
+          "project",
+          "outbound_order_product_ids",
+          "outbound_order_pack_ids",
+          "outbound_order_product_serial_numbers",
+          "picking_PICK",
+          "picking_Out",
+          "whole_pallet_picking_id",
+          "partial_pallet_picking_id",
+          "outgoing_picking_lines",
+          "warehouse",
+          "pick_type",
+          "actual_outbound_datetime",
+          "load_date",
+          "load_ref",
+          "remark",
+          "remark1",
+          "delivery_remark",
+          "delivery_issuance_remark",
+          "is_adr",
+          "pallets",
+          "transport_cost_reference"
+        ]
+      },
+      "effective_task": "Create an English international road transport CMR Consignment Note in the existing uploaded CMR_A4_Template.xlsx for the explicitly identified outbound order OO202611092750 only. Retrieve the matching order and its related business records from Odoo using current-user permissions; map only source-supported values into the appropriate CMR numbered boxes. Preserve the template's numbering, borders, merged cells, layout, and single-page A4 print settings. Leave signature, stamp, and actual receipt/consignee confirmation sections blank. Leave unavailable or indeterminable values blank and provide a separate explanation of missing information to supplement; do not invent anything. Generate a Candidate workbook for my review/acceptance and download; do not accept or finalize.",
+      "workbook_source": "current",
+      "verification_profile": "semantic_transform"
+    },
+    "result": null
+  },
+  {
+    "id": 577245,
+    "thread_id": 5724,
+    "role": "assistant",
+    "body": "",
+    "body_json_keys": [
+      "tool_calls"
+    ],
+    "tool_name": null,
+    "status": null,
+    "error": null,
+    "arguments": null,
+    "result": null
+  },
+  {
+    "id": 577246,
+    "thread_id": 5724,
+    "role": "tool",
+    "body": "<p>Executing office</p>",
+    "body_json_keys": [
+      "arguments",
+      "result",
+      "status",
+      "tool_call",
+      "tool_call_id",
+      "tool_name",
+      "type"
+    ],
+    "tool_name": "office",
+    "status": "completed",
+    "error": null,
+    "arguments": {
+      "action": "create",
+      "tables": null,
+      "sources": null,
+      "collections": null,
+      "source_query": null,
+      "effective_task": "Create an English international road transport CMR Consignment Note in the existing uploaded CMR_A4_Template.xlsx for the explicitly identified outbound order OO202611092750 only. Retrieve the matching order and its related business records from Odoo using current-user permissions; map only source-supported values into the appropriate CMR numbered boxes. Preserve the template's numbering, borders, merged cells, layout, and single-page A4 print settings. Leave signature, stamp, and actual receipt/consignee confirmation sections blank. Leave unavailable or indeterminable values blank and provide a separate explanation of missing information to supplement; do not invent anything. Generate a Candidate workbook for my review/acceptance and download; do not accept or finalize.",
+      "workbook_source": "current",
+      "verification_profile": null
+    },
+    "result": {
+      "action": "create",
+      "status": "blocked",
+      "message": "The current Thread cannot be used for a source-less workbook creation.",
+      "unknowns": [],
+      "error_code": "office_context_unavailable",
+      "risk_facts": [],
+      "model_claims": [],
+      "artifact_state": "not_presented",
+      "delivery_state": "not_finalized",
+      "verified_facts": [],
+      "operation_status": "creation_context_unavailable",
+      "operation_executed": false,
+      "unverified_aspects": []
+    }
+  }
+]

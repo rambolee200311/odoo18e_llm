@@ -1,3 +1,4 @@
+"""本模块初始化 `office_engine_m2/services` 包，并集中导入该包需要公开注册的组件。"""
 from .usage_service import record_usage
 from .candidate_validator import validate_workbook_candidate
 from .edit_orchestrator import dispatch_office_action, execute_candidate_edit, review_candidate

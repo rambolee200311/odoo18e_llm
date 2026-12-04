@@ -34,6 +34,7 @@ XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _xlsx(label="Customer", placeholder="Fill customer"):
+    """处理 `_xlsx` 所标识的输入、状态或结果。参数：`label`：参与该处理的输入值，具体格式沿用现有调用约定。；`placeholder`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Sheet1"
@@ -79,8 +80,10 @@ def _test_context():
 
 
 class TestPrivateOfficeExportSkill(TransactionCase):
+    """自动化测试类，覆盖 `TestPrivateOfficeExportSkill` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestPrivateOfficeExportSkill` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.provider = cls.env["llm.provider"].create(
             {"name": "M2-006 Skill Provider " + uuid4().hex, "service": "openai"}
@@ -102,6 +105,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         env=None,
         template_bytes=None,
     ):
+        """处理 `_new_session` 所标识的输入、状态或结果。参数：`label`：参与该处理的输入值，具体格式沿用现有调用约定。；`target`：参与该处理的输入值，具体格式沿用现有调用约定。；`model_name`：参与该处理的输入值，具体格式沿用现有调用约定。；`env`：当前 Odoo ORM 环境。；`template_bytes`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         env = env or self.env
         target = target or env[model_name].create(
             {"name": "Initial customer " + uuid4().hex, "company_id": env.company.id}
@@ -154,6 +158,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         return session, thread, message, attachment, target, source_bytes
 
     def _complete_mapping(self, *, target=None, label="Customer"):
+        """处理 `_complete_mapping` 所标识的输入、状态或结果。参数：`target`：参与该处理的输入值，具体格式沿用现有调用约定。；`label`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         session, thread, message, source, target, source_bytes = self._new_session(
             target=target, label=label
         )
@@ -219,6 +224,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         return session, thread, message, source, target, source_bytes, confirmation, request
 
     def _save_skill(self, *, name="Customer export", target=None, label="Customer"):
+        """保存 `_save_skill` 所标识的输入、状态或结果。参数：`name`：目标名称。；`target`：参与该处理的输入值，具体格式沿用现有调用约定。；`label`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         completed = self._complete_mapping(target=target, label=label)
         session = completed[0]
         with _test_context():
@@ -226,6 +232,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         return result, completed
 
     def test_uncompleted_session_cannot_save_a_skill(self):
+        """验证 `test_uncompleted_session_cannot_save_a_skill` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, *_rest = self._new_session()
         skill_name = "Not generated " + uuid4().hex
         with self.assertRaises(ValidationError):
@@ -238,6 +245,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         )
 
     def test_only_a_delivered_completed_session_creates_a_value_free_skill(self):
+        """验证 `test_only_a_delivered_completed_session_creates_a_value_free_skill` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         (saved, completed) = self._save_skill()
         session, _thread, _message, _source, target, _bytes, _confirmation, request = completed
         skill = self.env["office.export.skill"].browse(saved["skill_id"])
@@ -257,6 +265,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
             )
 
     def test_completed_card_can_show_saved_skill_with_default_environment(self):
+        """验证 `test_completed_card_can_show_saved_skill_with_default_environment` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         (saved, completed) = self._save_skill(name="Completed card skill")
         session = completed[0]
         result = skill_context_for_request(self.env, session.id)
@@ -266,6 +275,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         )
 
     def test_failure_or_missing_output_request_cannot_be_saved(self):
+        """验证 `test_failure_or_missing_output_request_cannot_be_saved` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         session, _thread, _message, _source, _target, _bytes = self._new_session()
         session._transition_from_service("failed", session.revision, error_code="synthetic_failure")
         skill_name = "Failed export " + uuid4().hex
@@ -279,6 +289,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         )
 
     def test_skill_model_denies_client_create_write_and_unlink(self):
+        """验证 `test_skill_model_denies_client_create_write_and_unlink` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         model = self.env["office.export.skill"]
         with self.assertRaises(AccessError):
             model.create({})
@@ -288,6 +299,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
             model.browse().unlink()
 
     def test_owner_and_company_record_rule_hides_another_users_skill(self):
+        """验证 `test_owner_and_company_record_rule_hides_another_users_skill` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         (saved, completed) = self._save_skill()
         session, _thread, _message, _source, _target, _bytes, _confirmation, _request = completed
         other = self.env["res.users"].create(
@@ -320,6 +332,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         self.assertEqual(session.state, "completed")
 
     def test_fingerprint_and_model_must_match_exactly(self):
+        """验证 `test_fingerprint_and_model_must_match_exactly` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         _saved, completed = self._save_skill()
         _session, _thread, _message, _source, target, _bytes, _confirmation, _request = completed
         changed = self.env["llm.thread"].create(
@@ -370,6 +383,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
             match_for_request(self.env, session.id, model_name="res.company")
 
     def test_matching_logs_skill_id_skips_provider_and_keeps_confirmation(self):
+        """验证 `test_matching_logs_skill_id_skips_provider_and_keeps_confirmation` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         (saved, completed) = self._save_skill()
         _first, _thread, _message, _source, target, _bytes, _confirmation, _request = completed
         second, *_rest = self._new_session(target=target, template_bytes=completed[5])
@@ -396,6 +410,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         self.assertEqual(context["model_name"], "res.partner")
 
     def test_skill_hit_uses_latest_data_through_m1_engine(self):
+        """验证 `test_skill_hit_uses_latest_data_through_m1_engine` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         (_saved, completed) = self._save_skill()
         _first, _thread, _message, _source, target, _bytes, _confirmation, _request = completed
         skill = self.env["office.export.skill"].browse(_saved["skill_id"])
@@ -423,6 +438,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
                 _model, request_uuid, source_attachment_id, plan, thread_id, message_id,
                 version_binding=None,
             ):
+                """渲染 `render_real_engine` 所标识的输入、状态或结果。参数：`_model`：参与该处理的输入值，具体格式沿用现有调用约定。；`request_uuid`：参与该处理的输入值，具体格式沿用现有调用约定。；`source_attachment_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`plan`：参与该处理的输入值，具体格式沿用现有调用约定。；`thread_id`：目标对话 Thread 的标识。；`message_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`version_binding`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 self.assertEqual(version_binding["session_id"], second.id)
                 self.assertEqual(version_binding["session_revision"], second.revision)
                 self.assertEqual(version_binding["proposal_revision"], second.proposal_revision)
@@ -470,6 +486,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         self.assertEqual(source2.name.rsplit(".", 1)[-1], "xlsx")
 
     def test_multiple_matches_are_returned_for_user_selection(self):
+        """验证 `test_multiple_matches_are_returned_for_user_selection` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         saved, completed = self._save_skill(name="First skill")
         session, _thread, _message, source, target, _bytes, _confirmation, _request = completed
         skill = self.env["office.export.skill"].browse(saved["skill_id"])
@@ -525,6 +542,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
         self.assertEqual(selected["skill_id"], duplicate.id)
 
     def test_inactive_or_invalid_skill_does_not_match(self):
+        """验证 `test_inactive_or_invalid_skill_does_not_match` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         (saved, completed) = self._save_skill()
         skill = self.env["office.export.skill"].browse(saved["skill_id"])
         self.env.cr.execute("UPDATE office_export_skill SET state = %s WHERE id = %s", ["disabled", skill.id])
@@ -535,6 +553,7 @@ class TestPrivateOfficeExportSkill(TransactionCase):
             skill.write({"state": "active"})
 
     def test_stale_revision_and_invalid_skill_name_are_rejected(self):
+        """验证 `test_stale_revision_and_invalid_skill_name_are_rejected` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         (saved, completed) = self._save_skill()
         session = completed[0]
         with self.assertRaises(ValidationError):

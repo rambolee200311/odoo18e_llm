@@ -1,0 +1,31 @@
+# Office Engine / Route B production runtime dependencies.
+# Install after repository requirements.txt.
+# office_core explicitly requires openpyxl 3.1.5 and xlrd 2.0.1; these
+# intentionally replace the Odoo Python 3.11 pins in requirements.txt.
+
+# office_core and office_verify
+openpyxl==3.1.5
+python-docx==1.1.2
+xlrd==2.0.1
+jsonschema==4.26.0
+lxml==4.9.3
+
+# Manifest-declared runtime dependencies of llm_thread, llm_tool,
+# llm_assistant, and llm_openai. Pins reflect the current project venv.
+emoji==2.16.0
+markdown2==2.5.5
+pydantic==2.13.4
+mcp==2.3.0
+Jinja2==3.1.2
+PyYAML==6.0.3
+openai==2.54.0
+
+# Test-only packages are intentionally excluded from a runtime install.
+# Test hosts use:
+#   requirements-test.txt:
+#       pytest==8.4.2
+#       pytest-playwright==0.10.0
+#       playwright==1.37.0
+#   mymodules/office_mapping_verify/requirements-test.txt:
+#       pytest-cov==7.1.0
+#       coverage==7.16.2

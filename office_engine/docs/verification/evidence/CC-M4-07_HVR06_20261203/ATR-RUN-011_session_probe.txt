@@ -1,0 +1,13 @@
+CC-M4-07 browser session probe — 2026-12-03 Asia/Shanghai
+
+Context: user reported that the dedicated HVR test account had logged in and instructed the agent to continue without asking for repeated logins.
+
+UI check performed:
+- Re-read the current Codex in-app browser tab before starting HVR.
+- A fresh GET navigation to http://127.0.0.1:8091/odoo returned a redirect to /web/login?redirect=%2Fodoo%3F.
+- The resulting DOM title was "Login | My Website" and showed Email, Password, and Log in controls.
+- No authenticated Discuss/Odoo application page or active session was observed.
+
+No login credentials were read or submitted by the agent. No password/hash was inspected. The persistent HVR test account id 1283 was not modified or disabled during this check.
+
+Result: authenticated UI session is not present in the inspected tab; Provider integration and HVR-06 remain NOT REACHED. This is a verified session state, not a mapping functional failure.

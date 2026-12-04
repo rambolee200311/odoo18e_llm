@@ -17,11 +17,13 @@ def _validate_worker_budget(memory_bytes: int, timeout_seconds: float) -> None:
     # macOS, Python reserves a very large virtual address range, so RLIMIT_AS
     # would reject ordinary workers before parsing begins. The child is still
     # killable and its actual resident memory is bounded by the caller budget.
+    """校验 `_validate_worker_budget` 所标识的输入、状态或结果。参数：`memory_bytes`：参与该处理的输入值，具体格式沿用现有调用约定。；`timeout_seconds`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     if memory_bytes <= 0 or timeout_seconds <= 0:
         raise OfficeVerifyError("OFFICE_RESOURCE_LIMIT", "worker_limits", "当前环境无法落实所声明的进程资源限制。")
 
 
 def _process_rss_bytes(pid: int) -> int | None:
+    """处理 `_process_rss_bytes` 所标识的输入、状态或结果。参数：`pid`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `int | None` 声明。"""
     if sys.platform == "darwin":
         try:
             import ctypes
@@ -50,6 +52,7 @@ def _process_rss_bytes(pid: int) -> int | None:
 
 
 def _worker(send_conn, args: tuple[Any, ...]) -> None:
+    """处理 `_worker` 所标识的输入、状态或结果。参数：`send_conn`：参与该处理的输入值，具体格式沿用现有调用约定。；`args`：传递给下游调用的位置参数。 返回：返回类型按注解 `None` 声明。"""
     try:
         mode, payload = args
         if mode == "mapping":
@@ -100,6 +103,7 @@ def _worker(send_conn, args: tuple[Any, ...]) -> None:
 
 
 def _stop(process) -> None:
+    """停止 `_stop` 所标识的输入、状态或结果。参数：`process`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     if process.pid is None:
         return
     if process.is_alive():
@@ -111,6 +115,7 @@ def _stop(process) -> None:
 
 
 def _run_worker(mode: str, payload: tuple[Any, ...], budget: VerificationBudget, *, capture_metrics: bool = False):
+    """运行 `_run_worker` 所标识的输入、状态或结果。参数：`mode`：参与该处理的输入值，具体格式沿用现有调用约定。；`payload`：工具或 Provider 请求载荷。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`capture_metrics`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     context = multiprocessing.get_context("spawn")
     recv_conn, send_conn = context.Pipe(duplex=False)
     process = context.Process(target=_worker, args=(send_conn, (mode, payload)), daemon=True)
@@ -118,6 +123,7 @@ def _run_worker(mode: str, payload: tuple[Any, ...], budget: VerificationBudget,
     max_observed_rss_bytes: int | None = None
 
     def execution_metrics() -> dict[str, int | float | bool | None]:
+        """处理 `execution_metrics` 所标识的输入、状态或结果。返回：返回类型按注解 `dict[str, int | float | bool | None]` 声明。"""
         return {
             "elapsed_seconds": max(0.0, time.monotonic() - started),
             "rss_observed": max_observed_rss_bytes is not None,
@@ -126,6 +132,7 @@ def _run_worker(mode: str, payload: tuple[Any, ...], budget: VerificationBudget,
         }
 
     def fail(error: OfficeVerifyError):
+        """处理 `fail` 所标识的输入、状态或结果。参数：`error`：待处理或报告的错误信息。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         error.execution_metrics = execution_metrics()
         raise error
 

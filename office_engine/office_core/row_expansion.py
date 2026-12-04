@@ -53,6 +53,7 @@ def _fail(message: str, code: str = "OFFICE_MAPPING_INVALID") -> OfficeCoreError
 
 
 def _sheet_path(archive: ZipFile, sheet_name: str) -> str:
+    """处理 `_sheet_path` 所标识的输入、状态或结果。参数：`archive`：参与该处理的输入值，具体格式沿用现有调用约定。；`sheet_name`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     try:
         workbook = ET.fromstring(archive.read("xl/workbook.xml"))
         relationships = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
@@ -238,6 +239,7 @@ def _expand_xlsx_rows_append_only(
             created_rows += 1
 
         def ensure_target_cells(row, row_number):
+            '确保 `ensure_target_cells` 所标识的输入、状态或结果。参数：`row`：参与该处理的输入值，具体格式沿用现有调用约定。；`row_number`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。'
             existing = {cell.get("r") for cell in row.findall(f"{{{_MAIN}}}c")}
             for column in ordered_columns:
                 reference = f"{column}{row_number}"
@@ -301,6 +303,7 @@ def _expand_xlsx_rows_append_only(
 
 
 def _cell_ref(ref: str, insertion_row: int, amount: int) -> str:
+    """处理 `_cell_ref` 所标识的输入、状态或结果。参数：`ref`：参与该处理的输入值，具体格式沿用现有调用约定。；`insertion_row`：参与该处理的输入值，具体格式沿用现有调用约定。；`amount`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     match = _CELL_REF.fullmatch(ref or "")
     if not match:
         return ref
@@ -309,6 +312,7 @@ def _cell_ref(ref: str, insertion_row: int, amount: int) -> str:
 
 
 def _shift_range(value: str, insertion_row: int, amount: int) -> str:
+    """处理 `_shift_range` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`insertion_row`：参与该处理的输入值，具体格式沿用现有调用约定。；`amount`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     shifted = []
     for token in (value or "").split():
         if ":" in token:
@@ -320,9 +324,11 @@ def _shift_range(value: str, insertion_row: int, amount: int) -> str:
 
 
 def _shift_formula(formula: str, insertion_row: int, amount: int, sheet_name: str) -> str:
+    """处理 `_shift_formula` 所标识的输入、状态或结果。参数：`formula`：参与该处理的输入值，具体格式沿用现有调用约定。；`insertion_row`：参与该处理的输入值，具体格式沿用现有调用约定。；`amount`：参与该处理的输入值，具体格式沿用现有调用约定。；`sheet_name`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     escaped_sheet = sheet_name.replace("'", "''")
 
     def replace(match):
+        """处理 `replace` 所标识的输入、状态或结果。参数：`match`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         qualifier, column, row_text = match.groups()
         if qualifier:
             clean = qualifier[:-1].strip("'").replace("''", "'")
@@ -338,6 +344,7 @@ def _shift_formula(formula: str, insertion_row: int, amount: int, sheet_name: st
 
 
 def _clone_formula_row(template_row, new_row_number: int, template_row_number: int):
+    """处理 `_clone_formula_row` 所标识的输入、状态或结果。参数：`template_row`：参与该处理的输入值，具体格式沿用现有调用约定。；`new_row_number`：参与该处理的输入值，具体格式沿用现有调用约定。；`template_row_number`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     row = deepcopy(template_row)
     row.set("r", str(new_row_number))
     for cell in row.findall(f"{{{_MAIN}}}c"):
@@ -382,6 +389,7 @@ def _formula_prototypes(rows, first_row: int, last_row: int):
 
 
 def _fill_down_formulas(shifted_rows, prototypes, first_row: int, last_row: int) -> None:
+    """处理 `_fill_down_formulas` 所标识的输入、状态或结果。参数：`shifted_rows`：参与该处理的输入值，具体格式沿用现有调用约定。；`prototypes`：参与该处理的输入值，具体格式沿用现有调用约定。；`first_row`：参与该处理的输入值，具体格式沿用现有调用约定。；`last_row`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
     rows = {int(row.get("r")): row for row in shifted_rows}
     for column, (origin_row, origin_cell, formula_text) in prototypes.items():
         for row_number in range(origin_row + 1, last_row + 1):
@@ -442,7 +450,9 @@ def _fill_down_formulas(shifted_rows, prototypes, first_row: int, last_row: int)
 
 
 def _extend_summary_formula(formula: str, first_row: int, prior_last_row: int, new_last_row: int) -> str:
+    """处理 `_extend_summary_formula` 所标识的输入、状态或结果。参数：`formula`：参与该处理的输入值，具体格式沿用现有调用约定。；`first_row`：参与该处理的输入值，具体格式沿用现有调用约定。；`prior_last_row`：参与该处理的输入值，具体格式沿用现有调用约定。；`new_last_row`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     def replace(match):
+        """处理 `replace` 所标识的输入、状态或结果。参数：`match`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         start_column, start_text, end_column, end_text = match.groups()
         if int(start_text) == first_row and int(end_text) == prior_last_row:
             return f"SUM({start_column}{start_text}:{end_column}{new_last_row})"

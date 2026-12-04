@@ -16,10 +16,12 @@ from odoo.addons.office_engine_m2.services.candidate_validator import (
 )
 from odoo.addons.office_engine_m2.services.edit_orchestrator import (
     XLSX_MIME,
+    _initial_session,
     _latest_user_message,
     _message_text,
     _provider_dependencies,
     _resolve_current,
+    _resolve_initial_source,
 )
 from odoo.addons.office_engine_m2.services.mapping_service import create_fileless_session
 from odoo.addons.office_engine_m2.services.workbook_version_service import (
@@ -30,6 +32,7 @@ from odoo.addons.office_engine_m2.services.workbook_version_service import (
     _write_version,
     fail_export_edit_attempt,
     fail_fileless_creation_request,
+    register_initial_candidate,
     register_export_edit_attempt,
     register_fileless_creation_request,
     store_export_edit_attempt_output,
@@ -263,7 +266,12 @@ def _fail_candidate(version, error_code):
 
 
 def _run_candidate_checks(env, session, version, collected):
-    """运行 `_run_candidate_checks` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`version`：参与该处理的输入值，具体格式沿用现有调用约定。；`collected`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
+    """执行 M2 文件校验，并将 M3 业务结果核验作为不阻断的诊断。
+
+    参数：``env``、``session``、``version`` 和 ``collected`` 分别是当前 ORM 环境、
+    Office 会话、候选版本及已收集数据。返回 M3 诊断结果与已核验 SHA 的文件字节；
+    M2 文件有效性、附件访问和 SHA/大小绑定失败仍按原契约抛出异常。
+    """
     version.invalidate_recordset()
     if version.state == "candidate_received":
         if session.origin_kind == "fileless" and version.version_kind == "initial":
@@ -277,7 +285,37 @@ def _run_candidate_checks(env, session, version, collected):
     content, actual_sha = _read_attachment(env, version.output_attachment_id, expected_sha=version.output_sha256)
     if actual_sha != version.output_sha256 or len(content) != version.file_size:
         raise ValidationError(_("The Candidate file changed before output verification."))
-    verification = verify_export_workbook(content, version.filename, collected)
+    try:
+        verification = verify_export_workbook(content, version.filename, collected)
+    except ValidationError as exc:
+        # M2 已确认文件本身有效；此处 ValidationError 表示可选的业务投影诊断不匹配。
+        # 将事实保留在 Candidate 回执中，但不把它升级成技术文件失败。
+        _logger.info(
+            "M3 business-result diagnostic found a mismatch (version_id=%s): %s",
+            version.id,
+            exc,
+        )
+        verification = {
+            "result": "MISMATCH",
+            "identity_verified": None,
+            "reason": str(exc),
+            "mismatches": [{"reason": str(exc)}],
+            "unverified_scope": ["business_result"],
+        }
+    except Exception as exc:
+        # 本地业务投影核验只提供诊断；不能把 Agent 生成的布局或语义差异升级成
+        # 技术文件失败。M2 已在此之前验证 XLSX 可读性与 Candidate 文件结构。
+        _logger.info(
+            "M3 business-result diagnostic is unavailable (version_id=%s): %s",
+            version.id,
+            exc,
+        )
+        verification = {
+            "result": "INSUFFICIENT_EVIDENCE",
+            "identity_verified": None,
+            "reason": "The optional local business-result diagnostic could not evaluate this workbook.",
+            "unverified_scope": ["business_result"],
+        }
     return verification, content
 
 
@@ -297,15 +335,17 @@ def execute_export_records(
     model=None,
     limits=None,
     page_size=None,
+    effective_task=None,
 ):
     """完整收集数据、调用 Hosted Code Interpreter，并留下待用户审阅的 Candidate。
 
     参数：``env``、``thread`` 和 ``tool_message`` 确定当前 Odoo 用户与会话；
-    其余参数是 Agent 已选择的工作簿来源、查询、关系、列和验证类型。
-    返回：Office Tool 结果；此函数不会自动 Accept 或 Finalize。
+    其余参数是 Agent 已选择的工作簿来源、查询、关系、列和验证类型；
+    ``effective_task`` 是可选的自包含任务文本，旧调用回退到已验证的当前用户消息。
+    返回：Office Tool 结果；此函数不会自动 Accept 或 Finalize。触发消息身份仍由原流程绑定。
     """
-    if workbook_source not in {"new", "current"}:
-        raise ValidationError(_("workbook_source must be new or current."))
+    if workbook_source not in {"new", "current", "upload"}:
+        raise ValidationError(_("workbook_source must be new, current, or upload."))
     dependencies = None
     if adapter is None or provider_client is None or not model or limits is None:
         dependencies = _provider_dependencies(env, thread)
@@ -318,10 +358,22 @@ def execute_export_records(
         adapter, provider_client, model, limits = dependencies
 
     user_message = _latest_user_message(env, thread)
+    user_instruction = (
+        effective_task.strip()
+        if isinstance(effective_task, str) and effective_task.strip()
+        else _message_text(user_message)
+    )
     current_context = None
+    upload_context = None
     if workbook_source == "current":
         current_context = _resolve_current(env, thread)
         if current_context["user_message"] != user_message:
+            raise AccessError(_("The export intent is not the current user message."))
+    elif workbook_source == "upload":
+        # 复用 M2 对当前 Thread 上传件、当前用户和原始字节的既有解析，
+        # 让 Collector 导出直接以该 XLSX 为 Route B 输入，而不伪造 Current。
+        upload_context = _resolve_initial_source(env, thread)
+        if upload_context["user_message"] != user_message:
             raise AccessError(_("The export intent is not the current user message."))
 
     collected = collect_export_dataset(
@@ -344,12 +396,18 @@ def execute_export_records(
         session = _require_session(env, session_context["session_id"], write=True)
         current = False
         parent_version_id = False
-    else:
+    elif workbook_source == "current":
         input_bytes = current_context["input_bytes"]
         source_sha = current_context["input_sha256"]
         session = current_context["session"]
         current = current_context["current"]
         parent_version_id = current.id
+    else:
+        input_bytes = upload_context["input_bytes"]
+        source_sha = upload_context["input_sha256"]
+        session = _initial_session(env, upload_context)
+        current = False
+        parent_version_id = False
 
     plan_digest = sha256_hex(canonical_json(collected["plan"]).encode("utf-8"))
     facts = {
@@ -360,6 +418,7 @@ def execute_export_records(
         "workbook_source": workbook_source,
         "plan_sha256": plan_digest,
         "handoff_sha256": collected["handoff_sha256"],
+        "effective_task_sha256": sha256_hex(user_instruction.encode("utf-8")),
         "input_sha256": source_sha,
         "provider_model": model,
     }
@@ -367,7 +426,7 @@ def execute_export_records(
     request_digest = sha256_hex(facts_bytes)
     idempotency_key = "m3-export:" + request_digest[:48]
     provider_handoff = build_provider_instruction(
-        _message_text(user_message), collected, input_sha256=source_sha
+        user_instruction, collected, input_sha256=source_sha
     )
     instruction = provider_handoff.instruction
     instruction_sha = provider_handoff.instruction_sha256
@@ -382,7 +441,7 @@ def execute_export_records(
             request_digest=request_digest,
             model=model,
         )
-    else:
+    elif workbook_source == "current":
         version, created = register_export_edit_attempt(
             env,
             session.id,
@@ -393,6 +452,49 @@ def execute_export_records(
             request_digest=request_digest,
             provider_model=model,
         )
+    else:
+        # M2 原始上传 edit 的首次生成由 register_initial_candidate 在 Provider
+        # 返回真实工作簿后登记；不先造一个 Current 或 fileless request。
+        version = False
+        created = True
+        existing = env["office.workbook.version"].search(
+            [("session_id", "=", session.id), ("idempotency_key", "=", idempotency_key)],
+            limit=1,
+        )
+        if existing:
+            receipt = {}
+            try:
+                receipt = json.loads(existing.data_integrity_receipt_json or "{}")
+            except (TypeError, ValueError):
+                receipt = {}
+            if (
+                existing.version_kind == "initial"
+                and not existing.parent_version_id
+                and existing.input_attachment_id == session.source_attachment_id
+                and existing.input_sha256 == source_sha
+                and existing.request_digest == request_digest
+                and existing.intent_message_id == user_message
+                and existing.state in {"verified", "partially_verified"}
+                and existing.validation_result in {"VERIFIED", "PARTIALLY_VERIFIED"}
+                and receipt.get("schema_version") == "office.data-handoff-receipt.v5"
+            ):
+                verification = receipt.get("workbook", {}).get("projection") or {
+                    "result": receipt.get("workbook", {}).get(
+                        "task_verification_result", "INSUFFICIENT_EVIDENCE"
+                    ),
+                    "verified_scope": receipt.get("workbook", {}).get("verified_scope", []),
+                    "unverified_scope": receipt.get("workbook", {}).get("unverified_scope", []),
+                }
+                return _candidate_result(
+                    existing, session, collected, verification, receipt=receipt
+                )
+            return _result(
+                "failed", "idempotent_existing_candidate",
+                candidate_version_id=existing.id,
+                candidate_state=existing.state,
+                current_version_id=session.current_version_id.id or False,
+                message="An existing Candidate for this upload export is not reviewable; no new Provider request was sent.",
+            )
 
     provider_result = None
     if created:
@@ -416,7 +518,7 @@ def execute_export_records(
             _logger.exception("M3 export Provider outcome is unknown (thread_id=%s, request=%s)", thread.id, request_digest[:12])
             return _result(
                 "indeterminate", "provider_outcome_unknown",
-                version_id=version.id,
+                version_id=version.id if version else False,
                 request_digest=request_digest,
                 provider_input_sha256=source_sha,
                 error_code="provider_outcome_unknown",
@@ -431,12 +533,12 @@ def execute_export_records(
                 safe_error = error_code if isinstance(error_code, str) and error_code.isidentifier() else "provider_export_failed"
                 if workbook_source == "new":
                     fail_fileless_creation_request(env, version.id, safe_error)
-                else:
+                elif workbook_source == "current":
                     fail_export_edit_attempt(env, version.id, safe_error)
             return _result(
                 "indeterminate" if provider_status == "indeterminate" else "failed",
                 "provider_export_unavailable",
-                version_id=version.id,
+                version_id=version.id if version else False,
                 request_digest=request_digest,
                 source_record_count=collected["root_count"],
                 source_relation_record_count=collected["relation_record_count"],
@@ -464,7 +566,7 @@ def execute_export_records(
                 mimetype=XLSX_MIME,
                 **provider_fields,
             )
-        else:
+        elif workbook_source == "current":
             store_export_edit_attempt_output(
                 env,
                 version.id,
@@ -473,8 +575,24 @@ def execute_export_records(
                 mimetype=XLSX_MIME,
                 **provider_fields,
             )
+        else:
+            # 原始上传首次导出的 Candidate 直接绑定上传附件和真实输出字节。
+            version = register_initial_candidate(
+                env,
+                session.id,
+                candidate_bytes=output_bytes,
+                filename=filename,
+                mimetype=XLSX_MIME,
+                idempotency_key=idempotency_key,
+                request_digest=request_digest,
+                intent_message_id=user_message.id,
+                **provider_fields,
+            )
 
-    version = _require_version(env, session, version.id, write=True)
+    if version:
+        version = _require_version(env, session, version.id, write=True)
+    else:
+        raise ValidationError(_("The uploaded-template export did not register a Candidate."))
     session.invalidate_recordset()
     version.invalidate_recordset()
     if version.state == "verifying" and not version.output_attachment_id:

@@ -1,0 +1,18 @@
+CC-M3-08 / HVR-06 browser download observations
+Date: 2026-12-01 (Asia/Shanghai)
+Odoo UI origin: http://127.0.0.1:8091
+Candidate download path shown in actual Office tool receipt: /web/content/15809?download=true
+
+Attempt 1: open the Odoo receipt URL from a newly created in-app browser tab and await its browser download event.
+Browser tool result:
+"Browser Use could not complete this action because a browser security check was unavailable. Reason: The browser context needed for this action is unavailable. Browser use could not acquire authority to download files. The download approval gate did not grant access. The browser could not determine the origin for this operation. This failure may be temporary. The agent may retry after the issue is resolved, but must not bypass browser security controls or use an indirect workaround."
+
+Attempt 2: from the current in-app Odoo tab, navigate to the exact path from the tool receipt.
+Observed browser page title: 404 Not Found
+Observed page text:
+"Not Found
+The requested URL was not found on the server. If you entered the URL manually please check the spelling and try again."
+
+After navigating back, the tab displayed the Odoo login page, then the generic Oops! Something went wrong page after login submission. The page did not expose a specific traceback during this run. Cause is UNKNOWN. The login error screenshot is login_error.png.
+
+No CLI, curl, direct ORM attachment read, or alternate download path was used to retrieve the candidate workbook.

@@ -1,3 +1,4 @@
+"""本模块包含 `test_engine` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from __future__ import annotations
 
 import hashlib
@@ -19,6 +20,7 @@ HEADERS = [f"Field {column}" for column in "ABCDEFGHIJKLM"]
 
 
 def _typed(value):
+    """处理 `_typed` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if value is None:
         return {"type": "null", "data": None}
     if isinstance(value, bool):
@@ -38,6 +40,7 @@ def _row(order, supplier, quantity, when, amount, flag, m_value):
 
 
 def _fixture(path: Path):
+    """处理 `_fixture` 所标识的输入、状态或结果。参数：`path`：文件或目录路径。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Orders"
@@ -100,6 +103,7 @@ def _digest(path):
 
 
 def test_main_operation_sequence_saves_and_independently_validates_real_xlsx(tmp_path):
+    """验证 `test_main_operation_sequence_saves_and_independently_validates_real_xlsx` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source = tmp_path / "operations_source.xlsx"
     output = tmp_path / "operations_output.xlsx"
     _fixture(source)
@@ -138,6 +142,7 @@ def test_main_operation_sequence_saves_and_independently_validates_real_xlsx(tmp
 
 
 def test_tail_row_append_needs_no_sum_row_and_preserves_source(tmp_path):
+    """验证 `test_tail_row_append_needs_no_sum_row_and_preserves_source` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "tail.xlsx", tmp_path / "tail-output.xlsx"
     _fixture(source)
     before = _digest(source)
@@ -166,11 +171,13 @@ def test_tail_row_append_needs_no_sum_row_and_preserves_source(tmp_path):
     ],
 )
 def test_schema_rejects_version_unknown_type_missing_parameters_and_unknown_keys(document):
+    """验证 `test_schema_rejects_version_unknown_type_missing_parameters_and_unknown_keys` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`document`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     with pytest.raises(Exception):
         validate_operation_list(document)
 
 
 def test_schema_rejects_duplicate_operation_ids():
+    """验证 `test_schema_rejects_duplicate_operation_ids` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     operation = {"operation_id": "same", "type": "insert_rows", "target": {"sheet": "S", "row": 1}, "parameters": {"count": 1}}
     with pytest.raises(Exception, match="unique"):
         validate_operation_list({"schema_version": "1.0", "operations": [operation, operation]})
@@ -181,6 +188,7 @@ def test_schema_rejects_duplicate_operation_ids():
     {"operation_id": "range", "type": "clear", "target": {"sheet": "Orders", "range": "A2:A1"}, "parameters": {"mode": "values"}},
 ])
 def test_missing_sheet_and_invalid_range_return_structured_failure_without_output(tmp_path, operation):
+    """验证 `test_missing_sheet_and_invalid_range_return_structured_failure_without_output` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
     _fixture(source)
     before = _digest(source)
@@ -192,6 +200,7 @@ def test_missing_sheet_and_invalid_range_return_structured_failure_without_outpu
 
 
 def test_clear_header_requires_explicit_opt_in(tmp_path):
+    """验证 `test_clear_header_requires_explicit_opt_in` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
     _fixture(source)
     operation = {"operation_id": "clear-head", "type": "clear", "target": {"sheet": "Orders", "range": "A1:M1"}, "parameters": {"mode": "values"}}
@@ -202,6 +211,7 @@ def test_clear_header_requires_explicit_opt_in(tmp_path):
 
 
 def test_set_value_distinguishes_zero_false_null_and_formula_looking_text(tmp_path):
+    """验证 `test_set_value_distinguishes_zero_false_null_and_formula_looking_text` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
     _fixture(source)
     operation = {
@@ -227,6 +237,7 @@ def test_set_value_distinguishes_zero_false_null_and_formula_looking_text(tmp_pa
 
 
 def test_set_empty_string_roundtrips_as_blank_cell(tmp_path):
+    """验证 `test_set_empty_string_roundtrips_as_blank_cell` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "empty-string.xlsx", tmp_path / "empty-string-output.xlsx"
     _fixture(source)
     operation = {"schema_version": "1.0", "operations": [{
@@ -245,6 +256,7 @@ def test_set_empty_string_roundtrips_as_blank_cell(tmp_path):
 
 
 def test_datetime_write_is_verified_at_xlsx_millisecond_precision(tmp_path):
+    """验证 `test_datetime_write_is_verified_at_xlsx_millisecond_precision` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "datetime-precision.xlsx", tmp_path / "datetime-precision-output.xlsx"
     _fixture(source)
     requested = datetime(2026, 11, 3, 12, 30, 0, 123456)
@@ -274,6 +286,7 @@ def test_datetime_write_is_verified_at_xlsx_millisecond_precision(tmp_path):
 
 
 def test_styled_empty_string_roundtrips_as_blank_and_preserves_style(tmp_path):
+    """验证 `test_styled_empty_string_roundtrips_as_blank_and_preserves_style` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "styled-empty-string.xlsx", tmp_path / "styled-empty-string-output.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -307,6 +320,7 @@ def test_styled_empty_string_roundtrips_as_blank_and_preserves_style(tmp_path):
      "parameters": {"mode": "values", "formula_policy": "clear"}},
 ])
 def test_merged_anchor_cell_value_operations_are_supported(tmp_path, operation):
+    """验证 `test_merged_anchor_cell_value_operations_are_supported` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。；`operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "merged.xlsx", tmp_path / "merged-output.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -336,6 +350,7 @@ def test_merged_anchor_cell_value_operations_are_supported(tmp_path, operation):
     {"sheet": "Orders", "range": "D17:E17"},
 ])
 def test_merged_non_anchor_or_multi_cell_targets_remain_rejected(tmp_path, target):
+    """验证 `test_merged_non_anchor_or_multi_cell_targets_remain_rejected` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。；`target`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "merged-reject.xlsx", tmp_path / "merged-reject-output.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -355,6 +370,7 @@ def test_merged_non_anchor_or_multi_cell_targets_remain_rejected(tmp_path, targe
 
 
 def test_clearing_styled_formula_roundtrips_as_blank_and_preserves_style(tmp_path):
+    """验证 `test_clearing_styled_formula_roundtrips_as_blank_and_preserves_style` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "styled-formula.xlsx", tmp_path / "styled-formula-output.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -382,6 +398,7 @@ def test_clearing_styled_formula_roundtrips_as_blank_and_preserves_style(tmp_pat
 
 
 def test_illegal_cell_text_returns_operation_scoped_error_and_no_output(tmp_path):
+    """验证 `test_illegal_cell_text_returns_operation_scoped_error_and_no_output` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "illegal.xlsx", tmp_path / "illegal-output.xlsx"
     _fixture(source)
     operation = {"schema_version": "1.0", "operations": [{
@@ -398,6 +415,7 @@ def test_illegal_cell_text_returns_operation_scoped_error_and_no_output(tmp_path
 
 
 def test_timezone_aware_datetime_is_rejected_without_implicit_conversion(tmp_path):
+    """验证 `test_timezone_aware_datetime_is_rejected_without_implicit_conversion` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "tz.xlsx", tmp_path / "tz-output.xlsx"
     _fixture(source)
     operation = {"schema_version": "1.0", "operations": [{
@@ -414,6 +432,7 @@ def test_timezone_aware_datetime_is_rejected_without_implicit_conversion(tmp_pat
 
 
 def test_format_preserves_values_and_clear_values_preserves_styles_and_formula_text(tmp_path):
+    """验证 `test_format_preserves_values_and_clear_values_preserves_styles_and_formula_text` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -443,6 +462,7 @@ def test_format_preserves_values_and_clear_values_preserves_styles_and_formula_t
 
 
 def test_clear_formats_and_all_have_explicit_value_and_formula_semantics(tmp_path):
+    """验证 `test_clear_formats_and_all_have_explicit_value_and_formula_semantics` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "clear-modes.xlsx", tmp_path / "clear-modes-output.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -473,6 +493,7 @@ def test_clear_formats_and_all_have_explicit_value_and_formula_semantics(tmp_pat
 
 
 def test_sort_is_stable_for_duplicates_and_puts_blank_keys_last(tmp_path):
+    """验证 `test_sort_is_stable_for_duplicates_and_puts_blank_keys_last` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "sort.xlsx", tmp_path / "sorted.xlsx"
     workbook = Workbook()
     sheet = workbook.active
@@ -498,6 +519,7 @@ def test_sort_is_stable_for_duplicates_and_puts_blank_keys_last(tmp_path):
 
 
 def test_sort_rejects_partial_record_ranges(tmp_path):
+    """验证 `test_sort_rejects_partial_record_ranges` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "in.xlsx", tmp_path / "out.xlsx"
     _fixture(source)
     operation = {"schema_version": "1.0", "operations": [{
@@ -510,6 +532,7 @@ def test_sort_rejects_partial_record_ranges(tmp_path):
 
 
 def test_mid_sheet_insert_with_formula_is_blocked_and_source_is_unchanged(tmp_path):
+    """验证 `test_mid_sheet_insert_with_formula_is_blocked_and_source_is_unchanged` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "formula.xlsx", tmp_path / "out.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -527,6 +550,7 @@ def test_mid_sheet_insert_with_formula_is_blocked_and_source_is_unchanged(tmp_pa
 
 
 def test_mid_sheet_insert_with_merge_is_blocked_explicitly(tmp_path):
+    """验证 `test_mid_sheet_insert_with_merge_is_blocked_explicitly` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "merge.xlsx", tmp_path / "out.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -542,6 +566,7 @@ def test_mid_sheet_insert_with_merge_is_blocked_explicitly(tmp_path):
 
 
 def test_mid_sheet_insert_with_excel_table_is_blocked_explicitly(tmp_path):
+    """验证 `test_mid_sheet_insert_with_excel_table_is_blocked_explicitly` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "table.xlsx", tmp_path / "out.xlsx"
     workbook = Workbook()
     sheet = workbook.active
@@ -563,6 +588,7 @@ def test_mid_sheet_insert_with_excel_table_is_blocked_explicitly(tmp_path):
 
 
 def test_failed_later_operation_does_not_publish_partial_output_or_change_source(tmp_path):
+    """验证 `test_failed_later_operation_does_not_publish_partial_output_or_change_source` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "in.xlsx", tmp_path / "existing-output.xlsx"
     _fixture(source)
     output.write_bytes(b"previous validated output")
@@ -581,12 +607,14 @@ def test_failed_later_operation_does_not_publish_partial_output_or_change_source
 
 
 def test_save_failure_keeps_source_and_existing_destination(tmp_path, monkeypatch):
+    """验证 `test_save_failure_keeps_source_and_existing_destination` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。；`monkeypatch`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "save-failure.xlsx", tmp_path / "previous-output.xlsx"
     _fixture(source)
     output.write_bytes(b"previous verified version")
     before_input, before_output = _digest(source), output.read_bytes()
 
     def fail_save(_workbook, _filename):
+        """处理 `fail_save` 所标识的输入、状态或结果。参数：`_workbook`：参与该处理的输入值，具体格式沿用现有调用约定。；`_filename`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         raise OSError("injected save failure")
 
     monkeypatch.setattr("openpyxl.workbook.workbook.Workbook.save", fail_save)
@@ -605,12 +633,14 @@ def test_save_failure_keeps_source_and_existing_destination(tmp_path, monkeypatc
 
 
 def test_validation_failure_keeps_source_and_existing_destination(tmp_path, monkeypatch):
+    """验证 `test_validation_failure_keeps_source_and_existing_destination` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。；`monkeypatch`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "validation-failure.xlsx", tmp_path / "previous-output.xlsx"
     _fixture(source)
     output.write_bytes(b"previous verified version")
     before_input, before_output = _digest(source), output.read_bytes()
 
     def fail_validation(*_args):
+        """处理 `fail_validation` 所标识的输入、状态或结果。参数：`_args`：传递给下游调用的位置参数。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         from office_document_operations import DocumentOperationError
         raise DocumentOperationError("output_state_mismatch", "validation", "injected read-back mismatch")
 
@@ -630,12 +660,14 @@ def test_validation_failure_keeps_source_and_existing_destination(tmp_path, monk
 
 
 def test_publish_failure_keeps_source_and_existing_destination(tmp_path, monkeypatch):
+    """验证 `test_publish_failure_keeps_source_and_existing_destination` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。；`monkeypatch`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "publish-failure.xlsx", tmp_path / "previous-output.xlsx"
     _fixture(source)
     output.write_bytes(b"previous verified version")
     before_input, before_output = _digest(source), output.read_bytes()
 
     def fail_replace(_source, _destination):
+        """处理 `fail_replace` 所标识的输入、状态或结果。参数：`_source`：参与该处理的输入值，具体格式沿用现有调用约定。；`_destination`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         raise OSError("injected publish failure")
 
     monkeypatch.setattr("office_document_operations.engine.os.replace", fail_replace)
@@ -654,6 +686,7 @@ def test_publish_failure_keeps_source_and_existing_destination(tmp_path, monkeyp
 
 
 def test_validator_rejects_corrupt_saved_file(tmp_path):
+    """验证 `test_validator_rejects_corrupt_saved_file` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "in.xlsx", tmp_path / "corrupt.xlsx"
     _fixture(source)
     output.write_bytes(b"not a zip file")
@@ -662,6 +695,7 @@ def test_validator_rejects_corrupt_saved_file(tmp_path):
 
 
 def test_formula_is_not_recalculated_by_openpyxl(tmp_path):
+    """验证 `test_formula_is_not_recalculated_by_openpyxl` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "formula.xlsx", tmp_path / "formula-output.xlsx"
     _fixture(source)
     workbook = load_workbook(source)
@@ -683,6 +717,7 @@ def test_formula_is_not_recalculated_by_openpyxl(tmp_path):
 
 
 def test_validator_requires_nonempty_file_and_valid_zip(tmp_path):
+    """验证 `test_validator_requires_nonempty_file_and_valid_zip` 所表达的场景；具体通过条件由函数主体中的断言定义。参数：`tmp_path`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
     source, output = tmp_path / "in.xlsx", tmp_path / "empty.xlsx"
     _fixture(source)
     output.write_bytes(b"")

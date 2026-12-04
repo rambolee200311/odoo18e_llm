@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ResourceBudget:
+    """封装 `ResourceBudget` 对应的功能、状态或数据结构。"""
     max_file_size: int
     max_expanded_size: int
     max_zip_entries: int
@@ -19,6 +20,7 @@ class ResourceBudget:
     timeout_seconds: float
 
     def validate(self) -> None:
+        """校验 `validate` 所标识的输入、状态或结果。返回：返回类型按注解 `None` 声明。"""
         for name in (
             "max_file_size",
             "max_expanded_size",
@@ -44,6 +46,7 @@ class ResourceBudget:
 
 @dataclass(frozen=True)
 class Element:
+    """封装 `Element` 对应的功能、状态或数据结构。"""
     element_id: str
     kind: str
     value: object
@@ -56,6 +59,7 @@ class Element:
 
 @dataclass(frozen=True)
 class DocumentInspection:
+    """封装 `DocumentInspection` 对应的功能、状态或数据结构。"""
     format: str
     template_sha256: str
     elements: tuple[Element, ...]
@@ -64,6 +68,7 @@ class DocumentInspection:
     capability: str
 
     def as_dict(self) -> dict[str, object]:
+        """处理 `as_dict` 所标识的输入、状态或结果。返回：返回类型按注解 `dict[str, object]` 声明。"""
         return {
             "format": self.format,
             "template_sha256": self.template_sha256,
@@ -88,6 +93,7 @@ class DocumentInspection:
 
 @dataclass(frozen=True)
 class RenderCandidate:
+    """封装 `RenderCandidate` 对应的功能、状态或数据结构。"""
     format: str
     template_sha256: str
     candidate_sha256: str
@@ -98,6 +104,7 @@ class RenderCandidate:
     verification: dict[str, object] | None = None
 
     def as_summary(self) -> dict[str, object]:
+        """处理 `as_summary` 所标识的输入、状态或结果。返回：返回类型按注解 `dict[str, object]` 声明。"""
         return {
             "format": self.format,
             "template_sha256": self.template_sha256,

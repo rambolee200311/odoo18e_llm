@@ -7,6 +7,7 @@ from .office_workbook_version import _VERSION_MUTATION
 
 
 class IrAttachment(models.Model):
+    """封装 `IrAttachment` 对应的功能、状态或数据结构。"""
     _inherit = "ir.attachment"
 
     def _office_workbook_version_records(self):
@@ -21,6 +22,7 @@ class IrAttachment(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        '创建 `create` 所标识的输入、状态或结果。参数：`vals_list`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         for vals in vals_list:
             if vals.get("res_model") != "office.workbook.version":
                 continue
@@ -45,11 +47,13 @@ class IrAttachment(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        '写入 `write` 所标识的输入、状态或结果。参数：`vals`：需要写入的字段值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         if self._office_workbook_version_records() or vals.get("res_model") == "office.workbook.version":
             raise AccessError(_("Workbook version attachments are immutable."))
         return super().write(vals)
 
     def unlink(self):
+        """解除关联 `unlink` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if self._office_workbook_version_records():
             raise AccessError(_("Workbook version attachments cannot be deleted."))
         return super().unlink()

@@ -1,0 +1,840 @@
+{
+  "thread_id": 5760,
+  "user_id": 2,
+  "database": "odoo18e_llm",
+  "provider": "OpenAI GPT-5.6 Luna",
+  "agent_model": "gpt-6-luna",
+  "hosted_ci_model_from_candidate": false,
+  "task_elapsed_seconds": 162.334,
+  "end_to_end_elapsed_seconds_including_thread_setup": 162.494,
+  "event_types": [
+    "tool_called",
+    "tool_failed",
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_failed",
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_succeeded",
+    "message_create",
+    "message_create",
+    "tool_called",
+    "message_update",
+    "tool_failed",
+    "message_update",
+    "message_create",
+    "message_create",
+    "tool_called",
+    "message_update",
+    "tool_failed",
+    "message_update",
+    "message_create",
+    "message_create",
+    "tool_called",
+    "message_update",
+    "tool_succeeded",
+    "message_update",
+    "message_create",
+    "message_create",
+    "tool_called",
+    "message_update",
+    "tool_succeeded",
+    "message_update",
+    "message_create"
+  ],
+  "generation_exception": null,
+  "provider_request_count": 13,
+  "provider_response_count": 13,
+  "provider_error_count": 0,
+  "token_usage_from_provider_audit": {
+    "prompt_tokens": 280552,
+    "completion_tokens": 4191,
+    "cached_prompt_tokens": 230258,
+    "reasoning_tokens": 0,
+    "total_tokens": 284743
+  },
+  "tool_call_count": 14,
+  "thread_messages": [
+    {
+      "id": 577666,
+      "role": null,
+      "body": "LLM Chat Thread created",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577667,
+      "role": "user",
+      "body": "请根据已确认的出库订单 OO202611092750，使用我上传的 CMR Excel 模板，生成一份英文国际公路运输运单（CMR Consignment Note）。\n从系统中获取相关业务数据，按照 CMR 各栏目的业务含义填写。\n对于系统中不存在或无法确定的信息，保留空白并说明需要补充的内容，不得编造数据。\n保留模板原有的栏目编号、边框、合并单元格、版式及 A4 单页打印设置。\n签名、盖章及实际收货确认栏目留空。\n完成后提供 Excel 文件供我审核、确认和下载。",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577668,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_BbfnzENnGO7Q72rweVx8bAgi",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"describe\",\"model\":\"world.depot.outbound.order\",\"fields\":[\"name\",\"project\",\"outbound_order_product_ids\",\"outbound_order_pack_ids\",\"outbound_order_product_serial_numbers\",\"delivery_company\",\"delivery_partner_id\",\"delivery_street\",\"delivery_street2\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_date\",\"date\",\"origin\",\"destination\",\"loading_date\",\"unload_company\",\"warehouse\",\"pick_type\",\"picking_PICK\",\"picking_Out\"],\"limit\":1}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577669,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577670,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_VX9GlFAChHAWkyslozwuNcVW",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"describe\",\"model\":\"world.depot.outbound.order\"}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577671,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "odoo_record_retriever",
+        "status": "success",
+        "operation_status": null,
+        "error_code": null,
+        "message": null,
+        "record_count": 166,
+        "returned_count": 166,
+        "has_more": false,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "count",
+          "description",
+          "fields",
+          "has_more",
+          "limit",
+          "model",
+          "next_offset",
+          "offset",
+          "operation",
+          "rec_name",
+          "returned_count",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577672,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_aXbSMux8Y3QAHe8A3fXEG3vl",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\": \"describe\", \"model\": \"world.depot.outbound.order.product\"}"
+        },
+        {
+          "call_id": "call_x2jblBLITUkuwalT8WMSuziY",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\": \"describe\", \"model\": \"world.depot.outbound.order.pack.info\"}"
+        },
+        {
+          "call_id": "call_GmvLlPVOf7sp5dM6jBJ29NMe",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\": \"describe\", \"model\": \"world.depot.outbound.order.pack.product\"}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577673,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "odoo_record_retriever",
+        "status": "success",
+        "operation_status": null,
+        "error_code": null,
+        "message": null,
+        "record_count": 84,
+        "returned_count": 84,
+        "has_more": false,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "count",
+          "description",
+          "fields",
+          "has_more",
+          "limit",
+          "model",
+          "next_offset",
+          "offset",
+          "operation",
+          "rec_name",
+          "returned_count",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577674,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "odoo_record_retriever",
+        "status": "success",
+        "operation_status": null,
+        "error_code": null,
+        "message": null,
+        "record_count": 24,
+        "returned_count": 24,
+        "has_more": false,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "count",
+          "description",
+          "fields",
+          "has_more",
+          "limit",
+          "model",
+          "next_offset",
+          "offset",
+          "operation",
+          "rec_name",
+          "returned_count",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577675,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "odoo_record_retriever",
+        "status": "success",
+        "operation_status": null,
+        "error_code": null,
+        "message": null,
+        "record_count": 13,
+        "returned_count": 13,
+        "has_more": false,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "count",
+          "description",
+          "fields",
+          "has_more",
+          "limit",
+          "model",
+          "next_offset",
+          "offset",
+          "operation",
+          "rec_name",
+          "returned_count",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577676,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_bLukqUSjdutITL8fT0bLP0ct",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"search\",\"model\":\"world.depot.outbound.order\",\"domain\":[[\"name\",\"=\",\"OO202611092750\"]],\"fields\":[\"name\",\"billno\",\"reference\",\"date\",\"o_date\",\"p_date\",\"actual_outbound_datetime\",\"load_date\",\"eta\",\"delivery_issuance_time\",\"project\",\"consignee_id\",\"unload_company\",\"delivery_company\",\"delivery_partner_id\",\"delivery_street\",\"delivery_street2\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_phone\",\"delivery_email\",\"delivery_mobile\",\"delivery_number\",\"plate_number\",\"delivery_method\",\"outbound_order_product_ids\",\"outbound_order_pack_ids\",\"outbound_order_product_serial_numbers\",\"picking_PICK\",\"picking_Out\",\"whole_pallet_picking_id\",\"partial_pallet_picking_id\",\"warehouse\",\"transport_cost\",\"pallets\",\"remark\",\"is_adr\",\"status\",\"state\"],\"limit\":5}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577677,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577678,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_dwnj2czZ9QolYHCKHopiYnlv",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"search\",\"model\":\"world.depot.outbound.order\",\"domain\":[[\"billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"id\",\"billno\",\"reference\",\"date\",\"o_date\",\"p_date\",\"actual_outbound_datetime\",\"load_date\",\"eta\",\"delivery_issuance_time\",\"project\",\"consignee_id\",\"unload_company\",\"delivery_company\",\"delivery_partner_id\",\"delivery_street\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_phone\",\"delivery_email\",\"delivery_mobile\",\"delivery_number\",\"plate_number\",\"delivery_method\",\"outbound_order_product_ids\",\"outbound_order_pack_ids\",\"outbound_order_product_serial_numbers\",\"picking_PICK\",\"picking_Out\",\"whole_pallet_picking_id\",\"partial_pallet_picking_id\",\"warehouse\",\"transport_cost\",\"pallets\",\"remark\",\"is_adr\",\"status\",\"state\"],\"limit\":5}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577679,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "odoo_record_retriever",
+        "status": "success",
+        "operation_status": null,
+        "error_code": null,
+        "message": null,
+        "record_count": 1,
+        "returned_count": 1,
+        "has_more": false,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "count",
+          "has_more",
+          "limit",
+          "next_offset",
+          "offset",
+          "operation",
+          "records",
+          "returned_count",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577680,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_bDRQvu30cRVAKJrSnbx6bvzs",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"search\",\"model\":\"world.depot.outbound.order.product\",\"domain\":[[\"outbound_order_id\",\"=\",3298]],\"fields\":[\"product_id\",\"quantity\",\"pallets\",\"weight_subtotal\",\"gross_weight\",\"remark\",\"un_number\",\"adr\",\"pallet_no\",\"package_id\",\"pallet_dimensions\"],\"limit\":100}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577681,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "odoo_record_retriever",
+        "status": "success",
+        "operation_status": null,
+        "error_code": null,
+        "message": null,
+        "record_count": 3,
+        "returned_count": 3,
+        "has_more": false,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "count",
+          "has_more",
+          "limit",
+          "next_offset",
+          "offset",
+          "operation",
+          "records",
+          "returned_count",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577682,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_Cq2IXG3LDWTcQkiX5oeyymdl",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"search\",\"model\":\"world.depot.outbound.order.pack.info\",\"domain\":[[\"outbound_order_id\",\"=\",3298]],\"fields\":[\"count\",\"gross_weight\",\"net_weight\",\"tare_weight\",\"length\",\"width\",\"height\",\"loading_date\",\"pack_number\",\"product_description\",\"remark\",\"pack_product_ids\"],\"limit\":100}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577683,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "odoo_record_retriever",
+        "status": "success",
+        "operation_status": null,
+        "error_code": null,
+        "message": null,
+        "record_count": 1,
+        "returned_count": 1,
+        "has_more": false,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "count",
+          "has_more",
+          "limit",
+          "next_offset",
+          "offset",
+          "operation",
+          "records",
+          "returned_count",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577684,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_9V3A5TwST8iKvkKoyn2oXPJu",
+          "tool": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"search\",\"model\":\"stock.picking\",\"domain\":[[\"id\",\"=\",8068]],\"fields\":[\"name\",\"date_done\",\"scheduled_date\",\"partner_id\",\"origin\",\"location_id\",\"location_dest_id\",\"move_ids\",\"move_line_ids\"],\"limit\":2}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577685,
+      "role": "tool",
+      "body": "Executing odoo_record_retriever",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "odoo_record_retriever",
+        "status": "success",
+        "operation_status": null,
+        "error_code": null,
+        "message": null,
+        "record_count": 1,
+        "returned_count": 1,
+        "has_more": false,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "count",
+          "has_more",
+          "limit",
+          "next_offset",
+          "offset",
+          "operation",
+          "records",
+          "returned_count",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577686,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_5gQCzqV9WHR9x59aMSVPtnQ8",
+          "tool": "office",
+          "arguments": "{\"action\":\"export_records\",\"workbook_source\":\"upload\",\"effective_task\":\"为已确认出库订单 OO202611092750，使用本线程已上传的 CMR_A4_Template.xlsx 模板，从 Odoo 当前用户可访问数据中完整收集该指定订单及相关产品行、包装信息、产品/运输信息和对应仓库执行信息，按照英文 CMR Consignment Note 栏目业务含义填写；只使用系统有据可查的信息，未知或无法确定处留空并在交付说明中列出需要补充的信息；保留模板原有栏目编号、边框、合并单元格、版式及 A4 单页打印设置；签名、盖章、实际收货确认栏目留空；生成 Excel Candidate 供用户审核、确认和下载，不接受或最终交付。已确认订单编号为 billno OO202611092750。\",\"source_query\":{\"model\":\"world.depot.outbound.order\",\"domain\":[[\"billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"id\",\"billno\",\"reference\",\"date\",\"o_date\",\"p_date\",\"actual_outbound_datetime\",\"load_date\",\"eta\",\"delivery_issuance_time\",\"project\",\"consignee_id\",\"unload_company\",\"delivery_company\",\"delivery_partner_id\",\"delivery_street\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_phone\",\"delivery_email\",\"delivery_mobile\",\"delivery_number\",\"plate_number\",\"delivery_method\",\"outbound_order_product_ids\",\"outbound_order_pack_ids\",\"outbound_order_product_serial_numbers\",\"picking_PICK\",\"picking_Out\",\"whole_pallet_picking_id\",\"partial_pallet_picking_id\",\"warehouse\",\"transport_cost\",\"pallets\",\"remark\",\"is_adr\",\"status\",\"state\"],\"order\":null},\"collections\":[{\"key\":\"order_lines\",\"relation_field\":\"outbound_order_product_ids\",\"relation_model\":\"world.depot.outbound.order.product\",\"inverse_field\":\"outbound_order_id\",\"fields\":[\"product_id\",\"quantity\",\"pallets\",\"weight_subtotal\",\"gross_weight\",\"remark\",\"un_number\",\"adr\",\"pallet_no\",\"package_id\",\"pallet_dimensions\"],\"order\":\"id\"},{\"key\":\"packages\",\"relation_field\":\"outbound_order_pack_ids\",\"relation_model\":\"world.depot.outbound.order.pack.info\",\"inverse_field\":\"outbound_order_id\",\"fields\":[\"count\",\"gross_weight\",\"net_weight\",\"tare_weight\",\"length\",\"width\",\"height\",\"loading_date\",\"pack_number\",\"product_description\",\"remark\",\"pack_product_ids\"],\"order\":\"id\"},{\"key\":\"package_products\",\"parent_key\":\"packages\",\"relation_field\":\"pack_product_ids\",\"relation_model\":\"world.depot.outbound.order.pack.product\",\"inverse_field\":\"pack_info_id\",\"fields\":[\"product_id\",\"quantity\",\"weight\",\"total_weight\",\"uom_id\"],\"order\":\"id\"},{\"key\":\"picking\",\"relation_field\":\"picking_Out\",\"relation_model\":\"stock.picking\",\"inverse_field\":null,\"fields\":[\"name\",\"date_done\",\"scheduled_date\",\"partner_id\",\"origin\",\"location_id\",\"location_dest_id\",\"move_ids\",\"move_line_ids\"],\"order\":null}],\"tables\":[{\"name\":\"CMR Consignment Note\",\"source\":\"root\",\"source_nodes\":[{\"root_key\":\"root\",\"node_key\":\"order_lines\"},{\"root_key\":\"root\",\"node_key\":\"packages\"},{\"root_key\":\"root\",\"node_key\":\"package_products\"},{\"root_key\":\"root\",\"node_key\":\"picking\"}],\"columns\":[{\"label\":\"Order reference\",\"source_field\":\"billno\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Consignor\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Consignee\",\"source_field\":\"unload_company\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Delivery address\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Goods description / quantity\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Packages\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Gross weight\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Volume / dimensions\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"ADR / UN details\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Order / transport dates\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Vehicle / carrier\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null}]},\"verification_profile‌:semantic_transform\",\"sources‌:null}\"]}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577687,
+      "role": "tool",
+      "body": "Executing office",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577688,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_LsgvYBc66euGxw2FNfwpAcjo",
+          "tool": "office",
+          "arguments": "{\"action\":\"export_records\",\"workbook_source\":\"upload\",\"effective_task\":\"为已确认出库订单 OO202611092750，使用本线程已上传的 CMR_A4_Template.xlsx 模板，从 Odoo 当前用户可访问数据中完整收集该指定订单及相关产品行、包装信息、产品/运输信息和对应仓库执行信息，按照英文 CMR Consignment Note 栏目业务含义填写；只使用系统有据可查的信息，未知或无法确定处留空并在交付说明中列出需要补充的信息；保留模板原有栏目编号、边框、合并单元格、版式及 A4 单页打印设置；签名、盖章、实际收货确认栏目留空；生成 Excel Candidate 供用户审核、确认和下载，不接受或最终交付。已确认订单编号为 billno OO202611092750。\",\"source_query\":{\"model\":\"world.depot.outbound.order\",\"domain\":[[\"billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"id\",\"billno\",\"reference\",\"date\",\"o_date\",\"p_date\",\"actual_outbound_datetime\",\"load_date\",\"eta\",\"delivery_issuance_time\",\"project\",\"consignee_id\",\"unload_company\",\"delivery_company\",\"delivery_partner_id\",\"delivery_street\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_phone\",\"delivery_email\",\"delivery_mobile\",\"delivery_number\",\"plate_number\",\"delivery_method\",\"outbound_order_product_ids\",\"outbound_order_pack_ids\",\"outbound_order_product_serial_numbers\",\"picking_PICK\",\"picking_Out\",\"whole_pallet_picking_id\",\"partial_pallet_picking_id\",\"warehouse\",\"transport_cost\",\"pallets\",\"remark\",\"is_adr\",\"status\",\"state\"],\"order\":null},\"collections\":[{\"key\":\"order_lines\",\"relation_field\":\"outbound_order_product_ids\",\"relation_model\":\"world.depot.outbound.order.product\",\"inverse_field\":\"outbound_order_id\",\"fields\":[\"product_id\",\"quantity\",\"pallets\",\"weight_subtotal\",\"gross_weight\",\"remark\",\"un_number\",\"adr\",\"pallet_no\",\"package_id\",\"pallet_dimensions\"],\"order\":\"id\"},{\"key\":\"packages\",\"relation_field\":\"outbound_order_pack_ids\",\"relation_model\":\"world.depot.outbound.order.pack.info\",\"inverse_field\":\"outbound_order_id\",\"fields\":[\"count\",\"gross_weight\",\"net_weight\",\"tare_weight\",\"length\",\"width\",\"height\",\"loading_date\",\"pack_number\",\"product_description\",\"remark\",\"pack_product_ids\"],\"order\":\"id\"},{\"key\":\"package_products\",\"parent_key\":\"packages\",\"relation_field\":\"pack_product_ids\",\"relation_model\":\"world.depot.outbound.order.pack.product\",\"inverse_field\":\"pack_info_id\",\"fields\":[\"product_id\",\"quantity\",\"weight\",\"total_weight\",\"uom_id\"],\"order\":\"id\"},{\"key\":\"picking\",\"relation_field\":\"picking_Out\",\"relation_model\":\"stock.picking\",\"inverse_field\":null,\"fields\":[\"name\",\"date_done\",\"scheduled_date\",\"partner_id\",\"origin\",\"location_id\",\"location_dest_id\",\"move_ids\",\"move_line_ids\"],\"order\":null}],\"tables\":[{\"name\":\"CMR Consignment Note\",\"source\":\"root\",\"source_nodes\":[{\"root_key\":\"root\",\"node_key\":\"order_lines\"},{\"root_key\":\"root\",\"node_key\":\"packages\"},{\"root_key\":\"root\",\"node_key\":\"package_products\"},{\"root_key\":\"root\",\"node_key\":\"picking\"}],\"columns\":[{\"label\":\"Order reference\",\"source_field\":\"billno\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Consignor\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Consignee\",\"source_field\":\"unload_company\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Delivery address\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Goods description / quantity\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Packages\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Gross weight\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Volume / dimensions\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"ADR / UN details\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Order / transport dates\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Vehicle / carrier\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null}]},\"verification_profile‌:semantic_transform\",\"sources‌:null}\"]}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577689,
+      "role": "tool",
+      "body": "Executing office",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577690,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_NDhxu9uIwAFtjtOrUXTyPF3y",
+          "tool": "office",
+          "arguments": "{\"action\":\"export_records\",\"workbook_source\":\"upload\",\"effective_task\":\"为已确认出库订单 OO202611092750，使用本线程已上传的 CMR_A4_Template.xlsx 模板，完整收集该指定订单及相关产品、包装及仓库执行数据，按 CMR 栏目填写英文国际公路运输运单。只填有源数据依据的信息，未知留白并说明待补资料；保留模板栏目编号、边框、合并单元格、版式和 A4 单页打印设置；所有签名、盖章、实际收货确认处保持空白。生成 Candidate 供审核，不接受或最终交付。\",\"source_query\":{\"model\":\"world.depot.outbound.order\",\"domain\":[[\"billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"id\",\"billno\",\"reference\",\"date\",\"o_date\",\"p_date\",\"actual_outbound_datetime\",\"load_date\",\"eta\",\"project\",\"consignee_id\",\"unload_company\",\"delivery_company\",\"delivery_partner_id\",\"delivery_street\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_phone\",\"delivery_number\",\"plate_number\",\"outbound_order_product_ids\",\"outbound_order_pack_ids\",\"picking_Out\",\"warehouse\",\"is_adr\",\"remark\"],\"order\":null},\"collections\":[{\"key\":\"order_lines\",\"relation_field\":\"outbound_order_product_ids\",\"relation_model\":\"world.depot.outbound.order.product\",\"inverse_field\":\"outbound_order_id\",\"fields\":[\"product_id\",\"quantity\",\"weight_subtotal\",\"gross_weight\",\"un_number\",\"adr\",\"pallet_no\",\"package_id\",\"pallet_dimensions\"],\"order\":\"id\"},{\"key\":\"packages\",\"relation_field\":\"outbound_order_pack_ids\",\"relation_model\":\"world.depot.outbound.order.pack.info\",\"inverse_field\":\"outbound_order_id\",\"fields\":[\"count\",\"gross_weight\",\"net_weight\",\"length\",\"width\",\"height\",\"pack_number\",\"product_description\",\"remark\"],\"order\":\"id\"},{\"key\":\"picking\",\"relation_field\":\"picking_Out\",\"relation_model\":\"stock.picking\",\"inverse_field\":null,\"fields\":[\"name\",\"date_done\",\"scheduled_date\",\"partner_id\",\"origin\",\"location_id\",\"location_dest_id\"],\"order\":null}],\"tables\":[{\"name\":\"CMR Consignment Note\",\"source\":\"root\",\"source_nodes\":[{\"root_key\":\"root\",\"node_key\":\"order_lines\"},{\"root_key\":\"root\",\"node_key\":\"packages\"},{\"root_key\":\"root\",\"node_key\":\"picking\"}],\"columns\":[{\"label\":\"Order reference\",\"source_field\":\"billno\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Consignee\",\"source_field\":\"unload_company\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Order date\",\"source_field\":\"date\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Products, packages, weights, dimensions and ADR data\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null}]}],\"verification_profile\":\"semantic_transform\",\"sources\":null}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577691,
+      "role": "tool",
+      "body": "Executing office",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "office",
+        "status": "failed",
+        "operation_status": "export_rejected",
+        "error_code": "export_plan_or_integrity_invalid",
+        "message": "One2many or Many2many fields belong only in collections, not source_query.fields; remove 'outbound_order_product_ids' from source_query.fields and declare the relation once in collections.",
+        "record_count": null,
+        "returned_count": null,
+        "has_more": null,
+        "source_record_count": null,
+        "source_relation_record_count": null,
+        "candidate_version_id": null,
+        "candidate_state": null,
+        "candidate_sha256": null,
+        "result_keys": [
+          "action",
+          "error_code",
+          "message",
+          "operation_executed",
+          "operation_status",
+          "status"
+        ]
+      }
+    },
+    {
+      "id": 577692,
+      "role": "assistant",
+      "body": "",
+      "is_error": false,
+      "tool_calls": [
+        {
+          "call_id": "call_l5lR8PIfUePsU6AS2F6TYAi7",
+          "tool": "office",
+          "arguments": "{\"action\":\"export_records\",\"workbook_source\":\"upload\",\"effective_task\":\"为已确认出库订单 OO202611092750，使用本线程已上传的 CMR_A4_Template.xlsx 模板，完整收集该指定订单及相关产品、包装及仓库执行数据，按 CMR 栏目填写英文国际公路运输运单。只填有源数据依据的信息，未知留白并说明待补资料；保留模板栏目编号、边框、合并单元格、版式和 A4 单页打印设置；所有签名、盖章、实际收货确认处保持空白。生成 Candidate 供审核，不接受或最终交付。\",\"source_query\":{\"model\":\"world.depot.outbound.order\",\"domain\":[[\"billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"id\",\"billno\",\"reference\",\"date\",\"o_date\",\"p_date\",\"actual_outbound_datetime\",\"load_date\",\"eta\",\"project\",\"consignee_id\",\"unload_company\",\"delivery_company\",\"delivery_partner_id\",\"delivery_street\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_phone\",\"delivery_number\",\"plate_number\",\"picking_Out\",\"warehouse\",\"is_adr\",\"remark\"],\"order\":null},\"collections\":[{\"key\":\"order_lines\",\"relation_field\":\"outbound_order_product_ids\",\"relation_model\":\"world.depot.outbound.order.product\",\"inverse_field\":\"outbound_order_id\",\"fields\":[\"product_id\",\"quantity\",\"weight_subtotal\",\"gross_weight\",\"un_number\",\"adr\",\"pallet_no\",\"package_id\",\"pallet_dimensions\"],\"order\":\"id\"},{\"key\":\"packages\",\"relation_field\":\"outbound_order_pack_ids\",\"relation_model\":\"world.depot.outbound.order.pack.info\",\"inverse_field\":\"outbound_order_id\",\"fields\":[\"count\",\"gross_weight\",\"net_weight\",\"length\",\"width\",\"height\",\"pack_number\",\"product_description\",\"remark\"],\"order\":\"id\"},{\"key\":\"picking\",\"relation_field\":\"picking_Out\",\"relation_model\":\"stock.picking\",\"inverse_field\":null,\"fields\":[\"name\",\"date_done\",\"scheduled_date\",\"partner_id\",\"origin\",\"location_id\",\"location_dest_id\"],\"order\":null}],\"tables\":[{\"name\":\"CMR Consignment Note\",\"source\":\"root\",\"source_nodes\":[{\"root_key\":\"root\",\"node_key\":\"order_lines\"},{\"root_key\":\"root\",\"node_key\":\"packages\"},{\"root_key\":\"root\",\"node_key\":\"picking\"}],\"columns\":[{\"label\":\"Order reference\",\"source_field\":\"billno\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Consignee\",\"source_field\":\"unload_company\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Order date\",\"source_field\":\"date\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"Products, packages, weights, dimensions and ADR data\",\"source_field\":null,\"source_refs\":null,\"aggregate_operation\":null}]}],\"verification_profile\":\"semantic_transform\",\"sources\":null}"
+        }
+      ],
+      "tool_result": null
+    },
+    {
+      "id": 577693,
+      "role": "tool",
+      "body": "Executing office",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": {
+        "tool_name": "office",
+        "status": "confirmation_required",
+        "operation_status": "candidate_review_required",
+        "error_code": null,
+        "message": "Some requested result aspects lack independent evidence. The file is not thereby proven wrong; explain the unverified scope before offering the existing user review decision.",
+        "record_count": null,
+        "returned_count": null,
+        "has_more": null,
+        "source_record_count": 1,
+        "source_relation_record_count": 5,
+        "candidate_version_id": 1900,
+        "candidate_state": "partially_verified",
+        "candidate_sha256": "d8b4de1c2b8ae38cae6402690a3af1101de736b08692eabba02536d2e138f99e",
+        "result_keys": [
+          "action",
+          "artifact_state",
+          "candidate_download_url",
+          "candidate_filename",
+          "candidate_output_sha256",
+          "candidate_state",
+          "candidate_version_id",
+          "current_version_id",
+          "delivery_state",
+          "document_revision",
+          "handoff_bytes",
+          "handoff_sha256",
+          "last_valid_version_id",
+          "message",
+          "operation_executed",
+          "operation_status",
+          "projection_verification",
+          "provider",
+          "provider_input_sha256",
+          "requires_user_acceptance",
+          "session_id",
+          "source_record_count",
+          "source_relation_pair_count",
+          "source_relation_record_count",
+          "status",
+          "unverified_aspects",
+          "validation_result",
+          "verification_result",
+          "workbook_source"
+        ]
+      }
+    },
+    {
+      "id": 577694,
+      "role": "assistant",
+      "body": "已根据订单 *OO202611092750* 和上传的 CMR 模板生成待审核文件：\n\n下载 CMR Excel 候选文件 [1]\n\n这份文件是 *Candidate*，尚未成为 Current 或最终交付文件。服务提示部分业务结果缺少独立验证证据；这不等于文件已被判定有误，请审核确认后再决定是否接受。\n\n系统资料中仍无法确定的项目包括：发货人完整信息、承运人、车辆及车牌、运输路线与交付地点信息、实际装载/运输日期、包装件数与货物净重，以及 ADR 货物所需的完整运输分类资料。签名、盖章和实际收货确认栏按要求留空。\n\n\n[1] /web/content/17547?download=true",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    }
+  ],
+  "candidates": [
+    {
+      "version_id": 1900,
+      "path": "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/docs/implementation/evidence/CC-M4-08/HVR07_AFTER_ACL_20261203/Candidate_v1900.xlsx",
+      "sha256": "d8b4de1c2b8ae38cae6402690a3af1101de736b08692eabba02536d2e138f99e"
+    },
+    {
+      "version_id": 1900,
+      "version_no": 1,
+      "state": "partially_verified",
+      "validation_result": "PARTIALLY_VERIFIED",
+      "provider_model": false,
+      "provider_usage_json": "{\"input_tokens\":39398,\"output_tokens\":9996,\"reasoning_tokens\":6970,\"total_tokens\":49394}",
+      "filename": "OO202611092750_CMR_Candidate.xlsx",
+      "sha256": "d8b4de1c2b8ae38cae6402690a3af1101de736b08692eabba02536d2e138f99e",
+      "file_size": 11457,
+      "attachment_id": 17547,
+      "attachment_sha256": "d8b4de1c2b8ae38cae6402690a3af1101de736b08692eabba02536d2e138f99e",
+      "attachment_sha_matches_version": true
+    }
+  ],
+  "sessions": [
+    {
+      "id": 1884,
+      "state": "analyzing",
+      "current_version_id": false,
+      "last_valid_version_id": false
+    }
+  ],
+  "office_usage_records": [
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 6582,
+      "completion_tokens": 115,
+      "reasoning_tokens": 0,
+      "total_tokens": 6697,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 6754,
+      "completion_tokens": 30,
+      "reasoning_tokens": 0,
+      "total_tokens": 6784,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 15966,
+      "completion_tokens": 105,
+      "reasoning_tokens": 0,
+      "total_tokens": 16071,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 22664,
+      "completion_tokens": 196,
+      "reasoning_tokens": 0,
+      "total_tokens": 22860,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 22919,
+      "completion_tokens": 192,
+      "reasoning_tokens": 0,
+      "total_tokens": 23111,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 23570,
+      "completion_tokens": 85,
+      "reasoning_tokens": 0,
+      "total_tokens": 23655,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 24037,
+      "completion_tokens": 84,
+      "reasoning_tokens": 0,
+      "total_tokens": 24121,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 24282,
+      "completion_tokens": 71,
+      "reasoning_tokens": 0,
+      "total_tokens": 24353,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 24562,
+      "completion_tokens": 954,
+      "reasoning_tokens": 0,
+      "total_tokens": 25516,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 25646,
+      "completion_tokens": 954,
+      "reasoning_tokens": 0,
+      "total_tokens": 26600,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 26730,
+      "completion_tokens": 622,
+      "reasoning_tokens": 0,
+      "total_tokens": 27352,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 27446,
+      "completion_tokens": 610,
+      "reasoning_tokens": 0,
+      "total_tokens": 28056,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "prompt_tokens": 29394,
+      "completion_tokens": 173,
+      "reasoning_tokens": 0,
+      "total_tokens": 29567,
+      "elapsed_ms": null,
+      "outcome": "success",
+      "error_code": false
+    }
+  ],
+  "ui_download_observed": false,
+  "api_cost_usd": "UNKNOWN; provider telemetry did not include billing amount."
+}

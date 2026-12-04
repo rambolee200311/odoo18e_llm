@@ -1,0 +1,210 @@
+{
+  "environment": "odoo18e_llm",
+  "scope": {
+    "project_name_contains_case_insensitive": "Hoymiles",
+    "date_semantics": "Outbound Date",
+    "date_start_inclusive": "2026-09-01",
+    "date_end_exclusive": "2026-10-01"
+  },
+  "project_model": "project.project",
+  "matching_projects": [
+    {
+      "id": 1,
+      "name": "HOYMILES"
+    },
+    {
+      "id": 29,
+      "name": "M4TV-20261117-7F2A Hoymiles Europe"
+    },
+    {
+      "id": 30,
+      "name": "M4TV-20261117-7F2A Hoymiles Europe East"
+    },
+    {
+      "id": 31,
+      "name": "M4TV-20261117-7F2A hoymiles Europe South"
+    }
+  ],
+  "expected_order_count": 7,
+  "expected_order_ids": [
+    3559,
+    3568,
+    3577,
+    3565,
+    3574,
+    3562,
+    3571
+  ],
+  "records": [
+    {
+      "id": 3559,
+      "project_id": 29,
+      "project_name": "M4TV-20261117-7F2A Hoymiles Europe",
+      "outbound_date": "2026-09-04",
+      "billno": "OO202611173011",
+      "reference": "M4REF-M4TV-20261117-7F2A-P29-0086",
+      "delivery_street": "",
+      "delivery_city": "",
+      "delivery_zip": ""
+    },
+    {
+      "id": 3568,
+      "project_id": 29,
+      "project_name": "M4TV-20261117-7F2A Hoymiles Europe",
+      "outbound_date": "2026-09-07",
+      "billno": "OO202611173020",
+      "reference": "M4REF-M4TV-20261117-7F2A-P29-0095",
+      "delivery_street": "",
+      "delivery_city": "",
+      "delivery_zip": ""
+    },
+    {
+      "id": 3577,
+      "project_id": 29,
+      "project_name": "M4TV-20261117-7F2A Hoymiles Europe",
+      "outbound_date": "2026-09-10",
+      "billno": "OO202611173029",
+      "reference": "M4REF-M4TV-20261117-7F2A-P29-0104",
+      "delivery_street": "",
+      "delivery_city": "",
+      "delivery_zip": ""
+    },
+    {
+      "id": 3565,
+      "project_id": 29,
+      "project_name": "M4TV-20261117-7F2A Hoymiles Europe",
+      "outbound_date": "2026-09-16",
+      "billno": "OO202611173017",
+      "reference": "M4REF-M4TV-20261117-7F2A-P29-0092",
+      "delivery_street": "",
+      "delivery_city": "",
+      "delivery_zip": ""
+    },
+    {
+      "id": 3574,
+      "project_id": 29,
+      "project_name": "M4TV-20261117-7F2A Hoymiles Europe",
+      "outbound_date": "2026-09-19",
+      "billno": "OO202611173026",
+      "reference": "M4REF-M4TV-20261117-7F2A-P29-0101",
+      "delivery_street": "",
+      "delivery_city": "",
+      "delivery_zip": ""
+    },
+    {
+      "id": 3562,
+      "project_id": 29,
+      "project_name": "M4TV-20261117-7F2A Hoymiles Europe",
+      "outbound_date": "2026-09-25",
+      "billno": "OO202611173014",
+      "reference": "M4REF-M4TV-20261117-7F2A-P29-0089",
+      "delivery_street": "",
+      "delivery_city": "",
+      "delivery_zip": ""
+    },
+    {
+      "id": 3571,
+      "project_id": 29,
+      "project_name": "M4TV-20261117-7F2A Hoymiles Europe",
+      "outbound_date": "2026-09-28",
+      "billno": "OO202611173023",
+      "reference": "M4REF-M4TV-20261117-7F2A-P29-0098",
+      "delivery_street": "",
+      "delivery_city": "",
+      "delivery_zip": ""
+    }
+  ],
+  "root_relations": [
+    {
+      "field": "activity_ids",
+      "label": "Activities",
+      "type": "one2many",
+      "comodel": "mail.activity",
+      "inverse": "res_id"
+    },
+    {
+      "field": "message_follower_ids",
+      "label": "Followers",
+      "type": "one2many",
+      "comodel": "mail.followers",
+      "inverse": "res_id"
+    },
+    {
+      "field": "message_partner_ids",
+      "label": "Followers (Partners)",
+      "type": "many2many",
+      "comodel": "res.partner",
+      "inverse": null
+    },
+    {
+      "field": "message_ids",
+      "label": "Messages",
+      "type": "one2many",
+      "comodel": "mail.message",
+      "inverse": "res_id"
+    },
+    {
+      "field": "rating_ids",
+      "label": "Ratings",
+      "type": "one2many",
+      "comodel": "rating.rating",
+      "inverse": "res_id"
+    },
+    {
+      "field": "website_message_ids",
+      "label": "Website Messages",
+      "type": "one2many",
+      "comodel": "mail.message",
+      "inverse": "res_id"
+    },
+    {
+      "field": "outbound_order_product_ids",
+      "label": "Products of Outbound Order",
+      "type": "one2many",
+      "comodel": "world.depot.outbound.order.product",
+      "inverse": "outbound_order_id"
+    },
+    {
+      "field": "outbound_order_docs_ids",
+      "label": "Other Documents",
+      "type": "one2many",
+      "comodel": "world.depot.outbound.order.docs",
+      "inverse": "outbound_order_id"
+    },
+    {
+      "field": "outbound_order_product_serial_numbers",
+      "label": "Outbound Order Product Serial Numbers",
+      "type": "one2many",
+      "comodel": "world.depot.outbound.order.product.serial.number",
+      "inverse": "outbound_order_id"
+    },
+    {
+      "field": "outbound_order_pack_ids",
+      "label": "Pack Information",
+      "type": "one2many",
+      "comodel": "world.depot.outbound.order.pack.info",
+      "inverse": "outbound_order_id"
+    },
+    {
+      "field": "outbound_order_charge_ids",
+      "label": "Outbound Order Charges",
+      "type": "one2many",
+      "comodel": "world.depot.outbound.order.charge",
+      "inverse": "outbound_order_id"
+    },
+    {
+      "field": "outgoing_picking_lines",
+      "label": "Outgoing Pickings",
+      "type": "one2many",
+      "comodel": "stock.picking",
+      "inverse": "outbound_order_id"
+    },
+    {
+      "field": "payable_lines",
+      "label": "Payables",
+      "type": "one2many",
+      "comodel": "world.depot.outbound.order.payable",
+      "inverse": "outbound_order_id"
+    }
+  ]
+}

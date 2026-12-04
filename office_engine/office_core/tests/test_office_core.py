@@ -1,3 +1,4 @@
+"""本模块包含 `test_office_core` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from __future__ import annotations
 
 import ast
@@ -30,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def budget(**overrides):
+    """处理 `budget` 所标识的输入、状态或结果。参数：`overrides`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     values = {
         "max_file_size": 2_000_000,
         "max_expanded_size": 8_000_000,
@@ -48,6 +50,7 @@ def budget(**overrides):
 
 
 def make_xlsx(*, formula=False):
+    """生成 `make_xlsx` 所标识的输入、状态或结果。参数：`formula`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Sheet1"
@@ -60,6 +63,7 @@ def make_xlsx(*, formula=False):
 
 
 def make_xlsx_with_header_table():
+    """生成 `make_xlsx_with_header_table` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Orders"
@@ -74,6 +78,7 @@ def make_xlsx_with_header_table():
 
 
 def sanitize_docx(content):
+    """处理 `sanitize_docx` 所标识的输入、状态或结果。参数：`content`：待处理的文本或内容。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     source = ZipFile(BytesIO(content), "r")
     clean = BytesIO()
     type_ns = "{http://schemas.openxmlformats.org/package/2006/content-types}"
@@ -109,6 +114,7 @@ def sanitize_docx(content):
 
 
 def make_docx():
+    """生成 `make_docx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     document = Document()
     document.add_paragraph("Existing title")
     table = document.add_table(rows=1, cols=1)
@@ -119,7 +125,9 @@ def make_docx():
 
 
 def make_docx_with_standard_parts():
+    """生成 `make_docx_with_standard_parts` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     def png_chunk(kind, value):
+        """处理 `png_chunk` 所标识的输入、状态或结果。参数：`kind`：参与该处理的输入值，具体格式沿用现有调用约定。；`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         return struct.pack(">I", len(value)) + kind + value + struct.pack(">I", zlib.crc32(kind + value) & 0xFFFFFFFF)
 
     png = (
@@ -169,6 +177,7 @@ def make_docx_with_standard_parts():
 
 
 def mapping_for(inspection, element_id, value):
+    """处理 `mapping_for` 所标识的输入、状态或结果。参数：`inspection`：参与该处理的输入值，具体格式沿用现有调用约定。；`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     return {
         "schema_version": "1",
         "template_sha256": inspection.template_sha256,
@@ -177,6 +186,7 @@ def mapping_for(inspection, element_id, value):
 
 
 def with_extra_part(content: bytes, name: str, payload: bytes) -> bytes:
+    """处理 `with_extra_part` 所标识的输入、状态或结果。参数：`content`：待处理的文本或内容。；`name`：目标名称。；`payload`：工具或 Provider 请求载荷。 返回：返回类型按注解 `bytes` 声明。"""
     src = zipfile.ZipFile(BytesIO(content), "r")
     output = BytesIO()
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as dst:
@@ -187,6 +197,7 @@ def with_extra_part(content: bytes, name: str, payload: bytes) -> bytes:
 
 
 def with_xml_child(content: bytes, member_name: str, child_xml: bytes) -> bytes:
+    """处理 `with_xml_child` 所标识的输入、状态或结果。参数：`content`：待处理的文本或内容。；`member_name`：参与该处理的输入值，具体格式沿用现有调用约定。；`child_xml`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
     source = zipfile.ZipFile(BytesIO(content), "r")
     output = BytesIO()
     with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as dst:
@@ -201,6 +212,7 @@ def with_xml_child(content: bytes, member_name: str, child_xml: bytes) -> bytes:
 
 
 def corrupt_zip_member(content: bytes, member_name: str) -> bytes:
+    """处理 `corrupt_zip_member` 所标识的输入、状态或结果。参数：`content`：待处理的文本或内容。；`member_name`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
     archive = ZipFile(BytesIO(content), "r")
     info = archive.getinfo(member_name)
     data = bytearray(content)
@@ -211,7 +223,9 @@ def corrupt_zip_member(content: bytes, member_name: str) -> bytes:
 
 
 class OfficeCoreTests(unittest.TestCase):
+    """自动化测试类，覆盖 `OfficeCoreTests` 所代表的组件行为及回归场景。"""
     def test_explicit_header_text_operation_uses_canonical_value_write_and_preserves_other_cells(self):
+        """验证 `test_explicit_header_text_operation_uses_canonical_value_write_and_preserves_other_cells` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx_with_header_table()
         inspection = inspect_document(source, "table.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", budget())
         header = next(item for item in inspection.elements if item.element_id == "xlsx:Orders!F1")
@@ -246,6 +260,7 @@ class OfficeCoreTests(unittest.TestCase):
             rendered.close()
 
     def test_legacy_header_edit_alias_uses_generic_cell_write_for_existing_data(self):
+        """验证 `test_legacy_header_edit_alias_uses_generic_cell_write_for_existing_data` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx_with_header_table()
         inspection = inspect_document(source, "table.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", budget())
         plan = {"schema_version": "1", "template_sha256": inspection.template_sha256, "writes": []}
@@ -264,6 +279,7 @@ class OfficeCoreTests(unittest.TestCase):
             rendered.close()
 
     def test_explicit_cell_edits_overwrite_authorized_existing_header_and_data_cells(self):
+        """验证 `test_explicit_cell_edits_overwrite_authorized_existing_header_and_data_cells` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx_with_header_table()
         workbook = load_workbook(BytesIO(source), data_only=False)
         workbook["Orders"]["F1"].number_format = "@"
@@ -298,6 +314,7 @@ class OfficeCoreTests(unittest.TestCase):
             rendered.close()
 
     def test_explicit_cell_edit_is_ordered_after_mapping_write_but_duplicate_mappings_still_conflict(self):
+        """验证 `test_explicit_cell_edit_is_ordered_after_mapping_write_but_duplicate_mappings_still_conflict` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         inspection = inspect_document(
             source,
@@ -346,6 +363,7 @@ class OfficeCoreTests(unittest.TestCase):
             )
 
     def test_explicit_clear_is_final_after_numeric_mapping_to_same_cell(self):
+        """验证 `test_explicit_clear_is_final_after_numeric_mapping_to_same_cell` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         inspection = inspect_document(
             source,
@@ -379,6 +397,7 @@ class OfficeCoreTests(unittest.TestCase):
             rendered.close()
 
     def test_explicit_cell_edit_rejects_target_outside_inspected_document(self):
+        """验证 `test_explicit_cell_edit_rejects_target_outside_inspected_document` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx_with_header_table()
         inspection = inspect_document(source, "table.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", budget())
         plan = {"schema_version": "1", "template_sha256": inspection.template_sha256, "writes": []}
@@ -395,6 +414,7 @@ class OfficeCoreTests(unittest.TestCase):
             )
 
     def test_explicit_cell_edit_replaces_formula_at_the_named_target(self):
+        """验证 `test_explicit_cell_edit_replaces_formula_at_the_named_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx(formula=True)
         inspection = inspect_document(
             source,
@@ -421,6 +441,7 @@ class OfficeCoreTests(unittest.TestCase):
             rendered.close()
 
     def test_xlsx_inspection_identifies_formula_cells_as_explicit_write_targets(self):
+        """验证 `test_xlsx_inspection_identifies_formula_cells_as_explicit_write_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         result = inspect_document(
             make_xlsx(formula=True), "source.xlsx",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", budget(),
@@ -432,6 +453,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(items["xlsx:Sheet1!B1"].kind, "formula")
 
     def test_xlsx_inspection_exposes_merged_anchor_and_physical_range(self):
+        """验证 `test_xlsx_inspection_exposes_merged_anchor_and_physical_range` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Sheet1"
@@ -454,6 +476,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertFalse(any(item.element_id == "xlsx:Sheet1!F17" for item in inspected.elements))
 
     def test_xlsx_blank_cells_between_used_cells_are_writable_mapping_targets(self):
+        """验证 `test_xlsx_blank_cells_between_used_cells_are_writable_mapping_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Sheet1"
@@ -491,6 +514,7 @@ class OfficeCoreTests(unittest.TestCase):
         rendered.close()
 
     def test_xlsx_table_header_and_blank_first_data_row_are_distinguished(self):
+        """验证 `test_xlsx_table_header_and_blank_first_data_row_are_distinguished` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Orders"
@@ -518,6 +542,7 @@ class OfficeCoreTests(unittest.TestCase):
             self.assertTrue(item.writable)
 
     def test_xlsx_row_formulas_do_not_hide_unstyled_blank_table_columns(self):
+        """验证 `test_xlsx_row_formulas_do_not_hide_unstyled_blank_table_columns` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Inventory"
@@ -557,6 +582,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertIsNone(elements["xlsx:Inventory!G4"].table_role)
 
     def test_xlsx_number_format_patch_changes_display_format_without_changing_value(self):
+        """验证 `test_xlsx_number_format_patch_changes_display_format_without_changing_value` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         workbook.active.title = "Orders"
         workbook.active["C2"] = 4332
@@ -603,6 +629,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(report.status, "PASS")
 
     def test_xlsx_value_and_number_format_patches_can_target_same_cell(self):
+        """验证 `test_xlsx_value_and_number_format_patches_can_target_same_cell` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         workbook.active.title = "Orders"
         workbook.active["C2"] = 1
@@ -656,6 +683,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(report.status, "PASS")
 
     def test_xlsx_can_write_restricted_arithmetic_formula_to_non_formula_cell(self):
+        """验证 `test_xlsx_can_write_restricted_arithmetic_formula_to_non_formula_cell` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Sheet1"
@@ -708,6 +736,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(report.status, "PASS")
 
     def test_xlsx_string_null_clears_a_prepopulated_target(self):
+        """验证 `test_xlsx_string_null_clears_a_prepopulated_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         inspected = inspect_document(
             source,
@@ -738,6 +767,7 @@ class OfficeCoreTests(unittest.TestCase):
         rendered.close()
 
     def test_xlsx_render_preserves_style_catalog_and_blank_styled_cells(self):
+        """验证 `test_xlsx_render_preserves_style_catalog_and_blank_styled_cells` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Sheet1"
@@ -792,6 +822,7 @@ class OfficeCoreTests(unittest.TestCase):
         rendered.close()
 
     def test_xlsx_float_write_uses_canonical_decimal_for_readback(self):
+        """验证 `test_xlsx_float_write_uses_canonical_decimal_for_readback` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Sheet1"
@@ -824,6 +855,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(value, ["8.3"])
 
     def test_xlsx_mapping_writes_typed_date_and_datetime_values(self):
+        """验证 `test_xlsx_mapping_writes_typed_date_and_datetime_values` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Sheet1"
@@ -870,6 +902,7 @@ class OfficeCoreTests(unittest.TestCase):
             datetime_book.close()
 
     def test_docx_inspection_and_candidate_render_for_plain_paragraph_and_table(self):
+        """验证 `test_docx_inspection_and_candidate_render_for_plain_paragraph_and_table` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_docx()
         source_hash = hashlib.sha256(source).hexdigest()
         inspected = inspect_document(
@@ -893,6 +926,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(source).hexdigest(), source_hash)
 
     def test_docx_standard_images_headers_footers_and_safe_fields_roundtrip(self):
+        """验证 `test_docx_standard_images_headers_footers_and_safe_fields_roundtrip` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_docx_with_standard_parts()
         mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         inspected = inspect_document(source, "standard-parts.docx", mime, budget())
@@ -919,6 +953,7 @@ class OfficeCoreTests(unittest.TestCase):
                 self.assertEqual(original.read(name), rendered.read(name))
 
     def test_xlsx_candidate_render_preserves_source_and_uses_new_bytes(self):
+        """验证 `test_xlsx_candidate_render_preserves_source_and_uses_new_bytes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         inspected = inspect_document(
             source, "source.xlsx",
@@ -934,6 +969,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(candidate.applied_writes, 1)
 
     def test_formula_workbook_can_render_non_formula_cells_and_preserves_formula_text(self):
+        """验证 `test_formula_workbook_can_render_non_formula_cells_and_preserves_formula_text` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx(formula=True)
         inspected = inspect_document(
             source, "source.xlsx",
@@ -950,6 +986,7 @@ class OfficeCoreTests(unittest.TestCase):
         workbook.close()
 
     def test_explicit_mapping_can_clear_a_formula_cell(self):
+        """验证 `test_explicit_mapping_can_clear_a_formula_cell` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx(formula=True)
         inspected = inspect_document(
             source, "source.xlsx",
@@ -969,6 +1006,7 @@ class OfficeCoreTests(unittest.TestCase):
             workbook.close()
 
     def test_explicit_mapping_can_replace_a_formula_cell_value(self):
+        """验证 `test_explicit_mapping_can_replace_a_formula_cell_value` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx(formula=True)
         inspected = inspect_document(
             source, "source.xlsx",
@@ -988,6 +1026,7 @@ class OfficeCoreTests(unittest.TestCase):
             workbook.close()
 
     def test_mapping_rejects_unknown_missing_duplicate_and_bad_values(self):
+        """验证 `test_mapping_rejects_unknown_missing_duplicate_and_bad_values` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx(formula=True)
         inspected = inspect_document(
             source, "source.xlsx",
@@ -1017,6 +1056,7 @@ class OfficeCoreTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, "OFFICE_MAPPING_INVALID")
 
     def test_mapping_distinguishes_empty_string_zero_and_invalid_null(self):
+        """验证 `test_mapping_distinguishes_empty_string_zero_and_invalid_null` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         inspected = inspect_document(
             source, "source.xlsx",
@@ -1031,6 +1071,7 @@ class OfficeCoreTests(unittest.TestCase):
             self.assertEqual(load_cell(result.content), expected)
 
     def test_container_rejects_empty_mismatch_truncated_and_unknown_parts(self):
+        """验证 `test_container_rejects_empty_mismatch_truncated_and_unknown_parts` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         invalid = [(b"", "empty.xlsx", mime), (b"not a workbook", "fake.xlsx", mime), (make_xlsx(), "fake.docx", mime)]
         for content, filename, declared in invalid:
@@ -1054,6 +1095,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_INVALID_OR_MISMATCHED")
 
     def test_external_relationship_is_rejected(self):
+        """验证 `test_external_relationship_is_rejected` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         archive = ZipFile(BytesIO(source), "r")
         output = BytesIO()
@@ -1079,6 +1121,7 @@ class OfficeCoreTests(unittest.TestCase):
 
     def test_disabled_legacy_and_macro_formats_are_refused(self):
         # Valid CFB signature is sufficient for format recognition; content reading stays disabled.
+        """验证 `test_disabled_legacy_and_macro_formats_are_refused` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         cfb = bytes.fromhex("D0CF11E0A1B11AE1") + bytes(64)
         for filename, mime in (("legacy.xls", "application/vnd.ms-excel"), ("legacy.doc", "application/msword")):
             with self.subTest(filename=filename), self.assertRaises(OfficeCoreError) as caught:
@@ -1088,6 +1131,7 @@ class OfficeCoreTests(unittest.TestCase):
             inspect_document(make_xlsx(), "macro.xlsm", "application/vnd.ms-excel.sheet.macroEnabled.12", budget())
 
     def test_hostile_xml_doctype_is_rejected_without_entity_resolution(self):
+        """验证 `test_hostile_xml_doctype_is_rejected_without_entity_resolution` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         archive = zipfile.ZipFile(BytesIO(source), "r")
         payload = b'<!DOCTYPE x [<!ENTITY boom "boom">]><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>&boom;</t></is></c></row></sheetData></worksheet>'
@@ -1103,6 +1147,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_UNSUPPORTED_FEATURE")
 
     def test_declared_file_expanded_entry_and_count_budgets(self):
+        """验证 `test_declared_file_expanded_entry_and_count_budgets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         for limited in (
@@ -1117,6 +1162,7 @@ class OfficeCoreTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, "OFFICE_RESOURCE_LIMIT")
 
     def test_invalid_policy_and_timeout_are_stable_and_cleanup_worker(self):
+        """验证 `test_invalid_policy_and_timeout_are_stable_and_cleanup_worker` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         with self.assertRaises(ValueError):
             budget(max_expanded_size=0).validate()
         for timeout in (float("nan"), float("inf"), 10**10000):
@@ -1132,6 +1178,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(multiprocessing.active_children(), [])
 
     def test_rss_budget_allows_normal_worker_and_fails_closed_when_unobservable(self):
+        """验证 `test_rss_budget_allows_normal_worker_and_fails_closed_when_unobservable` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_xlsx()
         mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         result = inspect_document(
@@ -1147,6 +1194,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(multiprocessing.active_children(), [])
 
     def test_rss_budget_terminates_worker_above_limit(self):
+        """验证 `test_rss_budget_terminates_worker_above_limit` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         with self.assertRaises(OfficeCoreError) as caught:
             inspect_document(
                 make_xlsx(),
@@ -1158,6 +1206,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(multiprocessing.active_children(), [])
 
     def test_synthetic_xlsx_extension_structure_fails_closed(self):
+        """验证 `test_synthetic_xlsx_extension_structure_fails_closed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = with_xml_child(
             make_xlsx(),
             "xl/worksheets/sheet1.xml",
@@ -1171,6 +1220,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_UNSUPPORTED_FEATURE")
 
     def test_docx_textbox_is_rejected_as_unverified_structure(self):
+        """验证 `test_docx_textbox_is_rejected_as_unverified_structure` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = make_docx()
         archive = ZipFile(BytesIO(source), "r")
         output = BytesIO()
@@ -1192,12 +1242,14 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "OFFICE_UNSUPPORTED_FEATURE")
 
     def test_warning_classifier_fails_closed(self):
+        """验证 `test_warning_classifier_fails_closed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         item = warnings.WarningMessage(UserWarning("Conditional Formatting extension is unsupported and will be removed"), UserWarning, "x.py", 1)
         with self.assertRaises(OfficeCoreError) as caught:
             _parser_warning_gate([item], "warning-test")
         self.assertEqual(caught.exception.code, "OFFICE_UNSUPPORTED_FEATURE")
 
     def test_public_errors_are_stable_and_sanitized(self):
+        """验证 `test_public_errors_are_stable_and_sanitized` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         with self.assertRaises(OfficeCoreError) as caught:
             inspect_document(
                 b"not a document", "private-template.xlsx",
@@ -1210,6 +1262,7 @@ class OfficeCoreTests(unittest.TestCase):
         self.assertNotIn(str(ROOT), str(error))
 
     def test_package_boundary_has_no_forbidden_imports_or_ignore_warning(self):
+        """验证 `test_package_boundary_has_no_forbidden_imports_or_ignore_warning` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         package_root = Path(__file__).resolve().parents[1]
         forbidden = {"odoo", "llm", "requests", "httpx", "urllib", "subprocess"}
         for path in package_root.glob("*.py"):
@@ -1225,6 +1278,7 @@ class OfficeCoreTests(unittest.TestCase):
 
 
 def load_cell(content: bytes):
+    '加载 `load_cell` 所标识的输入、状态或结果。参数：`content`：待处理的文本或内容。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
     from openpyxl import load_workbook
 
     workbook = load_workbook(BytesIO(content), data_only=False)

@@ -1,0 +1,727 @@
+{
+  "database": "odoo18e_llm",
+  "uid": 2,
+  "used_sudo": false,
+  "models": {
+    "res.partner": {
+      "fields": {
+        "name": {
+          "type": "char",
+          "relation": null,
+          "label": "Name"
+        },
+        "is_company": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Is a Company"
+        },
+        "active": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Active"
+        },
+        "customer_rank": {
+          "type": "integer",
+          "relation": null,
+          "label": "Customer Rank"
+        },
+        "supplier_rank": {
+          "type": "integer",
+          "relation": null,
+          "label": "Supplier Rank"
+        },
+        "parent_id": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "Related Company"
+        }
+      }
+    },
+    "product.template": {
+      "fields": {
+        "name": {
+          "type": "char",
+          "relation": null,
+          "label": "Name"
+        },
+        "default_code": {
+          "type": "char",
+          "relation": null,
+          "label": "Internal Reference"
+        },
+        "active": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Active"
+        },
+        "categ_id": {
+          "type": "many2one",
+          "relation": "product.category",
+          "label": "Product Category"
+        },
+        "uom_id": {
+          "type": "many2one",
+          "relation": "uom.uom",
+          "label": "Unit of Measure"
+        },
+        "barcode": {
+          "type": "char",
+          "relation": null,
+          "label": "Barcode"
+        },
+        "weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Weight"
+        },
+        "volume": {
+          "type": "float",
+          "relation": null,
+          "label": "Volume"
+        },
+        "hs_code": {
+          "type": "char",
+          "relation": null,
+          "label": "HS Code"
+        }
+      },
+      "read_access": true
+    },
+    "product.product": {
+      "fields": {
+        "name": {
+          "type": "char",
+          "relation": null,
+          "label": "Name"
+        },
+        "default_code": {
+          "type": "char",
+          "relation": null,
+          "label": "Internal Reference"
+        },
+        "active": {
+          "type": "boolean",
+          "relation": null,
+          "label": "Active"
+        },
+        "product_tmpl_id": {
+          "type": "many2one",
+          "relation": "product.template",
+          "label": "Product Template"
+        },
+        "categ_id": {
+          "type": "many2one",
+          "relation": "product.category",
+          "label": "Product Category"
+        },
+        "uom_id": {
+          "type": "many2one",
+          "relation": "uom.uom",
+          "label": "Unit of Measure"
+        },
+        "barcode": {
+          "type": "char",
+          "relation": null,
+          "label": "Barcode"
+        },
+        "weight": {
+          "type": "float",
+          "relation": null,
+          "label": "Weight"
+        },
+        "volume": {
+          "type": "float",
+          "relation": null,
+          "label": "Volume"
+        },
+        "hs_code": {
+          "type": "char",
+          "relation": null,
+          "label": "HS Code"
+        }
+      },
+      "read_access": true
+    },
+    "world.depot.inbound.order": {
+      "fields": {
+        "billno": {
+          "type": "char",
+          "relation": null,
+          "label": "Bill No"
+        },
+        "owner": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "Owner"
+        },
+        "project": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "i_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Inbound Date"
+        },
+        "date": {
+          "type": "date",
+          "relation": null,
+          "label": "Order Date"
+        },
+        "state": {
+          "type": "selection",
+          "relation": null,
+          "label": "State"
+        },
+        "status": {
+          "type": "selection",
+          "relation": null,
+          "label": "Status"
+        },
+        "type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Order Type"
+        },
+        "inbound_order_product_ids": {
+          "type": "one2many",
+          "relation": "world.depot.inbound.order.product",
+          "label": "Pallets of Inbound Order"
+        }
+      },
+      "read_access": true
+    },
+    "world.depot.outbound.order": {
+      "fields": {
+        "billno": {
+          "type": "char",
+          "relation": null,
+          "label": "BillNo"
+        },
+        "owner": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "Owner"
+        },
+        "project": {
+          "type": "many2one",
+          "relation": "project.project",
+          "label": "Project"
+        },
+        "o_date": {
+          "type": "date",
+          "relation": null,
+          "label": "Outbound Date"
+        },
+        "date": {
+          "type": "date",
+          "relation": null,
+          "label": "Order Date"
+        },
+        "state": {
+          "type": "selection",
+          "relation": null,
+          "label": "State"
+        },
+        "status": {
+          "type": "selection",
+          "relation": null,
+          "label": "Status"
+        },
+        "type": {
+          "type": "selection",
+          "relation": null,
+          "label": "Order Type"
+        },
+        "outbound_order_product_ids": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.product",
+          "label": "Products of Outbound Order"
+        },
+        "outbound_order_pack_ids": {
+          "type": "one2many",
+          "relation": "world.depot.outbound.order.pack.info",
+          "label": "Pack Information"
+        }
+      },
+      "read_access": true
+    },
+    "stock.quant": {
+      "fields": {
+        "product_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "location_id": {
+          "type": "many2one",
+          "relation": "stock.location",
+          "label": "Location"
+        },
+        "lot_id": {
+          "type": "many2one",
+          "relation": "stock.lot",
+          "label": "Lot/Serial Number"
+        },
+        "package_id": {
+          "type": "many2one",
+          "relation": "stock.quant.package",
+          "label": "Package"
+        },
+        "owner_id": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "Owner"
+        },
+        "quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Quantity"
+        },
+        "reserved_quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Reserved Quantity"
+        }
+      },
+      "read_access": true
+    },
+    "stock.move.line": {
+      "fields": {
+        "product_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "lot_id": {
+          "type": "many2one",
+          "relation": "stock.lot",
+          "label": "Lot/Serial Number"
+        },
+        "package_id": {
+          "type": "many2one",
+          "relation": "stock.quant.package",
+          "label": "Source Package"
+        },
+        "result_package_id": {
+          "type": "many2one",
+          "relation": "stock.quant.package",
+          "label": "Destination Package"
+        },
+        "owner_id": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "From Owner"
+        },
+        "quantity": {
+          "type": "float",
+          "relation": null,
+          "label": "Quantity"
+        },
+        "product_uom_id": {
+          "type": "many2one",
+          "relation": "uom.uom",
+          "label": "Unit of Measure"
+        },
+        "date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Date"
+        },
+        "state": {
+          "type": "selection",
+          "relation": null,
+          "label": "Status"
+        },
+        "picking_id": {
+          "type": "many2one",
+          "relation": "stock.picking",
+          "label": "Transfer"
+        }
+      },
+      "read_access": true
+    },
+    "stock.lot": {
+      "fields": {
+        "name": {
+          "type": "char",
+          "relation": null,
+          "label": "Lot/Serial Number"
+        },
+        "product_id": {
+          "type": "many2one",
+          "relation": "product.product",
+          "label": "Product"
+        },
+        "expiration_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Expiration Date"
+        },
+        "create_date": {
+          "type": "datetime",
+          "relation": null,
+          "label": "Created on"
+        },
+        "location_id": {
+          "type": "many2one",
+          "relation": "stock.location",
+          "label": "Location"
+        }
+      },
+      "read_access": true
+    },
+    "stock.quant.package": {
+      "fields": {
+        "name": {
+          "type": "char",
+          "relation": null,
+          "label": "Package Reference"
+        },
+        "location_id": {
+          "type": "many2one",
+          "relation": "stock.location",
+          "label": "Location"
+        },
+        "owner_id": {
+          "type": "many2one",
+          "relation": "res.partner",
+          "label": "Owner"
+        },
+        "quant_ids": {
+          "type": "one2many",
+          "relation": "stock.quant",
+          "label": "Bulk Content"
+        },
+        "inbound_order_id": {
+          "type": "many2one",
+          "relation": "world.depot.inbound.order",
+          "label": "Source Inbound"
+        },
+        "actual_inbound_pallet_id": {
+          "type": "many2one",
+          "relation": "world.depot.inbound.order.actual.pallet",
+          "label": "Actual Inbound Pallet"
+        }
+      },
+      "read_access": true
+    }
+  },
+  "sample_customers": [
+    {
+      "id": 227,
+      "name": "7go",
+      "customer_rank": 0,
+      "positive_quant_rows": 2,
+      "distinct_products": 1,
+      "distinct_lots": 1,
+      "distinct_packages": 1,
+      "quantity_total_by_owner_scope": 10.0,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 40,
+      "name": "CustomerTest1",
+      "customer_rank": 0,
+      "positive_quant_rows": 113,
+      "distinct_products": 4,
+      "distinct_lots": 92,
+      "distinct_packages": 25,
+      "quantity_total_by_owner_scope": 240.0,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 43,
+      "name": "Dyness Europe B.V.",
+      "customer_rank": 0,
+      "positive_quant_rows": 40948,
+      "distinct_products": 41,
+      "distinct_lots": 37824,
+      "distinct_packages": 2849,
+      "quantity_total_by_owner_scope": 86482.01999999999,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 36,
+      "name": "Hoymiles Power Electronics B.V.",
+      "customer_rank": 0,
+      "positive_quant_rows": 120282,
+      "distinct_products": 120,
+      "distinct_lots": 113362,
+      "distinct_packages": 5748,
+      "quantity_total_by_owner_scope": 207208.0,
+      "inbound_orders_jun_sep": 226,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [
+        1822,
+        1811,
+        1810,
+        1809,
+        1808,
+        1802,
+        1801,
+        1800,
+        1799,
+        1798,
+        1797,
+        1776,
+        1775,
+        1774,
+        1773,
+        1766,
+        1747,
+        1743,
+        1739,
+        1738,
+        1729,
+        1724,
+        1709,
+        1706,
+        1705,
+        1690,
+        1689,
+        1687,
+        1686,
+        1685,
+        1684,
+        1682,
+        1680,
+        1679,
+        1678,
+        1675,
+        1674,
+        1673,
+        1672,
+        1671,
+        1670,
+        1669,
+        1668,
+        1667,
+        1666,
+        1665,
+        1664,
+        1660,
+        1659,
+        1658
+      ],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 289,
+      "name": "IEETek GmbH",
+      "customer_rank": 0,
+      "positive_quant_rows": 493,
+      "distinct_products": 7,
+      "distinct_lots": 410,
+      "distinct_packages": 84,
+      "quantity_total_by_owner_scope": 3424.0,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 1331,
+      "name": "International Battery Solutions B.V.",
+      "customer_rank": 1,
+      "positive_quant_rows": 9710,
+      "distinct_products": 7,
+      "distinct_lots": 8556,
+      "distinct_packages": 688,
+      "quantity_total_by_owner_scope": 14013.0,
+      "inbound_orders_jun_sep": 1,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [
+        1830
+      ],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 148,
+      "name": "Linglong Netherlands B.V.",
+      "customer_rank": 0,
+      "positive_quant_rows": 1504,
+      "distinct_products": 777,
+      "distinct_lots": 1356,
+      "distinct_packages": 0,
+      "quantity_total_by_owner_scope": 256424.0,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 20631,
+      "name": "M4TV-20261117-7F2A Synthetic Owner",
+      "customer_rank": 0,
+      "positive_quant_rows": 0,
+      "distinct_products": 0,
+      "distinct_lots": 0,
+      "distinct_packages": 0,
+      "quantity_total_by_owner_scope": 0.0,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 20,
+      "inbound_order_ids": [],
+      "outbound_order_ids": [
+        3577,
+        3574,
+        3571,
+        3568,
+        3565,
+        3562,
+        3559,
+        3556,
+        3553,
+        3550,
+        3547,
+        3544,
+        3541,
+        3538,
+        3535,
+        3532,
+        3529,
+        3526,
+        3523,
+        3520
+      ]
+    },
+    {
+      "id": 441,
+      "name": "Midea Electrics Netherlands B.V.",
+      "customer_rank": 0,
+      "positive_quant_rows": 1349,
+      "distinct_products": 9,
+      "distinct_lots": 1268,
+      "distinct_packages": 7,
+      "quantity_total_by_owner_scope": 3111.0,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 224,
+      "name": "OFOUNDATION NL",
+      "customer_rank": 0,
+      "positive_quant_rows": 4113,
+      "distinct_products": 2,
+      "distinct_lots": 3873,
+      "distinct_packages": 2,
+      "quantity_total_by_owner_scope": 8085.0,
+      "inbound_orders_jun_sep": 1,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [
+        1602
+      ],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 1097,
+      "name": "Pytes B.V. 派智",
+      "customer_rank": 0,
+      "positive_quant_rows": 2644,
+      "distinct_products": 8,
+      "distinct_lots": 2262,
+      "distinct_packages": 230,
+      "quantity_total_by_owner_scope": 2644.0,
+      "inbound_orders_jun_sep": 4,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [
+        1835,
+        1793,
+        1744,
+        1727
+      ],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 44,
+      "name": "Recywatt B.V.",
+      "customer_rank": 0,
+      "positive_quant_rows": 99,
+      "distinct_products": 7,
+      "distinct_lots": 99,
+      "distinct_packages": 1,
+      "quantity_total_by_owner_scope": 107.0,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 118,
+      "name": "SolaX Power NL Company B.V.",
+      "customer_rank": 0,
+      "positive_quant_rows": 60320,
+      "distinct_products": 44,
+      "distinct_lots": 58493,
+      "distinct_packages": 4192,
+      "quantity_total_by_owner_scope": 85514.0,
+      "inbound_orders_jun_sep": 35,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [
+        1487,
+        1444,
+        1442,
+        1438,
+        1436,
+        1433,
+        1432,
+        1431,
+        1420,
+        1416,
+        1403,
+        1402,
+        1401,
+        1400,
+        1399,
+        1398,
+        1397,
+        1380,
+        1373,
+        1372,
+        1353,
+        1238,
+        1237,
+        1236,
+        1235,
+        1226,
+        1225,
+        1224,
+        1223,
+        1222,
+        1208,
+        1207,
+        1175,
+        1152,
+        1139
+      ],
+      "outbound_order_ids": []
+    },
+    {
+      "id": 1487,
+      "name": "Sunwoda Europe GmbH",
+      "customer_rank": 0,
+      "positive_quant_rows": 18,
+      "distinct_products": 1,
+      "distinct_lots": 18,
+      "distinct_packages": 9,
+      "quantity_total_by_owner_scope": 18.0,
+      "inbound_orders_jun_sep": 0,
+      "outbound_orders_jun_sep": 0,
+      "inbound_order_ids": [],
+      "outbound_order_ids": []
+    }
+  ],
+  "outbound_pack_sample": []
+}

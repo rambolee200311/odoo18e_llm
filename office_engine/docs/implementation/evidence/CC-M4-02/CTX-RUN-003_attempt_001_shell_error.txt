@@ -1,0 +1,6 @@
+Attempt: initial real Provider component harness startup
+Command: odoo-bin shell -c odoo.conf -d odoo18e_llm --no-http < run_context_provider_component.py
+Result: stopped before database business operations or Provider calls.
+Raw error: NameError: name '__file__' is not defined
+Cause: Odoo shell executes stdin with exec(), so the script has no __file__ global.
+Disposition: changed the harness to use the explicit CC_M4_02_EVIDENCE_DIR environment variable; retry uses the same database and synthetic-only scope.

@@ -166,3 +166,39 @@ RUN-066 使用明确“直接关联”的合成任务。Agent 完成 discover/de
 - 失败与边界：RUN-029、v0.4～v0.7 FAIL 保留；RUN-047/049 的“客户”口径仍为 NOT SCORABLE；v0.3 原始审计的结果 JSON 覆盖事故和恢复边界已明示。
 
 **关闭状态：** 项目负责人于 2026-11-20 批准按冻结验收范围关闭 CC-M4-02。关闭依据及契约逐项评估见 [FR-CC-M4-02](FR-CC-M4-02.md)；本 ATR 中 RUN-029、RUN-063～066 等原始失败、NOT SCORABLE 探索和 v0.3 结果 JSON 覆盖事故均继续保留。
+## 15. 当前任务上下文范围扩展 — 追加验收记录（2026-12-02）
+
+本节追加记录负责人于 2026-12-01 冻结的 CC-M4-02 v0.2 范围扩展；原 ATR 记录的 M4-02 历史验收与 2026-11-20 关闭结论不改写。
+
+### 15.1 自动化测试运行
+
+| Run | 命令 / 环境 | 结果 | 证据 |
+|---|---|---|---|
+| CTX-RUN-001 | M2/M3 目标 Odoo 测试；`odoo18e_llm` | FAIL，2 项断言失败；均为测试断言未与新上下文契约/文本返回类型同步，原日志保留 | `evidence/CC-M4-02/CTX-RUN-001_targeted_context_tests.log` |
+| CTX-RUN-002 | `venv/bin/python odoo-bin -c odoo.conf -d odoo18e_llm --test-enable --test-tags '/office_engine_m2:TestEditOrchestration,/office_engine_m3:TestM3Export,/office_engine_m3:TestSilentRetrieval' --stop-after-init --http-port=0 --gevent-port=0 -u office_engine_m2,office_engine_m3` | **PASS：83 tests，0 failed，0 error**（M2 13、M3 76） | `evidence/CC-M4-02/CTX-RUN-002_targeted_context_tests.log` |
+| 静态编译 | `python3 -m py_compile`，本轮变更的 Python 实现、测试及 Provider harness | PASS | 执行记录；无编译错误 |
+| ATR 模板同步 | `check_template_sync.py --template atr --repo-root office_engine` | PASS | 本轮执行结果 |
+
+CTX-RUN-001 失败不是隐藏或删除：首次断言将 `Markup` 对象与纯字符串直接比较；另一断言验证原生 25 条限制会丢弃旧用户消息，与现冻结设计不符。更新预期文本比较及用户消息保留预期后，由 CTX-RUN-002 通过。 CTX-RUN-002 的模块加载日志另记录 `column.filter.field.info` 无数据库表的 Registry 错误信息；测试统计仍为 0 failed / 0 error。本轮未调查该环境/模块状态，也不把它归因为本 CC 的变化。
+
+### 15.2 真实 Provider 组件验收
+
+| ID | 实际调用与证据 | Oracle / 状态 |
+|---|---|---|
+| CTX-TEST-01 / 04：长 Thread、用户指令优先 | M2 Thread 4764 共 109 条消息；原始要求不在原生 25 条窗口中。实际 OpenAI 请求仍含原始要求、局部修改、最新执行指令及近期交互。模型将旧库存任务排除，并形成自包含新工作簿要求 | M2 create/ edit Oracle 均 PASS；本次直接验证到的有效范围如上，不外推到任意无限长 Thread |
+| CTX-TEST-02：M2 create → edit | GPT-5.6 Luna 真实 Tool Calling；先 `office(create,effective_task=...)`，再 `office(edit,effective_task=...)`。M2 Hosted CI create 为 2,566 tokens / 13,458 ms / 3 CI tool calls；edit 为 3,844 tokens / 28,238 ms / 7 CI tool calls。实际 Provider 的两次 Office Tool Schema 均将 nullable `effective_task` 标为 optional、未列入 required。edit 输入 XLSX SHA 与 create 版本 SHA 相同 | Create 工作簿和 edit Candidate 经独立 OpenPyXL Oracle 核对；字段/工作表符合要求，两个 Oracle 均 PASS。Edit Candidate 1593 保持待审阅，未 Accept/Finalize |
+| CTX-TEST-03：M3 export_records | Thread 4762；起始任务前置 30 条无关状态消息，首条用户要求处于原生 25 条窗口外；实际 Provider 请求包含 30 条消息和全部 3 条用户任务消息。6 次 GPT Provider 请求均获响应，其中 5 个请求携带含 nullable、非 required `effective_task` 的 `office` Tool Schema，1 个内部请求不带工具；实际顺序为 4 次 Retriever Tool Call（discover、describe 两页、search），随后 Office export_records，再由模型完成响应。Hosted CI 实收合成 `dataset.json`，文件通过 `container.file_ids` 挂载 | Dataset/Handoff SHA 一致；2 条 Name/City 投影与独立 Oracle 完全一致；Candidate XLSX Oracle PASS。CI 使用 11,986 tokens，52,667 ms，执行 12 个 CI tool calls。Candidate 1589 依既有 M3 流程保持待确认 |
+| CTX-TEST-05：兼容与路由 | 自动化验证 `effective_task` nullable 且非 required、旧调用不传参数可运行、M3 nullable 参数不覆盖显式 action | 83 项目标回归 PASS；不改变既有用户确认或版本门禁 |
+
+M2 Provider audit：`CTX-RUN-005_chat_sdk_audit.jsonl`；M3 Provider audit：`CTX-RUN-004_chat_sdk_audit.jsonl`。Hosted CI SDK request/response、工具执行参数、Candidate SHA 和 Oracle 结果分别见上表路径。经扫描，留存审计未发现 API key、Bearer 凭据或 `OPENAI_API_KEY` 值。
+
+### 15.3 保留的失败与非阻断记录
+
+1. `CTX-RUN-003_attempt_001_shell_error.txt`：Odoo shell stdin 执行没有 `__file__`；harness 改为使用显式证据目录环境变量后继续。此尝试未执行 Provider，也未写入数据库。
+2. `CTX-RUN-003_provider_component_20261202T010941Z.json`：第一次完整 harness 的合成 Marker 防护与 Agent 查询不匹配，测试 guard 阻止了目标数据搜索；此运行不计 M3 通过。修正测试 harness 的安全 Marker 限制后，由 011124Z 的隔离运行通过。
+3. M3 `projection_verification` 记录缺少 `__office_root_key` 的既有诊断，结果标为 MISMATCH/PARTIALLY_VERIFIED，但没有阻止 Candidate 注册；本次独立 Oracle 确认业务投影准确。它不归因于上下文丢失，不在此范围修改。
+4. 未执行真实 UI HVR、Accept/Finalize；冻结 CC 明确为 N/A，本轮未尝试以组件测试冒充 UI 验收。
+
+### 15.4 数据、权限及生命周期边界
+
+只使用 `odoo.conf` 指向的 `odoo18e_llm`。用 ORM 创建两条随机 marker 的合成联系人，Oracle 标签未提供给 Agent；Provider 全程只接收合成任务、合成记录、Registry 元数据和工具 Schema。Harness 仅调用非提交执行原语并在 `finally` 回滚。随后 ORM 复核 Thread 4764、版本 1592/1593、Candidate 1589 及合成 marker 记录均已清理，审计 allowlist 恢复到运行前值。未创建数据库、未读取真实业务记录、未更改业务 ACL、未通过 sudo 绕过业务权限。M2/M3 的现有 Candidate、确认及 Current 生命周期未修改。

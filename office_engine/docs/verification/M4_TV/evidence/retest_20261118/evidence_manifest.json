@@ -1,0 +1,131 @@
+{
+  "agent_thread_ids": [
+    856,
+    862,
+    864,
+    866,
+    868
+  ],
+  "cleanup": {
+    "accept_or_finalize_performed": false,
+    "audit_allowlist_cleared": true,
+    "fault_parameter_cleared": true,
+    "normal_server_restarted_without_M4_TV_environment_flags": true,
+    "port_8091_listening": true
+  },
+  "code_files": [
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/__manifest__.py",
+      "sha256": "199a333d17f60c7d4b976e1c9ad4d2177b5b8a036cdba55c97c4f95df4d5e640",
+      "size_bytes": 349
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/models/llm_provider.py",
+      "sha256": "ec3dcadb3e69b9f2349fd5e4d578fc0b036d92823030161df2c3cf1b95bc49ca",
+      "size_bytes": 8242
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/models/llm_thread.py",
+      "sha256": "2b52d7f56e7fd1da8be9201677e201834682b391b82e3a0b4243511082fdef28",
+      "size_bytes": 18089
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/services/__init__.py",
+      "sha256": "7a82d88606680bb7d6be60cf66c75124d7018931e24cbd55d49d3bd337388d8f",
+      "size_bytes": 158
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/services/dataset_collector.py",
+      "sha256": "9fa988414fba3cacbf99da47401ddc5694ec541effcc228d6e1b6b6b91ed9a51",
+      "size_bytes": 19978
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/services/export_orchestrator.py",
+      "sha256": "b8cb20ed2783384106abacba5f0cad0f10d38f13c9994439fb5f8a7d45323361",
+      "size_bytes": 19312
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/services/m4_tv_test_hooks.py",
+      "sha256": "7953dd8b9c59dcbf12b61552ff0caf47bb79306696a1fa87a049c71669d79d4c",
+      "size_bytes": 6135
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/tests/__init__.py",
+      "sha256": "87fd540f2b5c75dbe5a0b1c43ad4585199953565f91271f785a1c6c1d2237f9d",
+      "size_bytes": 127
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/office_engine_m3/tests/test_m4_tv_test_hooks.py",
+      "sha256": "9311d3aacd7013b45caa5714c0f216e5a09fc7f7df1540dda103b0165404c493",
+      "size_bytes": 3332
+    }
+  ],
+  "database": "odoo18e_llm",
+  "environment_url": "http://127.0.0.1:8091",
+  "evidence_files": [
+    {
+      "mode": "0o600",
+      "path": "office_engine/docs/verification/M4_TV/evidence/retest_20261118/provider_audit.jsonl",
+      "sha256": "c08e66dca6038759c6710f2e9c56381e5e0adc7fcdaa67600e185d3785119d90",
+      "size_bytes": 1332626
+    },
+    {
+      "mode": "0o600",
+      "path": "office_engine/docs/verification/M4_TV/evidence/retest_20261118/provider_audit_index.jsonl",
+      "sha256": "abb9275d7d61d3748342aa63912f2109ad5190494a515f3bcd9717468e919da0",
+      "size_bytes": 27262
+    },
+    {
+      "mode": "0o600",
+      "path": "office_engine/docs/verification/M4_TV/evidence/retest_20261118/tool_execution_traces.jsonl",
+      "sha256": "4939c44f9f7e9c6af6be0cd5dd47a6db17b89499b0faaaf9075eb4f75dc231f7",
+      "size_bytes": 277549
+    },
+    {
+      "mode": "0o600",
+      "path": "office_engine/docs/verification/M4_TV/evidence/retest_20261118/fault_injection.jsonl",
+      "sha256": "2648393bb78fa642462d2e3f78cae85453efe0c1cfc66217f551967c96557839",
+      "size_bytes": 1065
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/docs/verification/M4_TV/evidence/fixture_manifest.json",
+      "sha256": "907cce98529bdd7690515a7c9dae7931ae7f5ccf1086df9733a173e1e24b2791",
+      "size_bytes": 175964
+    },
+    {
+      "mode": "0o644",
+      "path": "office_engine/docs/verification/M4_TV/M4_TV_Retest_20261118.md",
+      "sha256": "b4349250aebfb825ad09b097733b24c21fc4a23a87d907cff440e11ac47cb4b3",
+      "size_bytes": 12861
+    }
+  ],
+  "model": "gpt-5.6-luna",
+  "module_version": "18.0.7.0.2",
+  "provider": "OpenAI GPT-5.6 Luna",
+  "record": "Office Engine M4 TV retest 2026-11-18",
+  "source_git_head": "8f7ebd2",
+  "synthetic_fixture_marker": "M4TV-20261117-7F2A",
+  "test_status": {
+    "TV-M4-A01": "PASS at SDK request/response boundary; no independent provider-side server log",
+    "TV-M4-A02": "FAIL: one of three independent equivalent tasks selected the wrong data object and did not call Office",
+    "TV-M4-D02": "FAIL overall: Collector branch PASS; handoff UI final-response publication FAIL",
+    "TV-M4-E06": "PASS for the single isolated known-identity-mismatch branch only",
+    "git_diff_check": "PASS",
+    "hook_unit_tests": "PASS: 5 tests, 0 failures, 0 errors; debug_logs/odoo_181.log:41349",
+    "py_compile": "PASS"
+  },
+  "ui_parent_thread_ids": [
+    865,
+    867
+  ]
+}

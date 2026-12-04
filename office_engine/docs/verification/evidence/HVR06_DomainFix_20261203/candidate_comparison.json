@@ -1,0 +1,93 @@
+{
+  "evidence_type": "independent_candidate_vs_orm_oracle_comparison",
+  "database": "odoo18e_llm",
+  "scope": {
+    "project_id": 1,
+    "project_name": "HOYMILES",
+    "period": [
+      "2026-06-01",
+      "2026-09-30"
+    ]
+  },
+  "candidate": {
+    "attachment_id": 16804,
+    "version_id": 1735,
+    "filename": "HOYMILES_订单统计_2026-06至2026-09.xlsx",
+    "sha256": "e41d5ef1311b3a189233db45b43c92d74a8e676f1985169ce8d1411b19606803",
+    "bytes": 68490,
+    "sheets": [
+      "月度汇总",
+      "入库订单明细",
+      "出库订单明细"
+    ]
+  },
+  "source_counts": {
+    "inbound_orders": 225,
+    "inbound_parent_lines": 354,
+    "inbound_child_product_rows": 354,
+    "outbound_orders": 619,
+    "outbound_lines": 1174
+  },
+  "detail_projection_checks": {
+    "inbound": {
+      "source_lines": 354,
+      "workbook_data_rows": 354,
+      "order_ref_date_quantity_sequence_matches": true,
+      "product_code_name_blank_rows": 354
+    },
+    "outbound": {
+      "source_lines": 1174,
+      "workbook_data_rows": 1174,
+      "order_ref_date_quantity_sequence_matches": true,
+      "product_code_name_blank_rows": 0
+    }
+  },
+  "monthly_summary": {
+    "expected_unique_month_product_rows": 285,
+    "actual_data_rows": 252,
+    "missing_expected_keys": 37,
+    "extra_actual_keys": 4,
+    "actual_rows_with_blank_product_code_or_name": 4,
+    "expected_product_month_groups_with_wrong_or_missing_inbound_or_outbound_quantity": 142,
+    "formula_count": 252,
+    "formula_expression_errors": 0,
+    "monthly_order_counts_match_oracle": true,
+    "actual_monthly_order_counts": {
+      "2026-06": {
+        "inbound": 101,
+        "outbound": 143
+      },
+      "2026-07": {
+        "inbound": 46,
+        "outbound": 184
+      },
+      "2026-08": {
+        "inbound": 38,
+        "outbound": 127
+      },
+      "2026-09": {
+        "inbound": 40,
+        "outbound": 165
+      }
+    },
+    "expected_monthly_order_counts": {
+      "2026-06": {
+        "inbound": 101,
+        "outbound": 143
+      },
+      "2026-07": {
+        "inbound": 46,
+        "outbound": 184
+      },
+      "2026-08": {
+        "inbound": 38,
+        "outbound": 127
+      },
+      "2026-09": {
+        "inbound": 40,
+        "outbound": 165
+      }
+    }
+  },
+  "conclusion": "FAIL: inbound detail order/ref/date/quantity rows are present but all inbound product code/name values are blank; monthly summary consequently misses or misstates inbound product quantities. Outbound line projection and monthly order counts match the oracle."
+}

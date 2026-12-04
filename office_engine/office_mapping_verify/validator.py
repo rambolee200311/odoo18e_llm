@@ -32,11 +32,13 @@ from .transforms import validate_transform
 
 
 def _append_once(items: list[str], value: str) -> None:
+    """处理 `_append_once` 所标识的输入、状态或结果。参数：`items`：参与该处理的输入值，具体格式沿用现有调用约定。；`value`：待处理的值。 返回：返回类型按注解 `None` 声明。"""
     if value not in items:
         items.append(value)
 
 
 def _mapping_shape(mapping: Any) -> frozenset[str] | None:
+    """处理 `_mapping_shape` 所标识的输入、状态或结果。参数：`mapping`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `frozenset[str] | None` 声明。"""
     if not isinstance(mapping, Mapping):
         return None
     keys = frozenset(mapping)
@@ -44,6 +46,7 @@ def _mapping_shape(mapping: Any) -> frozenset[str] | None:
 
 
 def _normalize_manifest(target_manifest: Any) -> tuple[list[dict[str, Any]], list[str]]:
+    '规范化 `_normalize_manifest` 所标识的输入、状态或结果。参数：`target_manifest`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[list[dict[str, Any]], list[str]]` 声明。'
     errors: list[str] = []
     if not isinstance(target_manifest, Sequence) or isinstance(target_manifest, (str, bytes)):
         return [], ["invalid_target_manifest"]
@@ -135,6 +138,7 @@ def _normalize_manifest(target_manifest: Any) -> tuple[list[dict[str, Any]], lis
 
 
 def _normalize_allowed_fields(allowed_fields: Any) -> tuple[dict[str, str], list[str]]:
+    '规范化 `_normalize_allowed_fields` 所标识的输入、状态或结果。参数：`allowed_fields`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[dict[str, str], list[str]]` 声明。'
     errors: list[str] = []
     if not isinstance(allowed_fields, Mapping):
         return {}, ["invalid_allowed_fields"]
@@ -161,6 +165,7 @@ def _proposal_shape_errors(
     list[dict[str, Any]],
     list[dict[str, Any]],
 ]:
+    """处理 `_proposal_shape_errors` 所标识的输入、状态或结果。参数：`proposal`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[list[str], list[dict[str, Any]], list[dict[str, Any]], list[str], list[str], list[dict[str, Any]], list[dict[str, Any]]]` 声明。"""
     errors: list[str] = []
     if not isinstance(proposal, Mapping):
         return ["invalid_proposal_object"], [], [], [], [], [], []
@@ -260,6 +265,7 @@ def expand_table_column_operations(
     errors: list[str] = []
 
     def column_targets(sheet, column):
+        """处理 `column_targets` 所标识的输入、状态或结果。参数：`sheet`：参与该处理的输入值，具体格式沿用现有调用约定。；`column`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         return [
             item["element_id"]
             for item in targets
@@ -656,6 +662,7 @@ def validate_proposal(
 
 
 def _valid_iso_date(value: str) -> bool:
+    """处理 `_valid_iso_date` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回类型按注解 `bool` 声明。"""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         return False
     try:
@@ -666,6 +673,7 @@ def _valid_iso_date(value: str) -> bool:
 
 
 def _valid_iso_datetime(value: str) -> bool:
+    """处理 `_valid_iso_datetime` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回类型按注解 `bool` 声明。"""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?", value):
         return False
     try:

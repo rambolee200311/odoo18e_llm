@@ -1,0 +1,8 @@
+{
+  "code": "def get_moves(r):\n    rel=r.get('relations') or {}\n    pick=rel.get('stock_picking_id') or {}\n    prel=pick.get('relations') or {}\n    return prel.get('move_line_ids') or []\ncounts=[len(get_moves(r)) for r in records]\nsum(counts), min(counts), max(counts), sum(c==0 for c in counts)\n",
+  "container_id": "cntr_6b080b129cb881918ba8ffc504af0d590799aeb6040e7812",
+  "id": "ci_08dfbe51ed2a2346016b080b2d5ca087d0b001f5d6e878f9ac",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

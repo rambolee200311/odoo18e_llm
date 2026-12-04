@@ -30,10 +30,12 @@ def _name(node: etree._Element) -> str:
 
 
 def _extension_signature(root: etree._Element | None) -> tuple[object, ...]:
+    """处理 `_extension_signature` 所标识的输入、状态或结果。参数：`root`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[object, ...]` 声明。"""
     if root is None:
         return ()
 
     def signature(node: etree._Element) -> tuple[object, ...]:
+        """处理 `signature` 所标识的输入、状态或结果。参数：`node`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[object, ...]` 声明。"""
         return (
             node.tag,
             tuple(sorted(node.attrib.items())),
@@ -45,6 +47,7 @@ def _extension_signature(root: etree._Element | None) -> tuple[object, ...]:
 
 
 def _content_type_signature(package: Package) -> tuple[tuple[str, str, str], ...]:
+    """处理 `_content_type_signature` 所标识的输入、状态或结果。参数：`package`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[tuple[str, str, str], ...]` 声明。"""
     root = package.roots.get("[Content_Types].xml")
     if root is None:
         return ()
@@ -72,6 +75,7 @@ def _semantic_xml_signature(node: etree._Element) -> tuple[object, ...]:
 
 
 def _validate_plan(plan: object, source_sha: str, budget: VerificationBudget) -> list[dict[str, object]]:
+    """校验 `_validate_plan` 所标识的输入、状态或结果。参数：`plan`：参与该处理的输入值，具体格式沿用现有调用约定。；`source_sha`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `list[dict[str, object]]` 声明。"""
     if not isinstance(plan, dict) or set(plan) != {"schema_version", "template_sha256", "writes"}:
         raise _fail("OFFICE_MAPPING_INVALID", "mapping", "映射结构包含缺失或未知字段。")
     if plan.get("schema_version") != "1":
@@ -186,9 +190,11 @@ def _safe_arithmetic_formula(formula: object) -> bool:
     cursor = 0
 
     def peek(value=None):
+        """处理 `peek` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         return cursor < len(tokens) and (value is None or tokens[cursor] == value)
 
     def consume():
+        """处理 `consume` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         nonlocal cursor
         if cursor >= len(tokens):
             return None
@@ -197,6 +203,7 @@ def _safe_arithmetic_formula(formula: object) -> bool:
         return token
 
     def expression_rule():
+        """处理 `expression_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not term_rule():
             return False
         while peek("+") or peek("-"):
@@ -206,6 +213,7 @@ def _safe_arithmetic_formula(formula: object) -> bool:
         return True
 
     def term_rule():
+        """处理 `term_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not factor_rule():
             return False
         while peek("*") or peek("/"):
@@ -215,6 +223,7 @@ def _safe_arithmetic_formula(formula: object) -> bool:
         return True
 
     def factor_rule():
+        """处理 `factor_rule` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if peek("+") or peek("-"):
             consume()
             return factor_rule()
@@ -236,6 +245,7 @@ def _compare_packages(
     *,
     allow_number_format_changes: bool = False,
 ) -> list[dict[str, str]]:
+    '比较 `_compare_packages` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`output`：参与该处理的输入值，具体格式沿用现有调用约定。；`policy`：参与该处理的输入值，具体格式沿用现有调用约定。；`allow_number_format_changes`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `list[dict[str, str]]` 声明。'
     if source.kind != output.kind:
         raise _fail("OFFICE_INVALID_OR_MISMATCHED", "format", "输出格式与输入格式不一致。")
     source_entries = set(source.entries)
@@ -321,6 +331,7 @@ def _compare_packages(
 
 
 def _custom_properties(root: etree._Element | None) -> tuple[tuple[str, str, str, str], ...]:
+    """处理 `_custom_properties` 所标识的输入、状态或结果。参数：`root`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[tuple[str, str, str, str], ...]` 声明。"""
     if root is None:
         return ()
     properties: list[tuple[str, str, str, str]] = []
@@ -339,6 +350,7 @@ def _custom_properties(root: etree._Element | None) -> tuple[tuple[str, str, str
 
 
 def _workbook_sheets(package: Package, *, candidate_mode: bool = False) -> list[tuple[str, str]]:
+    """处理 `_workbook_sheets` 所标识的输入、状态或结果。参数：`package`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_mode`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `list[tuple[str, str]]` 声明。"""
     workbook = package.roots.get("xl/workbook.xml")
     if workbook is None or workbook.tag != NS_X + "workbook":
         raise _fail("OFFICE_INVALID_OR_MISMATCHED", "xlsx", "工作簿主部件缺失。")
@@ -374,6 +386,7 @@ def _workbook_sheets(package: Package, *, candidate_mode: bool = False) -> list[
 
 
 def _shared_strings(package: Package) -> list[str]:
+    """处理 `_shared_strings` 所标识的输入、状态或结果。参数：`package`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `list[str]` 声明。"""
     root = package.roots.get("xl/sharedStrings.xml")
     if root is None:
         return []
@@ -400,6 +413,7 @@ def _column_name(number: int) -> str:
 def _coordinate_in_range(coordinate: str, start: str, end: str) -> bool:
     """Return whether an A1 coordinate falls inside a rectangular range."""
     def parse(value: str) -> tuple[int, int]:
+        """解析 `parse` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回类型按注解 `tuple[int, int]` 声明。"""
         match = re.fullmatch(r"([A-Z]{1,3})([1-9][0-9]*)", value)
         if not match:
             return 0, 0
@@ -414,6 +428,7 @@ def _coordinate_in_range(coordinate: str, start: str, end: str) -> bool:
 def _cell_value(
     cell: etree._Element, shared: list[str], *, candidate_mode: bool = False
 ) -> tuple[str, object]:
+    """处理 `_cell_value` 所标识的输入、状态或结果。参数：`cell`：参与该处理的输入值，具体格式沿用现有调用约定。；`shared`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_mode`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[str, object]` 声明。"""
     formula_nodes = [child for child in cell if child.tag == NS_X + "f"]
     value_nodes = [child for child in cell if child.tag == NS_X + "v"]
     if len(formula_nodes) > 1 or len(value_nodes) > 1:
@@ -470,6 +485,7 @@ def _xlsx_state(
     package: Package, budget: VerificationBudget, policy: VerificationPolicy,
     *, candidate_mode: bool = False,
 ) -> dict[str, object]:
+    """处理 `_xlsx_state` 所标识的输入、状态或结果。参数：`package`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`policy`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_mode`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `dict[str, object]` 声明。"""
     sheets = _workbook_sheets(package, candidate_mode=candidate_mode)
     workbook_root = package.roots["xl/workbook.xml"]
     workbook_properties = next(
@@ -707,6 +723,7 @@ def _xlsx_state(
 
 
 def _candidate_typed_value(value: tuple[str, object] | None) -> dict[str, object]:
+    """处理 `_candidate_typed_value` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回类型按注解 `dict[str, object]` 声明。"""
     if value is None:
         return {"type": "blank", "value": None}
     kind, raw = value
@@ -944,6 +961,7 @@ def _check_xlsx(
     policy: VerificationPolicy,
     authorized_blank_targets: frozenset[str] = frozenset(),
 ) -> tuple[int, int, tuple[dict[str, object], ...], list[dict[str, str]]]:
+    """检查 `_check_xlsx` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`output`：参与该处理的输入值，具体格式沿用现有调用约定。；`writes`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`policy`：参与该处理的输入值，具体格式沿用现有调用约定。；`authorized_blank_targets`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[int, int, tuple[dict[str, object], ...], list[dict[str, str]]]` 声明。"""
     before = _xlsx_state(source, budget, policy)
     after = _xlsx_state(output, budget, policy)
     warnings: list[dict[str, str]] = []
@@ -1123,6 +1141,7 @@ def _matches(
     actual: object,
     date_1904: bool = False,
 ) -> bool:
+    """处理 `_matches` 所标识的输入、状态或结果。参数：`expected_kind`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected`：测试或校验所期望的结果。；`actual_kind`：参与该处理的输入值，具体格式沿用现有调用约定。；`actual`：实际观测到的结果。；`date_1904`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bool` 声明。"""
     if expected_kind == "string":
         return actual_kind == "string" and actual == expected
     if expected_kind == "boolean":
@@ -1164,6 +1183,7 @@ def _excel_date_serial(kind: str, value: str, date_1904: bool) -> Decimal:
 
 
 def _paragraph_plain_text(paragraph: etree._Element) -> str:
+    """处理 `_paragraph_plain_text` 所标识的输入、状态或结果。参数：`paragraph`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     paragraph_children = {"pPr", "r", "bookmarkStart", "bookmarkEnd", "proofErr"}
     run_children = {"rPr", "t", "instrText", "fldChar", "drawing", "br", "tab", "noBreakHyphen", "softHyphen"}
     for child in paragraph:
@@ -1188,6 +1208,7 @@ def _canonical(node: etree._Element) -> bytes:
 
 
 def _paragraph_format(paragraph: etree._Element) -> tuple[bytes, tuple[bytes, ...], bytes]:
+    """处理 `_paragraph_format` 所标识的输入、状态或结果。参数：`paragraph`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[bytes, tuple[bytes, ...], bytes]` 声明。"""
     paragraph_properties = next((child for child in paragraph if _name(child) == "pPr"), None)
     ppr = _canonical(paragraph_properties) if paragraph_properties is not None else b""
     run_styles: list[bytes] = []
@@ -1203,6 +1224,7 @@ def _paragraph_format(paragraph: etree._Element) -> tuple[bytes, tuple[bytes, ..
 
 
 def _docx_texts(package: Package, budget: VerificationBudget) -> tuple[dict[str, str], tuple[object, ...], dict[str, object]]:
+    """处理 `_docx_texts` 所标识的输入、状态或结果。参数：`package`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[dict[str, str], tuple[object, ...], dict[str, object]]` 声明。"""
     root = package.roots.get("word/document.xml")
     if root is None or root.tag != NS_W + "document":
         raise _fail("OFFICE_INVALID_OR_MISMATCHED", "docx", "Word 正文部件缺失。")
@@ -1227,6 +1249,7 @@ def _docx_texts(package: Package, budget: VerificationBudget) -> tuple[dict[str,
     total_paragraphs = 0
 
     def add_paragraph(node: etree._Element, element_id: str) -> None:
+        """处理 `add_paragraph` 所标识的输入、状态或结果。参数：`node`：参与该处理的输入值，具体格式沿用现有调用约定。；`element_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `None` 声明。"""
         nonlocal paragraph_index, total_paragraphs
         paragraph_index += 1
         total_paragraphs += 1
@@ -1293,6 +1316,7 @@ def _check_docx(
     budget: VerificationBudget,
     policy: VerificationPolicy,
 ) -> tuple[int, int, tuple[dict[str, object], ...], list[dict[str, str]]]:
+    """检查 `_check_docx` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`output`：参与该处理的输入值，具体格式沿用现有调用约定。；`writes`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`policy`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[int, int, tuple[dict[str, object], ...], list[dict[str, str]]]` 声明。"""
     before, before_layout, before_formatting = _docx_texts(source, budget)
     after, after_layout, after_formatting = _docx_texts(output, budget)
     if before_layout != after_layout or set(before) != set(after):
@@ -1337,6 +1361,7 @@ def verify_inline(
     *,
     authorized_blank_targets: tuple[str, ...] = (),
 ) -> VerificationReport:
+    """验证 `verify_inline` 所标识的输入、状态或结果。参数：`source_bytes`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_bytes`：参与该处理的输入值，具体格式沿用现有调用约定。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`mime_type`：参与该处理的输入值，具体格式沿用现有调用约定。；`mapping_plan`：参与该处理的输入值，具体格式沿用现有调用约定。；`policy`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。；`authorized_blank_targets`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `VerificationReport` 声明。"""
     if not isinstance(policy, VerificationPolicy) or not isinstance(budget, VerificationBudget):
         raise _fail("OFFICE_INVALID_OR_MISMATCHED", "input", "验证策略或资源预算类型无效。")
     policy.validate()

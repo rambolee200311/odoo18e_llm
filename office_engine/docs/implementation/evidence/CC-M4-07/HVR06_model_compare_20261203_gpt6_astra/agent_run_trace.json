@@ -1,0 +1,63 @@
+{
+  "thread_id": 5718,
+  "provider": "OpenAI GPT-5.6 Luna",
+  "model": "gpt-6-astra",
+  "generation_elapsed_seconds": 2.001,
+  "event_types": [
+    "message_create"
+  ],
+  "generation_exception": null,
+  "provider_request_count": 1,
+  "provider_response_count": 0,
+  "provider_error_count": 1,
+  "token_usage": {
+    "requests": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "office_usage": [],
+  "tool_call_count": 0,
+  "tool_calls_by_name": {},
+  "tool_calls": [],
+  "thread_messages": [
+    {
+      "id": 577124,
+      "role": null,
+      "body": "LLM Chat Thread created",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577125,
+      "role": "user",
+      "body": "我统计 HOYMILES 主项目2026年6月至9月的仓储业务情况。\n按照订单日期统计已确认的入库订单和出库订单，不包含服务类订单及测试项目。\n生成一个 Excel 文件，包含三个工作表：\n1. 月度汇总\n按月份和产品汇总，包含以下字段：\n- 月份\n- 产品编码\n- 产品名称\n- 入库数量\n- 出库数量\n- 结余数量\n结余数量为当月入库数量减去当月出库数量。\n同一个月、同一个产品只保留一行，按月份、产品编码升序排列。\n2. 入库订单明细\n- 订单编号\n- Ref\n- 订单日期\n- 产品编码\n- 产品名称\n- 数量\n3. 出库订单明细\n- 订单编号\n- Ref\n- 订单日期\n- 产品编码\n- 产品名称\n- 数量\n另外，在月度汇总工作表中独立列出各月入库订单数和出库订单数。\n所有数量均为产品数量，不统计托盘数量。",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577126,
+      "role": "user",
+      "body": "只统计 HOYMILES 主项目。测试项目不属于这个主项目的记录一律排除；不把其他包含 HOYMILES 字样的项目纳入，也不额外扩大项目范围。",
+      "is_error": false,
+      "tool_calls": [],
+      "tool_result": null
+    },
+    {
+      "id": 577127,
+      "role": "assistant",
+      "body": ":cross_mark: *LLM API Error*\nError code: 400 - {'error': {'message': \"Function tools with reasoning_effort are not supported for gpt-6-astra in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.\", 'type': 'invalid_request_error', 'param': 'reasoning_effort', 'code': None}}",
+      "is_error": true,
+      "tool_calls": [],
+      "tool_result": null
+    }
+  ],
+  "sessions": [],
+  "workbook_versions": [],
+  "raw_provider_audit": "/Users/lijianqiang/Documents/odoo18e_llm/office_engine/docs/implementation/evidence/CC-M4-07/HVR06_model_compare_20261203_gpt6_astra/provider_sdk_audit.jsonl",
+  "raw_provider_audit_sha256": "ccbc511d561e1249b8a85ee43723cd4db5740fc0038c53cf42acfd0f625aaeda",
+  "raw_provider_audit_bytes": 41343,
+  "ui_hvr_status": "NOT RUN; this execution used the actual Odoo Shell Thread.generate chain, not the browser/UI."
+}

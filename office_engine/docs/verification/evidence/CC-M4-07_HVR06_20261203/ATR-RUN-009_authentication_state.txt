@@ -1,0 +1,27 @@
+CC-M4-07 authentication preflight — 2026-12-03 Asia/Shanghai
+
+Observed UI
+- Codex in-app browser visibility was set to true.
+- The prior tab showed Odoo's generic 400 error page. Reload repeated that response.
+- A fresh browser GET to /web/login?redirect=%2Fodoo returned the login form (title: "Login | My Website").
+- After the user attempted their original password, the live DOM showed the alert "Wrong login/password". No authenticated Odoo home page/session was observed.
+- Current Odoo tab remains at http://127.0.0.1:8091/web/login.
+
+Local development account check
+- Odoo config points to database odoo18e_llm and HTTP port 8091.
+- Read-only ORM lookup found one matching Administrator account (id 2): active=True, share=False, login_date present.
+- No password or password hash was read or emitted.
+
+Previous temporary-auth operation
+- ATR-RUN-004 records that temporary credential setup ran; ATR-RUN-005 records that the saved original hash was restored and temporary files removed.
+- These records prove the commands ran, not that the restored credential authenticated successfully. The original-password login now returns Wrong login/password, so the usable restored-authentication state is UNKNOWN.
+- Temporary credential/hash files and the temporary helper scripts are absent. No password value or hash is retained in this evidence directory.
+
+Policy boundary
+- An attempted shell query that would have checked the Administrator password hash's presence/length was rejected by automatic review before execution because it directly reads password/hash data. The command did not run. No alternate hash inspection was attempted.
+- Browser authentication policy requires the user to enter and submit authentication credentials in the browser. No further password change or credential entry was performed by the agent.
+
+Result
+- Authentication precondition: BLOCKED / not established.
+- Provider integration and HVR-06: NOT REACHED.
+- This is not a product or Mapping functional failure. No new Thread, Office call, Candidate, Accept, Finalize, download, or business Oracle run was created.

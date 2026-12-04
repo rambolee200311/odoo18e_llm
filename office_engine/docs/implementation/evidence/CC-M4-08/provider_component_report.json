@@ -1,0 +1,499 @@
+{
+  "agent_model": "gpt-6-luna",
+  "candidates": [
+    {
+      "attachment_sha256": "6650764a4c71b895779aa14028b50bf74cd8f239082c743c645c588b489781e2",
+      "attachment_sha_matches": true,
+      "file_size": 5111,
+      "filename": "contact_list_candidate.xlsx",
+      "id": 1887,
+      "input_sha256": "67fd91b26baea19d463fac553a25b1907c117139e35d28db43e497f4045e9b82",
+      "output_sha256": "6650764a4c71b895779aa14028b50bf74cd8f239082c743c645c588b489781e2",
+      "state": "partially_verified",
+      "validation_result": "PARTIALLY_VERIFIED",
+      "version_kind": "initial"
+    }
+  ],
+  "database": "odoo18e_llm",
+  "elapsed_seconds": 63.001,
+  "events": [
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_succeeded",
+    "tool_called",
+    "tool_failed",
+    "tool_called",
+    "tool_succeeded",
+    "message_create",
+    "message_create",
+    "tool_called",
+    "message_update",
+    "tool_succeeded",
+    "message_update",
+    "message_create"
+  ],
+  "exceptions": [],
+  "hosted_ci_responses": 1,
+  "office_usage": [
+    {
+      "completion_tokens": 40,
+      "elapsed_ms": null,
+      "error_code": false,
+      "model": "gpt-6-luna",
+      "outcome": "success",
+      "prompt_tokens": 3903,
+      "total_tokens": 3943
+    },
+    {
+      "completion_tokens": 38,
+      "elapsed_ms": null,
+      "error_code": false,
+      "model": "gpt-6-luna",
+      "outcome": "success",
+      "prompt_tokens": 4069,
+      "total_tokens": 4107
+    },
+    {
+      "completion_tokens": 109,
+      "elapsed_ms": null,
+      "error_code": false,
+      "model": "gpt-6-luna",
+      "outcome": "success",
+      "prompt_tokens": 4232,
+      "total_tokens": 4341
+    },
+    {
+      "completion_tokens": 110,
+      "elapsed_ms": null,
+      "error_code": false,
+      "model": "gpt-6-luna",
+      "outcome": "success",
+      "prompt_tokens": 4413,
+      "total_tokens": 4523
+    },
+    {
+      "completion_tokens": 308,
+      "elapsed_ms": null,
+      "error_code": false,
+      "model": "gpt-6-luna",
+      "outcome": "success",
+      "prompt_tokens": 4720,
+      "total_tokens": 5028
+    },
+    {
+      "completion_tokens": 48,
+      "elapsed_ms": null,
+      "error_code": false,
+      "model": "gpt-6-luna",
+      "outcome": "success",
+      "prompt_tokens": 6302,
+      "total_tokens": 6350
+    }
+  ],
+  "oracle_source_records": [
+    {
+      "email": "m408-39cabfd99e-1@example.invalid",
+      "id": 77704,
+      "name": "CC M4-08 39cabfd99e Contact 1"
+    },
+    {
+      "email": "m408-39cabfd99e-2@example.invalid",
+      "id": 77705,
+      "name": "CC M4-08 39cabfd99e Contact 2"
+    },
+    {
+      "email": "m408-39cabfd99e-3@example.invalid",
+      "id": 77706,
+      "name": "CC M4-08 39cabfd99e Contact 3"
+    }
+  ],
+  "provider": "OpenAI GPT-5.6 Luna",
+  "provider_chat_requests": 6,
+  "provider_chat_responses": 6,
+  "reasoning_effort": "none",
+  "sessions": [
+    {
+      "current_version_id": false,
+      "id": 1874,
+      "last_valid_version_id": false,
+      "origin_kind": "uploaded"
+    }
+  ],
+  "status": "CANDIDATE_CREATED",
+  "synthetic_fixture": {
+    "contact_count": 3,
+    "names": [
+      "CC M4-08 39cabfd99e Contact 1",
+      "CC M4-08 39cabfd99e Contact 2",
+      "CC M4-08 39cabfd99e Contact 3"
+    ]
+  },
+  "template": {
+    "attachment_id": 17463,
+    "bytes": 5012,
+    "filename": "synthetic_contact_template.xlsx",
+    "sha256": "67fd91b26baea19d463fac553a25b1907c117139e35d28db43e497f4045e9b82"
+  },
+  "thread_id": 5743,
+  "thread_messages": [
+    {
+      "body": "LLM Chat Thread created",
+      "id": 577365,
+      "is_error": false,
+      "role": false,
+      "tool_calls": [],
+      "tool_name": null,
+      "tool_result": null
+    },
+    {
+      "body": "请使用我上传的 Excel 模板，为这三位联系人填入一人一行的姓名和电子邮箱，并保留模板的工作表、标题、表头和版式。\n联系人姓名：CC M4-08 39cabfd99e Contact 1、CC M4-08 39cabfd99e Contact 2、CC M4-08 39cabfd99e Contact 3。\n完成后给我一份待审核的 Excel。",
+      "id": 577366,
+      "is_error": false,
+      "role": "user",
+      "tool_calls": [],
+      "tool_name": null,
+      "tool_result": null
+    },
+    {
+      "body": "",
+      "id": 577367,
+      "is_error": false,
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "arguments": "{\"operation\":\"describe\",\"model\":\"res.partner\",\"fields\":[\"name\",\"email\"],\"domain\":[],\"limit\":1}",
+          "id": "call_jbzOgFvzms6WwxPcukaO5XZT",
+          "name": "odoo_record_retriever"
+        }
+      ],
+      "tool_name": null,
+      "tool_result": null
+    },
+    {
+      "body": "Executing odoo_record_retriever",
+      "id": 577368,
+      "is_error": false,
+      "role": "tool",
+      "tool_calls": [],
+      "tool_name": "odoo_record_retriever",
+      "tool_result": {
+        "count": 2,
+        "description": "Contact",
+        "fields": [
+          {
+            "computed": false,
+            "help": "",
+            "label": "Name",
+            "name": "name",
+            "related_path": null,
+            "stored": true,
+            "type": "char"
+          }
+        ],
+        "has_more": true,
+        "limit": 1,
+        "model": "res.partner",
+        "next_offset": 1,
+        "offset": 0,
+        "operation": "describe",
+        "rec_name": "name",
+        "returned_count": 1,
+        "status": "success"
+      }
+    },
+    {
+      "body": "",
+      "id": 577369,
+      "is_error": false,
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "arguments": "{\"operation\":\"describe\",\"model\":\"res.partner\",\"fields\":[\"email\"],\"domain\":[],\"limit\":1}",
+          "id": "call_BbG49o3RH1VboWYolcmVtWNe",
+          "name": "odoo_record_retriever"
+        }
+      ],
+      "tool_name": null,
+      "tool_result": null
+    },
+    {
+      "body": "Executing odoo_record_retriever",
+      "id": 577370,
+      "is_error": false,
+      "role": "tool",
+      "tool_calls": [],
+      "tool_name": "odoo_record_retriever",
+      "tool_result": {
+        "count": 1,
+        "description": "Contact",
+        "fields": [
+          {
+            "computed": false,
+            "help": "",
+            "label": "Email",
+            "name": "email",
+            "related_path": null,
+            "stored": true,
+            "type": "char"
+          }
+        ],
+        "has_more": false,
+        "limit": 1,
+        "model": "res.partner",
+        "next_offset": null,
+        "offset": 0,
+        "operation": "describe",
+        "rec_name": "name",
+        "returned_count": 1,
+        "status": "success"
+      }
+    },
+    {
+      "body": "",
+      "id": 577371,
+      "is_error": false,
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "arguments": "{\"operation\":\"search\",\"model\":\"res.partner\",\"domain\":[[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 1\"],[\"|\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 2\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 3\"]],\"fields\":[\"name\",\"email\"],\"limit\":100,\"include_pagination\":true}",
+          "id": "call_wBsPYGfnI658iOV5nWp0M0Qz",
+          "name": "odoo_record_retriever"
+        }
+      ],
+      "tool_name": null,
+      "tool_result": null
+    },
+    {
+      "body": "Executing odoo_record_retriever",
+      "id": 577372,
+      "is_error": false,
+      "role": "tool",
+      "tool_calls": [],
+      "tool_name": "odoo_record_retriever",
+      "tool_result": null
+    },
+    {
+      "body": "",
+      "id": 577373,
+      "is_error": false,
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "arguments": "{\"operation\":\"search\",\"model\":\"res.partner\",\"domain\":[\"|\",\"|\",[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 1\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 2\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 3\"]],\"fields\":[\"name\",\"email\"],\"limit\":100,\"include_pagination\":true}",
+          "id": "call_NZx1ttbsS0DyYBlJQh83bzS6",
+          "name": "odoo_record_retriever"
+        }
+      ],
+      "tool_name": null,
+      "tool_result": null
+    },
+    {
+      "body": "Executing odoo_record_retriever",
+      "id": 577374,
+      "is_error": false,
+      "role": "tool",
+      "tool_calls": [],
+      "tool_name": "odoo_record_retriever",
+      "tool_result": {
+        "count": 3,
+        "has_more": false,
+        "limit": 100,
+        "next_offset": null,
+        "offset": 0,
+        "operation": "search",
+        "records": [
+          {
+            "email": "m408-39cabfd99e-1@example.invalid",
+            "id": 77704,
+            "name": "CC M4-08 39cabfd99e Contact 1"
+          },
+          {
+            "email": "m408-39cabfd99e-2@example.invalid",
+            "id": 77705,
+            "name": "CC M4-08 39cabfd99e Contact 2"
+          },
+          {
+            "email": "m408-39cabfd99e-3@example.invalid",
+            "id": 77706,
+            "name": "CC M4-08 39cabfd99e Contact 3"
+          }
+        ],
+        "returned_count": 3,
+        "status": "success"
+      }
+    },
+    {
+      "body": "",
+      "id": 577375,
+      "is_error": false,
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "arguments": "{\"action\":\"export_records\",\"workbook_source\":\"upload\",\"effective_task\":\"使用当前 Thread 上传的 Excel 模板，为以下三位联系人各填入一人一行的姓名和电子邮箱，并保留模板的工作表、标题、表头和版式；姓名必须匹配：CC M4-08 39cabfd99e Contact 1、CC M4-08 39cabfd99e Contact 2、CC M4-08 39cabfd99e Contact 3。邮箱取自当前用户可见的 Odoo res.partner 记录。生成一份待审核 Excel Candidate，不接受或最终交付。\",\"source_query\":{\"model\":\"res.partner\",\"domain\":[\"|\",\"|\",[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 1\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 2\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 3\"]],\"fields\":[\"name\",\"email\"],\"order\":\"name asc\"},\"collections\":[],\"tables\":[{\"name\":\"联系人\",\"source\":\"root\",\"source_nodes\":null,\"columns\":[{\"label\":\"姓名\",\"source_field\":\"name\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"电子邮箱\",\"source_field\":\"email\",\"source_refs\":null,\"aggregate_operation\":null}]}],\"verification_profile\":\"record_projection\",\"sources\":null}",
+          "id": "call_6ehSNx4whNUS4K5Zw1fkMm6h",
+          "name": "office"
+        }
+      ],
+      "tool_name": null,
+      "tool_result": null
+    },
+    {
+      "body": "Executing office",
+      "id": 577376,
+      "is_error": false,
+      "role": "tool",
+      "tool_calls": [],
+      "tool_name": "office",
+      "tool_result": {
+        "action": "export_records",
+        "artifact_state": "not_presented",
+        "candidate_download_url": "/web/content/17464?download=true",
+        "candidate_filename": "contact_list_candidate.xlsx",
+        "candidate_output_sha256": "6650764a4c71b895779aa14028b50bf74cd8f239082c743c645c588b489781e2",
+        "candidate_state": "partially_verified",
+        "candidate_version_id": 1887,
+        "current_version_id": false,
+        "delivery_state": "not_finalized",
+        "document_revision": 0,
+        "handoff_bytes": 852,
+        "handoff_sha256": "6a180178fe6d19052ea20f215515fa3c13175c052a2a7ff09c6f4afd53ffa5d0",
+        "last_valid_version_id": false,
+        "message": "The Candidate contains a measurable result mismatch. Current was not changed. Explain the mismatch before offering the existing user review decision.",
+        "operation_executed": false,
+        "operation_status": "candidate_review_required",
+        "projection_verification": {
+          "identity_verified": null,
+          "mismatches": [
+            {
+              "reason": "A planned export worksheet is missing."
+            }
+          ],
+          "reason": "A planned export worksheet is missing.",
+          "result": "MISMATCH",
+          "unverified_scope": [
+            "business_result"
+          ]
+        },
+        "provider": {
+          "candidate_present": true,
+          "candidate_sha256": "6650764a4c71b895779aa14028b50bf74cd8f239082c743c645c588b489781e2",
+          "cleanup_state": "completed",
+          "container_id": "cntr_6b112b71db308191a260cfe0d2317544054e3e34beb43ad5",
+          "correlation_id": "b7be96b079d093cb223e0155ec3861db40ea610db815ba9353410a4a9bd846bd",
+          "download_request_id": "req_cafc58e6259f4856b21e24c8eac7b166",
+          "duration_ms": 45367,
+          "error": null,
+          "input_file_ids": [
+            "file-RkzP44xU3sCZnGD9PAHzPX"
+          ],
+          "input_sha256": "67fd91b26baea19d463fac553a25b1907c117139e35d28db43e497f4045e9b82",
+          "operation_status": "candidate_received",
+          "provider_file_ids": [
+            "cfile_6b112b94d42c8191ba6a881c26cda4a1"
+          ],
+          "provider_filename": "contact_list_candidate.xlsx",
+          "provider_response_id": "resp_03845e28e0863230016b112b6eadf487d0b0dd9cc56af83c12",
+          "request_id": "req_f41c2de44565493082104e6704a99e7b",
+          "tool_call_ids": [
+            "ci_03845e28e0863230016b112b764f7c87d08e7d583d0118ead6",
+            "ci_03845e28e0863230016b112b7872cc87d0911a1d022ddacccb",
+            "ci_03845e28e0863230016b112b7b65f887d0966f2001dfc4a65d",
+            "ci_03845e28e0863230016b112b7df34c87d09e7e05f8867c87e7",
+            "ci_03845e28e0863230016b112b801a4487d090f2352d3e0ffaf8",
+            "ci_03845e28e0863230016b112b84a68c87d08c7282b9ec595c6f",
+            "ci_03845e28e0863230016b112b884b4c87d0967e696e56431780",
+            "ci_03845e28e0863230016b112b8aa2c887d0bae6c05ba53190e7",
+            "ci_03845e28e0863230016b112b8c578087d0a94f0229b508d45e",
+            "ci_03845e28e0863230016b112b910f3487d08e2f03cec075ed1e"
+          ],
+          "usage": {
+            "input_tokens": 5223,
+            "output_tokens": 2534,
+            "reasoning_tokens": 1111,
+            "total_tokens": 7757
+          }
+        },
+        "provider_input_sha256": "67fd91b26baea19d463fac553a25b1907c117139e35d28db43e497f4045e9b82",
+        "requires_user_acceptance": true,
+        "session_id": 1874,
+        "source_record_count": 3,
+        "source_relation_pair_count": 0,
+        "source_relation_record_count": 0,
+        "status": "confirmation_required",
+        "unverified_aspects": [
+          "结果验证发现与已收集源数据或明确计划不一致的内容；未确认前不得称为正确结果。"
+        ],
+        "validation_result": "PARTIALLY_VERIFIED",
+        "verification_result": "MISMATCH",
+        "workbook_source": "upload"
+      }
+    },
+    {
+      "body": "已生成一份待审核 Excel，但自动核验发现结果工作表缺失，因此暂不能确认文件符合要求。请先不要使用此版本；我可以根据模板调整工作表映射后重新生成。",
+      "id": 577377,
+      "is_error": false,
+      "role": "assistant",
+      "tool_calls": [],
+      "tool_name": null,
+      "tool_result": null
+    }
+  ],
+  "token_cost_usd": "UNKNOWN; provider telemetry did not include billing amount.",
+  "token_usage": {
+    "chat_cached_input": 21322,
+    "chat_input": 27639,
+    "chat_output": 653,
+    "chat_total": 28292,
+    "hosted_ci_input": 5223,
+    "hosted_ci_output": 2534,
+    "hosted_ci_total": 7757
+  },
+  "tool_call_count": 5,
+  "tool_calls": [
+    {
+      "arguments": "{\"operation\":\"describe\",\"model\":\"res.partner\",\"fields\":[\"name\",\"email\"],\"domain\":[],\"limit\":1}",
+      "id": "call_jbzOgFvzms6WwxPcukaO5XZT",
+      "name": "odoo_record_retriever"
+    },
+    {
+      "arguments": "{\"operation\":\"describe\",\"model\":\"res.partner\",\"fields\":[\"email\"],\"domain\":[],\"limit\":1}",
+      "id": "call_BbG49o3RH1VboWYolcmVtWNe",
+      "name": "odoo_record_retriever"
+    },
+    {
+      "arguments": "{\"operation\":\"search\",\"model\":\"res.partner\",\"domain\":[[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 1\"],[\"|\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 2\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 3\"]],\"fields\":[\"name\",\"email\"],\"limit\":100,\"include_pagination\":true}",
+      "id": "call_wBsPYGfnI658iOV5nWp0M0Qz",
+      "name": "odoo_record_retriever"
+    },
+    {
+      "arguments": "{\"operation\":\"search\",\"model\":\"res.partner\",\"domain\":[\"|\",\"|\",[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 1\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 2\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 3\"]],\"fields\":[\"name\",\"email\"],\"limit\":100,\"include_pagination\":true}",
+      "id": "call_NZx1ttbsS0DyYBlJQh83bzS6",
+      "name": "odoo_record_retriever"
+    },
+    {
+      "arguments": "{\"action\":\"export_records\",\"workbook_source\":\"upload\",\"effective_task\":\"使用当前 Thread 上传的 Excel 模板，为以下三位联系人各填入一人一行的姓名和电子邮箱，并保留模板的工作表、标题、表头和版式；姓名必须匹配：CC M4-08 39cabfd99e Contact 1、CC M4-08 39cabfd99e Contact 2、CC M4-08 39cabfd99e Contact 3。邮箱取自当前用户可见的 Odoo res.partner 记录。生成一份待审核 Excel Candidate，不接受或最终交付。\",\"source_query\":{\"model\":\"res.partner\",\"domain\":[\"|\",\"|\",[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 1\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 2\"],[\"name\",\"=\",\"CC M4-08 39cabfd99e Contact 3\"]],\"fields\":[\"name\",\"email\"],\"order\":\"name asc\"},\"collections\":[],\"tables\":[{\"name\":\"联系人\",\"source\":\"root\",\"source_nodes\":null,\"columns\":[{\"label\":\"姓名\",\"source_field\":\"name\",\"source_refs\":null,\"aggregate_operation\":null},{\"label\":\"电子邮箱\",\"source_field\":\"email\",\"source_refs\":null,\"aggregate_operation\":null}]}],\"verification_profile\":\"record_projection\",\"sources\":null}",
+      "id": "call_6ehSNx4whNUS4K5Zw1fkMm6h",
+      "name": "office"
+    }
+  ],
+  "tool_names": [
+    "odoo_record_retriever",
+    "office",
+    "office_finalize",
+    "office_prepare_context",
+    "office_restore_proposal_revision",
+    "office_save_mapping_preview"
+  ],
+  "ui_hvr": false,
+  "user_id": 2,
+  "user_task": "请使用我上传的 Excel 模板，为这三位联系人填入一人一行的姓名和电子邮箱，并保留模板的工作表、标题、表头和版式。\n联系人姓名：CC M4-08 39cabfd99e Contact 1、CC M4-08 39cabfd99e Contact 2、CC M4-08 39cabfd99e Contact 3。\n完成后给我一份待审核的 Excel。",
+  "workbook": {
+    "dimensions": {
+      "Contact List": 6
+    },
+    "sheetnames": [
+      "Contact List"
+    ]
+  }
+}

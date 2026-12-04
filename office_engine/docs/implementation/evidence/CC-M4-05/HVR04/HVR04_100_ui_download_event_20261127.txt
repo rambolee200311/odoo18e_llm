@@ -1,0 +1,10 @@
+HVR-04 Thread 3666 — v1290 实际 UI 下载事件
+
+日期：2026-11-27（Asia/Shanghai）
+浏览器：Codex 内置浏览器（IAB），Odoo Discuss tab `2`
+页面：`http://localhost:8091/odoo/action-960?active_id=llm.thread_3666`
+界面状态：Finalize 后附件菜单 `second_round_candidate.xlsx`；菜单内可见 `Download` 按钮。
+操作：使用 Browser `waitForEvent("download")` 监听，然后点击该附件菜单的 `Download`；事件返回本地下载路径 `/Users/lijianqiang/Downloads/second_round_candidate.xlsx`。
+归档：将该浏览器下载件复制为 `HVR04_93_round2_v1290_ui_download.xlsx`，用于 SHA 和独立 Oracle 核验。
+结果：归档文件 SHA-256 `5b2b87d9c3e38a3af7b1ee29eb26eabe9152ebba2f5199dc0146225d467dd419`，与 v1290 Candidate 文件 SHA 完全一致。
+限制：本记录不声称 Browser `downloadMedia()` 能读取 `sandbox:` URL；本次实际成功路径是页面上 Odoo 附件菜单的 `Download` 按钮。

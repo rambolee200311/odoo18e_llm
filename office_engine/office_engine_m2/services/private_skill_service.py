@@ -21,6 +21,7 @@ _UNAVAILABLE = "The private Skill is unavailable."
 
 
 def _inspect_session_template(env, session):
+    """检查 `_inspect_session_template` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     session.thread_id.check_access("read")
     session.source_message_id.check_access("read")
     session.source_attachment_id.check("read")
@@ -44,6 +45,7 @@ def _inspect_session_template(env, session):
 
 
 def _generated_request(env, session, fingerprint):
+    """处理 `_generated_request` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`fingerprint`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     request_uuid = _stable_request_uuid(env, session)
     request = env["office.document.request"].search(
         [("request_uuid", "=", request_uuid)], limit=1
@@ -71,6 +73,7 @@ def _generated_request(env, session, fingerprint):
 
 
 def _authorized_mapping_fields(env, session, configured_fields, groups):
+    """处理 `_authorized_mapping_fields` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`configured_fields`：参与该处理的输入值，具体格式沿用现有调用约定。；`groups`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     from .ai_orchestrator import (
         _approved_collection_field_types,
         _approved_field_types,
@@ -96,6 +99,7 @@ def _authorized_mapping_fields(env, session, configured_fields, groups):
 
 
 def _validated_session_rules(env, session):
+    """处理 `_validated_session_rules` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     rules, manifest, configured_fields, groups = _load_mapping_data(session)
     if not isinstance(manifest, list) or not isinstance(configured_fields, dict):
         raise ValidationError(_("The mapping rules are unavailable."))
@@ -107,6 +111,7 @@ def _validated_session_rules(env, session):
 
 
 def _clean_name(name):
+    """清理 `_clean_name` 所标识的输入、状态或结果。参数：`name`：目标名称。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if not isinstance(name, str):
         raise ValidationError(_("Enter a name for this private Skill."))
     name = name.strip()
@@ -179,6 +184,7 @@ def _candidate_domain(env, session, fingerprint):
 
 
 def _target_summary(env, session):
+    """处理 `_target_summary` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     model = env[session.target_model]
     model.check_access("read")
     target = model.browse(session.target_record_id).exists()
@@ -189,6 +195,7 @@ def _target_summary(env, session):
 
 
 def _prepare_candidate(env, session, skill):
+    '准备 `_prepare_candidate` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`skill`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
     _current_rules, manifest, configured_fields, groups = _load_mapping_data(session)
     allowed_fields = _authorized_mapping_fields(env, session, configured_fields, groups)
     try:
@@ -202,6 +209,7 @@ def _prepare_candidate(env, session, skill):
 
 
 def _post_skill_card(env, session, skill=None, candidates=None):
+    """处理 `_post_skill_card` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`skill`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidates`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if skill:
         body = _("已匹配私有技能“%(name)s”（模型 %(model)s）。我正在按当前记录生成预览；请检查后再确认。", name=skill.name, model=skill.model_name)
     elif candidates:
@@ -314,6 +322,7 @@ def match_for_request(
 
 
 def select_skill_for_request(env, session_id, expected_revision, skill_id):
+    '选择 `select_skill_for_request` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`expected_revision`：参与该处理的输入值，具体格式沿用现有调用约定。；`skill_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
     session = _owned_session(env, session_id)
     if (
         type(expected_revision) is not int
@@ -329,6 +338,7 @@ def select_skill_for_request(env, session_id, expected_revision, skill_id):
 
 
 def skill_context_for_request(env, session_id, skill_id=None):
+    """处理 `skill_context_for_request` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`skill_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     session = _owned_session(env, session_id)
     fingerprint = _inspect_session_template(env, session)
     if skill_id is not None:

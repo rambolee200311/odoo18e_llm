@@ -1,6 +1,7 @@
+# 本文件声明 Odoo 模块 `office_engine_m2` 的清单元数据；以下中文注释说明该清单用途。
 {
     "name": "Office Engine M2 Orchestration",
-    "version": "18.0.26.0.22",
+    "version": "18.0.26.0.26",
     "category": "Productivity/Office",
     "summary": "User-scoped Office mapping sessions and restricted usage metering",
     "license": "LGPL-3",

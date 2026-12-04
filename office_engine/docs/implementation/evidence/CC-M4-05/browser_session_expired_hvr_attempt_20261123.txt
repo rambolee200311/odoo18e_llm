@@ -1,0 +1,37 @@
+CC-M4-05 post-fix UI attempt — Odoo session expired
+Date: 2026-11-23 (Asia/Shanghai)
+
+Browser and page
+----------------
+- Tool: mcp__cua_repl.js (unified-computer-use).
+- Browser: ChatGPT in-app browser, ID 2; Odoo tab ID 2.
+- Odoo page: http://127.0.0.1:8091/odoo/action-960?active_id=llm.thread_2498
+- User shown in Odoo Preferences: Administrator. This does not meet the frozen
+  CC-M4-05 ordinary-business-user requirement; the user previously directed
+  the Administrator path as a fallback.
+
+UI actions and observations
+---------------------------
+1. Created a fresh Thread through the Odoo UI (Thread 2498).
+2. The new Thread defaulted to gpt-5.4-2026-03-05 and no tools. Through the UI,
+   selected gpt-5.6-luna, odoo_record_retriever, and office. The page showed
+   Provider OpenAI GPT-5.6 Luna and Tools (2) before sending.
+3. Sent a synthetic-data HVR-01 natural-language quotation export request.
+   The page briefly showed “AI is thinking...”. A subsequent page snapshot showed
+   “The conversation is empty”; no user message, assistant response, tool call,
+   Candidate, or file was visible.
+4. When opening a new Thread, Odoo displayed “Odoo Session Expired. Your Odoo
+   session expired. The current page is about to be refreshed.” A screenshot of
+   that dialog was captured in the current browser interaction output.
+
+Result and limits
+-----------------
+- HVR-01 remains BLOCKED; this attempt did not reach a visible business result.
+- HVR-02 and HVR-03 were not run.
+- Whether the message reached the Provider or whether the session expired before
+  the server completed the request is UNKNOWN. Do not attribute this attempt to
+  the SSE route without request-level evidence.
+- No Candidate was accepted or finalized; no business record was changed by the
+  visible UI actions in this attempt.
+- The in-app tab was marked for handoff. User authentication is required before
+  further UI verification. No password was entered or changed by the agent.

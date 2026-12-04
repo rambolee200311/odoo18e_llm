@@ -20,6 +20,7 @@ def _candidate_json_value(value):
 
 @dataclass(frozen=True)
 class VerificationBudget:
+    """封装 `VerificationBudget` 对应的功能、状态或数据结构。"""
     max_file_size: int = 32 * 1024 * 1024
     max_expanded_size: int = 100 * 1024 * 1024
     max_zip_entries: int = 512
@@ -32,6 +33,7 @@ class VerificationBudget:
     timeout_seconds: float = 15.0
 
     def validate(self) -> None:
+        """校验 `validate` 所标识的输入、状态或结果。返回：返回类型按注解 `None` 声明。"""
         for name in (
             "max_file_size", "max_expanded_size", "max_zip_entries", "max_entry_size",
             "max_xml_elements", "max_cells", "max_paragraphs", "max_mapping_bytes",
@@ -60,6 +62,7 @@ class VerificationPolicy:
     require_relationships: bool = True
 
     def validate(self) -> None:
+        """校验 `validate` 所标识的输入、状态或结果。返回：返回类型按注解 `None` 声明。"""
         if not isinstance(self.enabled_formats, tuple) or any(x not in {"xlsx", "docx"} for x in self.enabled_formats):
             raise ValueError("enabled_formats only accepts xlsx/docx")
         if not isinstance(self.require_styles, bool) or not isinstance(self.require_relationships, bool):
@@ -70,6 +73,7 @@ class VerificationPolicy:
 
 @dataclass(frozen=True)
 class VerificationReport:
+    """封装 `VerificationReport` 对应的数据或测试辅助行为，供所属模块复用。"""
     status: str
     format: str
     input_sha256: str
@@ -82,6 +86,7 @@ class VerificationReport:
     summary: str = "完整性回读检查通过；此结果不代表附件已获准交付。"
 
     def as_dict(self) -> dict[str, object]:
+        """处理 `as_dict` 所标识的输入、状态或结果。返回：返回类型按注解 `dict[str, object]` 声明。"""
         return {
             "status": self.status,
             "format": self.format,
@@ -110,6 +115,7 @@ class CandidateValidationReport:
     error: dict[str, str] | None = None
 
     def as_dict(self) -> dict[str, object]:
+        """处理 `as_dict` 所标识的输入、状态或结果。返回：返回类型按注解 `dict[str, object]` 声明。"""
         return {
             "validation_result": self.validation_result,
             "input_sha256": self.input_sha256,

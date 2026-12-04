@@ -1,0 +1,90 @@
+{
+  "spike": "SPK-M4-AGGREGATION-01",
+  "timestamp_utc": "2026-11-18",
+  "method": "synthetic six-row XLSX with COUNTIF/SUMIF; LibreOffice headless reopened and saved to a separate output directory; formula cache read-only checked with openpyxl; no Odoo data or product workbook changed",
+  "fixture": {
+    "rows": [
+      [
+        1,
+        "A",
+        2
+      ],
+      [
+        2,
+        "A",
+        3
+      ],
+      [
+        3,
+        "B",
+        5
+      ],
+      [
+        4,
+        "B",
+        7
+      ],
+      [
+        5,
+        "B",
+        11
+      ],
+      [
+        6,
+        "C",
+        13
+      ]
+    ],
+    "independent_oracle": {
+      "A": {
+        "count": 2,
+        "sum": 5
+      },
+      "B": {
+        "count": 3,
+        "sum": 23
+      },
+      "C": {
+        "count": 1,
+        "sum": 13
+      }
+    }
+  },
+  "command": [
+    "/Users/lijianqiang/.cache/codex-runtimes/codex-primary-runtime/dependencies/bin/override/soffice",
+    "--headless",
+    "-env:UserInstallation=file:///var/folders/lx/qszgx8zs25q67qyv53bn10sr0000gn/T/m4_formula_spike_9qouo5dv/lo_profile",
+    "--convert-to",
+    "xlsx",
+    "--outdir",
+    "/var/folders/lx/qszgx8zs25q67qyv53bn10sr0000gn/T/m4_formula_spike_9qouo5dv/out",
+    "/var/folders/lx/qszgx8zs25q67qyv53bn10sr0000gn/T/m4_formula_spike_9qouo5dv/in/synthetic_formula_input.xlsx"
+  ],
+  "exit_code": 0,
+  "stdout": "convert /var/folders/lx/qszgx8zs25q67qyv53bn10sr0000gn/T/m4_formula_spike_9qouo5dv/in/synthetic_formula_input.xlsx as a Calc document -> /private/var/folders/lx/qszgx8zs25q67qyv53bn10sr0000gn/T/m4_formula_spike_9qouo5dv/out/synthetic_formula_input.xlsx using filter : Calc Office Open XML\n",
+  "stderr": "Fontconfig warning: no <cachedir> elements found. Check configuration.\nFontconfig warning: adding <cachedir>/@.__________________________________________________OOO/var/cache/fontconfig</cachedir>\nFontconfig warning: adding <cachedir prefix=\"xdg\">fontconfig</cachedir>\n\nFontconfig error: No writable cache directories\n\t/@.__________________________________________________OOO/var/cache/fontconfig\n\t/Users/lijianqiang/.cache/fontconfig\n\nFontconfig error: No writable cache directories\n\t/@.__________________________________________________OOO/var/cache/fontconfig\n\t/Users/lijianqiang/.cache/fontconfig\n",
+  "output_exists": true,
+  "cached_summary": {
+    "A": {
+      "count": 2,
+      "sum": 5
+    },
+    "B": {
+      "count": 3,
+      "sum": 23
+    },
+    "C": {
+      "count": 1,
+      "sum": 13
+    }
+  },
+  "matches_oracle": true,
+  "input_formula_cached_values": {
+    "B2": null,
+    "C2": null,
+    "B3": null,
+    "C3": null,
+    "B4": null,
+    "C4": null
+  }
+}

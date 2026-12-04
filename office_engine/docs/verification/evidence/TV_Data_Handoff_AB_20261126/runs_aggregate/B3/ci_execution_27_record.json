@@ -1,0 +1,8 @@
+{
+  "code": "zorig=zipfile.ZipFile(path)\norig_cells=extract_cells(zorig.read('xl/worksheets/sheet1.xml'))\nwith zipfile.ZipFile(out) as zz:\n    new_sheet=zz.read('xl/worksheets/sheet1.xml')\nnew_cells=extract_cells(new_sheet)\nprint(\"orig\",len(orig_cells),\"new\",len(new_cells))\nprint(\"unchanged\", all(orig_cells.get(k)==new_cells.get(k) for k in orig_cells))\nrt=ET.fromstring(new_sheet)\nhvals={}\nfor row in rt.find(q('sheetData')):\n    r=int(row.attrib['r'])\n    for c in row:\n        if c.attrib['r'].startswith('H'):\n            tn=c.find(q('is')+'/'+q('t'))\n            hvals[r]=tn.text if tn is not None else ''\nprint(hvals.get(1), len(hvals), hvals.get(2), hvals.get(7), hvals.get(181))\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b08114c5bf487d08e82274e9e2483d7",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -1,0 +1,8 @@
+Use Hosted Code Interpreter to update the attached XLSX workbook.
+Find the mounted JSON input file whose original filename is dataset.json and read it as data.
+Keep the existing worksheet, every existing cell value, and its row order unchanged.
+Add a worksheet named 入库明细位置. Create exactly one data row for each detail record represented in the JSON.
+The visible columns must be 订单编号, Ref, and 目标位置. Also include hidden identity columns named __office_order_id and __office_detail_id.
+Resolve each detail row to its order only through explicit record identities and relationship data in the workbook and JSON; never infer a parent from row order or current sheet alignment.
+Do not aggregate or deduplicate detail rows, including when multiple rows share the same target location. Leave the target location blank only when the source detail has no target location.
+Return the completed XLSX file. Do not print or restate business records.

@@ -11,6 +11,7 @@ from odoo.addons.office_engine_m2.services.workbook_version_service import (
 
 
 def verified_receipt(candidate):
+    """处理 `verified_receipt` 所标识的输入、状态或结果。参数：`candidate`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     payload = {
         "candidate_id": candidate.id,
         "output_sha256": candidate.output_sha256,
@@ -42,6 +43,7 @@ def verified_receipt(candidate):
 
 
 def restore_confirmation(session, source_version, *, current=None):
+    """处理 `restore_confirmation` 所标识的输入、状态或结果。参数：`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`source_version`：参与该处理的输入值，具体格式沿用现有调用约定。；`current`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     current = current or session.current_version_id
     effect = _restore_effect(session, current, source_version, session.document_revision)
     intent = session.thread_id.message_post(

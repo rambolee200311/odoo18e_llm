@@ -1,0 +1,78 @@
+.........................FFF                                             [100%]
+=================================== FAILURES ===================================
+_______ test_unchanged_chat_completions_content_and_tool_calls_contract ________
+
+    def test_unchanged_chat_completions_content_and_tool_calls_contract():
+>       module = _load_chat_provider_module()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py:528: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py:504: in _load_chat_provider_module
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:936: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1073: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x10703d090>
+path = '/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/models/openai_provider.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/models/openai_provider.py'
+
+<frozen importlib._bootstrap_external>:1130: FileNotFoundError
+__ test_unchanged_chat_completions_streaming_content_and_tool_calls_contract ___
+
+    def test_unchanged_chat_completions_streaming_content_and_tool_calls_contract():
+>       module = _load_chat_provider_module()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py:568: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py:504: in _load_chat_provider_module
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:936: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1073: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x10703ecd0>
+path = '/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/models/openai_provider.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/models/openai_provider.py'
+
+<frozen importlib._bootstrap_external>:1130: FileNotFoundError
+______ test_existing_provider_client_factory_keeps_openai_config_contract ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106fa89d0>
+
+    def test_existing_provider_client_factory_keeps_openai_config_contract(monkeypatch):
+>       module = _load_chat_provider_module()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py:609: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py:504: in _load_chat_provider_module
+    spec.loader.exec_module(module)
+<frozen importlib._bootstrap_external>:936: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1073: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x106fa8b50>
+path = '/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/models/openai_provider.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/models/openai_provider.py'
+
+<frozen importlib._bootstrap_external>:1130: FileNotFoundError
+=========================== short test summary info ============================
+FAILED ../../../../private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py::test_unchanged_chat_completions_content_and_tool_calls_contract
+FAILED ../../../../private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py::test_unchanged_chat_completions_streaming_content_and_tool_calls_contract
+FAILED ../../../../private/tmp/cb07-adapter-tests.Ot7iJz/llm_openai/tests/test_responses_adapter.py::test_existing_provider_client_factory_keeps_openai_config_contract
+3 failed, 25 passed in 0.63s

@@ -27,13 +27,12 @@ def defer_sse_events_until_source_exhausted(events, *, spool_limit=1024 * 1024):
 
 
 class OfficeM4LLMThreadController(LLMThreadController):
-    """确保 M4 非流式 Office 路径的 SSE 不先于 Odoo 持久化提交。"""
+    """缓冲 M4 非流式 Office SSE，同时保留原生 EventSource GET 路由。"""
 
     @http.route(
         "/llm/thread/generate",
         type="http",
         auth="user",
-        methods=["POST"],
         csrf=True,
     )
     def llm_thread_generate(
@@ -47,7 +46,8 @@ class OfficeM4LLMThreadController(LLMThreadController):
 
         业务消息仍由上游原有生成器写入当前请求事务，Bus 仍由 Odoo 原生事务后
         通知发送。本方法只缓冲该路径的 HTTP SSE 字节，避免浏览器先看到尚未提交
-        的 `mail.message`。其他 Thread 和流式路径保持上游时序。
+        的 `mail.message`。不单独指定 HTTP methods，使 Odoo 继承原生路由约定；
+        上游 Discuss 通过 GET EventSource 消费该 SSE。其他 Thread 和流式路径保持上游时序。
         """
         thread = request.env["llm.thread"].browse(int(thread_id)).exists()
         parsed_attachment_ids = [

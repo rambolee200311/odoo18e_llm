@@ -1,0 +1,1585 @@
+EEEEEEEEEEEEEEEEEEEEEEEEEEEE                                             [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_candidate_download_request_shape_hashes_and_independent_readback _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_adapter_is_independent_of_worksheet_name_and_cell_layout _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_preflight_blocks_without_provider_call[model-policy] __
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+__ ERROR at setup of test_preflight_blocks_without_provider_call[empty-input] __
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_preflight_blocks_without_provider_call[empty-instruction] _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+__ ERROR at setup of test_preflight_blocks_without_provider_call[input-limit] __
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_preflight_blocks_without_provider_call[cleanup-guarantee] _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_preflight_blocks_without_provider_call[hash-mismatch] _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_____ ERROR at setup of test_invalid_input_zip_is_blocked_without_network ______
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+__ ERROR at setup of test_sdk_retry_option_setup_error_fails_without_request ___
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_provider_connection_error_is_indeterminate_and_not_retried _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+___________ ERROR at setup of test_provider_timeout_is_indeterminate ___________
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_provider_http_error_is_failed_without_raw_error_body __
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_non_candidate_responses_fail_and_do_not_claim_success[no-file] _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_non_candidate_responses_fail_and_do_not_claim_success[ambiguous-files] _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_non_candidate_responses_fail_and_do_not_claim_success[incomplete] _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_non_candidate_responses_fail_and_do_not_claim_success[corrupt-xlsx] _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+____ ERROR at setup of test_output_byte_limit_stops_stream_and_fails_closed ____
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_download_failure_and_cleanup_failure_are_reported_without_candidate _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_download_connection_failure_is_failed_with_file_and_container_ids _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_download_http_failure_preserves_remote_reference_for_diagnosis _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_cleanup_failure_does_not_hide_a_downloaded_candidate __
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_unknown_or_invalid_usage_stays_unknown_and_zero_is_not_dropped _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_conflicting_container_identity_is_rejected_without_guessing _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_adapter_has_no_odoo_business_dependency_or_logging_of_content _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_unchanged_chat_completions_content_and_tool_calls_contract _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_unchanged_chat_completions_streaming_content_and_tool_calls_contract _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+_ ERROR at setup of test_existing_provider_client_factory_keeps_openai_config_contract _
+
+name = 'llm_openai', package = None
+
+    def import_module(name, package=None):
+        """Import a module.
+    
+        The 'package' argument is required when performing a relative import. It
+        specifies the package to use as the anchor point from which to resolve the
+        relative import to an absolute import.
+    
+        """
+        level = 0
+        if name.startswith('.'):
+            if not package:
+                msg = ("the 'package' argument is required to perform a relative "
+                       "import for {!r}")
+                raise TypeError(msg.format(name))
+            for character in name:
+                if character != '.':
+                    break
+                level += 1
+>       return _bootstrap._gcd_import(name[level:], package, level)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/importlib/__init__.py:126: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mymodules/odoo-llm/llm_openai/__init__.py:1: in <module>
+    from . import models
+mymodules/odoo-llm/llm_openai/models/__init__.py:1: in <module>
+    from . import openai_provider
+mymodules/odoo-llm/llm_openai/models/openai_provider.py:26: in <module>
+    class LLMProvider(models.Model):
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+meta = <class 'odoo.models.MetaModel'>, name = 'LLMProvider'
+bases = (<class 'odoo.models.Model'>,)
+attrs = {'OPENAI_VISION_PATTERNS': ('gpt-4o', 'gpt-4-turbo', 'gpt-4.1', 'gpt-4-vision', 'gpt-5', 'o1', ...), '__classcell__': <cell at 0x11608cca0: empty>, '__module__': 'llm_openai.models.openai_provider', '__qualname__': 'LLMProvider', ...}
+
+    def __new__(meta, name, bases, attrs):
+        # this prevents assignment of non-fields on recordsets
+        attrs.setdefault('__slots__', ())
+        # this collects the fields defined on the class (via Field.__set_name__())
+        attrs.setdefault('_field_definitions', [])
+    
+        if attrs.get('_register', True):
+            # determine '_module'
+            if '_module' not in attrs:
+                module = attrs['__module__']
+>               assert module.startswith('odoo.addons.'), \
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    f"Invalid import of {module}.{name}, it should start with 'odoo.addons'."
+E               AssertionError: Invalid import of llm_openai.models.openai_provider.LLMProvider, it should start with 'odoo.addons'.
+
+odoo/models.py:241: AssertionError
+=============================== warnings summary ===============================
+mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_candidate_download_request_shape_hashes_and_independent_readback
+  /Users/lijianqiang/Documents/odoo18_global_search/venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_candidate_download_request_shape_hashes_and_independent_readback
+  <frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+
+mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_candidate_download_request_shape_hashes_and_independent_readback
+  /Users/lijianqiang/Documents/odoo18_global_search/venv/lib/python3.11/site-packages/babel/messages/catalog.py:13: DeprecationWarning: 'cgi' is deprecated and slated for removal in Python 3.13
+    from cgi import parse_header
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_candidate_download_request_shape_hashes_and_independent_readback
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_adapter_is_independent_of_worksheet_name_and_cell_layout
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_preflight_blocks_without_provider_call[model-policy]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_preflight_blocks_without_provider_call[empty-input]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_preflight_blocks_without_provider_call[empty-instruction]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_preflight_blocks_without_provider_call[input-limit]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_preflight_blocks_without_provider_call[cleanup-guarantee]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_preflight_blocks_without_provider_call[hash-mismatch]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_invalid_input_zip_is_blocked_without_network
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_sdk_retry_option_setup_error_fails_without_request
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_provider_connection_error_is_indeterminate_and_not_retried
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_provider_timeout_is_indeterminate
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_provider_http_error_is_failed_without_raw_error_body
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_non_candidate_responses_fail_and_do_not_claim_success[no-file]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_non_candidate_responses_fail_and_do_not_claim_success[ambiguous-files]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_non_candidate_responses_fail_and_do_not_claim_success[incomplete]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_non_candidate_responses_fail_and_do_not_claim_success[corrupt-xlsx]
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_output_byte_limit_stops_stream_and_fails_closed
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_download_failure_and_cleanup_failure_are_reported_without_candidate
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_download_connection_failure_is_failed_with_file_and_container_ids
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_download_http_failure_preserves_remote_reference_for_diagnosis
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_cleanup_failure_does_not_hide_a_downloaded_candidate
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_unknown_or_invalid_usage_stays_unknown_and_zero_is_not_dropped
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_conflicting_container_identity_is_rejected_without_guessing
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_adapter_has_no_odoo_business_dependency_or_logging_of_content
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_unchanged_chat_completions_content_and_tool_calls_contract
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_unchanged_chat_completions_streaming_content_and_tool_calls_contract
+ERROR mymodules/odoo-llm/llm_openai/tests/test_responses_adapter.py::test_existing_provider_client_factory_keeps_openai_config_contract
+3 warnings, 28 errors in 2.36s

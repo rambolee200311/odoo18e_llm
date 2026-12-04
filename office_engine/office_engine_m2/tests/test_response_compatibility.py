@@ -1,11 +1,14 @@
+"""本模块包含 `test_response_compatibility` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from types import SimpleNamespace
 
 from odoo.tests import TransactionCase
 
 
 class TestNonStreamingResponseCompatibility(TransactionCase):
+    """自动化测试类，覆盖 `TestNonStreamingResponseCompatibility` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestNonStreamingResponseCompatibility` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.provider = cls.env["llm.provider"].create(
             {"name": "M2 Response Test Provider", "service": "openai"}
@@ -38,6 +41,7 @@ class TestNonStreamingResponseCompatibility(TransactionCase):
         )
 
     def test_cc_test_004_usage_and_response_id_never_enter_mail_message(self):
+        """验证 `test_cc_test_004_usage_and_response_id_never_enter_mail_message` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         tool_call = SimpleNamespace(
             id="call-compat",
             type="function",
@@ -66,6 +70,7 @@ class TestNonStreamingResponseCompatibility(TransactionCase):
         self.assertNotIn("prompt_tokens", assistant_message.body or "")
 
     def test_usage_without_content_keeps_existing_no_response_behavior(self):
+        """验证 `test_usage_without_content_keeps_existing_no_response_behavior` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         normalized = self.provider._openai_process_non_streaming_response(
             self._sdk_response(
                 content=None,
@@ -84,6 +89,7 @@ class TestNonStreamingResponseCompatibility(TransactionCase):
         self.assertFalse(assistant_message.body_json)
 
     def test_streaming_parser_contract_is_unchanged(self):
+        """验证 `test_streaming_parser_contract_is_unchanged` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         chunk = SimpleNamespace(
             choices=[
                 SimpleNamespace(

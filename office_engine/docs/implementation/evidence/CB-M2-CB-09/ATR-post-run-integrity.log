@@ -1,0 +1,12 @@
+CC-M2-CB-09 post-run integrity checks (2026-11-11)
+
+Command: venv/bin/python -m py_compile mymodules/office_engine_m2/services/edit_orchestrator.py mymodules/office_engine_m2/tests/test_edit_orchestration.py
+Result: PASS
+
+Check: json.loads(HVR-provider-calls.json), json.loads(HVR-xlsx-readback.json)
+Result: PASS
+
+Command: git diff --check -- mymodules/office_engine_m2/services/edit_orchestrator.py mymodules/office_engine_m2/tests/test_edit_orchestration.py
+Result: PASS (exit code 0)
+
+No Git index or repository state mutation was performed.

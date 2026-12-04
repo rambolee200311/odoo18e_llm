@@ -1,0 +1,8 @@
+{
+  "code": "records=root['records']\ndetail_count=sum(len((r.get('relations',{}).get('stock_picking_id') or {}).get('relations',{}).get('move_line_ids',[]) or []) for r in records)\ndetail_count, len(records), collections.Counter(len((r.get('relations',{}).get('stock_picking_id') or {}).get('relations',{}).get('move_line_ids',[]) or []) for r in records)\n",
+  "container_id": "cntr_6b080b4bea048191a3d781587ff682bd0d728e8f92e0efda",
+  "id": "ci_080cc164c366aaa6016b080b6a983887d0abb56942c7dd7507",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -1,0 +1,735 @@
+{
+  "thread_id": 5790,
+  "database": "odoo18e_llm",
+  "uid": 2,
+  "provider": "OpenAI GPT-5.6 Luna",
+  "agent_model": "gpt-6-luna",
+  "reasoning_effort": "none",
+  "thread_tool_names": [
+    "odoo_record_retriever",
+    "office",
+    "office_finalize",
+    "office_prepare_context",
+    "office_restore_proposal_revision",
+    "office_save_mapping_preview"
+  ],
+  "provider_tool_names": [
+    "odoo_record_retriever",
+    "office"
+  ],
+  "system_messages": [
+    {
+      "role": "system",
+      "content": "Keep the user's complete task and scope; the latest explicit instruction overrides only conflicting details. Before Office create, edit, or export_records, pass this task in `effective_task`. Mapping facts confirmed from source—models, relations, business meanings, and formulas—are directly usable; do not ask the user to reconfirm them or use them to add filters. Use create for a blank workbook without Odoo data. Use edit for changes to an uploaded or Accepted Current workbook when a full Collector dataset is not needed; same-turn authorized Retriever context remains available to this existing edit path. Use export_records whenever the task needs a complete Odoo dataset collected through Collector, whether the workbook is new, Current, or an uploaded template. Set workbook_source=\"new\" for a blank carrier, workbook_source=\"current\" for the accepted Current workbook, and workbook_source=\"upload\" to fill the current Thread's raw uploaded XLSX with collected Odoo data. Never use create or edit to bypass a requested full Collector collection. The explicit action alone controls routing.\n\nUse Retriever discover when a relevant model is unknown, describe for needed ordinary fields/relations, and a few read-only samples with only needed fields when needed to resolve meaning or data grain. Do not read or carry the full business dataset through Retriever before planning. For export, include every required root, user filter, raw field, and relation edge in the Office plan. Collector performs full pagination and relation assembly; Hosted Code Interpreter performs requested calculations and builds the workbook.\n\nKeep search conditions, order, and source set stable across pages; continue while `has_more` is true when all matches are required. On `INVALID_QUERY`, correct the reported issue without dropping user conditions or widening scope. A valid zero result remains zero. Use `ilike` for natural-language names by default and `=ilike` when the user asks for an exact name. Clarify only a material business ambiguity that Mapping, metadata, or a bounded sample cannot resolve.\n\nUse the current user's Odoo permissions; never bypass ACL or Record Rules. Preserve the existing Candidate, Accept/Reject, Current, and Finalize lifecycle. Claim completion only from actual tool results."
+    },
+    {
+      "role": "system",
+      "content": "Business Mapping SEM-MAP-CONTACT-01 v1.1: source-confirmed models, relations, business meanings, and formulas are usable facts; do not ask the user to reconfirm them. Use them when relevant, but never add filters or change the user's scope. Use describe for ordinary field details not listed here or to resolve a runtime conflict.\n\n# 联系人、公司及地址（Contact and Partner）\n\n## 业务对象与模型角色\n\n- Odoo 联系人和公司共享模型 `res.partner`；个人、公司、供应商、客户、收货人及地址可能是不同记录或业务角色。\n- 本部署以项目 owner、入库/出库订单上的角色字段和出库送货地址关联来表达业务角色；不能只因两个字段都指向联系人就认定角色相同。\n- 联系人当前地址与业务单据保存的地址快照可能来自不同时间点，用户要查哪一方取决于任务语义。\n\n## 已确认的关联字段\n\n- `res.partner.parent_id`（Many2one，自关联）→ 上级公司/联系人；`res.partner.child_ids`（One2many，inverse `res.partner.parent_id`）→ 下属联系人/地址。\n- `res.partner.category_id`（Many2many）→ `res.partner.category`；`country_id`（Many2one）→ `res.country`；`state_id`（Many2one）→ `res.country.state`；`commercial_partner_id`（Many2one，自关联）→ 商业实体联系人。\n- 本部署 `project.project.owner`（Many2one 扩展）→ `res.partner`；标准 `project.project.partner_id`（Many2one）→ `res.partner`。Owner 与标准项目客户字段不是同一关系。\n- `world.depot.inbound.order.owner` 是 related Many2one 到 `project.owner`；入库订单根没有独立的“供应商/货主”必然等同字段，按实际模型字段和用户含义确定。\n- `world.depot.outbound.order.unload_company`（Many2one）→ 收货/卸货联系人；`delivery_company`（Many2one）→ 承运/配送公司；`delivery_partner_id`（Many2one）→ 送货地址联系人；三者角色不同。订单 `delivery_country_id`（Many2one）→ `res.country`。\n- 本部署扩展 `res.partner.source_project_id`（Many2one）→ `project.project`，可表示该送货地址记录的来源项目；不是 `project.project.owner` 的反向别名。\n- 标准 `res.partner` 的联系地址层级可结合 `type` 等普通字段描述；普通字段含义与 Selection 值按需由 Retriever `describe` 获取。\n\n## 数据粒度与特殊语义\n\n- 公司、公司下子联系人、送货地址、商业实体、订单收货方和项目 owner 可能指向相关记录，但不是同一数据粒度。除非用户要求，不自动将父记录、所有子地址或所有后代合并。\n- 本部署的出库流程可从选定 `delivery_partner_id` 将街道、城市、邮编、国家、电话等复制到出库订单字段。联系人是当前关联对象；订单复制字段是下单时快照。用户询问历史单据地址时应依据单据快照，询问联系人当前地址时依据当前 Partner。\n- 本部署在 `res.partner` 增加 `shipping_line`、`truck`、`agency`、`warehouse`、`terminal` 等角色布尔字段；它们只对相应本地业务有意义，不是标准 Odoo 联系人必备字段，也不构成默认查询过滤条件。\n\n## 使用方式\n\n先依用户使用的业务角色选择订单/项目/联系人关系，再按需读取字段元数据。Mapping 不代替业务歧义澄清，不设置客户、供应商、收货人、地址类型或活动状态默认筛选。\n\n## 来源\n\nOdoo 18 `addons/base/models/res_partner.py`；`addons/worlddepot/models/my_partner.py:1-20`；`addons/worlddepot/models/outbound_order.py:19-151`；`addons/worlddepot/models/outbound_order_delivery_address.py:8-30,116-190`；`addons/wd_project_profile/models/project_project.py:7-25`；运行时关系核对见 CC-M4-07 IHR/ATR 附件。"
+    },
+    {
+      "role": "system",
+      "content": "Use the Route B Office workflow. For every Office create, edit, or export_records call, pass `effective_task` as the complete current business task. The latest explicit user instruction overrides only conflicting details; preserve all other user conditions. This does not grant permission or Accept/Finalize authority. Odoo reads use `odoo_record_retriever` under the current user's permissions. Use action=create for a blank workbook without Odoo data. Use action=edit for an uploaded or Accepted Current workbook change that does not need a full Collector dataset; the existing edit path may use authorized same-turn Retriever context. When a task needs a complete Odoo dataset collected through the Office Collector, use the explicit action=export_records. If M3 is active, choose workbook_source=\"new\" for a blank carrier, workbook_source=\"current\" for the accepted Current, or workbook_source=\"upload\" to use this Thread's raw uploaded XLSX template. Do not use create/edit to replace a requested full Collector flow, and do not assume an uploaded template is already Current. The explicit action controls routing. Do not supply server-owned IDs, hashes, versions, coordinates, or inspection data.\n\nA generated Candidate is not Current until the user accepts it. Use the latest returned candidate version for Accept or Reject; Reject leaves Current unchanged. Finalize only the accepted Current when the user requests delivery. Successful `odoo_record_retriever` results from this turn are attached by the service to the Office request. For a request that needs full Collector collection and a raw uploaded template, call office(action='export_records', workbook_source='upload'). For an ordinary edit request, call office(action='edit') once with the user's task. Claim an edit only after an actual Candidate result; claim delivery only after the tool confirms finalization and posts the file. Explain actual tool errors without exposing internal diagnostics."
+    }
+  ],
+  "tool_schemas": [
+    {
+      "type": "function",
+      "function": {
+        "name": "odoo_record_retriever",
+        "description": "Retrieve records from any Odoo model with filtering capabilities. Specify model, domain, fields, limit, offset, and optional ORM order. Set include_pagination=true to receive records plus the current-user-visible count, offset, limit, and has_more; continue pages until has_more is false when the request asks for all matches. Search runs through the current user's Odoo ORM permissions.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "discover",
+                    "describe",
+                    "search"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Omit to use the legacy search contract."
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only applies to discover. Supplying a non-null query to describe, search, or legacy search is rejected."
+            },
+            "domain": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "description": "Odoo domain: [field, operator, value]. Use arrays for in/not in and nested domains for any/not any.",
+                  "items": {
+                    "type": [
+                      "string",
+                      "array"
+                    ],
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "|",
+                          "&",
+                          "!"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "prefixItems": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "description": "For any/not any, provide a nested Odoo domain."
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fields": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fields to return; select only those needed. Omit to read all readable fields (legacy behavior)."
+            },
+            "limit": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Page size, maximum 500; use a small page for sample checks."
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "order": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "include_pagination": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "office",
+        "description": "The existing Office file lifecycle facade. Use edit for workbook changes that do not need full Collector collection; use export_records for complete planned Odoo datasets, with workbook_source=new, current, or upload. Use upload when the current Thread's raw private XLSX should be filled from Odoo data. For create, edit, and export_records, new Agent calls should pass optional effective_task as the full current business task; older calls may omit it. action=export_records collects authorized records and returns a Candidate requiring explicit user acceptance.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "status",
+                "create",
+                "edit",
+                "accept",
+                "reject",
+                "finalize",
+                "export_records"
+              ],
+              "description": "Action is the explicit route: create makes a blank workbook without Odoo collection; edit modifies an uploaded or Accepted Current workbook without full Collector collection (same-turn Retriever context remains supported); export_records collects the complete planned Odoo dataset and generates a workbook. For export_records choose workbook_source=\"new\", workbook_source=\"current\", or workbook_source=\"upload\". Use upload when the user asks to fill the current raw uploaded XLSX with Odoo data. Nullable export parameters never change action."
+            },
+            "candidate_version_id": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "description": "Identifies the Candidate for accept/reject. When supplied with edit, it must match the Accepted Current source; an unaccepted Candidate is not an editable parent."
+            },
+            "confirmation_required": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Optional. Set true only when the user request leaves a material business-risk decision unresolved; include a clear confirmation_reason. Ordinary explicit edits do not need a second confirmation."
+            },
+            "confirmation_reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2000,
+              "description": "A concise user-facing description of the unresolved business risk, required only when confirmation_required=true."
+            },
+            "effective_task": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Optional self-contained current business task for create, edit, or export_records. New Agent calls should include the original goal and all still-valid clarifications and changes. Omit or set null only for compatibility with historical calls; this text grants no permission or confirmation."
+            },
+            "workbook_source": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "new",
+                    "current",
+                    "upload"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "For export_records only: new uses a blank workbook carrier; current uses the accepted Current workbook; upload uses the current Thread's private raw XLSX upload. Set null for other actions."
+            },
+            "source_query": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "model": {
+                      "type": "string"
+                    },
+                    "domain": {
+                      "type": "array",
+                      "description": "Odoo domain: [field, operator, value]. Use arrays for in/not in and nested domains for any/not any.",
+                      "items": {
+                        "type": [
+                          "string",
+                          "array"
+                        ],
+                        "oneOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "|",
+                              "&",
+                              "!"
+                            ]
+                          },
+                          {
+                            "type": "array",
+                            "minItems": 3,
+                            "maxItems": 3,
+                            "prefixItems": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "description": "For any/not any, provide a nested Odoo domain."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Root fields from describe. Many2one gives the related identity/display value; for its attributes, or for One2many/Many2many data, declare a collection edge."
+                    },
+                    "order": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "domain",
+                    "fields",
+                    "order"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Export-only. Set null unless action is export_records; a workbook edit that does not query Odoo needs no source query."
+            },
+            "collections": {
+              "description": "Export-only relation data; null otherwise. Declare every related field needed by outputs/calculations, including Many2one target attributes and One2many/Many2many records. Each item is one edge: use relation metadata from describe, parent_key for deeper edges, and include required target fields. Many2one/Many2many use inverse_field=null. Collections supply data, not worksheet layout; they are needed even when output keeps one row per root.",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "One relation edge. Declare parent edges before child edges; parent_key is root or an earlier key.",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "Unique edge key."
+                      },
+                      "parent_key": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Parent edge key; omit/use 'root' for a root relation, otherwise use an earlier key."
+                      },
+                      "relation_field": {
+                        "type": "string",
+                        "description": "Relation field on the parent model, from describe."
+                      },
+                      "relation_model": {
+                        "type": "string",
+                        "description": "Related model from describe."
+                      },
+                      "inverse_field": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "One2many inverse field; null for Many2one/Many2many."
+                      },
+                      "fields": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Related-model fields from describe needed by outputs/calculations. Declare deeper One2many/Many2many relations as separate edges with this key as parent_key."
+                      },
+                      "order": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "Optional related-record ordering; Collector stabilizes it."
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "relation_field",
+                      "relation_model",
+                      "inverse_field",
+                      "fields",
+                      "order"
+                    ]
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tables": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "source_nodes": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "root_key": {
+                                  "type": "string"
+                                },
+                                "node_key": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "root_key",
+                                "node_key"
+                              ]
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "columns": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "source_field": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Direct projection: selected source field (or parent.<field> on a collection). For a requested computed output, use null and collect its raw inputs in collections."
+                            },
+                            "source_refs": {
+                              "anyOf": [
+                                {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "root_key": {
+                                        "type": "string"
+                                      },
+                                      "node_key": {
+                                        "type": "string"
+                                      },
+                                      "field": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "root_key",
+                                      "node_key",
+                                      "field"
+                                    ]
+                                  },
+                                  "description": "Multi-root source fields for this column; dependencies only, not local joins or calculations."
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "aggregate_operation": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "maxLength": 64
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Optional aggregate for a metric column; columns without one are grouping keys."
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "source_field",
+                            "source_refs",
+                            "aggregate_operation"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "source",
+                      "source_nodes",
+                      "columns"
+                    ]
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Export-only output plan. Set null unless action is export_records; ordinary workbook edits need no tables plan."
+            },
+            "verification_profile": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "record_projection",
+                    "grouped_aggregate",
+                    "semantic_transform"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Export-only verification profile. Set null unless action is export_records."
+            },
+            "sources": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "source_query": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "model": {
+                            "type": "string"
+                          },
+                          "domain": {
+                            "type": "array",
+                            "description": "Odoo domain: [field, operator, value]. Use arrays for in/not in and nested domains for any/not any.",
+                            "items": {
+                              "type": [
+                                "string",
+                                "array"
+                              ],
+                              "oneOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "|",
+                                    "&",
+                                    "!"
+                                  ]
+                                },
+                                {
+                                  "type": "array",
+                                  "minItems": 3,
+                                  "maxItems": 3,
+                                  "prefixItems": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "description": "For any/not any, provide a nested Odoo domain."
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "fields": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Root fields from describe. Many2one gives the related identity/display value; for its attributes, or for One2many/Many2many data, declare a collection edge."
+                          },
+                          "order": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "model",
+                          "domain",
+                          "fields",
+                          "order"
+                        ]
+                      },
+                      "collections": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "description": "One relation edge. Declare parent edges before child edges; parent_key is root or an earlier key.",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "description": "Unique edge key."
+                            },
+                            "parent_key": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Parent edge key; omit/use 'root' for a root relation, otherwise use an earlier key."
+                            },
+                            "relation_field": {
+                              "type": "string",
+                              "description": "Relation field on the parent model, from describe."
+                            },
+                            "relation_model": {
+                              "type": "string",
+                              "description": "Related model from describe."
+                            },
+                            "inverse_field": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "One2many inverse field; null for Many2one/Many2many."
+                            },
+                            "fields": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              },
+                              "description": "Related-model fields from describe needed by outputs/calculations. Declare deeper One2many/Many2many relations as separate edges with this key as parent_key."
+                            },
+                            "order": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ],
+                              "description": "Optional related-record ordering; Collector stabilizes it."
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "relation_field",
+                            "relation_model",
+                            "inverse_field",
+                            "fields",
+                            "order"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "source_query",
+                      "collections"
+                    ]
+                  },
+                  "description": "Multi-root export query plans. Each root has its own source_query and relation collections. Use this instead of top-level source_query/collections."
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Export-only multi-root plans; set null for legacy single-root or non-export actions."
+            }
+          },
+          "required": [
+            "action",
+            "workbook_source",
+            "source_query",
+            "collections",
+            "tables",
+            "verification_profile",
+            "sources"
+          ]
+        }
+      }
+    }
+  ],
+  "task_prompts": [
+    "我指的是当前仍有效、并且在这家客户的订单或现有库存中实际出现过的产品。不要导出全局产品目录；请按这个范围重新生成，保留原先要求的字段和排序。"
+  ],
+  "uploaded_files": []
+}

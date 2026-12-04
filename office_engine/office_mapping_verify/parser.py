@@ -30,6 +30,7 @@ from .transforms import validate_transform
 
 
 def _object_without_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """处理 `_object_without_duplicate_keys` 所标识的输入、状态或结果。参数：`pairs`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `dict[str, Any]` 声明。"""
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
@@ -43,6 +44,7 @@ def _reject_non_json_constant(value: str) -> None:
 
 
 def _require_text(value: Any, limit: int, code: str) -> str:
+    """处理 `_require_text` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`limit`：本次读取的最大数量。；`code`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `str` 声明。"""
     if not isinstance(value, str):
         raise MappingParseError(code)
     if not value or not value.strip() or len(value) > limit:
@@ -51,6 +53,7 @@ def _require_text(value: Any, limit: int, code: str) -> str:
 
 
 def _require_exact_keys(value: Any, expected: frozenset[str], code: str) -> dict[str, Any]:
+    """处理 `_require_exact_keys` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`expected`：测试或校验所期望的结果。；`code`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `dict[str, Any]` 声明。"""
     if not isinstance(value, dict):
         raise MappingParseError(code)
     if set(value) != expected:
@@ -345,6 +348,7 @@ def parse_mapping_proposal(raw_text: str, limits: ParseLimits | None = None) -> 
 
 
 def _valid_iso_date(value: str) -> bool:
+    """处理 `_valid_iso_date` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回类型按注解 `bool` 声明。"""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         return False
     try:
@@ -355,6 +359,7 @@ def _valid_iso_date(value: str) -> bool:
 
 
 def _valid_iso_datetime(value: str) -> bool:
+    """处理 `_valid_iso_datetime` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回类型按注解 `bool` 声明。"""
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?", value):
         return False
     try:

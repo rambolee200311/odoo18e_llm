@@ -1,0 +1,8 @@
+{
+  "code": "for i,r in enumerate(data['roots']):\n    uniq={}\n    for rec in r['root']['records']:\n        for line in rec['relations'].get('order_lines',[]):\n            if i==0:\n                for pi in line['relations'].get('product_items',[]):\n                    p=pi['relations'].get('products')\n                    if p: uniq[p['fields']['default_code']]=p['fields']['name']\n            else:\n                p=line['relations'].get('products')\n                if p: uniq[p['fields']['default_code']]=p['fields']['name']\n    print('root',i)\n    for k,v in sorted(uniq.items())[:20]: print(k,v)\n    print('nonHOYMILES',[(k,v) for k,v in uniq.items() if 'HOYMILES' not in v.upper()][:20])\n",
+  "container_id": "cntr_6b09207285cc81919d5a17fa2251c6d00303c33968fec978",
+  "id": "ci_07e4fefd1f84ff68016b09208f1c8487d0a9733146d87355e7",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

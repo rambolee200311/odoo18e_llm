@@ -14,6 +14,7 @@ XLSX_MIMETYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.she
 
 
 def synthetic_xlsx(label):
+    """处理 `synthetic_xlsx` 所标识的输入、状态或结果。参数：`label`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Sheet"
@@ -25,6 +26,7 @@ def synthetic_xlsx(label):
 
 
 def attachment_values(name, content, *, company_id, res_model=False, res_id=False):
+    """处理 `attachment_values` 所标识的输入、状态或结果。参数：`name`：目标名称。；`content`：待处理的文本或内容。；`company_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`res_model`：参与该处理的输入值，具体格式沿用现有调用约定。；`res_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     return {
         "name": name,
         "type": "binary",
@@ -38,8 +40,10 @@ def attachment_values(name, content, *, company_id, res_model=False, res_id=Fals
 
 
 class WorkbookVersionFixtures:
+    """封装 `WorkbookVersionFixtures` 对应的数据或测试辅助行为，供所属模块复用。"""
     @classmethod
     def setUpClass(cls):
+        """为 `WorkbookVersionFixtures` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.group_user = cls.env.ref("base.group_user")
         cls.provider = cls.env["llm.provider"].create(
@@ -69,6 +73,7 @@ class WorkbookVersionFixtures:
         )
 
     def _session_fixture(self, user=None):
+        """处理 `_session_fixture` 所标识的输入、状态或结果。参数：`user`：当前用户或测试用户。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         user = user or self.owner
         company = user.company_id
         env = self.env(user=user.id, context={"allowed_company_ids": [company.id]})
@@ -110,6 +115,7 @@ class WorkbookVersionFixtures:
         return env, session, thread, message, attachment
 
     def _m1_request_fixture(self, env, session, output_bytes=None, *, include_proof=True):
+        """处理 `_m1_request_fixture` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`output_bytes`：参与该处理的输入值，具体格式沿用现有调用约定。；`include_proof`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         from odoo.addons.office_engine_odoo.models.office_document_request import _internal_mutation
 
         output_bytes = output_bytes or synthetic_xlsx("m1-output-" + uuid4().hex)
@@ -179,6 +185,7 @@ class WorkbookVersionFixtures:
         return env, session, thread, message, source, request, output, version
 
     def _register_candidate(self, env, session, **values):
+        '注册 `_register_candidate` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`session`：参与该处理的输入值，具体格式沿用现有调用约定。；`values`：需要写入或处理的字段值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         from odoo.addons.office_engine_m2.services.workbook_version_service import register_candidate
 
         message_id = values.pop("intent_message_id", False)
@@ -192,6 +199,7 @@ class WorkbookVersionFixtures:
         return register_candidate(env, session.id, intent_message_id=message_id, **values)
 
     def _accept_candidate(self, env, candidate):
+        """处理 `_accept_candidate` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`candidate`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         from odoo.addons.office_engine_m2.services.workbook_version_service import (
             CandidateAcceptanceAuthorization,
             accept_verified_candidate,

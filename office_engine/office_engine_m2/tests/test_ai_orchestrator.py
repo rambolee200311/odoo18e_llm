@@ -1,3 +1,4 @@
+"""本模块包含 `test_ai_orchestrator` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -8,7 +9,9 @@ from ..services import ai_orchestrator
 
 
 class TestAuthorizedOfficeDataHelpers(TransactionCase):
+    """自动化测试类，覆盖 `TestAuthorizedOfficeDataHelpers` 所代表的组件行为及回归场景。"""
     def test_related_record_rule_blocks_many2one_value_from_office_mapping(self):
+        """验证 `test_related_record_rule_blocks_many2one_value_from_office_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         parent = self.env["res.partner"].create(
             {
                 "name": "Hidden related partner " + uuid4().hex,
@@ -56,6 +59,7 @@ class TestAuthorizedOfficeDataHelpers(TransactionCase):
             ai_orchestrator._retrieve_record(target.env, session, ["parent_id.name"])
 
     def test_retriever_returns_acl_checked_many2one_name_and_street_values(self):
+        """验证 `test_retriever_returns_acl_checked_many2one_name_and_street_values` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         parent = self.env["res.partner"].create(
             {
                 "name": "Retriever customer " + uuid4().hex,
@@ -83,6 +87,7 @@ class TestAuthorizedOfficeDataHelpers(TransactionCase):
         self.assertEqual(result["name"], partner.name)
 
     def test_target_label_context_keeps_merged_write_target_and_visual_label_distinct(self):
+        """验证 `test_target_label_context_keeps_merged_write_target_and_visual_label_distinct` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         manifest = [{
             "element_id": "xlsx:Sheet1!E17",
             "required": False,

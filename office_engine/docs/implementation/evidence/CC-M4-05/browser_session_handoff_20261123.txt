@@ -1,0 +1,37 @@
+CC-M4-05 — Browser Session / HVR Handoff Evidence
+Date: 2026-11-23 (Asia/Shanghai)
+
+Browser control
+---------------
+- Tool: mcp__cua_repl.js (unified-computer-use).
+- Existing browser: ChatGPT in-app browser (IAB), browser ID 2.
+- Existing tab: tab ID 1, providerTabId 9ce3a94f-767f-4bb8-9ad9-e3a582f49f5a.
+- Current Odoo page before this check: Apps at http://127.0.0.1:8091/odoo/apps.
+- A real accessibility snapshot showed the Apps page and its Odoo controls.
+- Clicking the Home menu exposed the Odoo app launcher. A subsequent app click
+  produced an actual “Odoo Session Expired” dialog.
+- After closing the dialog and reloading the same tab, the browser showed the
+  actual Odoo login page at
+  http://127.0.0.1:8091/web/login?redirect=%2Fodoo%3F, with Email, Password,
+  and Log in controls.
+- The tab was marked for handoff so the user can sign in. No password was read,
+  entered, or requested from the user.
+
+HVR boundary
+------------
+- Last authenticated account observed before expiration: Administrator.
+- The frozen CC requires a representative non-Administrator business user for
+  STD-03 and user-performed Accept / Finalize.
+- No HVR task was sent; no Provider request or business tool call was made.
+- No business record was created or modified in this browser interaction.
+- The prior CC-M3-03 148-order / 185-line synthetic fixture is documented as
+  cleaned up (post-cleanup counts are zero), so it is not available for reuse.
+- HVR-01/02/03 remain unstarted. The next step is for the user to authenticate
+  an existing ordinary business account in this same tab, then continue HVR.
+
+Tool-method note
+----------------
+- An initial unsupported call to odooTab.getByRole returned
+  “odooTab.getByRole is not a function”; it caused no Odoo-side action.
+- The CUA documentation was read; subsequent documented click(index),
+  getAXState(), reload(), and markHandoff() calls worked as recorded above.

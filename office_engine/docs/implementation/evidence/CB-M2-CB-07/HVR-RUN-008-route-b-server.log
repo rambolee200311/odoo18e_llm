@@ -1,0 +1,236 @@
+2026-11-11 07:31:13,061 35170 INFO ? odoo: Odoo version 18.0 
+2026-11-11 07:31:13,061 35170 INFO ? odoo: Using configuration file at /private/tmp/odoo_cb07_route_b_hvr.conf 
+2026-11-11 07:31:13,061 35170 INFO ? odoo: addons paths: ['/Users/lijianqiang/Documents/odoo18_global_search/odoo/addons', '/Users/lijianqiang/Library/Application Support/Odoo/addons/18.0', '/Users/lijianqiang/Documents/odoo18_global_search/addons', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules/odoo-llm', '/Users/lijianqiang/Documents/odoo18_global_search/mymodules/queue'] 
+2026-11-11 07:31:13,061 35170 INFO ? odoo: database: odoo@127.0.0.1:5555 
+2026-11-11 07:31:13,208 35170 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltopdf to print a pdf version of the reports. 
+2026-11-11 07:31:13,210 35170 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltoimage to generate images from html. 
+2026-11-11 07:31:13,315 35170 INFO ? odoo.addons.queue_job.post_load: Apply Request._get_session_and_dbname monkey patch to capture db from request with multiple databases 
+2026-11-11 07:31:13,318 35170 INFO ? odoo.service.server: HTTP service (werkzeug) running on localhost:8092 
+2026-11-11 07:31:13,318 35170 INFO ? odoo.addons.queue_job.jobrunner: starting jobrunner thread (in threaded server) 
+2026-11-11 07:31:13,318 35170 INFO ? odoo.addons.queue_job.jobrunner.channels: Configured channel: root(C:1,Q:0,R:0,F:0) 
+2026-11-11 07:31:13,347 35170 INFO odoo18ce odoo.modules.loading: loading 1 modules... 
+2026-11-11 07:31:13,349 35170 INFO odoo18ce odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-11-11 07:31:13,369 35170 WARNING odoo18ce odoo.modules.graph: module wd_qooling_app: not installable, skipped 
+2026-11-11 07:31:13,369 35170 WARNING odoo18ce odoo.modules.graph: module wd_advanced_m2o_record_panel: not installable, skipped 
+2026-11-11 07:31:13,384 35170 WARNING odoo18ce odoo.modules.graph: module wd_evidence_album: not installable, skipped 
+2026-11-11 07:31:13,386 35170 INFO odoo18ce odoo.modules.loading: loading 89 modules... 
+2026-11-11 07:31:14,123 35170 WARNING odoo18ce odoo.tools.translate: no translation language detected, skipping translation <frame at 0x1133d1f30, file '/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_odoo/models/llm_thread.py', line 14, code <module>> 
+Stack (most recent call last):
+  File "/Users/lijianqiang/Documents/odoo18_global_search/./odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/command.py", line 76, in main
+    o.run(args)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 1480, in start
+    rc = server.run(preload, stop)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 627, in run
+    rc = preload_registries(preload)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 1384, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/venv/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/registry.py", line 115, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 485, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_odoo/__init__.py", line 1, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_odoo/models/__init__.py", line 3, in <module>
+    from . import llm_thread
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/office_engine_odoo/models/llm_thread.py", line 14, in <module>
+    _REJECT_MESSAGE = _(
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/translate.py", line 634, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/translate.py", line 623, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/translate.py", line 614, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-11-11 07:31:14,245 35170 ERROR odoo18ce odoo.tests.common: Importing test framework, avoid importing from business modules and when not running in test mode 
+Stack (most recent call last):
+  File "/Users/lijianqiang/Documents/odoo18_global_search/./odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/command.py", line 76, in main
+    o.run(args)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 1480, in start
+    rc = server.run(preload, stop)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 627, in run
+    rc = preload_registries(preload)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/service/server.py", line 1384, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/venv/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/registry.py", line 115, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 485, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/wd_global_search/__init__.py", line 3, in <module>
+    from . import tests
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/wd_global_search/tests/__init__.py", line 1, in <module>
+    from . import test_configuration
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/mymodules/wd_global_search/tests/test_configuration.py", line 4, in <module>
+    from odoo.tests.common import TransactionCase
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1126, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tests/__init__.py", line 8, in <module>
+    from . import common
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/Users/lijianqiang/Documents/odoo18_global_search/odoo/tests/common.py", line 100, in <module>
+    _logger.error(
+2026-11-11 07:31:14,253 35170 INFO odoo18ce odoo.modules.loading: 89 modules loaded in 0.87s, 0 queries (+0 extra) 
+2026-11-11 07:31:14,338 35170 ERROR odoo18ce odoo.modules.loading: Some modules are not loaded, some dependencies or manifest may be missing: ['wd_advanced_m2o_record_panel', 'wd_evidence_album', 'wd_qooling_app'] 
+2026-11-11 07:31:14,339 35170 INFO odoo18ce odoo.modules.loading: Modules loaded. 
+2026-11-11 07:31:14,417 35170 INFO odoo18ce odoo.modules.registry: Registry loaded in 1.099s 
+2026-11-11 07:31:18,323 35170 INFO ? odoo.addons.queue_job.jobrunner.runner: starting 
+2026-11-11 07:31:18,367 35170 INFO ? odoo.addons.queue_job.jobrunner.runner: queue job runner ready for db odoo18ce 
+2026-11-11 07:31:18,367 35170 INFO ? odoo.addons.queue_job.jobrunner.runner: database connections ready 
+2026-11-11 07:31:24,426 35170 INFO odoo18ce odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-11-11 07:31:24,454 35170 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 07:31:24] "GET /websocket?version=18.0-7 HTTP/1.1" 101 - 6 0.005 0.028
+2026-11-11 07:31:24,461 35170 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 07:31:24] "POST /bus/has_missed_notifications HTTP/1.1" 200 - 2 0.001 0.002
+2026-11-11 07:31:24,809 35170 INFO ? odoo.addons.bus.models.bus: Bus.loop listen imbus on db postgres 
+2026-11-11 07:31:25,263 35170 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 07:31:25] "POST /web/webclient/version_info HTTP/1.1" 200 - 1 0.001 0.027
+2026-11-11 07:32:14,500 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Auto-vacuum internal data' (1) starting 
+2026-11-11 07:32:14,527 35170 INFO odoo18ce odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed 
+2026-11-11 07:32:14,536 35170 INFO odoo18ce odoo.models.unlink: User #1 deleted ir.cron.progress records with IDs: [6324, 6325, 6326, 6327, 6328, 6329, 6330, 6331, 6332, 6333, 6334, 6335, 6336, 6337, 6338, 6339] 
+2026-11-11 07:32:14,610 35170 INFO odoo18ce odoo.addons.base.models.res_users: GC'd 0 user log entries 
+2026-11-11 07:32:14,615 35170 INFO odoo18ce odoo.addons.base.models.res_users: GC 'res.users.apikeys' delete 0 entries 
+2026-11-11 07:32:14,621 35170 INFO odoo18ce odoo.addons.base.models.res_device: GC device logs delete 0 entries 
+2026-11-11 07:32:14,624 35170 INFO odoo18ce odoo.addons.base.models.res_device: GC device logs delete 0 entries 
+2026-11-11 07:32:14,636 35170 INFO odoo18ce odoo.addons.base.models.res_users: GC 'auth_totp.device' delete 0 entries 
+2026-11-11 07:32:14,707 35170 INFO odoo18ce odoo.addons.sms.models.sms_sms: GC'd 0 sms marked for deletion 
+2026-11-11 07:32:14,825 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Auto-vacuum internal data' (1) done in 0.325s 
+2026-11-11 07:32:14,827 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Auto-vacuum internal data' (1) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,831 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Auto-vacuum internal data' (1) completed 
+2026-11-11 07:32:14,839 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Notification: Delete Notifications older than 6 Month' (5) starting 
+2026-11-11 07:32:14,850 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Notification: Delete Notifications older than 6 Month' (5) done in 0.011s 
+2026-11-11 07:32:14,852 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Notification: Delete Notifications older than 6 Month' (5) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,853 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Notification: Delete Notifications older than 6 Month' (5) completed 
+2026-11-11 07:32:14,857 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: Post scheduled messages' (7) starting 
+2026-11-11 07:32:14,859 35170 INFO odoo18ce odoo.addons.mail.models.mail_scheduled_message: Posting 0 scheduled messages 
+2026-11-11 07:32:14,860 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: Post scheduled messages' (7) done in 0.002s 
+2026-11-11 07:32:14,861 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: Post scheduled messages' (7) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,862 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: Post scheduled messages' (7) completed 
+2026-11-11 07:32:14,866 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Notification: Notify scheduled messages' (8) starting 
+2026-11-11 07:32:14,868 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Notification: Notify scheduled messages' (8) done in 0.002s 
+2026-11-11 07:32:14,869 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Notification: Notify scheduled messages' (8) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,871 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Notification: Notify scheduled messages' (8) completed 
+2026-11-11 07:32:14,876 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: send web push notification' (9) starting 
+2026-11-11 07:32:14,877 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: send web push notification' (9) done in 0.002s 
+2026-11-11 07:32:14,879 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: send web push notification' (9) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,880 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: send web push notification' (9) completed 
+2026-11-11 07:32:14,884 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Discuss: channel member unmute' (10) starting 
+2026-11-11 07:32:14,886 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Discuss: channel member unmute' (10) done in 0.002s 
+2026-11-11 07:32:14,887 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Discuss: channel member unmute' (10) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,889 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Discuss: channel member unmute' (10) completed 
+2026-11-11 07:32:14,893 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Discuss: users settings unmute' (11) starting 
+2026-11-11 07:32:14,895 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Discuss: users settings unmute' (11) done in 0.002s 
+2026-11-11 07:32:14,897 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Discuss: users settings unmute' (11) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,898 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Discuss: users settings unmute' (11) completed 
+2026-11-11 07:32:14,902 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'SMS: SMS Queue Manager' (14) starting 
+2026-11-11 07:32:14,909 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'SMS: SMS Queue Manager' (14) done in 0.007s 
+2026-11-11 07:32:14,911 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'SMS: SMS Queue Manager' (14) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,912 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'SMS: SMS Queue Manager' (14) completed 
+2026-11-11 07:32:14,917 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Snailmail: process letters queue' (15) starting 
+2026-11-11 07:32:14,919 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Snailmail: process letters queue' (15) done in 0.002s 
+2026-11-11 07:32:14,920 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Snailmail: process letters queue' (15) processed 0 records, 0 records remaining 
+2026-11-11 07:32:14,922 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Snailmail: process letters queue' (15) completed 
+2026-11-11 07:32:14,926 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Procurement: run scheduler' (17) starting 
+2026-11-11 07:32:15,024 35170 INFO odoo18ce odoo.addons.stock.models.stock_orderpoint: A batch of 3 orderpoints is processed and committed 
+2026-11-11 07:32:15,122 35170 INFO odoo18ce odoo.addons.stock.models.stock_rule: A batch of 103 moves are assigned and committed 
+2026-11-11 07:32:15,135 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Procurement: run scheduler' (17) done in 0.209s 
+2026-11-11 07:32:15,136 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Procurement: run scheduler' (17) processed 3 records, 0 records remaining 
+2026-11-11 07:32:15,138 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Procurement: run scheduler' (17) completed 
+2026-11-11 07:32:15,143 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: Email Queue Manager' (3) starting 
+2026-11-11 07:32:15,147 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: Email Queue Manager' (3) done in 0.004s 
+2026-11-11 07:32:15,148 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: Email Queue Manager' (3) processed 0 records, 0 records remaining 
+2026-11-11 07:32:15,150 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Mail: Email Queue Manager' (3) completed 
+2026-11-11 07:32:15,154 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Users: Notify About Unregistered Users' (12) starting 
+2026-11-11 07:32:15,159 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Users: Notify About Unregistered Users' (12) done in 0.005s 
+2026-11-11 07:32:15,160 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Users: Notify About Unregistered Users' (12) processed 0 records, 0 records remaining 
+2026-11-11 07:32:15,161 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Users: Notify About Unregistered Users' (12) completed 
+2026-11-11 07:32:15,166 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Partner Autocomplete: Sync with remote DB' (13) starting 
+2026-11-11 07:32:15,167 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Partner Autocomplete: Sync with remote DB' (13) done in 0.001s 
+2026-11-11 07:32:15,168 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Partner Autocomplete: Sync with remote DB' (13) processed 0 records, 0 records remaining 
+2026-11-11 07:32:15,169 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Partner Autocomplete: Sync with remote DB' (13) completed 
+2026-11-11 07:32:15,173 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Portal Users Deletion' (2) starting 
+2026-11-11 07:32:15,175 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Portal Users Deletion' (2) done in 0.002s 
+2026-11-11 07:32:15,176 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Portal Users Deletion' (2) processed 0 records, 0 records remaining 
+2026-11-11 07:32:15,178 35170 INFO odoo18ce odoo.addons.base.models.ir_cron: Job 'Base: Portal Users Deletion' (2) completed 
+2026-11-11 07:34:12,125 35170 INFO odoo18ce werkzeug: 127.0.0.1 - - [11/Nov/2026 07:34:12] "GET /web/login HTTP/1.1" 200 - 55 0.024 0.104
+2026-11-11 07:38:56,263 35170 INFO odoo18ce odoo.addons.queue_job.jobrunner.runner: graceful stop requested 
+2026-11-11 07:38:56,264 35170 INFO odoo18ce odoo.service.server: Initiating shutdown 
+2026-11-11 07:38:56,264 35170 INFO odoo18ce odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown. 
+2026-11-11 07:38:56,265 35170 INFO ? odoo.addons.queue_job.jobrunner.runner: stopped 
+2026-11-11 07:38:56,653 35170 INFO odoo18ce odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 5 connections  

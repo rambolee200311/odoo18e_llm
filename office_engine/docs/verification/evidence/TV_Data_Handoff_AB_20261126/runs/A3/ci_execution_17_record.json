@@ -1,0 +1,8 @@
+{
+  "code": "# root map\ndetail_to_order={}\norder_meta={}\nfor r in rootrecs:\n    oid, onum=r['inbound_order_id']\n    order_meta[oid]=(onum,r['id'],r.get('move_line_ids',[]))\n    for did in r.get('move_line_ids',[]):\n        if did in detail_to_order and detail_to_order[did]!=oid:\n            print(\"dup\", did)\n        detail_to_order[did]=oid\nlen(detail_to_order), len(rel['records']), set(x['id'] for x in rel['records'])-set(detail_to_order)\n",
+  "container_id": "cntr_6b0809fed2288191889c061d3b6a8787089ba54fbb34cbb4",
+  "id": "ci_0824c7a35ee1cbc8016b080a26ed2887d0960650fc24fde809",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

@@ -1,0 +1,8 @@
+{
+  "code": "root_records=ds['root']['records']\nml_records=ds['relations']['move_lines']['records']\nroot_by_picking={r['id']: r.get('inbound_order_id') for r in root_records}\nml_by_id={r['id']:r for r in ml_records}\n# validate relation pairs\nbad=[]\nfor pid, mlid in ds['relations']['move_lines']['pairs']:\n    if pid not in root_by_picking or mlid not in ml_by_id:\n        bad.append((pid,mlid))\nlen(root_records), len(ml_records), len(bad), list(root_by_picking.items())[:3]\n",
+  "container_id": "cntr_6b08101b5964819193583b3f54cc1c7c04b6553831aa8f49",
+  "id": "ci_08a65541d34dbc8b016b08103a819c87d08961aee612ce9d4c",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

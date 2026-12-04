@@ -67,6 +67,7 @@ def _xlsx():
 
 
 def _header_edit_xlsx():
+    """处理 `_header_edit_xlsx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Orders"
@@ -81,6 +82,7 @@ def _header_edit_xlsx():
 
 
 def _date_xlsx():
+    """处理 `_date_xlsx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Dates"
@@ -94,6 +96,7 @@ def _date_xlsx():
 
 
 def _date_repeat_rows_xlsx():
+    """处理 `_date_repeat_rows_xlsx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Orders"
@@ -112,6 +115,7 @@ def _date_repeat_rows_xlsx():
 
 
 def _docx():
+    """处理 `_docx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     document = Document()
     document.add_paragraph("Contact: placeholder")
     table = document.add_table(rows=1, cols=2)
@@ -151,6 +155,7 @@ def _docx():
 
 
 def _repeat_rows_xlsx():
+    """处理 `_repeat_rows_xlsx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Data"
@@ -178,6 +183,7 @@ def _repeat_rows_xlsx():
 
 
 def _no_summary_repeat_rows_xlsx():
+    """处理 `_no_summary_repeat_rows_xlsx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Import"
@@ -199,6 +205,7 @@ def _no_summary_repeat_rows_xlsx():
 
 
 def _formula_repeat_rows_xlsx():
+    """处理 `_formula_repeat_rows_xlsx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Data"
@@ -221,6 +228,7 @@ def _formula_repeat_rows_xlsx():
 
 
 def _zero_numeric_repeat_rows_xlsx():
+    """处理 `_zero_numeric_repeat_rows_xlsx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Data"
@@ -295,7 +303,9 @@ def _confirmation_repeat_rows_xlsx(detail_capacity=2):
 
 
 class TestNativeOfficeChatIntegration(TransactionCase):
+    """自动化测试类，覆盖 `TestNativeOfficeChatIntegration` 所代表的组件行为及回归场景。"""
     def test_repeat_rows_single_object_is_normalized_before_tool_validation(self):
+        """验证 `test_repeat_rows_single_object_is_normalized_before_tool_validation` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, _upload = self._office_message(
             "Fill these records into the inventory rows.", raw=_inventory_repeat_rows_xlsx()
         )
@@ -1064,6 +1074,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_prepare_context_reauthorizes_requested_selected_record_fields(self):
+        """验证 `test_prepare_context_reauthorizes_requested_selected_record_fields` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill the selected records into the inventory table.", raw=_inventory_repeat_rows_xlsx()
         )
@@ -1138,6 +1149,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertNotIn("definitely_missing_field", stored["extra_authorized_fields"])
 
     def test_repeat_row_expansion_requires_exact_user_confirmation_before_write(self):
+        """验证 `test_repeat_row_expansion_requires_exact_user_confirmation_before_write` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill all selected records into the inventory table.", raw=_inventory_repeat_rows_xlsx()
         )
@@ -1264,6 +1276,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_repeat_rows_can_compile_a_bounded_large_calculated_table_mapping(self):
+        """验证 `test_repeat_rows_can_compile_a_bounded_large_calculated_table_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill nineteen selected records into repeated rows.", raw=_inventory_repeat_rows_xlsx()
         )
@@ -1343,6 +1356,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_root_header_edit_replaces_stale_unsupported_skip_and_keeps_mapping(self):
+        """验证 `test_root_header_edit_replaces_stale_unsupported_skip_and_keeps_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         instruction = "Change one table header and preserve the saved mapping."
         thread, _attachment, upload = self._office_message(instruction, raw=_header_edit_xlsx())
         target = self.env["res.partner"].create(
@@ -1429,6 +1443,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_explicit_header_edit_creates_preview_without_changing_source_mapping(self):
+        """验证 `test_explicit_header_edit_creates_preview_without_changing_source_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         instruction = "Change the header text, keep the data mapping unchanged."
         thread, _attachment, upload = self._office_message(instruction, raw=_header_edit_xlsx())
         target = self.env["res.partner"].create(
@@ -1573,6 +1588,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_legacy_required_target_omission_preserves_original_value(self):
+        """验证 `test_legacy_required_target_omission_preserves_original_value` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Prepare the workbook and leave unmentioned cells unchanged.", raw=_header_edit_xlsx()
         )
@@ -1641,6 +1657,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_explicit_formula_overwrite_requires_confirmation_and_does_not_render_first(self):
+        """验证 `test_explicit_formula_overwrite_requires_confirmation_and_does_not_render_first` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill the workbook and let me review it.", raw=_formula_repeat_rows_xlsx()
         )
@@ -1717,6 +1734,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_cell_override_rejection_clears_pending_without_writing(self):
+        """验证 `test_cell_override_rejection_clears_pending_without_writing` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill the workbook and let me review it.", raw=_header_edit_xlsx()
         )
@@ -1768,6 +1786,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_confirmation_is_invalidated_when_preview_file_changes(self):
+        """验证 `test_confirmation_is_invalidated_when_preview_file_changes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill the workbook and let me review it.", raw=_header_edit_xlsx()
         )
@@ -1818,6 +1837,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_force_override_cannot_expand_to_target_outside_manifest(self):
+        """验证 `test_force_override_cannot_expand_to_target_outside_manifest` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill the workbook.", raw=_header_edit_xlsx()
         )
@@ -1840,6 +1860,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(session.revision, context["revision"])
 
     def test_confirmation_cannot_be_reused_after_mapping_scope_expands(self):
+        """验证 `test_confirmation_cannot_be_reused_after_mapping_scope_expands` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill this workbook.", raw=_header_edit_xlsx()
         )
@@ -1910,6 +1931,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(json.loads(session.mapping_rules_json), initial_proposal)
 
     def test_explicit_clear_of_header_requires_confirmation_then_clears_only_that_cell(self):
+        """验证 `test_explicit_clear_of_header_requires_confirmation_then_clears_only_that_cell` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message(
             "Fill the workbook and let me review it.", raw=_header_edit_xlsx()
         )
@@ -1967,6 +1989,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_cell_edit_patch_preserves_other_mappings_and_migrates_legacy_header_edit(self):
+        """验证 `test_cell_edit_patch_preserves_other_mappings_and_migrates_legacy_header_edit` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         current = {
             "schema_version": "m2.mapping-proposal.v1",
             "mappings": [
@@ -2001,6 +2024,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_explicit_cell_edit_supersedes_same_target_data_mapping(self):
+        """验证 `test_explicit_cell_edit_supersedes_same_target_data_mapping` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         patch_data = {
             "schema_version": "m2.mapping-proposal.v1",
             "mappings": [
@@ -2019,6 +2043,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(merged["cell_edits"][0]["value"], "New label")
 
     def test_mapping_patch_rejects_same_target_mapping_and_clarification(self):
+        """验证 `test_mapping_patch_rejects_same_target_mapping_and_clarification` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         patch_data = {
             "schema_version": "m2.mapping-proposal.v1",
             "mappings": [
@@ -2037,6 +2062,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             _merge_mapping_patch({"mappings": [], "clarifications": [], "skipped_targets": []}, patch_data)
 
     def test_explicit_clear_wins_over_echoed_mapping_for_same_target(self):
+        """验证 `test_explicit_clear_wins_over_echoed_mapping_for_same_target` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         current = {
             "schema_version": "m2.mapping-proposal.v1",
             "mappings": [
@@ -2065,6 +2091,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(merged["clear_targets"], ["xlsx:Data!F18"])
 
     def test_column_format_patch_replaces_older_cell_patches_in_that_column(self):
+        """验证 `test_column_format_patch_replaces_older_cell_patches_in_that_column` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         current = {
             "schema_version": "m2.mapping-proposal.v1",
             "mappings": [],
@@ -2097,6 +2124,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_numeric_literal_mapping_writes_computed_value_to_preview(self):
+        """验证 `test_numeric_literal_mapping_writes_computed_value_to_preview` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Purchase Reconciliation"
@@ -2166,6 +2194,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             rendered.close()
 
     def test_date_offset_mapping_writes_a_typed_excel_datetime_plus_seven_days(self):
+        """验证 `test_date_offset_mapping_writes_a_typed_excel_datetime_plus_seven_days` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, user_message = self._office_message(
             "Delay every selected order date by seven days", raw=_date_xlsx()
         )
@@ -2228,6 +2257,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_repeat_row_date_offset_is_applied_to_each_authorized_record(self):
+        """验证 `test_repeat_row_date_offset_is_applied_to_each_authorized_record` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, user_message = self._office_message(
             "Delay all selected dates by one week", raw=_date_repeat_rows_xlsx()
         )
@@ -2357,6 +2387,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         events = []
 
         def generate(*args, **kwargs):
+            """处理 `generate` 所标识的输入、状态或结果。参数：`args`：传递给下游调用的位置参数。；`kwargs`：传递给下游调用的扩展关键字参数。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
             events.append("assistant_tool_call")
             yield {"type": "message_create", "message": {"id": 1}}
             events.append("tool_result_processed")
@@ -2367,6 +2398,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         thread = SimpleNamespace(exists=lambda: True, generate=generate)
         model = SimpleNamespace(browse=lambda _thread_id: thread)
         class FakeEnv:
+            """封装 `FakeEnv` 对应的功能、状态或数据结构。"""
             uid = self.env.uid
             context = dict(self.env.context)
 
@@ -2377,6 +2409,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         cursor = SimpleNamespace()
 
         class CursorContext:
+            """封装 `CursorContext` 对应的功能、状态或数据结构。"""
             def __enter__(self):
                 return cursor
 
@@ -2402,6 +2435,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_native_docx_context_and_mapping_preview_use_generic_paragraph_targets(self):
+        """验证 `test_native_docx_context_and_mapping_preview_use_generic_paragraph_targets` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Native DOCX thread " + uuid4().hex,
@@ -2477,6 +2511,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(rendered.paragraphs[0].text, target.name)
 
     def test_finalize_gate_accepts_only_exact_supported_confirmation_phrases(self):
+        """验证 `test_finalize_gate_accepts_only_exact_supported_confirmation_phrases` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         self.assertTrue(_is_explicit_finalize_confirmation("<p>确认并生成正式文件</p>"))
         self.assertTrue(_is_explicit_finalize_confirmation("<p>确认生成正式文件</p>"))
         self.assertFalse(_is_explicit_finalize_confirmation("请确认并生成正式文件"))
@@ -2546,6 +2581,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(proof.preview_attachment_id, preview.id)
 
     def test_finalize_uses_committed_output_metadata_without_reloading_stale_attachment(self):
+        """验证 `test_finalize_uses_committed_output_metadata_without_reloading_stale_attachment` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from types import SimpleNamespace
 
         thread, _source, _upload = self._office_message("Generate the confirmed workbook")
@@ -2608,6 +2644,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertTrue(result["attachment_posted_to_thread"])
 
     def test_finalize_replay_returns_same_committed_delivery_after_session_completed(self):
+        """验证 `test_finalize_replay_returns_same_committed_delivery_after_session_completed` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from types import SimpleNamespace
 
         thread, _source, _upload = self._office_message("Generate the confirmed workbook")
@@ -2658,6 +2695,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(result["delivery_message_id"], existing["delivery_message_id"])
 
     def test_finalize_stale_revision_returns_structured_failure(self):
+        """验证 `test_finalize_stale_revision_returns_structured_failure` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from types import SimpleNamespace
 
         thread, _source, _upload = self._office_message("Generate the confirmed workbook")
@@ -2700,6 +2738,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(result["error_code"], "mapping_revision_stale")
 
     def test_finalize_reports_generated_artifact_when_chat_delivery_is_pending(self):
+        """验证 `test_finalize_reports_generated_artifact_when_chat_delivery_is_pending` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from types import SimpleNamespace
 
         thread, _source, _upload = self._office_message("Generate the confirmed workbook")
@@ -2762,6 +2801,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_finalize_emits_committed_attachment_message_to_live_store(self):
+        """验证 `test_finalize_emits_committed_attachment_message_to_live_store` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from types import SimpleNamespace
 
         thread, _source, _upload = self._office_message("Generate the confirmed workbook")
@@ -2775,6 +2815,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         tool_message = SimpleNamespace(get_tool_data=lambda: {"result": result})
 
         def execute_tool_call(_thread, _tool_call, _assistant_message):
+            """执行 `execute_tool_call` 所标识的输入、状态或结果。参数：`_thread`：参与该处理的输入值，具体格式沿用现有调用约定。；`_tool_call`：参与该处理的输入值，具体格式沿用现有调用约定。；`_assistant_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             yield {"type": "message_create", "message": {"id": 900}}
             return tool_message
 
@@ -2802,6 +2843,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(events[-1]["store_data"], store_data)
 
     def test_finalize_store_failure_updates_tool_result_and_live_message(self):
+        """验证 `test_finalize_store_failure_updates_tool_result_and_live_message` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from types import SimpleNamespace
 
         thread, _source, _upload = self._office_message("Generate the confirmed workbook")
@@ -2817,18 +2859,23 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         }
 
         class ToolMessage:
+            """封装 `ToolMessage` 对应的功能、状态或数据结构。"""
             def get_tool_data(self):
+                """获取 `get_tool_data` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 return tool_data
 
             def write(self, values):
+                '写入 `write` 所标识的输入、状态或结果。参数：`values`：需要写入或处理的字段值。 返回：无显式返回值；通过现有副作用或状态更新完成处理。'
                 tool_data.update(values["body_json"])
 
             def to_store_format(self):
+                """处理 `to_store_format` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 return {"id": 910, "body_json": tool_data}
 
         tool_message = ToolMessage()
 
         def execute_tool_call(_thread, _tool_call, _assistant_message):
+            """执行 `execute_tool_call` 所标识的输入、状态或结果。参数：`_thread`：参与该处理的输入值，具体格式沿用现有调用约定。；`_tool_call`：参与该处理的输入值，具体格式沿用现有调用约定。；`_assistant_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             yield {"type": "message_create", "message": {"id": 910}}
             return tool_message
 
@@ -2853,6 +2900,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(events[-1]["message"]["body_json"]["result"]["status"], "failed")
 
     def test_candidate_b_office_finalize_streams_attachment_card_to_live_store(self):
+        """验证 `test_candidate_b_office_finalize_streams_attachment_card_to_live_store` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _source, _upload = self._office_message("Please deliver the accepted workbook")
         attachment = self.env["ir.attachment"].create(
             {
@@ -2900,6 +2948,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         assistant_message = thread.message_post(body="Finalize tool call", llm_role="assistant")
 
         def execute_tool(_thread, _call, _assistant_message):
+            """执行 `execute_tool` 所标识的输入、状态或结果。参数：`_thread`：参与该处理的输入值，具体格式沿用现有调用约定。；`_call`：参与该处理的输入值，具体格式沿用现有调用约定。；`_assistant_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             yield {"type": "message_create", "message": tool_result_message.to_store_format()}
             return tool_result_message
 
@@ -2923,6 +2972,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
 
     @classmethod
     def setUpClass(cls):
+        """为 `TestNativeOfficeChatIntegration` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.provider = cls.env["llm.provider"].create(
             {"name": "Native Office test " + uuid4().hex, "service": "openai"}
@@ -3007,6 +3057,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_prepare_context_returns_chat_recoverable_result_when_template_is_missing(self):
+        """验证 `test_prepare_context_returns_chat_recoverable_result_when_template_is_missing` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "No-template Office thread " + uuid4().hex,
@@ -3033,6 +3084,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertFalse(thread._office_active_session())
 
     def test_prepare_context_reuses_thread_bound_session_when_followup_omits_record_identity(self):
+        """验证 `test_prepare_context_reuses_thread_bound_session_when_followup_omits_record_identity` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, upload = self._office_message("Fill this workbook")
         target = self.env["res.partner"].create(
             {"name": "Bound Session target " + uuid4().hex, "company_id": self.env.company.id}
@@ -3050,6 +3102,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(resumed["revision"], initial["revision"])
 
     def test_assistant_html_and_markdown_render_without_literal_tags_or_fake_attachment_links(self):
+        """验证 `test_assistant_html_and_markdown_render_without_literal_tags_or_fake_attachment_links` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"]
         response = (
             "&lt;p&gt;预览已生成。&lt;/p&gt; "
@@ -3071,6 +3124,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertIn("<strong>Markdown</strong>", str(thread._process_llm_body("**Markdown**")))
 
     def test_office_candidate_download_href_trailing_space_is_normalized(self):
+        """验证 `test_office_candidate_download_href_trailing_space_is_normalized` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from markupsafe import Markup
 
         thread, _attachment, _message = self._office_message("Review this synthetic workbook")
@@ -3089,6 +3143,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertIn('href="https://example.invalid/?download=true%20"', rendered)
 
     def test_preview_tool_streams_attachment_metadata_to_native_chat_store(self):
+        """验证 `test_preview_tool_streams_attachment_metadata_to_native_chat_store` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _source_attachment, _source_message = self._office_message(
             "Fill this workbook"
         )
@@ -3147,6 +3202,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
         def execute_tool(_thread, _call, _assistant_message):
+            """执行 `execute_tool` 所标识的输入、状态或结果。参数：`_thread`：参与该处理的输入值，具体格式沿用现有调用约定。；`_call`：参与该处理的输入值，具体格式沿用现有调用约定。；`_assistant_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             yield {
                 "type": "message_create",
                 "message": tool_result_message.to_store_format(),
@@ -3181,6 +3237,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(event["message"]["id"], preview_message.id)
 
     def test_partial_mapping_update_preserves_other_rules_and_returns_published_attachment(self):
+        """验证 `test_partial_mapping_update_preserves_other_rules_and_returns_published_attachment` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Data"
@@ -3321,6 +3378,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(posted_message.res_id, thread.id)
 
     def test_merged_range_alias_normalizes_to_the_single_writable_anchor(self):
+        """验证 `test_merged_range_alias_normalizes_to_the_single_writable_anchor` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         manifest = [
             {
                 "element_id": "xlsx:Data!E17",
@@ -3368,6 +3426,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(ambiguous["mappings"][0]["element_id"], "E17:H17")
 
     def test_restore_current_proposal_returns_existing_preview_instead_of_history_error(self):
+        """验证 `test_restore_current_proposal_returns_existing_preview_instead_of_history_error` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, attachment, _upload = self._office_message("Fill this workbook")
         target = self.env["res.partner"].create(
             {"name": "Current revision target " + uuid4().hex, "company_id": self.env.company.id}
@@ -3413,6 +3472,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(session.preview_attachment_id.id, preview_id)
 
     def test_historical_restore_creates_new_revision_and_publishes_restored_preview(self):
+        """验证 `test_historical_restore_creates_new_revision_and_publishes_restored_preview` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, _upload = self._office_message("Fill this workbook")
         target = self.env["res.partner"].create(
             {
@@ -3488,6 +3548,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_preview_failure_rolls_back_patch_and_preserves_previous_preview_delivery(self):
+        """验证 `test_preview_failure_rolls_back_patch_and_preserves_previous_preview_delivery` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, _upload = self._office_message("Fill this workbook")
         target = self.env["res.partner"].create(
             {
@@ -3571,6 +3632,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_related_full_address_is_discovered_only_through_readable_relations(self):
+        """验证 `test_related_full_address_is_discovered_only_through_readable_relations` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         fields = _field_candidates(self.env, self.env.company)
         self.assertEqual(fields.get("partner_id.contact_address"), "string")
 
@@ -3587,6 +3649,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(nested_fields.get("parent_id.parent_id.contact_address"), "string")
 
     def test_fallback_uses_second_authorized_address_when_first_is_empty(self):
+        """验证 `test_fallback_uses_second_authorized_address_when_first_is_empty` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Address fallback thread " + uuid4().hex,
@@ -3665,6 +3728,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_openai_payload_keeps_user_text_and_excludes_office_attachment_bytes(self):
+        """验证 `test_openai_payload_keeps_user_text_and_excludes_office_attachment_bytes` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         instruction = "如果订单没有仓库，b4就用本公司地址。"
         thread, attachment, message = self._office_message(instruction)
 
@@ -3680,6 +3744,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertNotIn("base64", json.dumps(payload, ensure_ascii=False).lower())
 
     def test_linked_chat_thread_reuses_parent_office_tools_and_template(self):
+        """验证 `test_linked_chat_thread_reuses_parent_office_tools_and_template` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         parent, attachment, upload = self._office_message("已上传的模板")
         child = self.env["llm.thread"].create(
             {
@@ -3747,6 +3812,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(session.source_attachment_id, attachment)
 
     def test_template_targets_are_optional_even_when_next_to_labels(self):
+        """验证 `test_template_targets_are_optional_even_when_next_to_labels` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Data"
@@ -3770,6 +3836,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertFalse(required_by_id["xlsx:Data!B6"])
 
     def test_office_message_is_one_native_user_message_not_reposted_by_m2(self):
+        """验证 `test_office_message_is_one_native_user_message_not_reposted_by_m2` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, message = self._office_message("Read this workbook")
         self.assertEqual(
             self.env["mail.message"].search_count(
@@ -3785,6 +3852,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(message.author_id, self.env.user.partner_id)
 
     def test_retriever_uses_current_user_model_and_field_rights(self):
+        """验证 `test_retriever_uses_current_user_model_and_field_rights` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, message = self._office_message("Fill the workbook")
         retriever = self.env["llm.tool"].with_context(message=message)
         # ``sale`` is intentionally not an addon dependency, so Odoo's
@@ -3819,6 +3887,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             )
 
     def test_native_retriever_honors_model_limit_for_duplicate_matches(self):
+        """验证 `test_native_retriever_honors_model_limit_for_duplicate_matches` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, user_message = self._office_message("用同名记录填工作簿")
         duplicate_name = "Office duplicate " + uuid4().hex
         records = self.env["res.partner"].create([
@@ -3841,6 +3910,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(session.thread_id, thread)
 
     def test_native_retriever_pages_with_stable_order_and_current_user_count(self):
+        """验证 `test_native_retriever_pages_with_stable_order_and_current_user_count` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, user_message = self._office_message("Read these records in pages")
         records = self.env["res.partner"].create(
             [
@@ -3890,6 +3960,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_selected_root_records_fill_sorted_repeat_rows_without_losing_identity(self):
+        """验证 `test_selected_root_records_fill_sorted_repeat_rows_without_losing_identity` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Selected-record repeat thread " + uuid4().hex,
@@ -4055,6 +4126,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_selected_records_generate_preview_for_append_only_template(self):
+        """验证 `test_selected_records_generate_preview_for_append_only_template` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, user_message = self._office_message(
             "Fill selected records into this import sheet", raw=_no_summary_repeat_rows_xlsx()
         )
@@ -4140,6 +4212,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             workbook.close()
 
     def test_repeat_rows_can_clear_an_unmapped_physical_cell_in_data_band(self):
+        """验证 `test_repeat_rows_can_clear_an_unmapped_physical_cell_in_data_band` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Import"
@@ -4272,6 +4345,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertIn(retry["operation_status"], {"preview_ready", "unchanged"})
 
     def test_explicit_field_discovery_does_not_bypass_current_user_field_acl(self):
+        """验证 `test_explicit_field_discovery_does_not_bypass_current_user_field_acl` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         limited_user = self.env["res.users"].with_context(no_reset_password=True).create(
             {
                 "name": "Office Field ACL User " + uuid4().hex,
@@ -4288,6 +4362,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertNotIn("totp_secret", fields)
 
     def test_office_retriever_supports_acl_readable_relational_fields(self):
+        """验证 `test_office_retriever_supports_acl_readable_relational_fields` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, message = self._office_message("Read the related records")
         parent = self.env["res.partner"].create(
             {"name": "Office relation parent " + uuid4().hex, "company_id": self.env.company.id}
@@ -4307,6 +4382,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertIn(child.id, rows[0]["child_ids"])
 
     def test_office_prepare_advertises_repeat_rows_from_readable_one2many(self):
+        """验证 `test_office_prepare_advertises_repeat_rows_from_readable_one2many` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, user_message = self._office_message("填充订单明细")
         parent = self.env["res.partner"].create(
             {"name": "Repeat parent " + uuid4().hex, "company_id": self.env.company.id}
@@ -4342,7 +4418,9 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertNotIn("sample", candidate)
 
     def test_repeat_row_candidates_keep_product_identifiers_and_weight_in_bounded_schema(self):
+        """验证 `test_repeat_row_candidates_keep_product_identifiers_and_weight_in_bounded_schema` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         class Rows:
+            """封装 `Rows` 对应的功能、状态或数据结构。"""
             def __bool__(self):
                 return True
 
@@ -4350,9 +4428,11 @@ class TestNativeOfficeChatIntegration(TransactionCase):
                 return 6
 
             def check_access(self, _operation):
+                """检查 `check_access` 所标识的输入、状态或结果。参数：`_operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 return None
 
         class Target:
+            """封装 `Target` 对应的功能、状态或数据结构。"""
             _fields = {
                 "order_line": SimpleNamespace(
                     type="one2many", comodel_name="sale.order.line", inverse_name="order_id"
@@ -4360,9 +4440,11 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             }
 
             def check_access(self, _operation):
+                """检查 `check_access` 所标识的输入、状态或结果。参数：`_operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 return None
 
             def check_field_access_rights(self, _operation, _field_names):
+                """检查 `check_field_access_rights` 所标识的输入、状态或结果。参数：`_operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`_field_names`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 return None
 
             def __getitem__(self, _field_name):
@@ -4387,7 +4469,9 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertIn("product_uom_qty", candidate["allowed_fields"])
 
     def test_repeat_row_candidates_preserve_direct_fields_before_related_field_overflow(self):
+        """验证 `test_repeat_row_candidates_preserve_direct_fields_before_related_field_overflow` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         class Rows:
+            """封装 `Rows` 对应的功能、状态或数据结构。"""
             def __bool__(self):
                 return True
 
@@ -4395,9 +4479,11 @@ class TestNativeOfficeChatIntegration(TransactionCase):
                 return 2
 
             def check_access(self, _operation):
+                """检查 `check_access` 所标识的输入、状态或结果。参数：`_operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 return None
 
         class Target:
+            """封装 `Target` 对应的功能、状态或数据结构。"""
             _fields = {
                 "quant_ids": SimpleNamespace(
                     type="one2many", comodel_name="stock.quant", inverse_name="location_id"
@@ -4405,9 +4491,11 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             }
 
             def check_access(self, _operation):
+                """检查 `check_access` 所标识的输入、状态或结果。参数：`_operation`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 return None
 
             def check_field_access_rights(self, _operation, _field_names):
+                """检查 `check_field_access_rights` 所标识的输入、状态或结果。参数：`_operation`：参与该处理的输入值，具体格式沿用现有调用约定。；`_field_names`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 return None
 
             def __getitem__(self, _field_name):
@@ -4435,6 +4523,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertIn("product_id.default_code", candidate["allowed_fields"])
 
     def test_repeat_row_candidates_reauthorize_explicit_related_paths_missing_from_discovery(self):
+        """验证 `test_repeat_row_candidates_reauthorize_explicit_related_paths_missing_from_discovery` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         parent = self.env["res.partner"].create(
             {
                 "name": "Requested-path parent " + uuid4().hex,
@@ -4484,6 +4573,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_repeat_row_candidates_reauthorize_related_paths_clipped_by_schema_budget(self):
+        """验证 `test_repeat_row_candidates_reauthorize_related_paths_clipped_by_schema_budget` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         parent = self.env["res.partner"].create(
             {
                 "name": "Requested-path parent " + uuid4().hex,
@@ -4525,6 +4615,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(candidate["unavailable_requested_fields"], ["parent_id.no_such_field"])
 
     def test_office_retriever_uses_requested_domain_inside_active_session(self):
+        """验证 `test_office_retriever_uses_requested_domain_inside_active_session` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, message = self._office_message("读取关联明细")
         parent = self.env["res.partner"].create(
             {"name": "Bound parent " + uuid4().hex, "company_id": self.env.company.id}
@@ -4561,6 +4652,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual({row["id"] for row in linked_rows}, set(children.ids))
         self.assertEqual(other_rows, [{"id": other.id, "name": other.name}])
     def test_mapping_accepts_new_live_readable_field_not_in_session_discovery_snapshot(self):
+        """验证 `test_mapping_accepts_new_live_readable_field_not_in_session_discovery_snapshot` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, attachment, upload = self._office_message("Fill the workbook from the contact record")
         target = self.env["res.partner"].create(
             {
@@ -4630,6 +4722,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             rendered.close()
 
     def test_office_retriever_allows_acl_readable_records_before_prepare(self):
+        """验证 `test_office_retriever_allows_acl_readable_records_before_prepare` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, _attachment, user_message = self._office_message("Fill the workbook from this parent")
         parent = self.env["res.partner"].create(
             {"name": "Pre-session parent " + uuid4().hex, "company_id": self.env.company.id}
@@ -4654,6 +4747,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(exact_unretrieved, [{"id": unrelated.id, "name": unrelated.name}])
         self.assertFalse(self.env["office.mapping.session"].search([("thread_id", "=", thread.id)]))
     def test_office_retriever_uses_native_search_read_for_relation_queries(self):
+        """验证 `test_office_retriever_uses_native_search_read_for_relation_queries` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         _thread, _attachment, user_message = self._office_message("Fill the workbook from this parent")
         parent = self.env["res.partner"].create(
             {"name": "Relation parent " + uuid4().hex, "company_id": self.env.company.id}
@@ -4676,6 +4770,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(parent_rows[0]["id"], parent.id)
         self.assertEqual(parent_rows[0]["contact_address"], parent.contact_address)
     def test_native_repeat_rows_tool_runs_generic_expansion_and_m1_preview(self):
+        """验证 `test_native_repeat_rows_tool_runs_generic_expansion_and_m1_preview` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Repeat rows native thread " + uuid4().hex,
@@ -4867,6 +4962,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             final_preview.close()
 
     def test_native_repeat_rows_preserves_zero_numeric_values(self):
+        """验证 `test_native_repeat_rows_preserves_zero_numeric_values` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Repeat zero numeric thread " + uuid4().hex,
@@ -4956,6 +5052,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             rendered.close()
 
     def test_repeat_context_allows_explicit_overwrite_of_existing_formula_columns(self):
+        """验证 `test_repeat_context_allows_explicit_overwrite_of_existing_formula_columns` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Repeat formula guard thread " + uuid4().hex,
@@ -5222,6 +5319,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             rendered.close()
 
     def test_top_level_clear_column_reaches_preview_executor(self):
+        """验证 `test_top_level_clear_column_reaches_preview_executor` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Orders"
@@ -5298,6 +5396,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             rendered.close()
 
     def test_explicit_clear_preserves_omitted_legacy_required_target_and_formula(self):
+        """验证 `test_explicit_clear_preserves_omitted_legacy_required_target_and_formula` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Data"
@@ -5441,6 +5540,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
             rendered.close()
 
     def test_new_office_upload_is_not_blocked_by_an_older_active_session(self):
+        """验证 `test_new_office_upload_is_not_blocked_by_an_older_active_session` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, old_attachment, old_message = self._office_message("Old workbook request")
         old_target = self.env["res.partner"].create(
             {"name": "Old Office target " + uuid4().hex, "company_id": self.env.company.id}
@@ -5508,6 +5608,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(new_session.source_attachment_id, new_attachment)
 
     def test_office_retriever_uses_current_user_permissions_without_environment_gate(self):
+        """验证 `test_office_retriever_uses_current_user_permissions_without_environment_gate` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         _thread, _attachment, message = self._office_message("Fill the workbook")
         retriever = self.env["llm.tool"].with_context(message=message)
         retrieval_model = "sale.order" if "sale.order" in self.env.registry.models else "res.partner"
@@ -5520,6 +5621,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(result, [])
 
     def test_fileless_xlsx_request_binds_route_b_tools_for_create_and_followup_turns(self):
+        """验证 `test_fileless_xlsx_request_binds_route_b_tools_for_create_and_followup_turns` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Fileless Office create thread " + uuid4().hex,
@@ -5581,6 +5683,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         )
 
     def test_office_thread_uses_native_tools_and_prepare_binds_current_upload_and_record(self):
+        """验证 `test_office_thread_uses_native_tools_and_prepare_binds_current_upload_and_record` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         instruction = "用联系人记录填这个工作簿"
         thread, _attachment, user_message = self._office_message(instruction)
         # This test covers the legacy M1 mapping prompt. An explicit active
@@ -5748,6 +5851,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertIn("target_record_ids", schema["properties"])
 
     def test_resumed_thread_with_bound_office_tools_uses_gpt5_compatible_reasoning_effort(self):
+        """验证 `test_resumed_thread_with_bound_office_tools_uses_gpt5_compatible_reasoning_effort` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Resumed Office tool thread " + uuid4().hex,
@@ -5777,6 +5881,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertIn("odoo_record_retriever", kwargs["tools"].mapped("name"))
 
     def test_prepare_context_refreshes_server_field_schema_without_losing_proposal_revision(self):
+        """验证 `test_prepare_context_refreshes_server_field_schema_without_losing_proposal_revision` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread, attachment, upload = self._office_message("用联系人记录填这个工作簿")
         target = self.env["res.partner"].create(
             {"name": "Address context refresh " + uuid4().hex, "company_id": self.env.company.id}
@@ -5868,6 +5973,7 @@ class TestNativeOfficeChatIntegration(TransactionCase):
         self.assertEqual(refreshed_context["mapping_groups"][0]["row_count"], 2)
 
     def test_office_tool_provider_schemas_include_required_arguments(self):
+        """验证 `test_office_tool_provider_schemas_include_required_arguments` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self.env["llm.thread"].create(
             {
                 "name": "Native Office schema thread " + uuid4().hex,

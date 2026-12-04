@@ -1,0 +1,256 @@
+{
+  "database": "odoo18e_llm",
+  "oracle_source": "Separate ordinary ORM reads saved before Provider execution. The Oracle file was not uploaded; only dataset.json was mounted. Aggregate expectations were computed locally after all candidate files were generated.",
+  "oracle_counts": {
+    "inbound_orders": 225,
+    "outbound_orders": 619,
+    "inbound_product_detail_rows": 354,
+    "outbound_product_detail_rows": 1174,
+    "monthly_product_summary_rows": 285,
+    "monthly_order_counts": {
+      "2026-06": [
+        101,
+        143
+      ],
+      "2026-07": [
+        46,
+        184
+      ],
+      "2026-08": [
+        38,
+        127
+      ],
+      "2026-09": [
+        40,
+        165
+      ]
+    }
+  },
+  "source_quantity_consistency": {
+    "inbound_parent_quantity_mismatches": []
+  },
+  "duplicate_visible_product_identities": [],
+  "runs": [
+    {
+      "run": "run_01",
+      "status": "PASS",
+      "candidate_sha256": "8ac70b6d4da3639b3065b2fe472be601ed805b3948f60e3bb9a8afbb0bf79882",
+      "candidate_bytes": 68458,
+      "input_tokens": 13917,
+      "output_tokens": 3689,
+      "reasoning_tokens": 3632,
+      "code_interpreter_calls": 22,
+      "elapsed_ms": 74973,
+      "worksheet_names": [
+        "月度汇总",
+        "入库订单明细",
+        "出库订单明细"
+      ],
+      "detail_row_counts": {
+        "inbound": 354,
+        "outbound": 1174
+      },
+      "detail_diffs": {
+        "inbound": {
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "missing_samples": [],
+          "extra_samples": []
+        },
+        "outbound": {
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "missing_samples": [],
+          "extra_samples": []
+        }
+      },
+      "summary_row_count": 285,
+      "summary_diff": {
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "missing_samples": [],
+        "extra_samples": []
+      },
+      "summary_sorted_by_month_and_product_code": true,
+      "monthly_order_counts_match": true,
+      "monthly_counts_actual": {
+        "2026-06": [
+          101,
+          143
+        ],
+        "2026-07": [
+          46,
+          184
+        ],
+        "2026-08": [
+          38,
+          127
+        ],
+        "2026-09": [
+          40,
+          165
+        ]
+      },
+      "remote_cleanup": {
+        "container": "deleted",
+        "input_file": "deleted"
+      },
+      "formula_recalculation": {
+        "formula_count": 0,
+        "recalculated": false,
+        "candidate_sha256_before": "8ac70b6d4da3639b3065b2fe472be601ed805b3948f60e3bb9a8afbb0bf79882",
+        "candidate_sha256_after": "8ac70b6d4da3639b3065b2fe472be601ed805b3948f60e3bb9a8afbb0bf79882"
+      }
+    },
+    {
+      "run": "run_02",
+      "status": "PASS",
+      "candidate_sha256": "3a81f5c8a541a3b3f637556d8c6f4eddd50d0557c0372d380d2401ba6f915770",
+      "candidate_bytes": 71084,
+      "input_tokens": 15918,
+      "output_tokens": 5193,
+      "reasoning_tokens": 5104,
+      "code_interpreter_calls": 22,
+      "elapsed_ms": 81242,
+      "worksheet_names": [
+        "月度汇总",
+        "入库订单明细",
+        "出库订单明细"
+      ],
+      "detail_row_counts": {
+        "inbound": 354,
+        "outbound": 1174
+      },
+      "detail_diffs": {
+        "inbound": {
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "missing_samples": [],
+          "extra_samples": []
+        },
+        "outbound": {
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "missing_samples": [],
+          "extra_samples": []
+        }
+      },
+      "summary_row_count": 285,
+      "summary_diff": {
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "missing_samples": [],
+        "extra_samples": []
+      },
+      "summary_sorted_by_month_and_product_code": true,
+      "monthly_order_counts_match": true,
+      "monthly_counts_actual": {
+        "2026-06": [
+          101,
+          143
+        ],
+        "2026-07": [
+          46,
+          184
+        ],
+        "2026-08": [
+          38,
+          127
+        ],
+        "2026-09": [
+          40,
+          165
+        ]
+      },
+      "remote_cleanup": {
+        "container": "deleted",
+        "input_file": "deleted"
+      },
+      "formula_recalculation": {
+        "formula_count": 285,
+        "recalculated": true,
+        "isolated_copy": "runs/run_02/recalc/candidate.xlsx",
+        "soffice_stdout": "convert /Users/lijianqiang/Documents/odoo18e_llm/office_engine/docs/verification/evidence/TV_MultiRoot_HVR06_20261127/runs/run_02/candidate.xlsx as a Calc document -> /Users/lijianqiang/Documents/odoo18e_llm/office_engine/docs/verification/evidence/TV_MultiRoot_HVR06_20261127/runs/run_02/recalc/candidate.xlsx using filter : Calc Office Open XML\n",
+        "soffice_stderr": "Fontconfig warning: no <cachedir> elements found. Check configuration.\nFontconfig warning: adding <cachedir>/@.__________________________________________________OOO/var/cache/fontconfig</cachedir>\nFontconfig warning: adding <cachedir prefix=\"xdg\">fontconfig</cachedir>\n",
+        "candidate_sha256_before": "3a81f5c8a541a3b3f637556d8c6f4eddd50d0557c0372d380d2401ba6f915770",
+        "candidate_sha256_after": "3a81f5c8a541a3b3f637556d8c6f4eddd50d0557c0372d380d2401ba6f915770"
+      }
+    },
+    {
+      "run": "run_03",
+      "status": "PASS",
+      "candidate_sha256": "28ebf6601040340d888b46130941a7234ba3494833c9c3450ecbfb3fff60b19f",
+      "candidate_bytes": 74303,
+      "input_tokens": 17456,
+      "output_tokens": 8207,
+      "reasoning_tokens": 1726,
+      "code_interpreter_calls": 18,
+      "elapsed_ms": 104522,
+      "worksheet_names": [
+        "月度汇总",
+        "入库订单明细",
+        "出库订单明细"
+      ],
+      "detail_row_counts": {
+        "inbound": 354,
+        "outbound": 1174
+      },
+      "detail_diffs": {
+        "inbound": {
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "missing_samples": [],
+          "extra_samples": []
+        },
+        "outbound": {
+          "missing_rows": 0,
+          "extra_rows": 0,
+          "missing_samples": [],
+          "extra_samples": []
+        }
+      },
+      "summary_row_count": 285,
+      "summary_diff": {
+        "missing_rows": 0,
+        "extra_rows": 0,
+        "missing_samples": [],
+        "extra_samples": []
+      },
+      "summary_sorted_by_month_and_product_code": true,
+      "monthly_order_counts_match": true,
+      "monthly_counts_actual": {
+        "2026-06": [
+          101,
+          143
+        ],
+        "2026-07": [
+          46,
+          184
+        ],
+        "2026-08": [
+          38,
+          127
+        ],
+        "2026-09": [
+          40,
+          165
+        ]
+      },
+      "remote_cleanup": {
+        "container": "deleted",
+        "input_file": "deleted"
+      },
+      "formula_recalculation": {
+        "formula_count": 285,
+        "recalculated": true,
+        "isolated_copy": "runs/run_03/recalc/candidate.xlsx",
+        "soffice_stdout": "convert /Users/lijianqiang/Documents/odoo18e_llm/office_engine/docs/verification/evidence/TV_MultiRoot_HVR06_20261127/runs/run_03/candidate.xlsx as a Calc document -> /Users/lijianqiang/Documents/odoo18e_llm/office_engine/docs/verification/evidence/TV_MultiRoot_HVR06_20261127/runs/run_03/recalc/candidate.xlsx using filter : Calc Office Open XML\n",
+        "soffice_stderr": "Fontconfig warning: no <cachedir> elements found. Check configuration.\nFontconfig warning: adding <cachedir>/@.__________________________________________________OOO/var/cache/fontconfig</cachedir>\nFontconfig warning: adding <cachedir prefix=\"xdg\">fontconfig</cachedir>\n",
+        "candidate_sha256_before": "28ebf6601040340d888b46130941a7234ba3494833c9c3450ecbfb3fff60b19f",
+        "candidate_sha256_after": "28ebf6601040340d888b46130941a7234ba3494833c9c3450ecbfb3fff60b19f"
+      }
+    }
+  ],
+  "normalized_business_output_stable_across_runs": true,
+  "all_three_runs_pass": true
+}

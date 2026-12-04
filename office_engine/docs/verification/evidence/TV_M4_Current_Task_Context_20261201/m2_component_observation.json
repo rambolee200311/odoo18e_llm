@@ -1,0 +1,20 @@
+{
+  "test": "M2 instruction builder + existing ResponsesAdapter, synthetic only",
+  "execution": "adapter returned candidate bytes, saved by the TV harness",
+  "candidate_sha256": "36fe54fa21ff0e3edb7dcf2327ff11c699e187f7c4b2648c609094d374f51cf3",
+  "candidate_bytes": 12362,
+  "sheets": [
+    "月度汇总",
+    "入库明细",
+    "出库明细"
+  ],
+  "oracle_observation": {
+    "inbound_detail_rows": 4,
+    "outbound_detail_rows": 3,
+    "detail_values": "match the synthetic fixture when read back",
+    "monthly_summary": "FAIL: six product-month rows including an extra empty February/P-B row; required metric cells were missing"
+  },
+  "missing_provider_receipt": "The script raised NameError because os was not imported after writing the returned XLSX; Adapter usage, tool-call count, timing and cleanup receipt were not captured. No second request was sent.",
+  "odoo_candidate_created": false,
+  "business_database_writes": false
+}

@@ -8,7 +8,9 @@ from ..services.mapping_service import get_workbook_version_summary, list_workbo
 
 
 class TestWorkbookVersionAccess(WorkbookVersionFixtures, TransactionCase):
+    """自动化测试类，覆盖 `TestWorkbookVersionAccess` 所代表的组件行为及回归场景。"""
     def test_authorized_read_summaries_are_bounded_and_private(self):
+        """验证 `test_authorized_read_summaries_are_bounded_and_private` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, version = self._versioned_session_fixture()
         summary = get_workbook_version_summary(env, session.id, version.id)
         self.assertEqual(summary["output_sha256"], version.output_sha256)
@@ -27,6 +29,7 @@ class TestWorkbookVersionAccess(WorkbookVersionFixtures, TransactionCase):
             list_workbook_version_summaries(other_env, session.id)
 
     def test_owner_only_version_and_attachment_access(self):
+        """验证 `test_owner_only_version_and_attachment_access` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, version = self._versioned_session_fixture()
         other_env = self.env(
             user=self.other_user.id,
@@ -42,6 +45,7 @@ class TestWorkbookVersionAccess(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.current_version_id, version)
 
     def test_cross_company_user_cannot_read_version_or_private_attachment(self):
+        """验证 `test_cross_company_user_cannot_read_version_or_private_attachment` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, version = self._versioned_session_fixture()
         # Reuse an existing company: this access test does not need to create
         # business setup records, and the host database may require additional
@@ -60,6 +64,7 @@ class TestWorkbookVersionAccess(WorkbookVersionFixtures, TransactionCase):
             version.output_attachment_id.with_env(other_env).check("read")
 
     def test_same_owner_cannot_rebind_version_to_another_session(self):
+        """验证 `test_same_owner_cannot_rebind_version_to_another_session` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, version = self._versioned_session_fixture()
         _other_env, other_session, _other_thread, _other_message, _other_source = self._session_fixture()
         with self.assertRaises(AccessError):

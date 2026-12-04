@@ -14,7 +14,7 @@ from uuid import uuid4
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils import get_column_letter
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase
 
 from odoo.addons.office_engine_m2.services.edit_orchestrator import dispatch_office_action
@@ -262,10 +262,17 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
             schema["properties"]["action"]["enum"],
             ["status", "create", "edit", "accept", "reject", "finalize", "export_records"],
         )
-        self.assertIn("selected action is authoritative", schema["properties"]["action"]["description"])
+        self.assertIn("explicit route", schema["properties"]["action"]["description"])
         for name in ("workbook_source", "source_query", "collections", "tables", "verification_profile", "sources"):
             self.assertIn(name, schema["properties"])
             self.assertIn(name, schema["required"])
+        self.assertEqual(
+            schema["properties"]["workbook_source"]["anyOf"][0]["enum"],
+            ["new", "current", "upload"],
+        )
+        self.assertIn("raw XLSX upload", schema["properties"]["workbook_source"]["description"])
+        self.assertEqual(schema["properties"]["effective_task"]["type"], ["string", "null"])
+        self.assertNotIn("effective_task", schema["required"])
         self.assertIn("Multi-root export query plans", schema["properties"]["sources"]["anyOf"][0]["description"])
         self.assertIn("ordinary workbook edits need no tables plan", schema["properties"]["tables"]["description"])
         self.assertIn("does not query Odoo needs no source query", schema["properties"]["source_query"]["description"])
@@ -277,14 +284,14 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         collection_schema = schema["properties"]["collections"]["anyOf"][0]["items"]
         self.assertIn("parent_key", collection_schema["properties"])
         self.assertNotIn("parent_key", collection_schema["required"])
-        self.assertIn("earlier collection key", collection_schema["description"])
+        self.assertIn("earlier key", collection_schema["description"])
         root_fields_description = schema["properties"]["source_query"]["anyOf"][0]["properties"]["fields"]["description"]
-        self.assertIn("Do not include One2many or Many2many", root_fields_description)
-        self.assertIn("Each collection declares exactly one relationship edge", schema["properties"]["collections"]["description"])
-        self.assertIn("rather than including it in fields", collection_schema["properties"]["fields"]["description"])
+        self.assertIn("One2many/Many2many data", root_fields_description)
+        self.assertIn("Each item is one edge", schema["properties"]["collections"]["description"])
+        self.assertIn("Declare deeper One2many/Many2many relations as separate edges", collection_schema["properties"]["fields"]["description"])
 
-    def test_semantic_transform_allows_a_computed_column_without_an_orm_field(self):
-        """验证计算列只在 semantic_transform 计划中可声明，且不会伪造 ORM 字段。"""
+    def test_optional_output_layout_does_not_gate_single_root_collection(self):
+        """验证旧布局提示不会成为单根查询和完整采集的前置条件。"""
         from ..services.dataset_collector import _validate_plan
 
         source_query = {
@@ -303,20 +310,90 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         }]
 
         plan = _validate_plan(
-            self._owner_env(), source_query, [], tables, "semantic_transform"
+            self._owner_env(), source_query, [], tables, "record_projection"
         )
-        self.assertEqual(plan["tables"][0]["columns"][1], {
-            "label": "Generated summary", "source_field": None,
-        })
-        with self.assertRaisesRegex(ValidationError, "semantic_transform"):
-            _validate_plan(self._owner_env(), source_query, [], tables, "record_projection")
+        self.assertEqual(plan["tables"], tables)
+        self.assertEqual(plan["verification_profile"], "record_projection")
         missing_source = [{
             "name": "Partners",
             "source": "root",
             "columns": [{"label": "Generated summary"}],
         }]
-        with self.assertRaises(ValidationError):
-            _validate_plan(self._owner_env(), source_query, [], missing_source, "semantic_transform")
+        plan = _validate_plan(self._owner_env(), source_query, [], missing_source, None)
+        self.assertEqual(plan["tables"], missing_source)
+        self.assertIsNone(plan["verification_profile"])
+        plan = _validate_plan(self._owner_env(), source_query, [], None, None)
+        self.assertIsNone(plan["tables"])
+        self.assertIsNone(plan["verification_profile"])
+
+    def test_null_layout_creates_reviewable_candidate_without_hidden_identity(self):
+        """验证无布局提示时仍完整交付数据，并允许无隐藏身份列的 XLSX 进入 Candidate。"""
+        partners = self.env["res.partner"].create([
+            {"name": f"M3 no-layout {index} {uuid4().hex}"} for index in range(3)
+        ])
+        env = self._owner_env()
+        thread = self._make_thread(env)
+        self._user(thread, "Export the three synthetic contacts.")
+        tool_message = self._tool(thread)
+
+        def workbook_without_identity(_payload):
+            """生成结构可读但不含辅助身份列的测试 XLSX。"""
+            workbook = Workbook()
+            sheet = workbook.active
+            sheet.title = "Output"
+            sheet.append(["Result"])
+            sheet.append(["Hosted result"])
+            stream = BytesIO()
+            workbook.save(stream)
+            workbook.close()
+            return stream.getvalue()
+
+        adapter = _HostedCIFixtureAdapter(workbook_factory=workbook_without_identity)
+        query = {
+            "model": "res.partner",
+            "domain": [["id", "in", partners.ids]],
+            "fields": ["name"],
+            "order": "id asc",
+        }
+        result = execute_export_records(
+            env,
+            thread,
+            tool_message,
+            workbook_source="new",
+            source_query=query,
+            collections=[],
+            tables=None,
+            verification_profile=None,
+            adapter=adapter,
+            provider_client=object(),
+            model="synthetic-route-b",
+            limits=SimpleNamespace(),
+        )
+
+        self.assertEqual(result["operation_status"], "candidate_review_required", result)
+        self.assertEqual(result["source_record_count"], len(partners))
+        self.assertTrue(result["requires_user_acceptance"])
+        session = env["office.mapping.session"].search([("thread_id", "=", thread.id)], limit=1)
+        candidate = env["office.workbook.version"].browse(result["candidate_version_id"])
+        self.assertIn(candidate.state, {"verified", "partially_verified"})
+        self.assertFalse(session.current_version_id)
+        self.assertFalse(session.last_valid_version_id)
+        receipt = json.loads(candidate.data_integrity_receipt_json)
+        self.assertEqual(receipt["source"]["root_count"], len(partners))
+        self.assertEqual(receipt["handoff"]["record_count"], len(partners))
+        self.assertEqual(receipt["workbook"]["task_verification_result"], "INSUFFICIENT_EVIDENCE")
+        self.assertIsNone(receipt["workbook"]["expected_records"])
+        dataset = json.loads(adapter.calls[0]["input_files"][0][1].decode("utf-8"))
+        self.assertEqual(dataset["schema_version"], "office.export.multi_root_dataset.v1")
+        self.assertIsNone(dataset["tables"])
+        self.assertIsNone(dataset["verification_profile"])
+        self.assertEqual(
+            [node["id"] for node in dataset["roots"][0]["root"]["records"]],
+            partners.ids,
+        )
+        output = load_workbook(BytesIO(candidate.output_attachment_id.raw), read_only=True)
+        self.assertEqual(next(output["Output"].iter_rows(values_only=True)), ("Result",))
+        output.close()
 
     def test_computed_column_is_carried_as_a_provider_instruction_not_local_content(self):
         """验证 handoff 只标记计算列，完整数据与实际计算仍交给 Hosted CI。"""
@@ -344,7 +421,7 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         mounted_dataset = json.loads(handoff.data_file.content.decode("utf-8"))
         computed = mounted_dataset["tables"][0]["columns"][1]
         self.assertIsNone(computed["source_field"])
-        self.assertIn("requested computed output", handoff.instruction)
+        self.assertIn("Perform requested calculations and workbook formatting", handoff.instruction)
         self.assertNotIn("Source row", handoff.instruction)
 
     def test_explicit_edit_keeps_m2_route_even_with_nullable_export_parameters(self):
@@ -378,15 +455,20 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
             ) as dispatch_m2:
                 result = office_tool.office(
                     action="edit",
-                    workbook_source="current",
+                    workbook_source="upload",
                     source_query={"model": "res.partner", "domain": [], "fields": [], "order": None},
                     collections=[],
                     tables=[],
                     verification_profile="record_projection",
                     sources=None,
+                    effective_task="完整的多轮业务任务，保留原始范围和最新修改。",
                 )
         self.assertEqual(result, m2_result)
         dispatch_m2.assert_called_once()
+        self.assertEqual(
+            dispatch_m2.call_args.kwargs["effective_task"],
+            "完整的多轮业务任务，保留原始范围和最新修改。",
+        )
         export_records.assert_not_called()
 
         # 只有显式选择 export_records 才进入 Collector 与 Hosted CI 数据交接。
@@ -402,11 +484,139 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
                 tables=tables,
                 verification_profile="record_projection",
                 sources=None,
+                effective_task="Export the original requested records and preserve all later clarifications.",
             )
         self.assertEqual(result, expected)
         export_records.assert_called_once()
         self.assertEqual(export_records.call_args.kwargs["workbook_source"], "current")
         self.assertEqual(export_records.call_args.kwargs["source_query"], plan)
+        self.assertEqual(
+            export_records.call_args.kwargs["effective_task"],
+            "Export the original requested records and preserve all later clarifications.",
+        )
+
+    def test_uploaded_template_export_uses_collector_and_initial_candidate(self):
+        """验证原始上传模板与完整 Collector 数据经同一 Route B 生成 initial Candidate。"""
+        from ..services.export_orchestrator import execute_export_records
+
+        partners = self.env["res.partner"].create([
+            {"name": f"M3 upload export partner {index} {uuid4().hex[:8]}", "email": f"upload-{uuid4().hex}@example.invalid"}
+            for index in range(3)
+        ])
+        env = self._owner_env()
+        thread = self._make_thread(env)
+        template_workbook = Workbook()
+        template_sheet = template_workbook.active
+        template_sheet.title = "CMR Template"
+        template_sheet.merge_cells("A1:C1")
+        template_sheet["A1"] = "User template title"
+        template_sheet["A3"] = "Template content area"
+        template_stream = BytesIO()
+        template_workbook.save(template_stream)
+        template_workbook.close()
+        template_bytes = template_stream.getvalue()
+        attachment = env["ir.attachment"].create({
+            "name": "synthetic-template.xlsx",
+            "type": "binary",
+            "mimetype": MIME,
+            "raw": template_bytes,
+            "company_id": env.company.id,
+            "public": False,
+        })
+        upload_message = thread.message_post(
+            body="Use this workbook template.",
+            llm_role="user",
+            author_id=env.user.partner_id.id,
+            attachment_ids=[attachment.id],
+        )
+        intent = self._user(thread, "Fill the uploaded workbook with the three synthetic contacts.")
+        tool_message = self._tool(thread)
+        query = {
+            "model": "res.partner",
+            "domain": [["id", "in", partners.ids]],
+            "fields": ["name", "email"],
+            "order": "id asc",
+        }
+        tables = [{
+            "name": "Contacts",
+            "source": "root",
+            "columns": [
+                {"label": "Name", "source_field": "name"},
+                {"label": "Email", "source_field": "email"},
+            ],
+        }]
+        adapter = _HostedCIFixtureAdapter()
+        with patch(
+            "odoo.addons.office_engine_m3.services.export_orchestrator._provider_dependencies",
+            return_value=(adapter, object(), "synthetic-route-b", SimpleNamespace()),
+        ):
+            result = env["office.mapping.tool"].with_context(message=tool_message).office(
+                action="export_records",
+                candidate_version_id=None,
+                confirmation_required=None,
+                confirmation_reason=None,
+                workbook_source="upload",
+                source_query=query,
+                collections=[],
+                tables=tables,
+                verification_profile="record_projection",
+                sources=None,
+                effective_task="Fill the uploaded workbook with the three synthetic contacts.",
+            )
+
+        session = env["office.mapping.session"].search([("thread_id", "=", thread.id)], limit=1)
+        candidate = env["office.workbook.version"].browse(result["candidate_version_id"])
+        self.assertEqual(result["operation_status"], "candidate_review_required", result)
+        self.assertEqual(result["workbook_source"], "upload")
+        self.assertEqual(result["source_record_count"], 3)
+        self.assertEqual(adapter.calls[0]["input_xlsx"], template_bytes)
+        self.assertEqual(adapter.calls[0]["input_sha256"], hashlib.sha256(template_bytes).hexdigest())
+        self.assertEqual(adapter.calls[0]["input_files"][0][0], "dataset.json")
+        dataset = json.loads(adapter.calls[0]["input_files"][0][1].decode("utf-8"))
+        self.assertEqual([record["id"] for record in dataset["roots"][0]["root"]["records"]], partners.ids)
+        self.assertEqual(session.origin_kind, "uploaded")
+        self.assertEqual(session.source_attachment_id, attachment)
+        self.assertFalse(session.current_version_id)
+        self.assertFalse(session.last_valid_version_id)
+        self.assertEqual(candidate.version_kind, "initial")
+        self.assertFalse(candidate.parent_version_id)
+        self.assertEqual(candidate.source_message_id, upload_message)
+        self.assertEqual(candidate.intent_message_id, intent)
+        self.assertEqual(candidate.input_attachment_id, attachment)
+        self.assertEqual(candidate.input_sha256, hashlib.sha256(template_bytes).hexdigest())
+        self.assertEqual(candidate.output_sha256, hashlib.sha256(candidate.output_attachment_id.raw).hexdigest())
+        receipt = json.loads(candidate.data_integrity_receipt_json)
+        self.assertEqual(receipt["source"]["kind"], "upload")
+        self.assertEqual(receipt["handoff"]["provider_dataset_filename"], "dataset.json")
+        self.assertEqual(receipt["handoff"]["provider_input_sha256"], hashlib.sha256(template_bytes).hexdigest())
+        self.assertEqual(adapter.calls[0]["operation"], "edit")
+
+    def test_uploaded_template_export_without_source_stops_before_collector(self):
+        """验证缺少原始上传时拒绝来源解析，且不创建 Session / Candidate。"""
+        thread = self._make_thread(self._owner_env())
+        self._user(thread, "Fill the uploaded workbook with the requested records.")
+        tool_message = self._tool(thread)
+        env = thread.env
+        with patch(
+            "odoo.addons.office_engine_m3.services.export_orchestrator._provider_dependencies",
+            return_value=(object(), object(), "synthetic-route-b", SimpleNamespace()),
+        ), patch(
+            "odoo.addons.office_engine_m3.services.export_orchestrator.collect_export_dataset"
+        ) as collector:
+            with self.assertRaises(AccessError):
+                env["office.mapping.tool"].with_context(message=tool_message).office(
+                    action="export_records",
+                    workbook_source="upload",
+                    source_query={"model": "res.partner", "domain": [], "fields": ["name"]},
+                    collections=[],
+                    tables=[{"name": "Contacts", "source": "root", "columns": []}],
+                    verification_profile="record_projection",
+                    sources=None,
+                    effective_task="Fill the uploaded workbook with the requested records.",
+                )
+        collector.assert_not_called()
+        self.assertFalse(env["office.mapping.session"].search([("thread_id", "=", thread.id)]))
+        self.assertFalse(env["office.workbook.version"].search([("thread_id", "=", thread.id)]))
 
     def test_openai_provider_formats_the_effective_m3_office_schema(self):
         """验证 `test_openai_provider_formats_the_effective_m3_office_schema` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
@@ -415,6 +625,8 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         parameters = formatted["function"]["parameters"]
 
         self.assertIn("export_records", parameters["properties"]["action"]["enum"])
+        self.assertIn("effective_task", parameters["properties"])
+        self.assertNotIn("effective_task", parameters["required"])
         for name in ("workbook_source", "source_query", "collections", "tables", "verification_profile", "sources"):
             self.assertIn(name, parameters["properties"])
             self.assertIn(name, parameters["required"])
@@ -425,7 +637,7 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         self.assertIn({"type": "null"}, table_column_schema["properties"]["source_field"]["anyOf"])
 
     def test_record_projection_handoff_requires_exact_source_cell_copy(self):
-        """验证完整数据只经 dataset.json 文件交付，任务指令不重复携带业务行。"""
+        """验证完整数据只经 dataset.json 文件交付，且不强制工作簿携带内部身份列。"""
         payload = json.dumps({
             "tables": [],
             "schema_version": "office.export.multi_root_dataset.v1",
@@ -451,6 +663,9 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(mounted_dataset["tables"], [])
         self.assertNotIn("provider_projection", mounted_dataset)
         self.assertIn("nested relations", handoff.instruction)
+        self.assertIn("optional tables value", handoff.instruction)
+        self.assertNotIn("__office_record_id", handoff.instruction)
+        self.assertNotIn("__office_root_key", handoff.instruction)
         self.assertIn("User task:\nExport the requested records.", handoff.instruction)
         self.assertNotIn("compare every planned cell", handoff.instruction)
         self.assertNotIn("aggregate_operation is a metric", handoff.instruction)
@@ -805,6 +1020,9 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         collected = collect_export_dataset(
             ordinary_env, None, [], tables, "record_projection", sources=sources, page_size=1
         )
+        without_layout = collect_export_dataset(
+            ordinary_env, None, [], None, None, sources=sources, page_size=1
+        )
         dataset = collected["dataset"]
         self.assertEqual(dataset["schema_version"], "office.export.multi_root_dataset.v1")
         self.assertEqual([item["key"] for item in dataset["roots"]], ["contacts", "contact_copy", "category_root", "child_contact"])
@@ -818,6 +1036,15 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         )
         self.assertEqual(collected["relation_record_count"], 3)
         self.assertEqual(collected["relation_pair_count"], 3)
+        self.assertEqual(without_layout["root_count"], collected["root_count"])
+        self.assertEqual(without_layout["relation_record_count"], collected["relation_record_count"])
+        self.assertEqual(without_layout["relation_pair_count"], collected["relation_pair_count"])
+        self.assertIsNone(without_layout["dataset"]["tables"])
+        self.assertIsNone(without_layout["dataset"]["verification_profile"])
+        self.assertEqual(
+            without_layout["root_identity_sha256"], collected["root_identity_sha256"]
+        )
+        self.assertEqual(without_layout["relation_digests"], collected["relation_digests"])
         self.assertEqual(set(collected["relation_digests"]), {
             "contacts:children", "contacts:categories", "child_contact:parent",
         })
@@ -833,8 +1060,8 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(verification["result"], "VERIFIED", verification)
         self.assertEqual(verification["projected_rows"], 7)
 
-    def test_multi_root_total_budget_is_shared_and_invalid_refs_fail_before_reads(self):
-        """验证多根预算按请求累加，非法跨根字段引用在 ORM 业务读取前被拒绝。"""
+    def test_multi_root_budget_is_shared_and_optional_layout_does_not_gate_reads(self):
+        """验证多根资源预算仍有效，而可选布局引用不再阻断源数据采集。"""
         records = self.env["res.partner"].create([
             {"name": "M3-M06 budget " + uuid4().hex},
             {"name": "M3-M06 budget " + uuid4().hex},
@@ -874,10 +1101,16 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
                 "root_key": "first", "node_key": "root", "field": "email"
             }], "aggregate_operation": None,
         }]), tables[1]]
-        with patch("odoo.addons.office_engine_m3.services.dataset_collector._read_pages") as read_pages:
-            with self.assertRaisesRegex(ValidationError, "not refer to a selected source node field"):
-                collect_export_dataset(self.env, None, [], bad_tables, "record_projection", sources=sources)
-        read_pages.assert_not_called()
+        with patch(
+            "odoo.addons.office_engine_m3.services.dataset_collector._read_pages",
+            wraps=_read_pages,
+        ) as read_pages:
+            collected = collect_export_dataset(
+                self.env, None, [], bad_tables, "record_projection", sources=sources
+            )
+        self.assertEqual(collected["root_count"], 2)
+        self.assertEqual(collected["dataset"]["tables"], bad_tables)
+        self.assertEqual(read_pages.call_count, 2)
 
     def test_multi_root_honors_ordinary_user_record_rules_for_roots_and_relations(self):
         """验证普通用户的 Record Rules 同时约束多根查询和嵌套关系读取。"""
@@ -1183,6 +1416,10 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         env = self._owner_env()
         thread = self._make_thread(env)
         intent = self._user(thread, "Export all 148 synthetic partners with their names and emails.")
+        complete_task = (
+            "Export all 148 synthetic partners with their names and emails. Keep one row per partner, "
+            "preserve all requested fields, and provide the generated workbook for review."
+        )
         tool_message = self._tool(thread)
         plan = self._root_plan(partners.ids)
         adapter = _HostedCIFixtureAdapter()
@@ -1201,6 +1438,7 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
                 "collections": plan["collections"],
                 "tables": plan["tables"],
                 "verification_profile": plan["verification_profile"],
+                "effective_task": complete_task,
             })
         self._store_result(tool_message, result)
         session = env["office.mapping.session"].search([("thread_id", "=", thread.id)], limit=1)
@@ -1216,6 +1454,7 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         self.assertFalse(candidate.input_attachment_id)
         self.assertFalse(candidate.input_sha256)
         self.assertEqual(candidate.intent_message_id, intent)
+        self.assertIn("User task:\n" + complete_task, adapter.calls[0]["instruction"])
         receipt = json.loads(candidate.data_integrity_receipt_json)
         self.assertEqual(receipt["schema_version"], "office.data-handoff-receipt.v5")
         self.assertEqual(receipt["source"]["kind"], "new")
@@ -1688,8 +1927,8 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         self.assertFalse(session.last_valid_version_id)
         self.assertEqual(session.document_revision, 0)
 
-    def test_invalid_nested_projection_is_failed_without_advancing_current(self):
-        """验证嵌套源字段不匹配时按现有失败语义停止且不推进 Current。"""
+    def test_business_projection_mismatch_remains_reviewable_without_advancing_current(self):
+        """验证本地业务投影差异仅作诊断，Candidate 仍等待用户审阅且不推进 Current。"""
         partner = self.env["res.partner"].create({"name": "M3 invalid projection " + uuid4().hex})
         env = self._owner_env()
         thread = self._make_thread(env)
@@ -1713,11 +1952,13 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
                 "tables": plan["tables"],
                 "verification_profile": plan["verification_profile"],
             })
-        self.assertEqual(result["operation_status"], "export_integrity_failed", result)
+        self.assertEqual(result["operation_status"], "candidate_review_required", result)
         self.assertEqual(len(adapter.calls), 1)
-        candidate = env["office.workbook.version"].browse(result["version_id"])
+        candidate = env["office.workbook.version"].browse(result["candidate_version_id"])
         session = candidate.session_id
-        self.assertEqual(candidate.state, "failed")
+        self.assertIn(candidate.state, {"verified", "partially_verified"})
+        self.assertEqual(result["verification_result"], "MISMATCH", result)
+        self.assertTrue(result["requires_user_acceptance"])
         self.assertFalse(session.current_version_id)
         self.assertFalse(session.last_valid_version_id)
         self.assertEqual(session.document_revision, 0)
@@ -1908,14 +2149,16 @@ class TestM3Export(WorkbookVersionFixtures, TransactionCase):
         ):
             verify_export_workbook(bad_stream.getvalue(), "candidate.xlsx", collected)
 
-        with self.assertRaisesRegex(ValidationError, r"parent\.<field> only for a selected field on their immediate parent"):
-            collect_export_dataset(
-                self.env,
-                {**source_query, "fields": ["name"]},
-                collections,
-                tables,
-                "record_projection",
-            )
+        # 不适用的 parent.<field> 呈现提示不能阻断合法 Collector 查询。
+        collected_without_layout = collect_export_dataset(
+            self.env,
+            {**source_query, "fields": ["name"]},
+            collections,
+            tables,
+            "record_projection",
+        )
+        self.assertEqual(collected_without_layout["root_count"], 1)
+        self.assertGreater(collected_without_layout["relation_pair_count"], 0)
 
     def test_projection_verifier_compares_xlsx_date_as_calendar_date(self):
         """验证 XLSX 日期单元格按日历日期比较，并拒绝不同日期值。"""

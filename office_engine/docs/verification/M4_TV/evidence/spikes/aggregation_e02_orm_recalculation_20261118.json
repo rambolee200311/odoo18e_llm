@@ -1,0 +1,296 @@
+{
+  "spike": "SPK-M4-AGGREGATION-01",
+  "timestamp_utc": "2026-11-18",
+  "environment": "odoo18e_llm; existing E02 synthetic records only",
+  "method": "Read-only Odoo ORM derived independent expected category counts; copied existing Hosted Code Interpreter output attachments into a temporary directory; LibreOffice recalculated only the temporary copies; openpyxl read cached formula values; original attachments, versions and Candidate state were not changed.",
+  "database": "odoo18e_llm",
+  "oracle_by_group": {
+    "A": {
+      "M4TV-E02 Category A": 1,
+      "M4TV-E02 Category B": 2,
+      "M4TV-E02 Category C": 3,
+      "total": 6,
+      "identity_ids": [
+        5117,
+        5118,
+        5119,
+        5120,
+        5121,
+        5122
+      ],
+      "all_inactive": true
+    },
+    "B": {
+      "M4TV-E02 Category A": 3,
+      "M4TV-E02 Category B": 1,
+      "M4TV-E02 Category C": 2,
+      "total": 6,
+      "identity_ids": [
+        5123,
+        5124,
+        5125,
+        5126,
+        5127,
+        5128
+      ],
+      "all_inactive": true
+    },
+    "C": {
+      "M4TV-E02 Category A": 2,
+      "M4TV-E02 Category B": 3,
+      "M4TV-E02 Category C": 1,
+      "total": 6,
+      "identity_ids": [
+        5129,
+        5130,
+        5131,
+        5132,
+        5133,
+        5134
+      ],
+      "all_inactive": true
+    }
+  },
+  "provider_outputs_recalculated": [
+    {
+      "group": "A",
+      "attachment_id": 10517,
+      "source_sha256": "283963de09ae55a54f2ecefe9554188fa2a3b8464e399dc37c4468a46eacd2ee",
+      "recalc_exit_code": 0,
+      "recalc_output_exists": true,
+      "oracle": {
+        "M4TV-E02 Category A": 1,
+        "M4TV-E02 Category B": 2,
+        "M4TV-E02 Category C": 3,
+        "total": 6,
+        "identity_ids": [
+          5117,
+          5118,
+          5119,
+          5120,
+          5121,
+          5122
+        ],
+        "all_inactive": true
+      },
+      "formulas": [
+        {
+          "cell": "B2",
+          "formula": "=COUNTIF(产品明细!$B$2:$B$7,A2)",
+          "cached": 1
+        },
+        {
+          "cell": "B3",
+          "formula": "=COUNTIF(产品明细!$B$2:$B$7,A3)",
+          "cached": 2
+        },
+        {
+          "cell": "B4",
+          "formula": "=COUNTIF(产品明细!$B$2:$B$7,A4)",
+          "cached": 3
+        },
+        {
+          "cell": "B5",
+          "formula": "=SUM(B2:B4)",
+          "cached": 6
+        }
+      ],
+      "summary_rows": [
+        [
+          "类别",
+          "产品数量"
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category A",
+          1
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category B",
+          2
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category C",
+          3
+        ],
+        [
+          "总计",
+          6
+        ]
+      ],
+      "recalculated_counts": {
+        "A": 1,
+        "B": 2,
+        "C": 3,
+        "总计": 6
+      },
+      "recalculation_matches_orm_oracle": true,
+      "expected_category_counts": {
+        "A": 1,
+        "B": 2,
+        "C": 3
+      }
+    },
+    {
+      "group": "B",
+      "attachment_id": 10518,
+      "source_sha256": "b704d060edec072b425240e08bdf26ce4b4401c4d4b19584eae6ec10ed092db1",
+      "recalc_exit_code": 0,
+      "recalc_output_exists": true,
+      "oracle": {
+        "M4TV-E02 Category A": 3,
+        "M4TV-E02 Category B": 1,
+        "M4TV-E02 Category C": 2,
+        "total": 6,
+        "identity_ids": [
+          5123,
+          5124,
+          5125,
+          5126,
+          5127,
+          5128
+        ],
+        "all_inactive": true
+      },
+      "formulas": [
+        {
+          "cell": "B2",
+          "formula": "=COUNTIF(产品明细!$B$2:$B$1048576,A2)",
+          "cached": 3
+        },
+        {
+          "cell": "B3",
+          "formula": "=COUNTIF(产品明细!$B$2:$B$1048576,A3)",
+          "cached": 1
+        },
+        {
+          "cell": "B4",
+          "formula": "=COUNTIF(产品明细!$B$2:$B$1048576,A4)",
+          "cached": 2
+        },
+        {
+          "cell": "B5",
+          "formula": "=SUM(B2:B4)",
+          "cached": 6
+        }
+      ],
+      "summary_rows": [
+        [
+          "产品类别",
+          "产品数量"
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category A",
+          3
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category B",
+          1
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category C",
+          2
+        ],
+        [
+          "总计",
+          6
+        ]
+      ],
+      "recalculated_counts": {
+        "A": 3,
+        "B": 1,
+        "C": 2,
+        "总计": 6
+      },
+      "recalculation_matches_orm_oracle": true,
+      "expected_category_counts": {
+        "A": 3,
+        "B": 1,
+        "C": 2
+      }
+    },
+    {
+      "group": "C",
+      "attachment_id": 10519,
+      "source_sha256": "cc10e26eaae1d355968723b09bcc0d4e9787b5823ab351450bbd2cccc598c1b6",
+      "recalc_exit_code": 0,
+      "recalc_output_exists": true,
+      "oracle": {
+        "M4TV-E02 Category A": 2,
+        "M4TV-E02 Category B": 3,
+        "M4TV-E02 Category C": 1,
+        "total": 6,
+        "identity_ids": [
+          5129,
+          5130,
+          5131,
+          5132,
+          5133,
+          5134
+        ],
+        "all_inactive": true
+      },
+      "formulas": [
+        {
+          "cell": "B2",
+          "formula": "=COUNTIF(产品明细!$B:$B,A2)",
+          "cached": 2
+        },
+        {
+          "cell": "B3",
+          "formula": "=COUNTIF(产品明细!$B:$B,A3)",
+          "cached": 3
+        },
+        {
+          "cell": "B4",
+          "formula": "=COUNTIF(产品明细!$B:$B,A4)",
+          "cached": 1
+        },
+        {
+          "cell": "B5",
+          "formula": "=SUM(B2:B4)",
+          "cached": 6
+        }
+      ],
+      "summary_rows": [
+        [
+          "产品类别",
+          "产品数量",
+          "__office_record_id"
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category A",
+          2,
+          5129
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category B",
+          3,
+          5131
+        ],
+        [
+          "M4TV-20261117-7F2A Synthetic Category / M4TV-E02 Category C",
+          1,
+          5134
+        ],
+        [
+          "总计",
+          6,
+          0
+        ]
+      ],
+      "recalculated_counts": {
+        "A": 2,
+        "B": 3,
+        "C": 1,
+        "总计": 6
+      },
+      "recalculation_matches_orm_oracle": true,
+      "expected_category_counts": {
+        "A": 2,
+        "B": 3,
+        "C": 1
+      }
+    }
+  ],
+  "all_three_match": true
+}

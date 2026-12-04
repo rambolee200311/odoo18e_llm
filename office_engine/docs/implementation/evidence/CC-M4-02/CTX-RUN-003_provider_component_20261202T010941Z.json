@@ -1,0 +1,4555 @@
+[
+  {
+    "run_id": "20261202T010941Z",
+    "database": "odoo18e_llm",
+    "provider": "OpenAI GPT-5.6 Luna",
+    "model": "gpt-5.6-luna",
+    "hosted_ci_audit_files": [
+      "CTX-RUN-003_m2_ci_sdk_audit_20261202T010941Z.jsonl",
+      "CTX-RUN-003_m3_ci_sdk_audit_20261202T010941Z.jsonl"
+    ],
+    "chat_audit_file": "CTX-RUN-003_chat_sdk_audit.jsonl",
+    "synthetic_only": true
+  },
+  {
+    "event": "m2_context_shape",
+    "thread_id": 4760,
+    "message_count": 109,
+    "native_window_size": 25,
+    "original_instruction_outside_native_window": true,
+    "original_instruction_in_effective_context": true,
+    "clarification_in_effective_context": true,
+    "final_instruction_in_effective_context": true
+  },
+  {
+    "event": "agent_turn",
+    "thread_id": 4760,
+    "assistant_message_id": 557725,
+    "elapsed_ms": 4106.39,
+    "tool_calls": [
+      {
+        "id": "call_FeItUhL89XTHW9MqoJ0Ag6Kp",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"create\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"Create a separate new workbook, unrelated to the earlier Inventory task. The workbook must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve exactly these requirements and make no other requested changes.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      }
+    ],
+    "assistant_text": ""
+  },
+  {
+    "event": "tool_result",
+    "thread_id": 4760,
+    "tool_message_id": 557726,
+    "tool": "office",
+    "arguments": {
+      "action": "create",
+      "candidate_version_id": null,
+      "confirmation_required": false,
+      "confirmation_reason": null,
+      "effective_task": "Create a separate new workbook, unrelated to the earlier Inventory task. The workbook must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve exactly these requirements and make no other requested changes.",
+      "workbook_source": null,
+      "source_query": null,
+      "collections": null,
+      "tables": null,
+      "verification_profile": null,
+      "sources": null
+    },
+    "result": {
+      "type": "tool_execution",
+      "tool_call_id": "call_FeItUhL89XTHW9MqoJ0Ag6Kp",
+      "tool_call": {
+        "id": "call_FeItUhL89XTHW9MqoJ0Ag6Kp",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"create\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"Create a separate new workbook, unrelated to the earlier Inventory task. The workbook must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve exactly these requirements and make no other requested changes.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      },
+      "status": "completed",
+      "tool_name": "office",
+      "arguments": {
+        "action": "create",
+        "candidate_version_id": null,
+        "confirmation_required": false,
+        "confirmation_reason": null,
+        "effective_task": "Create a separate new workbook, unrelated to the earlier Inventory task. The workbook must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve exactly these requirements and make no other requested changes.",
+        "workbook_source": null,
+        "source_query": null,
+        "collections": null,
+        "tables": null,
+        "verification_profile": null,
+        "sources": null
+      },
+      "result": {
+        "status": "completed",
+        "operation_status": "created_v1_and_delivered",
+        "operation_executed": true,
+        "artifact_state": "created",
+        "delivery_state": "delivered",
+        "verified_facts": [],
+        "model_claims": [],
+        "unverified_aspects": [
+          "本地仅确认 XLSX 文件完整性及可读取结构；没有源文件可比较，未证明内容完整或业务正确。"
+        ],
+        "unknowns": [],
+        "risk_facts": [],
+        "action": "create",
+        "session_id": 1461,
+        "version_id": 1588,
+        "version_no": 1,
+        "version_state": "finalized",
+        "validation_result": "PARTIALLY_VERIFIED",
+        "current_version_id": 1588,
+        "last_valid_version_id": 1588,
+        "document_revision": 1,
+        "filename": "summary_workbook.xlsx",
+        "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sha256": "0a7cea05ea096f09445b39902fd964a9bfc031baeefbee60d5a38f481c6960dd",
+        "attachment_id": 15973,
+        "delivery_message_id": 557727,
+        "attachment_posted_to_thread": true,
+        "input_attachment_id": false,
+        "input_sha256": false,
+        "parent_version_id": false,
+        "requires_user_acceptance": false,
+        "user_acceptance_recorded": false,
+        "provider": {
+          "operation_status": "candidate_received",
+          "candidate_present": true,
+          "input_sha256": null,
+          "candidate_sha256": "0a7cea05ea096f09445b39902fd964a9bfc031baeefbee60d5a38f481c6960dd",
+          "provider_response_id": "resp_06a05f8d31653860016b0f6fdbd75487d0a36b42d02d80cdec",
+          "request_id": "req_d8ddfc8b6a194c09bb54e0af4324dd93",
+          "download_request_id": "req_b9cf4b62dd18416e9a358fcdfa3321b2",
+          "tool_call_ids": [
+            "ci_06a05f8d31653860016b0f6fde87d087d08740d11b49efb9a3",
+            "ci_06a05f8d31653860016b0f6fe2409087d0b3303ea58972b962"
+          ],
+          "container_id": "cntr_6b0f6fdc261c81919a5480f0c93239350728f89706e8fa70",
+          "provider_file_ids": [
+            "cfile_6b0f6fe6e6fc8191a6677e2644010f2c"
+          ],
+          "input_file_ids": [],
+          "provider_filename": "summary_workbook.xlsx",
+          "usage": {
+            "input_tokens": 2167,
+            "output_tokens": 463,
+            "total_tokens": 2630,
+            "reasoning_tokens": 161
+          },
+          "duration_ms": 17395,
+          "cleanup_state": "completed",
+          "error": null,
+          "correlation_id": "55611cf7ffe234f77f64995c5a48cdff6ca59ab753790eb59cc2a51f215fac51"
+        },
+        "message": "A new XLSX workbook was created as V1, registered as Current, and attached to this Thread. No source workbook, source SHA, or parent version was used. Validation is PARTIALLY_VERIFIED; the unverified scope is listed."
+      }
+    }
+  },
+  {
+    "event": "m2_handoff",
+    "status": "executed",
+    "thread_id": 4760,
+    "intent_message_id": 557724,
+    "effective_task": "Create a separate new workbook, unrelated to the earlier Inventory task. The workbook must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve exactly these requirements and make no other requested changes.",
+    "tool_result": {
+      "type": "tool_execution",
+      "tool_call_id": "call_FeItUhL89XTHW9MqoJ0Ag6Kp",
+      "tool_call": {
+        "id": "call_FeItUhL89XTHW9MqoJ0Ag6Kp",
+        "type": "function",
+        "function": {
+          "name": "office",
+          "arguments": "{\"action\":\"create\",\"candidate_version_id\":null,\"confirmation_required\":false,\"confirmation_reason\":null,\"effective_task\":\"Create a separate new workbook, unrelated to the earlier Inventory task. The workbook must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve exactly these requirements and make no other requested changes.\",\"workbook_source\":null,\"source_query\":null,\"collections\":null,\"tables\":null,\"verification_profile\":null,\"sources\":null}"
+        }
+      },
+      "status": "completed",
+      "tool_name": "office",
+      "arguments": {
+        "action": "create",
+        "candidate_version_id": null,
+        "confirmation_required": false,
+        "confirmation_reason": null,
+        "effective_task": "Create a separate new workbook, unrelated to the earlier Inventory task. The workbook must contain exactly one sheet named Summary. Put Current Status in cell A1 and Region in cell B1. Preserve exactly these requirements and make no other requested changes.",
+        "workbook_source": null,
+        "source_query": null,
+        "collections": null,
+        "tables": null,
+        "verification_profile": null,
+        "sources": null
+      },
+      "result": {
+        "status": "completed",
+        "operation_status": "created_v1_and_delivered",
+        "operation_executed": true,
+        "artifact_state": "created",
+        "delivery_state": "delivered",
+        "verified_facts": [],
+        "model_claims": [],
+        "unverified_aspects": [
+          "本地仅确认 XLSX 文件完整性及可读取结构；没有源文件可比较，未证明内容完整或业务正确。"
+        ],
+        "unknowns": [],
+        "risk_facts": [],
+        "action": "create",
+        "session_id": 1461,
+        "version_id": 1588,
+        "version_no": 1,
+        "version_state": "finalized",
+        "validation_result": "PARTIALLY_VERIFIED",
+        "current_version_id": 1588,
+        "last_valid_version_id": 1588,
+        "document_revision": 1,
+        "filename": "summary_workbook.xlsx",
+        "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sha256": "0a7cea05ea096f09445b39902fd964a9bfc031baeefbee60d5a38f481c6960dd",
+        "attachment_id": 15973,
+        "delivery_message_id": 557727,
+        "attachment_posted_to_thread": true,
+        "input_attachment_id": false,
+        "input_sha256": false,
+        "parent_version_id": false,
+        "requires_user_acceptance": false,
+        "user_acceptance_recorded": false,
+        "provider": {
+          "operation_status": "candidate_received",
+          "candidate_present": true,
+          "input_sha256": null,
+          "candidate_sha256": "0a7cea05ea096f09445b39902fd964a9bfc031baeefbee60d5a38f481c6960dd",
+          "provider_response_id": "resp_06a05f8d31653860016b0f6fdbd75487d0a36b42d02d80cdec",
+          "request_id": "req_d8ddfc8b6a194c09bb54e0af4324dd93",
+          "download_request_id": "req_b9cf4b62dd18416e9a358fcdfa3321b2",
+          "tool_call_ids": [
+            "ci_06a05f8d31653860016b0f6fde87d087d08740d11b49efb9a3",
+            "ci_06a05f8d31653860016b0f6fe2409087d0b3303ea58972b962"
+          ],
+          "container_id": "cntr_6b0f6fdc261c81919a5480f0c93239350728f89706e8fa70",
+          "provider_file_ids": [
+            "cfile_6b0f6fe6e6fc8191a6677e2644010f2c"
+          ],
+          "input_file_ids": [],
+          "provider_filename": "summary_workbook.xlsx",
+          "usage": {
+            "input_tokens": 2167,
+            "output_tokens": 463,
+            "total_tokens": 2630,
+            "reasoning_tokens": 161
+          },
+          "duration_ms": 17395,
+          "cleanup_state": "completed",
+          "error": null,
+          "correlation_id": "55611cf7ffe234f77f64995c5a48cdff6ca59ab753790eb59cc2a51f215fac51"
+        },
+        "message": "A new XLSX workbook was created as V1, registered as Current, and attached to this Thread. No source workbook, source SHA, or parent version was used. Validation is PARTIALLY_VERIFIED; the unverified scope is listed."
+      }
+    }
+  },
+  {
+    "event": "m2_candidate_oracle",
+    "candidate_filename": "CTX-RUN-003_m2_candidate_20261202T010941Z.xlsx",
+    "bytes": 4846,
+    "sha256": "0a7cea05ea096f09445b39902fd964a9bfc031baeefbee60d5a38f481c6960dd",
+    "actual": {
+      "sheetnames": [
+        "Summary"
+      ],
+      "A1": "Current Status",
+      "B1": "Region"
+    },
+    "expected": {
+      "sheetnames": [
+        "Summary"
+      ],
+      "A1": "Current Status",
+      "B1": "Region"
+    },
+    "pass": true
+  },
+  {
+    "event": "agent_turn",
+    "thread_id": 4761,
+    "assistant_message_id": 557764,
+    "elapsed_ms": 3361.58,
+    "tool_calls": [
+      {
+        "id": "call_ndPsdW4Wheo1nmi1WUKqbgbg",
+        "type": "function",
+        "function": {
+          "name": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"discover\",\"query\":\"synthetic contacts, exporting contact names and cities\",\"limit\":20}"
+        }
+      }
+    ],
+    "assistant_text": ""
+  },
+  {
+    "event": "tool_result",
+    "thread_id": 4761,
+    "tool_message_id": 557765,
+    "tool": "odoo_record_retriever",
+    "arguments": {
+      "operation": "discover",
+      "query": "synthetic contacts, exporting contact names and cities",
+      "limit": 20
+    },
+    "result": {
+      "type": "tool_execution",
+      "tool_call_id": "call_ndPsdW4Wheo1nmi1WUKqbgbg",
+      "tool_call": {
+        "id": "call_ndPsdW4Wheo1nmi1WUKqbgbg",
+        "type": "function",
+        "function": {
+          "name": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"discover\",\"query\":\"synthetic contacts, exporting contact names and cities\",\"limit\":20}"
+        }
+      },
+      "status": "completed",
+      "tool_name": "odoo_record_retriever",
+      "arguments": {
+        "operation": "discover",
+        "query": "synthetic contacts, exporting contact names and cities",
+        "limit": 20
+      },
+      "result": {
+        "status": "success",
+        "operation": "discover",
+        "models": [
+          {
+            "model": "res.partner",
+            "description": "Contact",
+            "rec_name": "name"
+          },
+          {
+            "model": "_unknown",
+            "description": "Unknown",
+            "rec_name": null
+          },
+          {
+            "model": "account.account",
+            "description": "Account",
+            "rec_name": "name"
+          },
+          {
+            "model": "account.account.tag",
+            "description": "Account Tag",
+            "rec_name": "name"
+          },
+          {
+            "model": "account.accrued.orders.wizard",
+            "description": "Accrued Orders Wizard",
+            "rec_name": null
+          },
+          {
+            "model": "account.analytic.account",
+            "description": "Analytic Account",
+            "rec_name": "name"
+          },
+          {
+            "model": "account.analytic.applicability",
+            "description": "Analytic Plan's Applicabilities",
+            "rec_name": null
+          },
+          {
+            "model": "account.analytic.distribution.model",
+            "description": "Analytic Distribution Model",
+            "rec_name": "create_date"
+          },
+          {
+            "model": "account.analytic.line",
+            "description": "Analytic Line",
+            "rec_name": "name"
+          },
+          {
+            "model": "account.analytic.plan",
+            "description": "Analytic Plans",
+            "rec_name": "complete_name"
+          },
+          {
+            "model": "account.auto.reconcile.wizard",
+            "description": "Account automatic reconciliation wizard",
+            "rec_name": null
+          },
+          {
+            "model": "account.automatic.entry.wizard",
+            "description": "Create Automatic Entries",
+            "rec_name": null
+          },
+          {
+            "model": "account.autopost.bills.wizard",
+            "description": "Autopost Bills Wizard",
+            "rec_name": null
+          },
+          {
+            "model": "account.bank.selection",
+            "description": "Link a bank account to the selected journal",
+            "rec_name": null
+          },
+          {
+            "model": "account.bank.statement",
+            "description": "Bank Statement",
+            "rec_name": "name"
+          },
+          {
+            "model": "account.bank.statement.line",
+            "description": "Bank Statement Line",
+            "rec_name": "name"
+          },
+          {
+            "model": "account.bank.statement.line.transient",
+            "description": "Transient model for bank statement line",
+            "rec_name": null
+          },
+          {
+            "model": "account.batch.error.wizard",
+            "description": "Batch payments error reporting wizard",
+            "rec_name": null
+          },
+          {
+            "model": "account.batch.error.wizard.line",
+            "description": "Batch payments error reporting wizard line",
+            "rec_name": null
+          },
+          {
+            "model": "account.batch.payment",
+            "description": "Batch Payment",
+            "rec_name": "name"
+          }
+        ],
+        "count": 757,
+        "offset": 0,
+        "limit": 20,
+        "returned_count": 20,
+        "has_more": true,
+        "next_offset": 20,
+        "query": "synthetic contacts, exporting contact names and cities"
+      }
+    }
+  },
+  {
+    "event": "agent_turn",
+    "thread_id": 4761,
+    "assistant_message_id": 557767,
+    "elapsed_ms": 1686.32,
+    "tool_calls": [
+      {
+        "id": "call_s96fmU3t0skljIGvbTtKJ434",
+        "type": "function",
+        "function": {
+          "name": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"describe\",\"model\":\"res.partner\",\"limit\":200,\"offset\":0}"
+        }
+      }
+    ],
+    "assistant_text": ""
+  },
+  {
+    "event": "tool_result",
+    "thread_id": 4761,
+    "tool_message_id": 557768,
+    "tool": "odoo_record_retriever",
+    "arguments": {
+      "operation": "describe",
+      "model": "res.partner",
+      "limit": 200,
+      "offset": 0
+    },
+    "result": {
+      "type": "tool_execution",
+      "tool_call_id": "call_s96fmU3t0skljIGvbTtKJ434",
+      "tool_call": {
+        "id": "call_s96fmU3t0skljIGvbTtKJ434",
+        "type": "function",
+        "function": {
+          "name": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"describe\",\"model\":\"res.partner\",\"limit\":200,\"offset\":0}"
+        }
+      },
+      "status": "completed",
+      "tool_name": "odoo_record_retriever",
+      "arguments": {
+        "operation": "describe",
+        "model": "res.partner",
+        "limit": 200,
+        "offset": 0
+      },
+      "result": {
+        "status": "success",
+        "operation": "describe",
+        "fields": [
+          {
+            "name": "active",
+            "label": "Active",
+            "type": "boolean"
+          },
+          {
+            "name": "active_lang_count",
+            "label": "Active Lang Count",
+            "type": "integer"
+          },
+          {
+            "name": "activity_date_deadline",
+            "label": "Next Activity Deadline",
+            "type": "date"
+          },
+          {
+            "name": "activity_exception_decoration",
+            "label": "Activity Exception Decoration",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "warning",
+                "label": "Alert"
+              },
+              {
+                "value": "danger",
+                "label": "Error"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "activity_exception_icon",
+            "label": "Icon",
+            "type": "char"
+          },
+          {
+            "name": "activity_ids",
+            "label": "Activities",
+            "type": "one2many",
+            "relation": "mail.activity",
+            "inverse_field": "res_id"
+          },
+          {
+            "name": "activity_state",
+            "label": "Activity State",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "overdue",
+                "label": "Overdue"
+              },
+              {
+                "value": "today",
+                "label": "Today"
+              },
+              {
+                "value": "planned",
+                "label": "Planned"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "activity_summary",
+            "label": "Next Activity Summary",
+            "type": "char"
+          },
+          {
+            "name": "activity_type_icon",
+            "label": "Activity Type Icon",
+            "type": "char"
+          },
+          {
+            "name": "activity_type_id",
+            "label": "Next Activity Type",
+            "type": "many2one",
+            "relation": "mail.activity.type"
+          },
+          {
+            "name": "activity_user_id",
+            "label": "Responsible User",
+            "type": "many2one",
+            "relation": "res.users"
+          },
+          {
+            "name": "additional_info",
+            "label": "Additional info",
+            "type": "char"
+          },
+          {
+            "name": "autopost_bills",
+            "label": "Auto-post bills",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "always",
+                "label": "Always"
+              },
+              {
+                "value": "ask",
+                "label": "Ask after 3 validations without edits"
+              },
+              {
+                "value": "never",
+                "label": "Never"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "avatar_1024",
+            "label": "Avatar 1024",
+            "type": "binary"
+          },
+          {
+            "name": "avatar_128",
+            "label": "Avatar 128",
+            "type": "binary"
+          },
+          {
+            "name": "avatar_1920",
+            "label": "Avatar",
+            "type": "binary"
+          },
+          {
+            "name": "avatar_256",
+            "label": "Avatar 256",
+            "type": "binary"
+          },
+          {
+            "name": "avatar_512",
+            "label": "Avatar 512",
+            "type": "binary"
+          },
+          {
+            "name": "bank_account_count",
+            "label": "Bank",
+            "type": "integer"
+          },
+          {
+            "name": "bank_ids",
+            "label": "Banks",
+            "type": "one2many",
+            "relation": "res.partner.bank",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "barcode",
+            "label": "Barcode",
+            "type": "char"
+          },
+          {
+            "name": "can_publish",
+            "label": "Can Publish",
+            "type": "boolean"
+          },
+          {
+            "name": "category_id",
+            "label": "Tags",
+            "type": "many2many",
+            "relation": "res.partner.category",
+            "relation_table": "res_partner_res_partner_category_rel",
+            "column1": "partner_id",
+            "column2": "category_id"
+          },
+          {
+            "name": "channel_ids",
+            "label": "Channels",
+            "type": "many2many",
+            "relation": "discuss.channel",
+            "relation_table": "discuss_channel_member",
+            "column1": "partner_id",
+            "column2": "channel_id"
+          },
+          {
+            "name": "child_ids",
+            "label": "Contact",
+            "type": "one2many",
+            "relation": "res.partner",
+            "inverse_field": "parent_id"
+          },
+          {
+            "name": "city",
+            "label": "City",
+            "type": "char"
+          },
+          {
+            "name": "color",
+            "label": "Color Index",
+            "type": "integer"
+          },
+          {
+            "name": "comment",
+            "label": "Notes",
+            "type": "html"
+          },
+          {
+            "name": "commercial_company_name",
+            "label": "Company Name Entity",
+            "type": "char"
+          },
+          {
+            "name": "commercial_partner_id",
+            "label": "Commercial Entity",
+            "type": "many2one",
+            "relation": "res.partner"
+          },
+          {
+            "name": "company_id",
+            "label": "Company",
+            "type": "many2one",
+            "relation": "res.company"
+          },
+          {
+            "name": "company_name",
+            "label": "Company Name",
+            "type": "char"
+          },
+          {
+            "name": "company_registry",
+            "label": "Company ID",
+            "type": "char"
+          },
+          {
+            "name": "company_registry_label",
+            "label": "Company ID Label",
+            "type": "char"
+          },
+          {
+            "name": "company_type",
+            "label": "Company Type",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "person",
+                "label": "Individual"
+              },
+              {
+                "value": "company",
+                "label": "Company"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "complete_name",
+            "label": "Complete Name",
+            "type": "char"
+          },
+          {
+            "name": "contact_address",
+            "label": "Complete Address",
+            "type": "char"
+          },
+          {
+            "name": "contact_address_complete",
+            "label": "Contact Address Complete",
+            "type": "char"
+          },
+          {
+            "name": "contact_address_inline",
+            "label": "Inlined Complete Address",
+            "type": "char"
+          },
+          {
+            "name": "contract_ids",
+            "label": "Partner Contracts",
+            "type": "one2many",
+            "relation": "account.analytic.account",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "country_code",
+            "label": "Country Code",
+            "type": "char"
+          },
+          {
+            "name": "country_id",
+            "label": "Country",
+            "type": "many2one",
+            "relation": "res.country"
+          },
+          {
+            "name": "create_date",
+            "label": "Created on",
+            "type": "datetime"
+          },
+          {
+            "name": "create_uid",
+            "label": "Created by",
+            "type": "many2one",
+            "relation": "res.users"
+          },
+          {
+            "name": "credit",
+            "label": "Total Receivable",
+            "type": "monetary"
+          },
+          {
+            "name": "credit_limit",
+            "label": "Credit Limit",
+            "type": "float"
+          },
+          {
+            "name": "credit_to_invoice",
+            "label": "Credit To Invoice",
+            "type": "monetary"
+          },
+          {
+            "name": "currency_id",
+            "label": "Currency",
+            "type": "many2one",
+            "relation": "res.currency"
+          },
+          {
+            "name": "customer_rank",
+            "label": "Customer Rank",
+            "type": "integer"
+          },
+          {
+            "name": "days_sales_outstanding",
+            "label": "Days Sales Outstanding (DSO)",
+            "type": "float"
+          },
+          {
+            "name": "debit",
+            "label": "Total Payable",
+            "type": "monetary"
+          },
+          {
+            "name": "debit_limit",
+            "label": "Payable Limit",
+            "type": "monetary"
+          },
+          {
+            "name": "delivery_address_key",
+            "label": "Delivery Address Key",
+            "type": "char"
+          },
+          {
+            "name": "display_invoice_edi_format",
+            "label": "Display Invoice Edi Format",
+            "type": "boolean"
+          },
+          {
+            "name": "display_invoice_template_pdf_report_id",
+            "label": "Display Invoice Template Pdf Report",
+            "type": "boolean"
+          },
+          {
+            "name": "display_name",
+            "label": "Display Name",
+            "type": "char"
+          },
+          {
+            "name": "document_count",
+            "label": "Document Count",
+            "type": "integer"
+          },
+          {
+            "name": "duplicated_bank_account_partners_count",
+            "label": "Duplicated Bank Account Partners Count",
+            "type": "integer"
+          },
+          {
+            "name": "email",
+            "label": "Email",
+            "type": "char"
+          },
+          {
+            "name": "email_formatted",
+            "label": "Formatted Email",
+            "type": "char"
+          },
+          {
+            "name": "email_normalized",
+            "label": "Normalized Email",
+            "type": "char"
+          },
+          {
+            "name": "employee",
+            "label": "Employee",
+            "type": "boolean"
+          },
+          {
+            "name": "eu_eori_no",
+            "label": "EORI No",
+            "type": "char"
+          },
+          {
+            "name": "fiscal_country_codes",
+            "label": "Fiscal Country Codes",
+            "type": "char"
+          },
+          {
+            "name": "function",
+            "label": "Job Position",
+            "type": "char"
+          },
+          {
+            "name": "has_message",
+            "label": "Has Message",
+            "type": "boolean"
+          },
+          {
+            "name": "id",
+            "label": "ID",
+            "type": "integer"
+          },
+          {
+            "name": "ignore_abnormal_invoice_amount",
+            "label": "Ignore Abnormal Invoice Amount",
+            "type": "boolean"
+          },
+          {
+            "name": "ignore_abnormal_invoice_date",
+            "label": "Ignore Abnormal Invoice Date",
+            "type": "boolean"
+          },
+          {
+            "name": "im_status",
+            "label": "IM Status",
+            "type": "char"
+          },
+          {
+            "name": "image_1024",
+            "label": "Image 1024",
+            "type": "binary"
+          },
+          {
+            "name": "image_128",
+            "label": "Image 128",
+            "type": "binary"
+          },
+          {
+            "name": "image_1920",
+            "label": "Image",
+            "type": "binary"
+          },
+          {
+            "name": "image_256",
+            "label": "Image 256",
+            "type": "binary"
+          },
+          {
+            "name": "image_512",
+            "label": "Image 512",
+            "type": "binary"
+          },
+          {
+            "name": "image_medium",
+            "label": "Medium-sized image",
+            "type": "binary"
+          },
+          {
+            "name": "industry_id",
+            "label": "Industry",
+            "type": "many2one",
+            "relation": "res.partner.industry"
+          },
+          {
+            "name": "invoice_edi_format",
+            "label": "eInvoice format",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "facturx",
+                "label": "Factur-X (CII)"
+              },
+              {
+                "value": "ubl_bis3",
+                "label": "BIS Billing 3.0"
+              },
+              {
+                "value": "xrechnung",
+                "label": "XRechnung CIUS"
+              },
+              {
+                "value": "nlcius",
+                "label": "NLCIUS"
+              },
+              {
+                "value": "ubl_a_nz",
+                "label": "BIS Billing 3.0 A-NZ"
+              },
+              {
+                "value": "ubl_sg",
+                "label": "BIS Billing 3.0 SG"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "invoice_edi_format_store",
+            "label": "Invoice Edi Format Store",
+            "type": "char"
+          },
+          {
+            "name": "invoice_ids",
+            "label": "Invoices",
+            "type": "one2many",
+            "relation": "account.move",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "invoice_sending_method",
+            "label": "Invoice sending",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "manual",
+                "label": "Download"
+              },
+              {
+                "value": "email",
+                "label": "by Email"
+              },
+              {
+                "value": "snailmail",
+                "label": "by Post"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "invoice_template_pdf_report_id",
+            "label": "Invoice template",
+            "type": "many2one",
+            "relation": "ir.actions.report"
+          },
+          {
+            "name": "invoice_warn",
+            "label": "Invoice",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "no-message",
+                "label": "No Message"
+              },
+              {
+                "value": "warning",
+                "label": "Warning"
+              },
+              {
+                "value": "block",
+                "label": "Blocking Message"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "invoice_warn_msg",
+            "label": "Message for Invoice",
+            "type": "text"
+          },
+          {
+            "name": "is_blacklisted",
+            "label": "Blacklist",
+            "type": "boolean"
+          },
+          {
+            "name": "is_coa_installed",
+            "label": "Is Coa Installed",
+            "type": "boolean"
+          },
+          {
+            "name": "is_company",
+            "label": "Is a Company",
+            "type": "boolean"
+          },
+          {
+            "name": "is_customs_broker",
+            "label": "Customs Broker",
+            "type": "boolean"
+          },
+          {
+            "name": "is_exporter",
+            "label": "Exporter",
+            "type": "boolean"
+          },
+          {
+            "name": "is_importer",
+            "label": "Importer",
+            "type": "boolean"
+          },
+          {
+            "name": "is_notify_party",
+            "label": "Notify Party",
+            "type": "boolean"
+          },
+          {
+            "name": "is_payment",
+            "label": "Payment Company",
+            "type": "boolean"
+          },
+          {
+            "name": "is_peppol_edi_format",
+            "label": "Is Peppol Edi Format",
+            "type": "boolean"
+          },
+          {
+            "name": "is_public",
+            "label": "Is Public",
+            "type": "boolean"
+          },
+          {
+            "name": "is_published",
+            "label": "Is Published",
+            "type": "boolean"
+          },
+          {
+            "name": "is_receipt",
+            "label": "Receipt Company",
+            "type": "boolean"
+          },
+          {
+            "name": "is_shipping_agent",
+            "label": "Shipping Line Agent",
+            "type": "boolean"
+          },
+          {
+            "name": "is_shipping_line",
+            "label": "Shipping Line",
+            "type": "boolean"
+          },
+          {
+            "name": "is_ubl_format",
+            "label": "Is Ubl Format",
+            "type": "boolean"
+          },
+          {
+            "name": "iso20022_lei",
+            "label": "LEI",
+            "type": "char"
+          },
+          {
+            "name": "journal_item_count",
+            "label": "Journal Items",
+            "type": "integer"
+          },
+          {
+            "name": "lang",
+            "label": "Language",
+            "type": "selection",
+            "selection_dynamic": true
+          },
+          {
+            "name": "message_attachment_count",
+            "label": "Attachment Count",
+            "type": "integer"
+          },
+          {
+            "name": "message_bounce",
+            "label": "Bounce",
+            "type": "integer"
+          },
+          {
+            "name": "message_follower_ids",
+            "label": "Followers",
+            "type": "one2many",
+            "relation": "mail.followers",
+            "inverse_field": "res_id"
+          },
+          {
+            "name": "message_has_error",
+            "label": "Message Delivery error",
+            "type": "boolean"
+          },
+          {
+            "name": "message_has_error_counter",
+            "label": "Number of errors",
+            "type": "integer"
+          },
+          {
+            "name": "message_has_sms_error",
+            "label": "SMS Delivery error",
+            "type": "boolean"
+          },
+          {
+            "name": "message_ids",
+            "label": "Messages",
+            "type": "one2many",
+            "relation": "mail.message",
+            "inverse_field": "res_id"
+          },
+          {
+            "name": "message_is_follower",
+            "label": "Is Follower",
+            "type": "boolean"
+          },
+          {
+            "name": "message_needaction",
+            "label": "Action Needed",
+            "type": "boolean"
+          },
+          {
+            "name": "message_needaction_counter",
+            "label": "Number of Actions",
+            "type": "integer"
+          },
+          {
+            "name": "message_partner_ids",
+            "label": "Followers (Partners)",
+            "type": "many2many",
+            "relation": "res.partner"
+          },
+          {
+            "name": "mobile",
+            "label": "Mobile",
+            "type": "char"
+          },
+          {
+            "name": "mobile_blacklisted",
+            "label": "Blacklisted Phone Is Mobile",
+            "type": "boolean"
+          },
+          {
+            "name": "my_activity_date_deadline",
+            "label": "My Activity Deadline",
+            "type": "date"
+          },
+          {
+            "name": "name",
+            "label": "Name",
+            "type": "char"
+          },
+          {
+            "name": "ocn_token",
+            "label": "OCN Token",
+            "type": "char"
+          },
+          {
+            "name": "online_partner_information",
+            "label": "Online Partner Information",
+            "type": "char"
+          },
+          {
+            "name": "parent_id",
+            "label": "Related Company",
+            "type": "many2one",
+            "relation": "res.partner"
+          },
+          {
+            "name": "parent_name",
+            "label": "Parent name",
+            "type": "char"
+          },
+          {
+            "name": "partner_company_registry_placeholder",
+            "label": "Partner Company Registry Placeholder",
+            "type": "char"
+          },
+          {
+            "name": "partner_gid",
+            "label": "Company database ID",
+            "type": "integer"
+          },
+          {
+            "name": "partner_latitude",
+            "label": "Geo Latitude",
+            "type": "float"
+          },
+          {
+            "name": "partner_longitude",
+            "label": "Geo Longitude",
+            "type": "float"
+          },
+          {
+            "name": "partner_share",
+            "label": "Share Partner",
+            "type": "boolean"
+          },
+          {
+            "name": "partner_vat_placeholder",
+            "label": "Partner Vat Placeholder",
+            "type": "char"
+          },
+          {
+            "name": "payment_token_count",
+            "label": "Payment Token Count",
+            "type": "integer"
+          },
+          {
+            "name": "payment_token_ids",
+            "label": "Payment Tokens",
+            "type": "one2many",
+            "relation": "payment.token",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "peppol_eas",
+            "label": "Peppol e-address (EAS)",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "9923",
+                "label": "Albania VAT"
+              },
+              {
+                "value": "9922",
+                "label": "Andorra VAT"
+              },
+              {
+                "value": "0151",
+                "label": "Australia ABN"
+              },
+              {
+                "value": "9914",
+                "label": "Austria UID"
+              },
+              {
+                "value": "9915",
+                "label": "Austria VOKZ"
+              },
+              {
+                "value": "0208",
+                "label": "Belgian Company Registry"
+              },
+              {
+                "value": "9925",
+                "label": "Belgian VAT"
+              },
+              {
+                "value": "9924",
+                "label": "Bosnia and Herzegovina VAT"
+              },
+              {
+                "value": "9926",
+                "label": "Bulgaria VAT"
+              },
+              {
+                "value": "9934",
+                "label": "Croatia VAT"
+              },
+              {
+                "value": "9928",
+                "label": "Cyprus VAT"
+              },
+              {
+                "value": "9929",
+                "label": "Czech Republic VAT"
+              },
+              {
+                "value": "0096",
+                "label": "Denmark P"
+              },
+              {
+                "value": "0184",
+                "label": "Denmark CVR"
+              },
+              {
+                "value": "0198",
+                "label": "Denmark SE"
+              },
+              {
+                "value": "0191",
+                "label": "Estonia Company code"
+              },
+              {
+                "value": "9931",
+                "label": "Estonia VAT"
+              },
+              {
+                "value": "0037",
+                "label": "Finland LY-tunnus"
+              },
+              {
+                "value": "0216",
+                "label": "Finland OVT code"
+              },
+              {
+                "value": "0213",
+                "label": "Finland VAT"
+              },
+              {
+                "value": "0002",
+                "label": "France SIRENE"
+              },
+              {
+                "value": "0009",
+                "label": "France SIRET"
+              },
+              {
+                "value": "9957",
+                "label": "France VAT"
+              },
+              {
+                "value": "0204",
+                "label": "Germany Leitweg-ID"
+              },
+              {
+                "value": "9930",
+                "label": "Germany VAT"
+              },
+              {
+                "value": "9933",
+                "label": "Greece VAT"
+              },
+              {
+                "value": "9910",
+                "label": "Hungary VAT"
+              },
+              {
+                "value": "0196",
+                "label": "Iceland Kennitala"
+              },
+              {
+                "value": "9935",
+                "label": "Ireland VAT"
+              },
+              {
+                "value": "0211",
+                "label": "Italia Partita IVA"
+              },
+              {
+                "value": "0097",
+                "label": "Italia FTI"
+              },
+              {
+                "value": "0188",
+                "label": "Japan SST"
+              },
+              {
+                "value": "0221",
+                "label": "Japan IIN"
+              },
+              {
+                "value": "9939",
+                "label": "Latvia VAT"
+              },
+              {
+                "value": "9936",
+                "label": "Liechtenstein VAT"
+              },
+              {
+                "value": "0200",
+                "label": "Lithuania JAK"
+              },
+              {
+                "value": "9937",
+                "label": "Lithuania VAT"
+              },
+              {
+                "value": "9938",
+                "label": "Luxembourg VAT"
+              },
+              {
+                "value": "9942",
+                "label": "Macedonia VAT"
+              },
+              {
+                "value": "0230",
+                "label": "Malaysia"
+              },
+              {
+                "value": "9943",
+                "label": "Malta VAT"
+              },
+              {
+                "value": "9940",
+                "label": "Monaco VAT"
+              },
+              {
+                "value": "9941",
+                "label": "Montenegro VAT"
+              },
+              {
+                "value": "0106",
+                "label": "Netherlands KvK"
+              },
+              {
+                "value": "0190",
+                "label": "Netherlands OIN"
+              },
+              {
+                "value": "9944",
+                "label": "Netherlands VAT"
+              },
+              {
+                "value": "0192",
+                "label": "Norway Org.nr."
+              },
+              {
+                "value": "9945",
+                "label": "Poland VAT"
+              },
+              {
+                "value": "9946",
+                "label": "Portugal VAT"
+              },
+              {
+                "value": "9947",
+                "label": "Romania VAT"
+              },
+              {
+                "value": "9948",
+                "label": "Serbia VAT"
+              },
+              {
+                "value": "0195",
+                "label": "Singapore UEN"
+              },
+              {
+                "value": "9949",
+                "label": "Slovenia VAT"
+              },
+              {
+                "value": "9950",
+                "label": "Slovakia VAT"
+              },
+              {
+                "value": "9920",
+                "label": "Spain VAT"
+              },
+              {
+                "value": "0007",
+                "label": "Sweden Org.nr."
+              },
+              {
+                "value": "9955",
+                "label": "Sweden VAT"
+              },
+              {
+                "value": "9927",
+                "label": "Swiss VAT"
+              },
+              {
+                "value": "0183",
+                "label": "Swiss UIDB"
+              },
+              {
+                "value": "9952",
+                "label": "Turkey VAT"
+              },
+              {
+                "value": "9932",
+                "label": "United Kingdom VAT"
+              },
+              {
+                "value": "9959",
+                "label": "USA EIN"
+              },
+              {
+                "value": "0060",
+                "label": "DUNS Number"
+              },
+              {
+                "value": "0088",
+                "label": "EAN Location Code"
+              },
+              {
+                "value": "0130",
+                "label": "Directorates of the European Commission"
+              },
+              {
+                "value": "0135",
+                "label": "SIA Object Identifiers"
+              },
+              {
+                "value": "0142",
+                "label": "SECETI Object Identifiers"
+              },
+              {
+                "value": "0193",
+                "label": "UBL.BE party identifier"
+              },
+              {
+                "value": "0199",
+                "label": "Legal Entity Identifier (LEI)"
+              },
+              {
+                "value": "0201",
+                "label": "Codice Univoco Unità Organizzativa iPA"
+              },
+              {
+                "value": "0202",
+                "label": "Indirizzo di Posta Elettronica Certificata"
+              },
+              {
+                "value": "0209",
+                "label": "GS1 identification keys"
+              },
+              {
+                "value": "0210",
+                "label": "Codice Fiscale"
+              },
+              {
+                "value": "9913",
+                "label": "Business Registers Network"
+              },
+              {
+                "value": "9918",
+                "label": "S.W.I.F.T"
+              },
+              {
+                "value": "9919",
+                "label": "Kennziffer des Unternehmensregisters"
+              },
+              {
+                "value": "9951",
+                "label": "San Marino VAT"
+              },
+              {
+                "value": "9953",
+                "label": "Vatican VAT"
+              },
+              {
+                "value": "AN",
+                "label": "O.F.T.P. (ODETTE File Transfer Protocol)"
+              },
+              {
+                "value": "AQ",
+                "label": "X.400 address for mail text"
+              },
+              {
+                "value": "AS",
+                "label": "AS2 exchange"
+              },
+              {
+                "value": "AU",
+                "label": "File Transfer Protocol"
+              },
+              {
+                "value": "EM",
+                "label": "Electronic mail"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "peppol_endpoint",
+            "label": "Peppol Endpoint",
+            "type": "char"
+          },
+          {
+            "name": "perform_vies_validation",
+            "label": "Perform Vies Validation",
+            "type": "boolean"
+          },
+          {
+            "name": "phone",
+            "label": "Phone",
+            "type": "char"
+          },
+          {
+            "name": "phone_blacklisted",
+            "label": "Blacklisted Phone is Phone",
+            "type": "boolean"
+          },
+          {
+            "name": "phone_mobile_search",
+            "label": "Phone/Mobile",
+            "type": "char"
+          },
+          {
+            "name": "phone_sanitized",
+            "label": "Sanitized Number",
+            "type": "char"
+          },
+          {
+            "name": "phone_sanitized_blacklisted",
+            "label": "Phone Blacklisted",
+            "type": "boolean"
+          },
+          {
+            "name": "picking_warn",
+            "label": "Stock Picking",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "no-message",
+                "label": "No Message"
+              },
+              {
+                "value": "warning",
+                "label": "Warning"
+              },
+              {
+                "value": "block",
+                "label": "Blocking Message"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "picking_warn_msg",
+            "label": "Message for Stock Picking",
+            "type": "text"
+          },
+          {
+            "name": "plan_to_change_bike",
+            "label": "Plan To Change Bike",
+            "type": "boolean"
+          },
+          {
+            "name": "plan_to_change_car",
+            "label": "Plan To Change Car",
+            "type": "boolean"
+          },
+          {
+            "name": "project_ids",
+            "label": "Projects",
+            "type": "one2many",
+            "relation": "project.project",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "property_account_payable_id",
+            "label": "Account Payable",
+            "type": "many2one",
+            "relation": "account.account"
+          },
+          {
+            "name": "property_account_position_id",
+            "label": "Fiscal Position",
+            "type": "many2one",
+            "relation": "account.fiscal.position"
+          },
+          {
+            "name": "property_account_receivable_id",
+            "label": "Account Receivable",
+            "type": "many2one",
+            "relation": "account.account"
+          },
+          {
+            "name": "property_delivery_carrier_id",
+            "label": "Delivery Method",
+            "type": "many2one",
+            "relation": "delivery.carrier"
+          },
+          {
+            "name": "property_inbound_payment_method_line_id",
+            "label": "Property Inbound Payment Method Line",
+            "type": "many2one",
+            "relation": "account.payment.method.line"
+          },
+          {
+            "name": "property_outbound_payment_method_line_id",
+            "label": "Property Outbound Payment Method Line",
+            "type": "many2one",
+            "relation": "account.payment.method.line"
+          },
+          {
+            "name": "property_payment_term_id",
+            "label": "Customer Payment Terms",
+            "type": "many2one",
+            "relation": "account.payment.term"
+          },
+          {
+            "name": "property_product_pricelist",
+            "label": "Pricelist",
+            "type": "many2one",
+            "relation": "product.pricelist"
+          },
+          {
+            "name": "property_stock_customer",
+            "label": "Customer Location",
+            "type": "many2one",
+            "relation": "stock.location"
+          },
+          {
+            "name": "property_stock_supplier",
+            "label": "Vendor Location",
+            "type": "many2one",
+            "relation": "stock.location"
+          },
+          {
+            "name": "property_supplier_payment_term_id",
+            "label": "Vendor Payment Terms",
+            "type": "many2one",
+            "relation": "account.payment.term"
+          },
+          {
+            "name": "rating_ids",
+            "label": "Ratings",
+            "type": "one2many",
+            "relation": "rating.rating",
+            "inverse_field": "res_id"
+          },
+          {
+            "name": "ref",
+            "label": "Reference",
+            "type": "char"
+          },
+          {
+            "name": "ref_company_ids",
+            "label": "Companies that refers to partner",
+            "type": "one2many",
+            "relation": "res.company",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "sale_order_count",
+            "label": "Sale Order Count",
+            "type": "integer"
+          },
+          {
+            "name": "sale_order_ids",
+            "label": "Sales Order",
+            "type": "one2many",
+            "relation": "sale.order",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "sale_warn",
+            "label": "Sales Warnings",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "no-message",
+                "label": "No Message"
+              },
+              {
+                "value": "warning",
+                "label": "Warning"
+              },
+              {
+                "value": "block",
+                "label": "Blocking Message"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "sale_warn_msg",
+            "label": "Message for Sales Order",
+            "type": "text"
+          },
+          {
+            "name": "same_company_registry_partner_id",
+            "label": "Partner with same Company Registry",
+            "type": "many2one",
+            "relation": "res.partner"
+          },
+          {
+            "name": "same_vat_partner_id",
+            "label": "Partner with same Tax ID",
+            "type": "many2one",
+            "relation": "res.partner"
+          },
+          {
+            "name": "self",
+            "label": "Self",
+            "type": "many2one",
+            "relation": "res.partner"
+          },
+          {
+            "name": "short_name",
+            "label": "Short Name",
+            "type": "char"
+          },
+          {
+            "name": "show_credit_limit",
+            "label": "Show Credit Limit",
+            "type": "boolean"
+          },
+          {
+            "name": "signup_type",
+            "label": "Signup Token Type",
+            "type": "char"
+          },
+          {
+            "name": "source_project_id",
+            "label": "Source Project",
+            "type": "many2one",
+            "relation": "project.project"
+          },
+          {
+            "name": "specific_property_product_pricelist",
+            "label": "Specific Property Product Pricelist",
+            "type": "many2one",
+            "relation": "product.pricelist"
+          },
+          {
+            "name": "starred_message_ids",
+            "label": "Starred Message",
+            "type": "many2many",
+            "relation": "mail.message",
+            "relation_table": "mail_message_res_partner_starred_rel",
+            "column1": "res_partner_id",
+            "column2": "mail_message_id"
+          },
+          {
+            "name": "state_id",
+            "label": "State",
+            "type": "many2one",
+            "relation": "res.country.state"
+          },
+          {
+            "name": "street",
+            "label": "Street",
+            "type": "char"
+          },
+          {
+            "name": "street2",
+            "label": "Street2",
+            "type": "char"
+          },
+          {
+            "name": "supplier_invoice_count",
+            "label": "# Vendor Bills",
+            "type": "integer"
+          },
+          {
+            "name": "supplier_rank",
+            "label": "Supplier Rank",
+            "type": "integer"
+          },
+          {
+            "name": "task_count",
+            "label": "# Tasks",
+            "type": "integer"
+          },
+          {
+            "name": "task_ids",
+            "label": "Tasks",
+            "type": "one2many",
+            "relation": "project.task",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "title",
+            "label": "Title",
+            "type": "many2one",
+            "relation": "res.partner.title"
+          },
+          {
+            "name": "total_invoiced",
+            "label": "Total Invoiced",
+            "type": "monetary"
+          },
+          {
+            "name": "trust",
+            "label": "Degree of trust you have in this debtor",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "good",
+                "label": "Good Debtor"
+              },
+              {
+                "value": "normal",
+                "label": "Normal Debtor"
+              },
+              {
+                "value": "bad",
+                "label": "Bad Debtor"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "type",
+            "label": "Address Type",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "contact",
+                "label": "Contact"
+              },
+              {
+                "value": "invoice",
+                "label": "Invoice Address"
+              },
+              {
+                "value": "delivery",
+                "label": "Delivery Address"
+              },
+              {
+                "value": "other",
+                "label": "Other Address"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "tz",
+            "label": "Timezone",
+            "type": "selection",
+            "selection": [
+              {
+                "value": "Africa/Abidjan",
+                "label": "Africa/Abidjan"
+              },
+              {
+                "value": "Africa/Accra",
+                "label": "Africa/Accra"
+              },
+              {
+                "value": "Africa/Addis_Ababa",
+                "label": "Africa/Addis_Ababa"
+              },
+              {
+                "value": "Africa/Algiers",
+                "label": "Africa/Algiers"
+              },
+              {
+                "value": "Africa/Asmara",
+                "label": "Africa/Asmara"
+              },
+              {
+                "value": "Africa/Asmera",
+                "label": "Africa/Asmera"
+              },
+              {
+                "value": "Africa/Bamako",
+                "label": "Africa/Bamako"
+              },
+              {
+                "value": "Africa/Bangui",
+                "label": "Africa/Bangui"
+              },
+              {
+                "value": "Africa/Banjul",
+                "label": "Africa/Banjul"
+              },
+              {
+                "value": "Africa/Bissau",
+                "label": "Africa/Bissau"
+              },
+              {
+                "value": "Africa/Blantyre",
+                "label": "Africa/Blantyre"
+              },
+              {
+                "value": "Africa/Brazzaville",
+                "label": "Africa/Brazzaville"
+              },
+              {
+                "value": "Africa/Bujumbura",
+                "label": "Africa/Bujumbura"
+              },
+              {
+                "value": "Africa/Cairo",
+                "label": "Africa/Cairo"
+              },
+              {
+                "value": "Africa/Casablanca",
+                "label": "Africa/Casablanca"
+              },
+              {
+                "value": "Africa/Ceuta",
+                "label": "Africa/Ceuta"
+              },
+              {
+                "value": "Africa/Conakry",
+                "label": "Africa/Conakry"
+              },
+              {
+                "value": "Africa/Dakar",
+                "label": "Africa/Dakar"
+              },
+              {
+                "value": "Africa/Dar_es_Salaam",
+                "label": "Africa/Dar_es_Salaam"
+              },
+              {
+                "value": "Africa/Djibouti",
+                "label": "Africa/Djibouti"
+              },
+              {
+                "value": "Africa/Douala",
+                "label": "Africa/Douala"
+              },
+              {
+                "value": "Africa/El_Aaiun",
+                "label": "Africa/El_Aaiun"
+              },
+              {
+                "value": "Africa/Freetown",
+                "label": "Africa/Freetown"
+              },
+              {
+                "value": "Africa/Gaborone",
+                "label": "Africa/Gaborone"
+              },
+              {
+                "value": "Africa/Harare",
+                "label": "Africa/Harare"
+              },
+              {
+                "value": "Africa/Johannesburg",
+                "label": "Africa/Johannesburg"
+              },
+              {
+                "value": "Africa/Juba",
+                "label": "Africa/Juba"
+              },
+              {
+                "value": "Africa/Kampala",
+                "label": "Africa/Kampala"
+              },
+              {
+                "value": "Africa/Khartoum",
+                "label": "Africa/Khartoum"
+              },
+              {
+                "value": "Africa/Kigali",
+                "label": "Africa/Kigali"
+              },
+              {
+                "value": "Africa/Kinshasa",
+                "label": "Africa/Kinshasa"
+              },
+              {
+                "value": "Africa/Lagos",
+                "label": "Africa/Lagos"
+              },
+              {
+                "value": "Africa/Libreville",
+                "label": "Africa/Libreville"
+              },
+              {
+                "value": "Africa/Lome",
+                "label": "Africa/Lome"
+              },
+              {
+                "value": "Africa/Luanda",
+                "label": "Africa/Luanda"
+              },
+              {
+                "value": "Africa/Lubumbashi",
+                "label": "Africa/Lubumbashi"
+              },
+              {
+                "value": "Africa/Lusaka",
+                "label": "Africa/Lusaka"
+              },
+              {
+                "value": "Africa/Malabo",
+                "label": "Africa/Malabo"
+              },
+              {
+                "value": "Africa/Maputo",
+                "label": "Africa/Maputo"
+              },
+              {
+                "value": "Africa/Maseru",
+                "label": "Africa/Maseru"
+              },
+              {
+                "value": "Africa/Mbabane",
+                "label": "Africa/Mbabane"
+              },
+              {
+                "value": "Africa/Mogadishu",
+                "label": "Africa/Mogadishu"
+              },
+              {
+                "value": "Africa/Monrovia",
+                "label": "Africa/Monrovia"
+              },
+              {
+                "value": "Africa/Nairobi",
+                "label": "Africa/Nairobi"
+              },
+              {
+                "value": "Africa/Ndjamena",
+                "label": "Africa/Ndjamena"
+              },
+              {
+                "value": "Africa/Niamey",
+                "label": "Africa/Niamey"
+              },
+              {
+                "value": "Africa/Nouakchott",
+                "label": "Africa/Nouakchott"
+              },
+              {
+                "value": "Africa/Ouagadougou",
+                "label": "Africa/Ouagadougou"
+              },
+              {
+                "value": "Africa/Porto-Novo",
+                "label": "Africa/Porto-Novo"
+              },
+              {
+                "value": "Africa/Sao_Tome",
+                "label": "Africa/Sao_Tome"
+              },
+              {
+                "value": "Africa/Timbuktu",
+                "label": "Africa/Timbuktu"
+              },
+              {
+                "value": "Africa/Tripoli",
+                "label": "Africa/Tripoli"
+              },
+              {
+                "value": "Africa/Tunis",
+                "label": "Africa/Tunis"
+              },
+              {
+                "value": "Africa/Windhoek",
+                "label": "Africa/Windhoek"
+              },
+              {
+                "value": "America/Adak",
+                "label": "America/Adak"
+              },
+              {
+                "value": "America/Anchorage",
+                "label": "America/Anchorage"
+              },
+              {
+                "value": "America/Anguilla",
+                "label": "America/Anguilla"
+              },
+              {
+                "value": "America/Antigua",
+                "label": "America/Antigua"
+              },
+              {
+                "value": "America/Araguaina",
+                "label": "America/Araguaina"
+              },
+              {
+                "value": "America/Argentina/Buenos_Aires",
+                "label": "America/Argentina/Buenos_Aires"
+              },
+              {
+                "value": "America/Argentina/Catamarca",
+                "label": "America/Argentina/Catamarca"
+              },
+              {
+                "value": "America/Argentina/ComodRivadavia",
+                "label": "America/Argentina/ComodRivadavia"
+              },
+              {
+                "value": "America/Argentina/Cordoba",
+                "label": "America/Argentina/Cordoba"
+              },
+              {
+                "value": "America/Argentina/Jujuy",
+                "label": "America/Argentina/Jujuy"
+              },
+              {
+                "value": "America/Argentina/La_Rioja",
+                "label": "America/Argentina/La_Rioja"
+              },
+              {
+                "value": "America/Argentina/Mendoza",
+                "label": "America/Argentina/Mendoza"
+              },
+              {
+                "value": "America/Argentina/Rio_Gallegos",
+                "label": "America/Argentina/Rio_Gallegos"
+              },
+              {
+                "value": "America/Argentina/Salta",
+                "label": "America/Argentina/Salta"
+              },
+              {
+                "value": "America/Argentina/San_Juan",
+                "label": "America/Argentina/San_Juan"
+              },
+              {
+                "value": "America/Argentina/San_Luis",
+                "label": "America/Argentina/San_Luis"
+              },
+              {
+                "value": "America/Argentina/Tucuman",
+                "label": "America/Argentina/Tucuman"
+              },
+              {
+                "value": "America/Argentina/Ushuaia",
+                "label": "America/Argentina/Ushuaia"
+              },
+              {
+                "value": "America/Aruba",
+                "label": "America/Aruba"
+              },
+              {
+                "value": "America/Asuncion",
+                "label": "America/Asuncion"
+              },
+              {
+                "value": "America/Atikokan",
+                "label": "America/Atikokan"
+              },
+              {
+                "value": "America/Atka",
+                "label": "America/Atka"
+              },
+              {
+                "value": "America/Bahia",
+                "label": "America/Bahia"
+              },
+              {
+                "value": "America/Bahia_Banderas",
+                "label": "America/Bahia_Banderas"
+              },
+              {
+                "value": "America/Barbados",
+                "label": "America/Barbados"
+              },
+              {
+                "value": "America/Belem",
+                "label": "America/Belem"
+              },
+              {
+                "value": "America/Belize",
+                "label": "America/Belize"
+              },
+              {
+                "value": "America/Blanc-Sablon",
+                "label": "America/Blanc-Sablon"
+              },
+              {
+                "value": "America/Boa_Vista",
+                "label": "America/Boa_Vista"
+              },
+              {
+                "value": "America/Bogota",
+                "label": "America/Bogota"
+              },
+              {
+                "value": "America/Boise",
+                "label": "America/Boise"
+              },
+              {
+                "value": "America/Buenos_Aires",
+                "label": "America/Buenos_Aires"
+              },
+              {
+                "value": "America/Cambridge_Bay",
+                "label": "America/Cambridge_Bay"
+              },
+              {
+                "value": "America/Campo_Grande",
+                "label": "America/Campo_Grande"
+              },
+              {
+                "value": "America/Cancun",
+                "label": "America/Cancun"
+              },
+              {
+                "value": "America/Caracas",
+                "label": "America/Caracas"
+              },
+              {
+                "value": "America/Catamarca",
+                "label": "America/Catamarca"
+              },
+              {
+                "value": "America/Cayenne",
+                "label": "America/Cayenne"
+              },
+              {
+                "value": "America/Cayman",
+                "label": "America/Cayman"
+              },
+              {
+                "value": "America/Chicago",
+                "label": "America/Chicago"
+              },
+              {
+                "value": "America/Chihuahua",
+                "label": "America/Chihuahua"
+              },
+              {
+                "value": "America/Ciudad_Juarez",
+                "label": "America/Ciudad_Juarez"
+              },
+              {
+                "value": "America/Coral_Harbour",
+                "label": "America/Coral_Harbour"
+              },
+              {
+                "value": "America/Cordoba",
+                "label": "America/Cordoba"
+              },
+              {
+                "value": "America/Costa_Rica",
+                "label": "America/Costa_Rica"
+              },
+              {
+                "value": "America/Coyhaique",
+                "label": "America/Coyhaique"
+              },
+              {
+                "value": "America/Creston",
+                "label": "America/Creston"
+              },
+              {
+                "value": "America/Cuiaba",
+                "label": "America/Cuiaba"
+              },
+              {
+                "value": "America/Curacao",
+                "label": "America/Curacao"
+              },
+              {
+                "value": "America/Danmarkshavn",
+                "label": "America/Danmarkshavn"
+              },
+              {
+                "value": "America/Dawson",
+                "label": "America/Dawson"
+              },
+              {
+                "value": "America/Dawson_Creek",
+                "label": "America/Dawson_Creek"
+              },
+              {
+                "value": "America/Denver",
+                "label": "America/Denver"
+              },
+              {
+                "value": "America/Detroit",
+                "label": "America/Detroit"
+              },
+              {
+                "value": "America/Dominica",
+                "label": "America/Dominica"
+              },
+              {
+                "value": "America/Edmonton",
+                "label": "America/Edmonton"
+              },
+              {
+                "value": "America/Eirunepe",
+                "label": "America/Eirunepe"
+              },
+              {
+                "value": "America/El_Salvador",
+                "label": "America/El_Salvador"
+              },
+              {
+                "value": "America/Ensenada",
+                "label": "America/Ensenada"
+              },
+              {
+                "value": "America/Fort_Nelson",
+                "label": "America/Fort_Nelson"
+              },
+              {
+                "value": "America/Fort_Wayne",
+                "label": "America/Fort_Wayne"
+              },
+              {
+                "value": "America/Fortaleza",
+                "label": "America/Fortaleza"
+              },
+              {
+                "value": "America/Glace_Bay",
+                "label": "America/Glace_Bay"
+              },
+              {
+                "value": "America/Godthab",
+                "label": "America/Godthab"
+              },
+              {
+                "value": "America/Goose_Bay",
+                "label": "America/Goose_Bay"
+              },
+              {
+                "value": "America/Grand_Turk",
+                "label": "America/Grand_Turk"
+              },
+              {
+                "value": "America/Grenada",
+                "label": "America/Grenada"
+              },
+              {
+                "value": "America/Guadeloupe",
+                "label": "America/Guadeloupe"
+              },
+              {
+                "value": "America/Guatemala",
+                "label": "America/Guatemala"
+              },
+              {
+                "value": "America/Guayaquil",
+                "label": "America/Guayaquil"
+              },
+              {
+                "value": "America/Guyana",
+                "label": "America/Guyana"
+              },
+              {
+                "value": "America/Halifax",
+                "label": "America/Halifax"
+              },
+              {
+                "value": "America/Havana",
+                "label": "America/Havana"
+              },
+              {
+                "value": "America/Hermosillo",
+                "label": "America/Hermosillo"
+              },
+              {
+                "value": "America/Indiana/Indianapolis",
+                "label": "America/Indiana/Indianapolis"
+              },
+              {
+                "value": "America/Indiana/Knox",
+                "label": "America/Indiana/Knox"
+              },
+              {
+                "value": "America/Indiana/Marengo",
+                "label": "America/Indiana/Marengo"
+              },
+              {
+                "value": "America/Indiana/Petersburg",
+                "label": "America/Indiana/Petersburg"
+              },
+              {
+                "value": "America/Indiana/Tell_City",
+                "label": "America/Indiana/Tell_City"
+              },
+              {
+                "value": "America/Indiana/Vevay",
+                "label": "America/Indiana/Vevay"
+              },
+              {
+                "value": "America/Indiana/Vincennes",
+                "label": "America/Indiana/Vincennes"
+              },
+              {
+                "value": "America/Indiana/Winamac",
+                "label": "America/Indiana/Winamac"
+              },
+              {
+                "value": "America/Indianapolis",
+                "label": "America/Indianapolis"
+              },
+              {
+                "value": "America/Inuvik",
+                "label": "America/Inuvik"
+              },
+              {
+                "value": "America/Iqaluit",
+                "label": "America/Iqaluit"
+              },
+              {
+                "value": "America/Jamaica",
+                "label": "America/Jamaica"
+              },
+              {
+                "value": "America/Jujuy",
+                "label": "America/Jujuy"
+              },
+              {
+                "value": "America/Juneau",
+                "label": "America/Juneau"
+              },
+              {
+                "value": "America/Kentucky/Louisville",
+                "label": "America/Kentucky/Louisville"
+              },
+              {
+                "value": "America/Kentucky/Monticello",
+                "label": "America/Kentucky/Monticello"
+              },
+              {
+                "value": "America/Knox_IN",
+                "label": "America/Knox_IN"
+              },
+              {
+                "value": "America/Kralendijk",
+                "label": "America/Kralendijk"
+              },
+              {
+                "value": "America/La_Paz",
+                "label": "America/La_Paz"
+              },
+              {
+                "value": "America/Lima",
+                "label": "America/Lima"
+              },
+              {
+                "value": "America/Los_Angeles",
+                "label": "America/Los_Angeles"
+              },
+              {
+                "value": "America/Louisville",
+                "label": "America/Louisville"
+              },
+              {
+                "value": "America/Lower_Princes",
+                "label": "America/Lower_Princes"
+              },
+              {
+                "value": "America/Maceio",
+                "label": "America/Maceio"
+              },
+              {
+                "value": "America/Managua",
+                "label": "America/Managua"
+              },
+              {
+                "value": "America/Manaus",
+                "label": "America/Manaus"
+              },
+              {
+                "value": "America/Marigot",
+                "label": "America/Marigot"
+              },
+              {
+                "value": "America/Martinique",
+                "label": "America/Martinique"
+              },
+              {
+                "value": "America/Matamoros",
+                "label": "America/Matamoros"
+              },
+              {
+                "value": "America/Mazatlan",
+                "label": "America/Mazatlan"
+              },
+              {
+                "value": "America/Mendoza",
+                "label": "America/Mendoza"
+              },
+              {
+                "value": "America/Menominee",
+                "label": "America/Menominee"
+              },
+              {
+                "value": "America/Merida",
+                "label": "America/Merida"
+              },
+              {
+                "value": "America/Metlakatla",
+                "label": "America/Metlakatla"
+              },
+              {
+                "value": "America/Mexico_City",
+                "label": "America/Mexico_City"
+              },
+              {
+                "value": "America/Miquelon",
+                "label": "America/Miquelon"
+              },
+              {
+                "value": "America/Moncton",
+                "label": "America/Moncton"
+              },
+              {
+                "value": "America/Monterrey",
+                "label": "America/Monterrey"
+              },
+              {
+                "value": "America/Montevideo",
+                "label": "America/Montevideo"
+              },
+              {
+                "value": "America/Montreal",
+                "label": "America/Montreal"
+              },
+              {
+                "value": "America/Montserrat",
+                "label": "America/Montserrat"
+              },
+              {
+                "value": "America/Nassau",
+                "label": "America/Nassau"
+              },
+              {
+                "value": "America/New_York",
+                "label": "America/New_York"
+              },
+              {
+                "value": "America/Nipigon",
+                "label": "America/Nipigon"
+              },
+              {
+                "value": "America/Nome",
+                "label": "America/Nome"
+              },
+              {
+                "value": "America/Noronha",
+                "label": "America/Noronha"
+              },
+              {
+                "value": "America/North_Dakota/Beulah",
+                "label": "America/North_Dakota/Beulah"
+              },
+              {
+                "value": "America/North_Dakota/Center",
+                "label": "America/North_Dakota/Center"
+              },
+              {
+                "value": "America/North_Dakota/New_Salem",
+                "label": "America/North_Dakota/New_Salem"
+              },
+              {
+                "value": "America/Nuuk",
+                "label": "America/Nuuk"
+              },
+              {
+                "value": "America/Ojinaga",
+                "label": "America/Ojinaga"
+              },
+              {
+                "value": "America/Panama",
+                "label": "America/Panama"
+              },
+              {
+                "value": "America/Pangnirtung",
+                "label": "America/Pangnirtung"
+              },
+              {
+                "value": "America/Paramaribo",
+                "label": "America/Paramaribo"
+              },
+              {
+                "value": "America/Phoenix",
+                "label": "America/Phoenix"
+              },
+              {
+                "value": "America/Port-au-Prince",
+                "label": "America/Port-au-Prince"
+              },
+              {
+                "value": "America/Port_of_Spain",
+                "label": "America/Port_of_Spain"
+              },
+              {
+                "value": "America/Porto_Acre",
+                "label": "America/Porto_Acre"
+              },
+              {
+                "value": "America/Porto_Velho",
+                "label": "America/Porto_Velho"
+              },
+              {
+                "value": "America/Puerto_Rico",
+                "label": "America/Puerto_Rico"
+              },
+              {
+                "value": "America/Punta_Arenas",
+                "label": "America/Punta_Arenas"
+              },
+              {
+                "value": "America/Rainy_River",
+                "label": "America/Rainy_River"
+              },
+              {
+                "value": "America/Rankin_Inlet",
+                "label": "America/Rankin_Inlet"
+              },
+              {
+                "value": "America/Recife",
+                "label": "America/Recife"
+              },
+              {
+                "value": "America/Regina",
+                "label": "America/Regina"
+              },
+              {
+                "value": "America/Resolute",
+                "label": "America/Resolute"
+              },
+              {
+                "value": "America/Rio_Branco",
+                "label": "America/Rio_Branco"
+              },
+              {
+                "value": "America/Rosario",
+                "label": "America/Rosario"
+              },
+              {
+                "value": "America/Santa_Isabel",
+                "label": "America/Santa_Isabel"
+              },
+              {
+                "value": "America/Santarem",
+                "label": "America/Santarem"
+              },
+              {
+                "value": "America/Santiago",
+                "label": "America/Santiago"
+              },
+              {
+                "value": "America/Santo_Domingo",
+                "label": "America/Santo_Domingo"
+              },
+              {
+                "value": "America/Sao_Paulo",
+                "label": "America/Sao_Paulo"
+              },
+              {
+                "value": "America/Scoresbysund",
+                "label": "America/Scoresbysund"
+              },
+              {
+                "value": "America/Shiprock",
+                "label": "America/Shiprock"
+              },
+              {
+                "value": "America/Sitka",
+                "label": "America/Sitka"
+              },
+              {
+                "value": "America/St_Barthelemy",
+                "label": "America/St_Barthelemy"
+              },
+              {
+                "value": "America/St_Johns",
+                "label": "America/St_Johns"
+              },
+              {
+                "value": "America/St_Kitts",
+                "label": "America/St_Kitts"
+              },
+              {
+                "value": "America/St_Lucia",
+                "label": "America/St_Lucia"
+              },
+              {
+                "value": "America/St_Thomas",
+                "label": "America/St_Thomas"
+              },
+              {
+                "value": "America/St_Vincent",
+                "label": "America/St_Vincent"
+              },
+              {
+                "value": "America/Swift_Current",
+                "label": "America/Swift_Current"
+              },
+              {
+                "value": "America/Tegucigalpa",
+                "label": "America/Tegucigalpa"
+              },
+              {
+                "value": "America/Thule",
+                "label": "America/Thule"
+              },
+              {
+                "value": "America/Thunder_Bay",
+                "label": "America/Thunder_Bay"
+              },
+              {
+                "value": "America/Tijuana",
+                "label": "America/Tijuana"
+              },
+              {
+                "value": "America/Toronto",
+                "label": "America/Toronto"
+              },
+              {
+                "value": "America/Tortola",
+                "label": "America/Tortola"
+              },
+              {
+                "value": "America/Vancouver",
+                "label": "America/Vancouver"
+              },
+              {
+                "value": "America/Virgin",
+                "label": "America/Virgin"
+              },
+              {
+                "value": "America/Whitehorse",
+                "label": "America/Whitehorse"
+              },
+              {
+                "value": "America/Winnipeg",
+                "label": "America/Winnipeg"
+              },
+              {
+                "value": "America/Yakutat",
+                "label": "America/Yakutat"
+              },
+              {
+                "value": "America/Yellowknife",
+                "label": "America/Yellowknife"
+              },
+              {
+                "value": "Antarctica/Casey",
+                "label": "Antarctica/Casey"
+              },
+              {
+                "value": "Antarctica/Davis",
+                "label": "Antarctica/Davis"
+              },
+              {
+                "value": "Antarctica/DumontDUrville",
+                "label": "Antarctica/DumontDUrville"
+              },
+              {
+                "value": "Antarctica/Macquarie",
+                "label": "Antarctica/Macquarie"
+              },
+              {
+                "value": "Antarctica/Mawson",
+                "label": "Antarctica/Mawson"
+              },
+              {
+                "value": "Antarctica/McMurdo",
+                "label": "Antarctica/McMurdo"
+              },
+              {
+                "value": "Antarctica/Palmer",
+                "label": "Antarctica/Palmer"
+              },
+              {
+                "value": "Antarctica/Rothera",
+                "label": "Antarctica/Rothera"
+              },
+              {
+                "value": "Antarctica/South_Pole",
+                "label": "Antarctica/South_Pole"
+              },
+              {
+                "value": "Antarctica/Syowa",
+                "label": "Antarctica/Syowa"
+              },
+              {
+                "value": "Antarctica/Troll",
+                "label": "Antarctica/Troll"
+              },
+              {
+                "value": "Antarctica/Vostok",
+                "label": "Antarctica/Vostok"
+              },
+              {
+                "value": "Arctic/Longyearbyen",
+                "label": "Arctic/Longyearbyen"
+              },
+              {
+                "value": "Asia/Aden",
+                "label": "Asia/Aden"
+              },
+              {
+                "value": "Asia/Almaty",
+                "label": "Asia/Almaty"
+              },
+              {
+                "value": "Asia/Amman",
+                "label": "Asia/Amman"
+              },
+              {
+                "value": "Asia/Anadyr",
+                "label": "Asia/Anadyr"
+              },
+              {
+                "value": "Asia/Aqtau",
+                "label": "Asia/Aqtau"
+              },
+              {
+                "value": "Asia/Aqtobe",
+                "label": "Asia/Aqtobe"
+              },
+              {
+                "value": "Asia/Ashgabat",
+                "label": "Asia/Ashgabat"
+              },
+              {
+                "value": "Asia/Ashkhabad",
+                "label": "Asia/Ashkhabad"
+              },
+              {
+                "value": "Asia/Atyrau",
+                "label": "Asia/Atyrau"
+              },
+              {
+                "value": "Asia/Baghdad",
+                "label": "Asia/Baghdad"
+              },
+              {
+                "value": "Asia/Bahrain",
+                "label": "Asia/Bahrain"
+              },
+              {
+                "value": "Asia/Baku",
+                "label": "Asia/Baku"
+              },
+              {
+                "value": "Asia/Bangkok",
+                "label": "Asia/Bangkok"
+              },
+              {
+                "value": "Asia/Barnaul",
+                "label": "Asia/Barnaul"
+              },
+              {
+                "value": "Asia/Beirut",
+                "label": "Asia/Beirut"
+              },
+              {
+                "value": "Asia/Bishkek",
+                "label": "Asia/Bishkek"
+              },
+              {
+                "value": "Asia/Brunei",
+                "label": "Asia/Brunei"
+              },
+              {
+                "value": "Asia/Calcutta",
+                "label": "Asia/Calcutta"
+              },
+              {
+                "value": "Asia/Chita",
+                "label": "Asia/Chita"
+              },
+              {
+                "value": "Asia/Choibalsan",
+                "label": "Asia/Choibalsan"
+              },
+              {
+                "value": "Asia/Chongqing",
+                "label": "Asia/Chongqing"
+              },
+              {
+                "value": "Asia/Chungking",
+                "label": "Asia/Chungking"
+              },
+              {
+                "value": "Asia/Colombo",
+                "label": "Asia/Colombo"
+              },
+              {
+                "value": "Asia/Dacca",
+                "label": "Asia/Dacca"
+              },
+              {
+                "value": "Asia/Damascus",
+                "label": "Asia/Damascus"
+              },
+              {
+                "value": "Asia/Dhaka",
+                "label": "Asia/Dhaka"
+              },
+              {
+                "value": "Asia/Dili",
+                "label": "Asia/Dili"
+              },
+              {
+                "value": "Asia/Dubai",
+                "label": "Asia/Dubai"
+              },
+              {
+                "value": "Asia/Dushanbe",
+                "label": "Asia/Dushanbe"
+              },
+              {
+                "value": "Asia/Famagusta",
+                "label": "Asia/Famagusta"
+              },
+              {
+                "value": "Asia/Gaza",
+                "label": "Asia/Gaza"
+              },
+              {
+                "value": "Asia/Harbin",
+                "label": "Asia/Harbin"
+              },
+              {
+                "value": "Asia/Hebron",
+                "label": "Asia/Hebron"
+              },
+              {
+                "value": "Asia/Ho_Chi_Minh",
+                "label": "Asia/Ho_Chi_Minh"
+              },
+              {
+                "value": "Asia/Hong_Kong",
+                "label": "Asia/Hong_Kong"
+              },
+              {
+                "value": "Asia/Hovd",
+                "label": "Asia/Hovd"
+              },
+              {
+                "value": "Asia/Irkutsk",
+                "label": "Asia/Irkutsk"
+              },
+              {
+                "value": "Asia/Istanbul",
+                "label": "Asia/Istanbul"
+              },
+              {
+                "value": "Asia/Jakarta",
+                "label": "Asia/Jakarta"
+              },
+              {
+                "value": "Asia/Jayapura",
+                "label": "Asia/Jayapura"
+              },
+              {
+                "value": "Asia/Jerusalem",
+                "label": "Asia/Jerusalem"
+              },
+              {
+                "value": "Asia/Kabul",
+                "label": "Asia/Kabul"
+              },
+              {
+                "value": "Asia/Kamchatka",
+                "label": "Asia/Kamchatka"
+              },
+              {
+                "value": "Asia/Karachi",
+                "label": "Asia/Karachi"
+              },
+              {
+                "value": "Asia/Kashgar",
+                "label": "Asia/Kashgar"
+              },
+              {
+                "value": "Asia/Kathmandu",
+                "label": "Asia/Kathmandu"
+              },
+              {
+                "value": "Asia/Katmandu",
+                "label": "Asia/Katmandu"
+              },
+              {
+                "value": "Asia/Khandyga",
+                "label": "Asia/Khandyga"
+              },
+              {
+                "value": "Asia/Kolkata",
+                "label": "Asia/Kolkata"
+              },
+              {
+                "value": "Asia/Krasnoyarsk",
+                "label": "Asia/Krasnoyarsk"
+              },
+              {
+                "value": "Asia/Kuala_Lumpur",
+                "label": "Asia/Kuala_Lumpur"
+              },
+              {
+                "value": "Asia/Kuching",
+                "label": "Asia/Kuching"
+              },
+              {
+                "value": "Asia/Kuwait",
+                "label": "Asia/Kuwait"
+              },
+              {
+                "value": "Asia/Macao",
+                "label": "Asia/Macao"
+              },
+              {
+                "value": "Asia/Macau",
+                "label": "Asia/Macau"
+              },
+              {
+                "value": "Asia/Magadan",
+                "label": "Asia/Magadan"
+              },
+              {
+                "value": "Asia/Makassar",
+                "label": "Asia/Makassar"
+              },
+              {
+                "value": "Asia/Manila",
+                "label": "Asia/Manila"
+              },
+              {
+                "value": "Asia/Muscat",
+                "label": "Asia/Muscat"
+              },
+              {
+                "value": "Asia/Nicosia",
+                "label": "Asia/Nicosia"
+              },
+              {
+                "value": "Asia/Novokuznetsk",
+                "label": "Asia/Novokuznetsk"
+              },
+              {
+                "value": "Asia/Novosibirsk",
+                "label": "Asia/Novosibirsk"
+              },
+              {
+                "value": "Asia/Omsk",
+                "label": "Asia/Omsk"
+              },
+              {
+                "value": "Asia/Oral",
+                "label": "Asia/Oral"
+              },
+              {
+                "value": "Asia/Phnom_Penh",
+                "label": "Asia/Phnom_Penh"
+              },
+              {
+                "value": "Asia/Pontianak",
+                "label": "Asia/Pontianak"
+              },
+              {
+                "value": "Asia/Pyongyang",
+                "label": "Asia/Pyongyang"
+              },
+              {
+                "value": "Asia/Qatar",
+                "label": "Asia/Qatar"
+              },
+              {
+                "value": "Asia/Qostanay",
+                "label": "Asia/Qostanay"
+              },
+              {
+                "value": "Asia/Qyzylorda",
+                "label": "Asia/Qyzylorda"
+              },
+              {
+                "value": "Asia/Rangoon",
+                "label": "Asia/Rangoon"
+              },
+              {
+                "value": "Asia/Riyadh",
+                "label": "Asia/Riyadh"
+              },
+              {
+                "value": "Asia/Saigon",
+                "label": "Asia/Saigon"
+              },
+              {
+                "value": "Asia/Sakhalin",
+                "label": "Asia/Sakhalin"
+              },
+              {
+                "value": "Asia/Samarkand",
+                "label": "Asia/Samarkand"
+              },
+              {
+                "value": "Asia/Seoul",
+                "label": "Asia/Seoul"
+              },
+              {
+                "value": "Asia/Shanghai",
+                "label": "Asia/Shanghai"
+              },
+              {
+                "value": "Asia/Singapore",
+                "label": "Asia/Singapore"
+              },
+              {
+                "value": "Asia/Srednekolymsk",
+                "label": "Asia/Srednekolymsk"
+              },
+              {
+                "value": "Asia/Taipei",
+                "label": "Asia/Taipei"
+              },
+              {
+                "value": "Asia/Tashkent",
+                "label": "Asia/Tashkent"
+              },
+              {
+                "value": "Asia/Tbilisi",
+                "label": "Asia/Tbilisi"
+              },
+              {
+                "value": "Asia/Tehran",
+                "label": "Asia/Tehran"
+              },
+              {
+                "value": "Asia/Tel_Aviv",
+                "label": "Asia/Tel_Aviv"
+              },
+              {
+                "value": "Asia/Thimbu",
+                "label": "Asia/Thimbu"
+              },
+              {
+                "value": "Asia/Thimphu",
+                "label": "Asia/Thimphu"
+              },
+              {
+                "value": "Asia/Tokyo",
+                "label": "Asia/Tokyo"
+              },
+              {
+                "value": "Asia/Tomsk",
+                "label": "Asia/Tomsk"
+              },
+              {
+                "value": "Asia/Ujung_Pandang",
+                "label": "Asia/Ujung_Pandang"
+              },
+              {
+                "value": "Asia/Ulaanbaatar",
+                "label": "Asia/Ulaanbaatar"
+              },
+              {
+                "value": "Asia/Ulan_Bator",
+                "label": "Asia/Ulan_Bator"
+              },
+              {
+                "value": "Asia/Urumqi",
+                "label": "Asia/Urumqi"
+              },
+              {
+                "value": "Asia/Ust-Nera",
+                "label": "Asia/Ust-Nera"
+              },
+              {
+                "value": "Asia/Vientiane",
+                "label": "Asia/Vientiane"
+              },
+              {
+                "value": "Asia/Vladivostok",
+                "label": "Asia/Vladivostok"
+              },
+              {
+                "value": "Asia/Yakutsk",
+                "label": "Asia/Yakutsk"
+              },
+              {
+                "value": "Asia/Yangon",
+                "label": "Asia/Yangon"
+              },
+              {
+                "value": "Asia/Yekaterinburg",
+                "label": "Asia/Yekaterinburg"
+              },
+              {
+                "value": "Asia/Yerevan",
+                "label": "Asia/Yerevan"
+              },
+              {
+                "value": "Atlantic/Azores",
+                "label": "Atlantic/Azores"
+              },
+              {
+                "value": "Atlantic/Bermuda",
+                "label": "Atlantic/Bermuda"
+              },
+              {
+                "value": "Atlantic/Canary",
+                "label": "Atlantic/Canary"
+              },
+              {
+                "value": "Atlantic/Cape_Verde",
+                "label": "Atlantic/Cape_Verde"
+              },
+              {
+                "value": "Atlantic/Faeroe",
+                "label": "Atlantic/Faeroe"
+              },
+              {
+                "value": "Atlantic/Faroe",
+                "label": "Atlantic/Faroe"
+              },
+              {
+                "value": "Atlantic/Jan_Mayen",
+                "label": "Atlantic/Jan_Mayen"
+              },
+              {
+                "value": "Atlantic/Madeira",
+                "label": "Atlantic/Madeira"
+              },
+              {
+                "value": "Atlantic/Reykjavik",
+                "label": "Atlantic/Reykjavik"
+              },
+              {
+                "value": "Atlantic/South_Georgia",
+                "label": "Atlantic/South_Georgia"
+              },
+              {
+                "value": "Atlantic/St_Helena",
+                "label": "Atlantic/St_Helena"
+              },
+              {
+                "value": "Atlantic/Stanley",
+                "label": "Atlantic/Stanley"
+              },
+              {
+                "value": "Australia/ACT",
+                "label": "Australia/ACT"
+              },
+              {
+                "value": "Australia/Adelaide",
+                "label": "Australia/Adelaide"
+              },
+              {
+                "value": "Australia/Brisbane",
+                "label": "Australia/Brisbane"
+              },
+              {
+                "value": "Australia/Broken_Hill",
+                "label": "Australia/Broken_Hill"
+              },
+              {
+                "value": "Australia/Canberra",
+                "label": "Australia/Canberra"
+              },
+              {
+                "value": "Australia/Currie",
+                "label": "Australia/Currie"
+              },
+              {
+                "value": "Australia/Darwin",
+                "label": "Australia/Darwin"
+              },
+              {
+                "value": "Australia/Eucla",
+                "label": "Australia/Eucla"
+              },
+              {
+                "value": "Australia/Hobart",
+                "label": "Australia/Hobart"
+              },
+              {
+                "value": "Australia/LHI",
+                "label": "Australia/LHI"
+              },
+              {
+                "value": "Australia/Lindeman",
+                "label": "Australia/Lindeman"
+              },
+              {
+                "value": "Australia/Lord_Howe",
+                "label": "Australia/Lord_Howe"
+              },
+              {
+                "value": "Australia/Melbourne",
+                "label": "Australia/Melbourne"
+              },
+              {
+                "value": "Australia/NSW",
+                "label": "Australia/NSW"
+              },
+              {
+                "value": "Australia/North",
+                "label": "Australia/North"
+              },
+              {
+                "value": "Australia/Perth",
+                "label": "Australia/Perth"
+              },
+              {
+                "value": "Australia/Queensland",
+                "label": "Australia/Queensland"
+              },
+              {
+                "value": "Australia/South",
+                "label": "Australia/South"
+              },
+              {
+                "value": "Australia/Sydney",
+                "label": "Australia/Sydney"
+              },
+              {
+                "value": "Australia/Tasmania",
+                "label": "Australia/Tasmania"
+              },
+              {
+                "value": "Australia/Victoria",
+                "label": "Australia/Victoria"
+              },
+              {
+                "value": "Australia/West",
+                "label": "Australia/West"
+              },
+              {
+                "value": "Australia/Yancowinna",
+                "label": "Australia/Yancowinna"
+              },
+              {
+                "value": "Brazil/Acre",
+                "label": "Brazil/Acre"
+              },
+              {
+                "value": "Brazil/DeNoronha",
+                "label": "Brazil/DeNoronha"
+              },
+              {
+                "value": "Brazil/East",
+                "label": "Brazil/East"
+              },
+              {
+                "value": "Brazil/West",
+                "label": "Brazil/West"
+              },
+              {
+                "value": "CET",
+                "label": "CET"
+              },
+              {
+                "value": "CST6CDT",
+                "label": "CST6CDT"
+              },
+              {
+                "value": "Canada/Atlantic",
+                "label": "Canada/Atlantic"
+              },
+              {
+                "value": "Canada/Central",
+                "label": "Canada/Central"
+              },
+              {
+                "value": "Canada/Eastern",
+                "label": "Canada/Eastern"
+              },
+              {
+                "value": "Canada/Mountain",
+                "label": "Canada/Mountain"
+              },
+              {
+                "value": "Canada/Newfoundland",
+                "label": "Canada/Newfoundland"
+              },
+              {
+                "value": "Canada/Pacific",
+                "label": "Canada/Pacific"
+              },
+              {
+                "value": "Canada/Saskatchewan",
+                "label": "Canada/Saskatchewan"
+              },
+              {
+                "value": "Canada/Yukon",
+                "label": "Canada/Yukon"
+              },
+              {
+                "value": "Chile/Continental",
+                "label": "Chile/Continental"
+              },
+              {
+                "value": "Chile/EasterIsland",
+                "label": "Chile/EasterIsland"
+              },
+              {
+                "value": "Cuba",
+                "label": "Cuba"
+              },
+              {
+                "value": "EET",
+                "label": "EET"
+              },
+              {
+                "value": "EST",
+                "label": "EST"
+              },
+              {
+                "value": "EST5EDT",
+                "label": "EST5EDT"
+              },
+              {
+                "value": "Egypt",
+                "label": "Egypt"
+              },
+              {
+                "value": "Eire",
+                "label": "Eire"
+              },
+              {
+                "value": "Europe/Amsterdam",
+                "label": "Europe/Amsterdam"
+              },
+              {
+                "value": "Europe/Andorra",
+                "label": "Europe/Andorra"
+              },
+              {
+                "value": "Europe/Astrakhan",
+                "label": "Europe/Astrakhan"
+              },
+              {
+                "value": "Europe/Athens",
+                "label": "Europe/Athens"
+              },
+              {
+                "value": "Europe/Belfast",
+                "label": "Europe/Belfast"
+              },
+              {
+                "value": "Europe/Belgrade",
+                "label": "Europe/Belgrade"
+              },
+              {
+                "value": "Europe/Berlin",
+                "label": "Europe/Berlin"
+              },
+              {
+                "value": "Europe/Bratislava",
+                "label": "Europe/Bratislava"
+              },
+              {
+                "value": "Europe/Brussels",
+                "label": "Europe/Brussels"
+              },
+              {
+                "value": "Europe/Bucharest",
+                "label": "Europe/Bucharest"
+              },
+              {
+                "value": "Europe/Budapest",
+                "label": "Europe/Budapest"
+              },
+              {
+                "value": "Europe/Busingen",
+                "label": "Europe/Busingen"
+              },
+              {
+                "value": "Europe/Chisinau",
+                "label": "Europe/Chisinau"
+              },
+              {
+                "value": "Europe/Copenhagen",
+                "label": "Europe/Copenhagen"
+              },
+              {
+                "value": "Europe/Dublin",
+                "label": "Europe/Dublin"
+              },
+              {
+                "value": "Europe/Gibraltar",
+                "label": "Europe/Gibraltar"
+              },
+              {
+                "value": "Europe/Guernsey",
+                "label": "Europe/Guernsey"
+              },
+              {
+                "value": "Europe/Helsinki",
+                "label": "Europe/Helsinki"
+              },
+              {
+                "value": "Europe/Isle_of_Man",
+                "label": "Europe/Isle_of_Man"
+              },
+              {
+                "value": "Europe/Istanbul",
+                "label": "Europe/Istanbul"
+              },
+              {
+                "value": "Europe/Jersey",
+                "label": "Europe/Jersey"
+              },
+              {
+                "value": "Europe/Kaliningrad",
+                "label": "Europe/Kaliningrad"
+              },
+              {
+                "value": "Europe/Kiev",
+                "label": "Europe/Kiev"
+              },
+              {
+                "value": "Europe/Kirov",
+                "label": "Europe/Kirov"
+              },
+              {
+                "value": "Europe/Kyiv",
+                "label": "Europe/Kyiv"
+              },
+              {
+                "value": "Europe/Lisbon",
+                "label": "Europe/Lisbon"
+              },
+              {
+                "value": "Europe/Ljubljana",
+                "label": "Europe/Ljubljana"
+              },
+              {
+                "value": "Europe/London",
+                "label": "Europe/London"
+              },
+              {
+                "value": "Europe/Luxembourg",
+                "label": "Europe/Luxembourg"
+              },
+              {
+                "value": "Europe/Madrid",
+                "label": "Europe/Madrid"
+              },
+              {
+                "value": "Europe/Malta",
+                "label": "Europe/Malta"
+              },
+              {
+                "value": "Europe/Mariehamn",
+                "label": "Europe/Mariehamn"
+              },
+              {
+                "value": "Europe/Minsk",
+                "label": "Europe/Minsk"
+              },
+              {
+                "value": "Europe/Monaco",
+                "label": "Europe/Monaco"
+              },
+              {
+                "value": "Europe/Moscow",
+                "label": "Europe/Moscow"
+              },
+              {
+                "value": "Europe/Nicosia",
+                "label": "Europe/Nicosia"
+              },
+              {
+                "value": "Europe/Oslo",
+                "label": "Europe/Oslo"
+              },
+              {
+                "value": "Europe/Paris",
+                "label": "Europe/Paris"
+              },
+              {
+                "value": "Europe/Podgorica",
+                "label": "Europe/Podgorica"
+              },
+              {
+                "value": "Europe/Prague",
+                "label": "Europe/Prague"
+              },
+              {
+                "value": "Europe/Riga",
+                "label": "Europe/Riga"
+              },
+              {
+                "value": "Europe/Rome",
+                "label": "Europe/Rome"
+              },
+              {
+                "value": "Europe/Samara",
+                "label": "Europe/Samara"
+              },
+              {
+                "value": "Europe/San_Marino",
+                "label": "Europe/San_Marino"
+              },
+              {
+                "value": "Europe/Sarajevo",
+                "label": "Europe/Sarajevo"
+              },
+              {
+                "value": "Europe/Saratov",
+                "label": "Europe/Saratov"
+              },
+              {
+                "value": "Europe/Simferopol",
+                "label": "Europe/Simferopol"
+              },
+              {
+                "value": "Europe/Skopje",
+                "label": "Europe/Skopje"
+              },
+              {
+                "value": "Europe/Sofia",
+                "label": "Europe/Sofia"
+              },
+              {
+                "value": "Europe/Stockholm",
+                "label": "Europe/Stockholm"
+              },
+              {
+                "value": "Europe/Tallinn",
+                "label": "Europe/Tallinn"
+              },
+              {
+                "value": "Europe/Tirane",
+                "label": "Europe/Tirane"
+              },
+              {
+                "value": "Europe/Tiraspol",
+                "label": "Europe/Tiraspol"
+              },
+              {
+                "value": "Europe/Ulyanovsk",
+                "label": "Europe/Ulyanovsk"
+              },
+              {
+                "value": "Europe/Uzhgorod",
+                "label": "Europe/Uzhgorod"
+              },
+              {
+                "value": "Europe/Vaduz",
+                "label": "Europe/Vaduz"
+              },
+              {
+                "value": "Europe/Vatican",
+                "label": "Europe/Vatican"
+              },
+              {
+                "value": "Europe/Vienna",
+                "label": "Europe/Vienna"
+              },
+              {
+                "value": "Europe/Vilnius",
+                "label": "Europe/Vilnius"
+              },
+              {
+                "value": "Europe/Volgograd",
+                "label": "Europe/Volgograd"
+              },
+              {
+                "value": "Europe/Warsaw",
+                "label": "Europe/Warsaw"
+              },
+              {
+                "value": "Europe/Zagreb",
+                "label": "Europe/Zagreb"
+              },
+              {
+                "value": "Europe/Zaporozhye",
+                "label": "Europe/Zaporozhye"
+              },
+              {
+                "value": "Europe/Zurich",
+                "label": "Europe/Zurich"
+              },
+              {
+                "value": "GB",
+                "label": "GB"
+              },
+              {
+                "value": "GB-Eire",
+                "label": "GB-Eire"
+              },
+              {
+                "value": "GMT",
+                "label": "GMT"
+              },
+              {
+                "value": "GMT+0",
+                "label": "GMT+0"
+              },
+              {
+                "value": "GMT-0",
+                "label": "GMT-0"
+              },
+              {
+                "value": "GMT0",
+                "label": "GMT0"
+              },
+              {
+                "value": "Greenwich",
+                "label": "Greenwich"
+              },
+              {
+                "value": "HST",
+                "label": "HST"
+              },
+              {
+                "value": "Hongkong",
+                "label": "Hongkong"
+              },
+              {
+                "value": "Iceland",
+                "label": "Iceland"
+              },
+              {
+                "value": "Indian/Antananarivo",
+                "label": "Indian/Antananarivo"
+              },
+              {
+                "value": "Indian/Chagos",
+                "label": "Indian/Chagos"
+              },
+              {
+                "value": "Indian/Christmas",
+                "label": "Indian/Christmas"
+              },
+              {
+                "value": "Indian/Cocos",
+                "label": "Indian/Cocos"
+              },
+              {
+                "value": "Indian/Comoro",
+                "label": "Indian/Comoro"
+              },
+              {
+                "value": "Indian/Kerguelen",
+                "label": "Indian/Kerguelen"
+              },
+              {
+                "value": "Indian/Mahe",
+                "label": "Indian/Mahe"
+              },
+              {
+                "value": "Indian/Maldives",
+                "label": "Indian/Maldives"
+              },
+              {
+                "value": "Indian/Mauritius",
+                "label": "Indian/Mauritius"
+              },
+              {
+                "value": "Indian/Mayotte",
+                "label": "Indian/Mayotte"
+              },
+              {
+                "value": "Indian/Reunion",
+                "label": "Indian/Reunion"
+              },
+              {
+                "value": "Iran",
+                "label": "Iran"
+              },
+              {
+                "value": "Israel",
+                "label": "Israel"
+              },
+              {
+                "value": "Jamaica",
+                "label": "Jamaica"
+              },
+              {
+                "value": "Japan",
+                "label": "Japan"
+              },
+              {
+                "value": "Kwajalein",
+                "label": "Kwajalein"
+              },
+              {
+                "value": "Libya",
+                "label": "Libya"
+              },
+              {
+                "value": "MET",
+                "label": "MET"
+              },
+              {
+                "value": "MST",
+                "label": "MST"
+              },
+              {
+                "value": "MST7MDT",
+                "label": "MST7MDT"
+              },
+              {
+                "value": "Mexico/BajaNorte",
+                "label": "Mexico/BajaNorte"
+              },
+              {
+                "value": "Mexico/BajaSur",
+                "label": "Mexico/BajaSur"
+              },
+              {
+                "value": "Mexico/General",
+                "label": "Mexico/General"
+              },
+              {
+                "value": "NZ",
+                "label": "NZ"
+              },
+              {
+                "value": "NZ-CHAT",
+                "label": "NZ-CHAT"
+              },
+              {
+                "value": "Navajo",
+                "label": "Navajo"
+              },
+              {
+                "value": "PRC",
+                "label": "PRC"
+              },
+              {
+                "value": "PST8PDT",
+                "label": "PST8PDT"
+              },
+              {
+                "value": "Pacific/Apia",
+                "label": "Pacific/Apia"
+              },
+              {
+                "value": "Pacific/Auckland",
+                "label": "Pacific/Auckland"
+              },
+              {
+                "value": "Pacific/Bougainville",
+                "label": "Pacific/Bougainville"
+              },
+              {
+                "value": "Pacific/Chatham",
+                "label": "Pacific/Chatham"
+              },
+              {
+                "value": "Pacific/Chuuk",
+                "label": "Pacific/Chuuk"
+              },
+              {
+                "value": "Pacific/Easter",
+                "label": "Pacific/Easter"
+              },
+              {
+                "value": "Pacific/Efate",
+                "label": "Pacific/Efate"
+              },
+              {
+                "value": "Pacific/Enderbury",
+                "label": "Pacific/Enderbury"
+              },
+              {
+                "value": "Pacific/Fakaofo",
+                "label": "Pacific/Fakaofo"
+              },
+              {
+                "value": "Pacific/Fiji",
+                "label": "Pacific/Fiji"
+              },
+              {
+                "value": "Pacific/Funafuti",
+                "label": "Pacific/Funafuti"
+              },
+              {
+                "value": "Pacific/Galapagos",
+                "label": "Pacific/Galapagos"
+              },
+              {
+                "value": "Pacific/Gambier",
+                "label": "Pacific/Gambier"
+              },
+              {
+                "value": "Pacific/Guadalcanal",
+                "label": "Pacific/Guadalcanal"
+              },
+              {
+                "value": "Pacific/Guam",
+                "label": "Pacific/Guam"
+              },
+              {
+                "value": "Pacific/Honolulu",
+                "label": "Pacific/Honolulu"
+              },
+              {
+                "value": "Pacific/Johnston",
+                "label": "Pacific/Johnston"
+              },
+              {
+                "value": "Pacific/Kanton",
+                "label": "Pacific/Kanton"
+              },
+              {
+                "value": "Pacific/Kiritimati",
+                "label": "Pacific/Kiritimati"
+              },
+              {
+                "value": "Pacific/Kosrae",
+                "label": "Pacific/Kosrae"
+              },
+              {
+                "value": "Pacific/Kwajalein",
+                "label": "Pacific/Kwajalein"
+              },
+              {
+                "value": "Pacific/Majuro",
+                "label": "Pacific/Majuro"
+              },
+              {
+                "value": "Pacific/Marquesas",
+                "label": "Pacific/Marquesas"
+              },
+              {
+                "value": "Pacific/Midway",
+                "label": "Pacific/Midway"
+              },
+              {
+                "value": "Pacific/Nauru",
+                "label": "Pacific/Nauru"
+              },
+              {
+                "value": "Pacific/Niue",
+                "label": "Pacific/Niue"
+              },
+              {
+                "value": "Pacific/Norfolk",
+                "label": "Pacific/Norfolk"
+              },
+              {
+                "value": "Pacific/Noumea",
+                "label": "Pacific/Noumea"
+              },
+              {
+                "value": "Pacific/Pago_Pago",
+                "label": "Pacific/Pago_Pago"
+              },
+              {
+                "value": "Pacific/Palau",
+                "label": "Pacific/Palau"
+              },
+              {
+                "value": "Pacific/Pitcairn",
+                "label": "Pacific/Pitcairn"
+              },
+              {
+                "value": "Pacific/Pohnpei",
+                "label": "Pacific/Pohnpei"
+              },
+              {
+                "value": "Pacific/Ponape",
+                "label": "Pacific/Ponape"
+              },
+              {
+                "value": "Pacific/Port_Moresby",
+                "label": "Pacific/Port_Moresby"
+              },
+              {
+                "value": "Pacific/Rarotonga",
+                "label": "Pacific/Rarotonga"
+              },
+              {
+                "value": "Pacific/Saipan",
+                "label": "Pacific/Saipan"
+              },
+              {
+                "value": "Pacific/Samoa",
+                "label": "Pacific/Samoa"
+              },
+              {
+                "value": "Pacific/Tahiti",
+                "label": "Pacific/Tahiti"
+              },
+              {
+                "value": "Pacific/Tarawa",
+                "label": "Pacific/Tarawa"
+              },
+              {
+                "value": "Pacific/Tongatapu",
+                "label": "Pacific/Tongatapu"
+              },
+              {
+                "value": "Pacific/Truk",
+                "label": "Pacific/Truk"
+              },
+              {
+                "value": "Pacific/Wake",
+                "label": "Pacific/Wake"
+              },
+              {
+                "value": "Pacific/Wallis",
+                "label": "Pacific/Wallis"
+              },
+              {
+                "value": "Pacific/Yap",
+                "label": "Pacific/Yap"
+              },
+              {
+                "value": "Poland",
+                "label": "Poland"
+              },
+              {
+                "value": "Portugal",
+                "label": "Portugal"
+              },
+              {
+                "value": "ROC",
+                "label": "ROC"
+              },
+              {
+                "value": "ROK",
+                "label": "ROK"
+              },
+              {
+                "value": "Singapore",
+                "label": "Singapore"
+              },
+              {
+                "value": "Turkey",
+                "label": "Turkey"
+              },
+              {
+                "value": "UCT",
+                "label": "UCT"
+              },
+              {
+                "value": "US/Alaska",
+                "label": "US/Alaska"
+              },
+              {
+                "value": "US/Aleutian",
+                "label": "US/Aleutian"
+              },
+              {
+                "value": "US/Arizona",
+                "label": "US/Arizona"
+              },
+              {
+                "value": "US/Central",
+                "label": "US/Central"
+              },
+              {
+                "value": "US/East-Indiana",
+                "label": "US/East-Indiana"
+              },
+              {
+                "value": "US/Eastern",
+                "label": "US/Eastern"
+              },
+              {
+                "value": "US/Hawaii",
+                "label": "US/Hawaii"
+              },
+              {
+                "value": "US/Indiana-Starke",
+                "label": "US/Indiana-Starke"
+              },
+              {
+                "value": "US/Michigan",
+                "label": "US/Michigan"
+              },
+              {
+                "value": "US/Mountain",
+                "label": "US/Mountain"
+              },
+              {
+                "value": "US/Pacific",
+                "label": "US/Pacific"
+              },
+              {
+                "value": "US/Samoa",
+                "label": "US/Samoa"
+              },
+              {
+                "value": "UTC",
+                "label": "UTC"
+              },
+              {
+                "value": "Universal",
+                "label": "Universal"
+              },
+              {
+                "value": "W-SU",
+                "label": "W-SU"
+              },
+              {
+                "value": "WET",
+                "label": "WET"
+              },
+              {
+                "value": "Zulu",
+                "label": "Zulu"
+              },
+              {
+                "value": "Etc/GMT",
+                "label": "Etc/GMT"
+              },
+              {
+                "value": "Etc/GMT+0",
+                "label": "Etc/GMT+0"
+              },
+              {
+                "value": "Etc/GMT+1",
+                "label": "Etc/GMT+1"
+              },
+              {
+                "value": "Etc/GMT+10",
+                "label": "Etc/GMT+10"
+              },
+              {
+                "value": "Etc/GMT+11",
+                "label": "Etc/GMT+11"
+              },
+              {
+                "value": "Etc/GMT+12",
+                "label": "Etc/GMT+12"
+              },
+              {
+                "value": "Etc/GMT+2",
+                "label": "Etc/GMT+2"
+              },
+              {
+                "value": "Etc/GMT+3",
+                "label": "Etc/GMT+3"
+              },
+              {
+                "value": "Etc/GMT+4",
+                "label": "Etc/GMT+4"
+              },
+              {
+                "value": "Etc/GMT+5",
+                "label": "Etc/GMT+5"
+              },
+              {
+                "value": "Etc/GMT+6",
+                "label": "Etc/GMT+6"
+              },
+              {
+                "value": "Etc/GMT+7",
+                "label": "Etc/GMT+7"
+              },
+              {
+                "value": "Etc/GMT+8",
+                "label": "Etc/GMT+8"
+              },
+              {
+                "value": "Etc/GMT+9",
+                "label": "Etc/GMT+9"
+              },
+              {
+                "value": "Etc/GMT-0",
+                "label": "Etc/GMT-0"
+              },
+              {
+                "value": "Etc/GMT-1",
+                "label": "Etc/GMT-1"
+              },
+              {
+                "value": "Etc/GMT-10",
+                "label": "Etc/GMT-10"
+              },
+              {
+                "value": "Etc/GMT-11",
+                "label": "Etc/GMT-11"
+              },
+              {
+                "value": "Etc/GMT-12",
+                "label": "Etc/GMT-12"
+              },
+              {
+                "value": "Etc/GMT-13",
+                "label": "Etc/GMT-13"
+              },
+              {
+                "value": "Etc/GMT-14",
+                "label": "Etc/GMT-14"
+              },
+              {
+                "value": "Etc/GMT-2",
+                "label": "Etc/GMT-2"
+              },
+              {
+                "value": "Etc/GMT-3",
+                "label": "Etc/GMT-3"
+              },
+              {
+                "value": "Etc/GMT-4",
+                "label": "Etc/GMT-4"
+              },
+              {
+                "value": "Etc/GMT-5",
+                "label": "Etc/GMT-5"
+              },
+              {
+                "value": "Etc/GMT-6",
+                "label": "Etc/GMT-6"
+              },
+              {
+                "value": "Etc/GMT-7",
+                "label": "Etc/GMT-7"
+              },
+              {
+                "value": "Etc/GMT-8",
+                "label": "Etc/GMT-8"
+              },
+              {
+                "value": "Etc/GMT-9",
+                "label": "Etc/GMT-9"
+              },
+              {
+                "value": "Etc/GMT0",
+                "label": "Etc/GMT0"
+              },
+              {
+                "value": "Etc/Greenwich",
+                "label": "Etc/Greenwich"
+              },
+              {
+                "value": "Etc/UCT",
+                "label": "Etc/UCT"
+              },
+              {
+                "value": "Etc/UTC",
+                "label": "Etc/UTC"
+              },
+              {
+                "value": "Etc/Universal",
+                "label": "Etc/Universal"
+              },
+              {
+                "value": "Etc/Zulu",
+                "label": "Etc/Zulu"
+              }
+            ],
+            "selection_dynamic": false
+          },
+          {
+            "name": "tz_offset",
+            "label": "Timezone offset",
+            "type": "char"
+          },
+          {
+            "name": "use_partner_credit_limit",
+            "label": "Partner Limit",
+            "type": "boolean"
+          },
+          {
+            "name": "user_id",
+            "label": "Salesperson",
+            "type": "many2one",
+            "relation": "res.users"
+          },
+          {
+            "name": "user_ids",
+            "label": "Users",
+            "type": "one2many",
+            "relation": "res.users",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "vat",
+            "label": "Tax ID",
+            "type": "char"
+          },
+          {
+            "name": "vat_label",
+            "label": "Tax ID Label",
+            "type": "char"
+          },
+          {
+            "name": "vies_valid",
+            "label": "Intra-Community Valid",
+            "type": "boolean"
+          },
+          {
+            "name": "vies_vat_to_check",
+            "label": "Vies Vat To Check",
+            "type": "char"
+          },
+          {
+            "name": "visitor_ids",
+            "label": "Visitors",
+            "type": "one2many",
+            "relation": "website.visitor",
+            "inverse_field": "partner_id"
+          },
+          {
+            "name": "website",
+            "label": "Website Link",
+            "type": "char"
+          },
+          {
+            "name": "website_id",
+            "label": "Website",
+            "type": "many2one",
+            "relation": "website"
+          },
+          {
+            "name": "website_message_ids",
+            "label": "Website Messages",
+            "type": "one2many",
+            "relation": "mail.message",
+            "inverse_field": "res_id"
+          },
+          {
+            "name": "website_published",
+            "label": "Visible on current website",
+            "type": "boolean"
+          },
+          {
+            "name": "website_url",
+            "label": "Website URL",
+            "type": "char"
+          },
+          {
+            "name": "write_date",
+            "label": "Last Updated on",
+            "type": "datetime"
+          },
+          {
+            "name": "write_uid",
+            "label": "Last Updated by",
+            "type": "many2one",
+            "relation": "res.users"
+          },
+          {
+            "name": "zip",
+            "label": "Zip",
+            "type": "char"
+          }
+        ],
+        "count": 198,
+        "offset": 0,
+        "limit": 200,
+        "returned_count": 198,
+        "has_more": false,
+        "next_offset": null,
+        "model": "res.partner",
+        "description": "Contact",
+        "rec_name": "name"
+      }
+    }
+  },
+  {
+    "event": "agent_turn",
+    "thread_id": 4761,
+    "assistant_message_id": 557769,
+    "elapsed_ms": 2827.85,
+    "tool_calls": [
+      {
+        "id": "call_cTUV1yz3PejvTXro1cFzymoL",
+        "type": "function",
+        "function": {
+          "name": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"search\",\"model\":\"res.partner\",\"domain\":[[\"name\",\"=ilike\",\"M4CTX1606CDC65%\"]],\"fields\":[\"name\",\"city\"],\"limit\":500,\"offset\":0,\"order\":\"name asc\",\"include_pagination\":true}"
+        }
+      }
+    ],
+    "assistant_text": ""
+  },
+  {
+    "event": "tool_guard",
+    "tool": "odoo_record_retriever",
+    "status": "blocked",
+    "arguments": {
+      "operation": "search",
+      "model": "res.partner",
+      "domain": [
+        [
+          "name",
+          "=ilike",
+          "M4CTX1606CDC65%"
+        ]
+      ],
+      "fields": [
+        "name",
+        "city"
+      ],
+      "limit": 500,
+      "offset": 0,
+      "order": "name asc",
+      "include_pagination": true
+    }
+  },
+  {
+    "event": "agent_turn",
+    "thread_id": 4761,
+    "assistant_message_id": 557770,
+    "elapsed_ms": 2264.71,
+    "tool_calls": [
+      {
+        "id": "call_iD05eh0u6yfVwkTjN6y26viS",
+        "type": "function",
+        "function": {
+          "name": "odoo_record_retriever",
+          "arguments": "{\"operation\":\"search\",\"model\":\"res.partner\",\"domain\":[[\"name\",\"ilike\",\"M4CTX1606CDC65\"]],\"fields\":[\"name\",\"city\"],\"limit\":10,\"offset\":0,\"order\":\"name asc\",\"include_pagination\":true}"
+        }
+      }
+    ],
+    "assistant_text": ""
+  },
+  {
+    "event": "tool_guard",
+    "tool": "odoo_record_retriever",
+    "status": "blocked",
+    "arguments": {
+      "operation": "search",
+      "model": "res.partner",
+      "domain": [
+        [
+          "name",
+          "ilike",
+          "M4CTX1606CDC65"
+        ]
+      ],
+      "fields": [
+        "name",
+        "city"
+      ],
+      "limit": 10,
+      "offset": 0,
+      "order": "name asc",
+      "include_pagination": true
+    }
+  },
+  {
+    "event": "agent_turn",
+    "thread_id": 4761,
+    "assistant_message_id": 557771,
+    "elapsed_ms": 1310.25,
+    "tool_calls": [],
+    "assistant_text": "<p>No response from model</p>\n"
+  },
+  {
+    "event": "m3_handoff",
+    "status": "not_reached",
+    "reason": "Agent did not complete a guarded export_records call."
+  }
+]

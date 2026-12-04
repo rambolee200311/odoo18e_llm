@@ -13,6 +13,7 @@ from .support import WorkbookVersionFixtures
 
 
 class TestCB08IntegratedReadiness(WorkbookVersionFixtures, TransactionCase):
+    """自动化测试类，覆盖 `TestCB08IntegratedReadiness` 所代表的组件行为及回归场景。"""
     def _office_tool(self, thread):
         thread._office_bind_tools()
         tool = thread.tool_ids.filtered(lambda item: item.name == "office")[:1]
@@ -90,10 +91,12 @@ class TestCB08IntegratedReadiness(WorkbookVersionFixtures, TransactionCase):
         candidate_bytes = candidate_stream.getvalue()
 
         class RecordingAdapter:
+            """封装 `RecordingAdapter` 对应的数据或测试辅助行为，供所属模块复用。"""
             def __init__(self):
                 self.calls = []
 
             def execute(self, **kwargs):
+                """执行 `execute` 所标识的输入、状态或结果。参数：`kwargs`：传递给下游调用的扩展关键字参数。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
                 self.calls.append(kwargs)
                 return SimpleNamespace(
                     operation_status="candidate_received",

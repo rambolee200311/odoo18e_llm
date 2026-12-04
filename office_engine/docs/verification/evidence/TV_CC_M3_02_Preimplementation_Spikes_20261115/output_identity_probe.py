@@ -1,3 +1,4 @@
+"""本脚本或辅助模块用于 Office Engine 项目证据目录中的 `output_identity_probe` 检查、测试或结果整理。"""
 import hashlib
 import json
 from io import BytesIO
@@ -5,6 +6,7 @@ from openpyxl import Workbook, load_workbook
 from office_verify import VerificationPolicy, VerificationBudget, verify_created_output_with_metrics
 
 def main():
+    """处理 `main` 所标识的输入、状态或结果。返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
     ids = ['M3-IDENTITY-A', 'M3-IDENTITY-B', 'M3-IDENTITY-C']
     wb = Workbook()
     ws = wb.active

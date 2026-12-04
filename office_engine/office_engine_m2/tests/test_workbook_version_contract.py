@@ -18,7 +18,9 @@ from ..services.workbook_version_service import (
 
 
 class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
+    """自动化测试类，覆盖 `TestWorkbookVersionContract` 所代表的组件行为及回归场景。"""
     def test_m1_output_registers_private_v1_from_persisted_readback_proof(self):
+        """验证 `test_m1_output_registers_private_v1_from_persisted_readback_proof` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, request, output, version = self._versioned_session_fixture()
 
         self.assertEqual(version.version_no, 1)
@@ -34,6 +36,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(version.validation_report_id, request.m1_validation_report_id)
 
     def test_unproved_historical_request_stays_legacy(self):
+        """验证 `test_unproved_historical_request_stays_legacy` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source = self._session_fixture()
         request, _output = self._m1_request_fixture(env, session, include_proof=False)
         with self.assertRaises(ValidationError):
@@ -43,6 +46,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.document_revision, 0)
 
     def test_v1_v2_v3_parent_chain_and_idempotency(self):
+        """验证 `test_v1_v2_v3_parent_chain_and_idempotency` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         v2_bytes = synthetic_xlsx("candidate-v2")
         v2 = self._register_candidate(
@@ -112,6 +116,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
             )
 
     def test_invalid_and_cross_candidate_receipts_do_not_advance(self):
+        """验证 `test_invalid_and_cross_candidate_receipts_do_not_advance` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         a = self._register_candidate(
             env, session, parent_version_id=v1.id,
@@ -139,6 +144,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.document_revision, 1)
 
     def test_candidate_intent_and_conditional_acceptance_are_bound_and_idempotent(self):
+        """验证 `test_candidate_intent_and_conditional_acceptance_are_bound_and_idempotent` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, source_message, _source, _request, _output, v1 = self._versioned_session_fixture()
         candidate = self._register_candidate(
             env, session,
@@ -199,6 +205,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
             candidate.write({"intent_message_id": source_message.id})
 
     def test_confirmed_acceptance_is_bound_to_the_candidate_effect_and_receipt(self):
+        """验证 `test_confirmed_acceptance_is_bound_to_the_candidate_effect_and_receipt` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _source_message, _source, _request, _output, v1 = self._versioned_session_fixture()
         intent = session.thread_id.message_post(
             body="Edit the synthetic workbook in the explicitly confirmed scope.",
@@ -270,6 +277,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.document_revision, 2)
 
     def test_candidate_review_and_rejection_require_a_post_candidate_thread_message(self):
+        """验证 `test_candidate_review_and_rejection_require_a_post_candidate_thread_message` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         from ..services.workbook_version_service import reject_verified_candidate
 
         env, session, thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
@@ -331,6 +339,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.document_revision, 1)
 
     def test_candidate_idempotency_does_not_reuse_a_different_confirmation(self):
+        """验证 `test_candidate_idempotency_does_not_reuse_a_different_confirmation` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         payload = synthetic_xlsx("confirmation-idempotency")
         candidate = self._register_candidate(
@@ -365,6 +374,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
         self.assertEqual(session.document_revision, 1)
 
     def test_verified_candidate_rejection_is_scoped_and_does_not_advance_current(self):
+        """验证 `test_verified_candidate_rejection_is_scoped_and_does_not_advance_current` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         candidate = self._register_candidate(
             env, session,
@@ -417,6 +427,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
             )
 
     def test_candidate_intent_message_cannot_be_reused_across_threads(self):
+        """验证 `test_candidate_intent_message_cannot_be_reused_across_threads` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         _other_env, _other_session, other_thread, _other_message, _other_attachment = self._session_fixture()
         foreign_message = other_thread.message_post(
@@ -438,6 +449,7 @@ class TestWorkbookVersionContract(WorkbookVersionFixtures, TransactionCase):
             )
 
     def test_direct_orm_cannot_forge_proof_or_pointer(self):
+        """验证 `test_direct_orm_cannot_forge_proof_or_pointer` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         env, session, _thread, _message, _source, _request, _output, v1 = self._versioned_session_fixture()
         user_model = env["office.workbook.version"]
         with self.assertRaises(AccessError):

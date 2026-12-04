@@ -45,6 +45,7 @@ _TRANSITIONS = {
 
 
 class OfficeWorkbookVersion(models.Model):
+    """扩展 Odoo 模型 `office.workbook.version`，实现 `OfficeWorkbookVersion` 对应的 Office Engine 行为。"""
     _name = "office.workbook.version"
     _description = "Private Office Workbook Version"
     _order = "session_id, version_no, id"
@@ -157,6 +158,7 @@ class OfficeWorkbookVersion(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        '创建 `create` 所标识的输入、状态或结果。参数：`vals_list`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         if not _VERSION_MUTATION.get():
             raise AccessError(_("Workbook versions can only be created by the internal version service."))
         allowed = {
@@ -196,6 +198,7 @@ class OfficeWorkbookVersion(models.Model):
         return super().create(normalized)
 
     def write(self, vals):
+        '写入 `write` 所标识的输入、状态或结果。参数：`vals`：需要写入的字段值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         if not _VERSION_MUTATION.get():
             raise AccessError(_("Workbook version fields are managed by the internal version service."))
         allowed = {
@@ -222,6 +225,7 @@ class OfficeWorkbookVersion(models.Model):
         return super().write(vals)
 
     def unlink(self):
+        """解除关联 `unlink` 所标识的输入、状态或结果。返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         raise AccessError(_("Workbook version history is immutable and cannot be deleted."))
 
     @api.constrains(
@@ -251,6 +255,7 @@ class OfficeWorkbookVersion(models.Model):
         "file_size",
     )
     def _check_version_bindings(self):
+        """检查 `_check_version_bindings` 所标识的输入、状态或结果。返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         for version in self:
             session = version.session_id
             if (

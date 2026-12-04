@@ -150,6 +150,7 @@ def _reference_apply(workbook, operation: dict[str, Any]) -> None:
 
 
 def _target_bounds(target: dict[str, Any]) -> tuple[int, int, int, int]:
+    """处理 `_target_bounds` 所标识的输入、状态或结果。参数：`target`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[int, int, int, int]` 声明。"""
     if "cell" in target:
         return range_boundaries(f"{target['cell']}:{target['cell']}")
     if "range" in target:
@@ -160,6 +161,7 @@ def _target_bounds(target: dict[str, Any]) -> tuple[int, int, int, int]:
 
 
 def _reference_value(typed: dict[str, Any]):
+    """处理 `_reference_value` 所标识的输入、状态或结果。参数：`typed`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     kind, data = typed["type"], typed["data"]
     if kind == "date":
         return date.fromisoformat(data)
@@ -169,6 +171,7 @@ def _reference_value(typed: dict[str, Any]):
 
 
 def _reference_sort_key(value):
+    """处理 `_reference_sort_key` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if isinstance(value, bool):
         return 0, int(value)
     if isinstance(value, (int, float)):
@@ -194,6 +197,7 @@ def _reference_restore_cell(cell, state):
 
 
 def _workbook_state(workbook) -> tuple[Any, ...]:
+    """处理 `_workbook_state` 所标识的输入、状态或结果。参数：`workbook`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `tuple[Any, ...]` 声明。"""
     state = []
     for sheet in workbook.worksheets:
         cells = []
@@ -243,6 +247,7 @@ def _workbook_state(workbook) -> tuple[Any, ...]:
 
 
 def _stable_value(value, number_format="General", epoch=None):
+    """处理 `_stable_value` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`number_format`：参与该处理的输入值，具体格式沿用现有调用约定。；`epoch`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     if isinstance(value, datetime):
         # XLSX stores datetimes as floating-point day serials. openpyxl
         # round-trips those serials to millisecond precision, so compare the
@@ -305,6 +310,7 @@ def _first_state_difference(expected_state, actual_state) -> str | None:
 def _same_excel_date_serial(left, right) -> bool:
     """Compare a date written to a General cell with its numeric XLSX serial."""
     def number(value):
+        """处理 `number` 所标识的输入、状态或结果。参数：`value`：待处理的值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not isinstance(value, tuple) or len(value) != 2:
             return None
         kind, raw = value
@@ -323,6 +329,7 @@ def _same_excel_date_serial(left, right) -> bool:
 
 
 def _sha256(path: Path) -> str:
+    """处理 `_sha256` 所标识的输入、状态或结果。参数：`path`：文件或目录路径。 返回：返回类型按注解 `str` 声明。"""
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):

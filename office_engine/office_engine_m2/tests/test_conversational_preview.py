@@ -19,6 +19,7 @@ XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 def _xlsx():
+    """处理 `_xlsx` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Sheet1"
@@ -31,8 +32,10 @@ def _xlsx():
 
 
 class TestOfficeNativeConversation(TransactionCase):
+    """自动化测试类，覆盖 `TestOfficeNativeConversation` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestOfficeNativeConversation` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.provider = cls.env["llm.provider"].create(
             {"name": "Native Office conversation " + uuid4().hex, "service": "openai"}
@@ -74,6 +77,7 @@ class TestOfficeNativeConversation(TransactionCase):
         )
 
     def test_office_upload_uses_one_native_user_message_and_native_provider(self):
+        """验证 `test_office_upload_uses_one_native_user_message_and_native_provider` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self._thread()
         instruction = "如果订单没有仓库，b4就用本公司地址。"
         attachment = self.env["ir.attachment"].create(
@@ -124,6 +128,7 @@ class TestOfficeNativeConversation(TransactionCase):
         self.assertIn("office_prepare_context", thread.tool_ids.mapped("name"))
 
     def test_question_is_sent_to_model_without_local_router_or_preview_side_effect(self):
+        """验证 `test_question_is_sent_to_model_without_local_router_or_preview_side_effect` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self._thread()
         attachment = self.env["ir.attachment"].create(
             {
@@ -200,6 +205,7 @@ class TestOfficeNativeConversation(TransactionCase):
         self.assertEqual(session.preview_attachment_id, old_preview)
 
     def test_native_tool_call_response_continues_through_assistant_loop(self):
+        """验证 `test_native_tool_call_response_continues_through_assistant_loop` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self._thread()
         attachment = self.env["ir.attachment"].create(
             {
@@ -221,6 +227,7 @@ class TestOfficeNativeConversation(TransactionCase):
         ]
 
         def execute_tool(thread_record, call, _assistant_message):
+            """执行 `execute_tool` 所标识的输入、状态或结果。参数：`thread_record`：参与该处理的输入值，具体格式沿用现有调用约定。；`call`：参与该处理的输入值，具体格式沿用现有调用约定。；`_assistant_message`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             result = thread_record.message_post(
                 body="Synthetic tool result",
                 llm_role="tool",
@@ -270,6 +277,7 @@ class TestOfficeNativeConversation(TransactionCase):
         )
 
     def test_native_office_tools_are_registered_once_and_only_for_office_thread(self):
+        """验证 `test_native_office_tools_are_registered_once_and_only_for_office_thread` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         thread = self._thread()
         names = set(thread._office_bind_tools().mapped("name"))
         self.assertEqual(

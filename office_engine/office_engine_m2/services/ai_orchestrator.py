@@ -334,6 +334,7 @@ def _retrieve_collection(env, session, group, fields):
             raise AccessError(_("The repeat-row ordering is no longer authorized."))
 
         def sort_key(row):
+            """处理 `sort_key` 所标识的输入、状态或结果。参数：`row`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
             value = row.get(sort_by)
             if value is None or value is False or value == "":
                 return None
@@ -535,6 +536,7 @@ def _bind_repeat_row_coordinate_cell_edits(env, session, edits, groups):
 
 
 def _mapping_field_types(root_fields, groups, group_fields):
+    """处理 `_mapping_field_types` 所标识的输入、状态或结果。参数：`root_fields`：参与该处理的输入值，具体格式沿用现有调用约定。；`groups`：参与该处理的输入值，具体格式沿用现有调用约定。；`group_fields`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     result = dict(root_fields)
     for group in groups:
         for name, value_type in group_fields.get(group["group_id"], {}).items():

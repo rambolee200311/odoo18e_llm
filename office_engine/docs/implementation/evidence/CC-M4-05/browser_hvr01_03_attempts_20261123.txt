@@ -1,0 +1,33 @@
+CC-M4-05 real UI HVR attempts — 2026-11-23
+
+Scope and method
+- Browser control: mcp__cua_repl.js, Codex in-app browser ID 2, Odoo tab ID 2.
+- Odoo page only for business actions. No DB/ORM/RPC was used during these HVR actions.
+- Odoo session user shown before the attempts: Administrator. This is an explicit test-path deviation and does not satisfy the frozen ordinary-business-user acceptance requirement.
+- UI showed Provider OpenAI GPT-5.6 Luna, model gpt-5.6-luna, and both odoo_record_retriever and office selected in the tested threads.
+- No source business records were edited. No Accept/Finalize action was taken.
+
+HVR-01 — simple natural-language export, Thread 2498
+- Request: export quotations for 2026-11-01 through 2026-11-10 whose customer name contains “M4 HVR 1F31FE4E”, described as unconfirmed, with quote number, customer, date, and untaxed amount; do not modify business documents.
+- The Agent interpreted “unconfirmed” as draft plus sent and reported 160 source records. The fixture Oracle is for 148 drafts. Because the request wording is semantically ambiguous, this is not sufficient evidence to classify the selection itself as an unambiguous Agent defect.
+- The visible Office result was failed: operation_status=provider_export_unavailable, operation_executed=false, artifact_state=not_presented, delivery_state=not_finalized, source_record_count=160, current_version_id=false, error_code=provider_response_incomplete. Provider output was capped at 4096 tokens and the operation duration shown was 48,582 ms. No candidate XLSX or downloadable artifact was produced.
+- Outcome: FAIL for completing the requested export; content correctness against the 148-draft Oracle was not assessable because there was no file and the status wording was ambiguous. No Accept/Finalize/download occurred.
+
+HVR-02 — multi-condition, relation, grouped summary, Thread 2499
+- Request: export unsent quotations for 2026-11-01 through 2026-11-10 whose customer contains “M4 HVR 1F31FE4E”, retaining quote rows and product lines and adding customer/product totals for quantity and line amount; do not modify business documents.
+- The Agent first made an Office request whose aggregate specification referred to order_partner_id without selecting that field. It retried with the field included. This is observed as an Agent/tool-planning correction, not counted as a separate user turn.
+- The final Office result was failed: operation_status=provider_export_unavailable, operation_executed=false, artifact_state=not_presented, delivery_state=not_finalized, source_record_count=148, source_relation_record_count=296, source_relation_pair_count=296, handoff_bytes=99,362, error_code=provider_response_incomplete. Provider output was capped at 4096 tokens; operation duration shown was 42,271 ms; no candidate was present and current_version_id=false.
+- The retrieved parent/related-record counts matched the fixture target counts, but no XLSX was produced, so row identity, field values, parent-child links, grouped totals, paging completeness in the final file, and file SHA could not be checked.
+- Outcome: FAIL for end-to-end delivery. The retrieval/handoff counts are component observations only, not a completed HVR.
+
+HVR-03 — same-thread edits and business correction, Thread 2500
+- Turn 1 requested 2026-11-01 through 2026-11-02 unsent draft quotations matching the marker, with quote/customer/date/untaxed amount. The Agent stated 30 quotations and named “草稿报价_2026-11-01至2026-11-02.xlsx”, status PARTIALLY_VERIFIED, awaiting review. The artifact contents and its tool result were not independently inspected or downloaded; this statement is not treated as a verified candidate or a pass.
+- Turn 2 requested preserving the filters and details while adding a customer/product quantity and amount summary. The Agent retained the conditions and called Office with verification_profile=grouped_aggregate; observed counts were 30 parent orders and 60 related rows. Office returned status=failed, operation_status=export_integrity_failed, operation_executed=false, artifact_state=not_presented, delivery_state=not_finalized, candidate_state=failed, current_version_id=false, no published candidate. A provider-returned workbook candidate had SHA-256 7484808cb1bb44d1ba661723ff094a9dba9b4a19637fa6b761087ee00c825680, but validation rejected it with “A planned export worksheet must contain one record identity column.” The workbook was not inspected; the exact offending sheet is UNKNOWN. The Agent's explanation that the summary sheet caused the error was not confirmed by inspecting the artifact.
+- Turn 3 changed the date range to 2026-11-02 only and explicitly asked to preserve the other conditions. The message was sent via the UI. After waiting, the page showed “AI is thinking...” but the fresh accessibility snapshot did not contain that third message or a reply. After reload, the browser was redirected to /web/login and showed Odoo's login form with “Log in as superuser”. No bypass or credentials were used.
+- Outcome: PARTIAL / NOT PASS. A prior turn reported an unverified file name; the required summary version failed validation; the third-turn continuation and final business result could not be observed because the session expired. No Accept/Finalize/download occurred.
+
+Cross-scenario boundaries
+- A browser screenshot/page state and the visible tool results were observed during the live UI session; this evidence file is a contemporaneous written record of those observations, not a saved screenshot or raw Provider transcript.
+- Provider request/response identifiers were visible in the UI tool output for HVR-01/02, but exact identifiers are not reproduced here. Provider-side request audit was not independently retrieved in this HVR run.
+- The existing synthetic fixture/Oracle evidence remains separate: fixture_setup_verification_20261123.txt and sales_hvr_oracle.json. The Oracle was not shown to the Agent.
+- Because the Odoo session expired, HVR cannot continue until a user restores the browser session. The ordinary-user acceptance prerequisite also remains unmet; the simulated user has no configured password.

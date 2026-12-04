@@ -86,6 +86,7 @@ _UUID_PATTERN = re.compile(
 
 
 class _RequestFailure(Exception):
+    """封装 `_RequestFailure` 对应的数据或测试辅助行为，供所属模块复用。"""
     def __init__(self, code, stage, message):
         super().__init__(message)
         self.code = code
@@ -108,6 +109,7 @@ class _M1VersionBindingProof:
 
 @contextmanager
 def _internal_mutation():
+    """处理 `_internal_mutation` 所标识的输入、状态或结果。返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
     token = _INTERNAL_MUTATION.set(True)
     try:
         yield
@@ -186,6 +188,7 @@ def _ensure_output_chat_message(env, request):
 
 
 class OfficeDocumentRequest(models.Model):
+    """扩展 Odoo 模型 `office.document.request`，实现 `OfficeDocumentRequest` 对应的 Office Engine 行为。"""
     _name = "office.document.request"
     _description = "Office Document Processing Request"
     _order = "id desc"
@@ -294,6 +297,7 @@ class OfficeDocumentRequest(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        '创建 `create` 所标识的输入、状态或结果。参数：`vals_list`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         if not _INTERNAL_MUTATION.get():
             raise AccessError(_("Office requests can only be created by the internal Office service."))
         normalized = []
@@ -325,6 +329,7 @@ class OfficeDocumentRequest(models.Model):
         return super().create(normalized)
 
     def write(self, vals):
+        '写入 `write` 所标识的输入、状态或结果。参数：`vals`：需要写入的字段值。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。'
         if not _INTERNAL_MUTATION.get():
             raise AccessError(_("Office request state and result fields are managed by the internal Office service."))
         allowed = {
@@ -405,6 +410,7 @@ class OfficeDocumentRequest(models.Model):
 
     @api.constrains("state", "output_attachment_id")
     def _check_output_consistency(self):
+        """检查 `_check_output_consistency` 所标识的输入、状态或结果。返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         for request in self:
             output = request.output_attachment_id
             if request.state == "generated" and not output:
@@ -430,6 +436,7 @@ class OfficeDocumentRequest(models.Model):
 
     @api.constrains("request_uuid")
     def _check_request_uuid(self):
+        """检查 `_check_request_uuid` 所标识的输入、状态或结果。返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         for request in self:
             if not _UUID_PATTERN.fullmatch(request.request_uuid or ""):
                 raise ValidationError(_("A valid caller-generated request UUID is required."))
@@ -600,6 +607,7 @@ class OfficeDocumentRequest(models.Model):
             )
 
     def _begin_request(self, dbname, uid, context, request_uuid, source_attachment_id, thread_id, input_message_id):
+        """处理 `_begin_request` 所标识的输入、状态或结果。参数：`dbname`：参与该处理的输入值，具体格式沿用现有调用约定。；`uid`：当前用户 ID。；`context`：当前调用上下文。；`request_uuid`：参与该处理的输入值，具体格式沿用现有调用约定。；`source_attachment_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`thread_id`：目标对话 Thread 的标识。；`input_message_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if not isinstance(request_uuid, str) or not _UUID_PATTERN.fullmatch(request_uuid):
             raise UserError(_("A valid caller-generated request UUID is required."))
         request_uuid = str(uuid.UUID(request_uuid))
@@ -731,6 +739,7 @@ class OfficeDocumentRequest(models.Model):
         return duplicate_id, content, filename, mimetype, input_sha256, False, preflight_error
 
     def _set_request_state(self, dbname, uid, context, request_id, state, extra=None):
+        """设置 `_set_request_state` 所标识的输入、状态或结果。参数：`dbname`：参与该处理的输入值，具体格式沿用现有调用约定。；`uid`：当前用户 ID。；`context`：当前调用上下文。；`request_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`state`：参与该处理的输入值，具体格式沿用现有调用约定。；`extra`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         cursor, env = _new_environment(dbname, uid, context)
         try:
             request = env["office.document.request"].browse(request_id).exists()
@@ -751,6 +760,7 @@ class OfficeDocumentRequest(models.Model):
             cursor.close()
 
     def _validate_request_input(self, env, request, source_attachment_id, thread_id, input_message_id, input_sha256):
+        """校验 `_validate_request_input` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`request`：当前请求对象或请求参数。；`source_attachment_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`thread_id`：目标对话 Thread 的标识。；`input_message_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`input_sha256`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         request.check_access("write")
         if request.owner_id.id != env.uid:
             raise AccessError(_("The request is unavailable."))
@@ -766,6 +776,7 @@ class OfficeDocumentRequest(models.Model):
 
     @staticmethod
     def _validate_input_context(env, uid, source, thread_id, input_message_id):
+        """校验 `_validate_input_context` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`uid`：当前用户 ID。；`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`thread_id`：目标对话 Thread 的标识。；`input_message_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：无显式返回值；通过现有副作用或状态更新完成处理。"""
         if bool(thread_id) != bool(input_message_id):
             raise AccessError(_("The request context is unavailable."))
         if thread_id:
@@ -784,6 +795,7 @@ class OfficeDocumentRequest(models.Model):
 
     @staticmethod
     def _check_m1_version_binding(env, uid, source_attachment_id, thread_id, input_message_id, binding):
+        """检查 `_check_m1_version_binding` 所标识的输入、状态或结果。参数：`env`：当前 Odoo ORM 环境。；`uid`：当前用户 ID。；`source_attachment_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`thread_id`：目标对话 Thread 的标识。；`input_message_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`binding`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         if binding in (None, False):
             return False
         if not isinstance(binding, dict) or set(binding) != {
@@ -841,6 +853,7 @@ class OfficeDocumentRequest(models.Model):
         verification,
         version_binding,
     ):
+        """处理 `_deliver_result` 所标识的输入、状态或结果。参数：`dbname`：参与该处理的输入值，具体格式沿用现有调用约定。；`uid`：当前用户 ID。；`context`：当前调用上下文。；`request_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`source_attachment_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`thread_id`：目标对话 Thread 的标识。；`input_message_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`input_sha256`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_bytes`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate_sha256`：参与该处理的输入值，具体格式沿用现有调用约定。；`filename`：参与该处理的输入值，具体格式沿用现有调用约定。；`fmt`：参与该处理的输入值，具体格式沿用现有调用约定。；`verification`：参与该处理的输入值，具体格式沿用现有调用约定。；`version_binding`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         cursor, env = _new_environment(dbname, uid, context)
         try:
             request = env["office.document.request"].browse(request_id).exists()
@@ -956,6 +969,7 @@ class OfficeDocumentRequest(models.Model):
 
     def _fail_request(self, dbname, uid, context, request_id, code, stage, message):
         # A commit exception can be ambiguous; honor a committed generated result if it exists.
+        """处理 `_fail_request` 所标识的输入、状态或结果。参数：`dbname`：参与该处理的输入值，具体格式沿用现有调用约定。；`uid`：当前用户 ID。；`context`：当前调用上下文。；`request_id`：参与该处理的输入值，具体格式沿用现有调用约定。；`code`：参与该处理的输入值，具体格式沿用现有调用约定。；`stage`：参与该处理的输入值，具体格式沿用现有调用约定。；`message`：当前消息或提示内容。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         cursor, env = _new_environment(dbname, uid, context)
         try:
             request = env["office.document.request"].browse(request_id).exists()
@@ -1046,6 +1060,7 @@ class OfficeDocumentRequest(models.Model):
             cursor.close()
 
     def _existing_result(self, dbname, uid, context, request_id):
+        """处理 `_existing_result` 所标识的输入、状态或结果。参数：`dbname`：参与该处理的输入值，具体格式沿用现有调用约定。；`uid`：当前用户 ID。；`context`：当前调用上下文。；`request_id`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         cursor, env = _new_environment(dbname, uid, context)
         try:
             request = env["office.document.request"].browse(request_id).exists()

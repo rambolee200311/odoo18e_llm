@@ -102,3 +102,24 @@ v0.3 的原始 SDK 审计在运行时已存在（Thread 1911，9/9 请求和响�
 最初复杂查询失败的直接原因是 Agent 未读取完整关系元数据，也未先用 `rec_name` 查询 Many2one 目标记录，导致外键 Domain 使用显示字符串并返回零。v1.1 和 RUN-067 以真实 Provider、普通用户 ORM 和隐藏 Oracle 证明复合条件及错误条件恢复可正确执行；RUN-068 证明关系层级会改变结果时可先澄清，CC-TEST-001/004 本轮目标场景通过。
 
 **CC-M4-02 已按负责人批准正式关闭。** 真实 Provider 在 v0.4～v0.7 曾违反澄清或条件完整性要求，之后 RUN-067/068 的目标路径通过；这些历史波动和测试 harness 的 v0.3 结果 JSON 覆盖事故均如实保留。未运行 UI HVR，符合中间 CC 范围；下一阶段 CC-M4-03 另行评审，未在本报告中启动。
+## 8. 已关闭 CC 的当前任务上下文范围扩展 — 验收申请（2026-12-02）
+
+这是一段追加记录，对应 2026-12-01 冻结的 `CC-M4-02_当前任务上下文范围扩展_v0.2.md`。上文关于原始 CC-M4-02 于 2026-11-20 已关闭的结论保持不变；本节提交新增范围评审，不自行宣布关闭。
+
+### 结果
+
+| 验收对象 | 结果 | 直接证据 |
+|---|---|---|
+| 超过原生 25 条的 Thread 上下文 | PASS（本次具体合成用例） | M2 Thread 4764 有 109 条消息，原始要求在最近 25 条之外；Provider 请求包含原始用户要求、局部修改和最新执行指令；Agent 创建任务未沿用无关的 Inventory 内容 |
+| M2 Office 业务任务交接 | PASS | 真实 `office(create)` 与同 Thread `office(edit)` 均带完整 `effective_task`；M2 CI 输入 create 的任务和 edit 的任务/来源 XLSX 可审计；两个候选 XLSX 与独立 Oracle 一致 |
+| M3 Office 业务任务交接 | PASS（上下文与结果投影范围） | Thread 4762 有 30 条无关状态消息，首条业务请求越过原生 25 条窗口；实际 Provider 请求保留三条用户任务消息。Retriever 实际执行 discover、两页 describe、search；`export_records` 带完整 `effective_task`，Provider 请求 Schema 证明该参数可选且非 required；dataset.json 的 664 bytes SHA 与 Handoff receipt 相同并通过 `container.file_ids` 挂载；两条 Name/City 输出通过独立 Oracle |
+| 兼容、生命周期 | PASS（定向测试） | `effective_task` 保持可选；旧缺参回退、显式 action 路由、确认状态自动化回归通过；Candidate 未在组件验收中绕过接受流程 |
+| 自动化回归 | PASS | M2 13 + M3 76 = 83 项，0 failed / 0 error；ATR 模板同步 PASS |
+
+### 明确边界
+
+M3 回执出现既有缺失 `__office_root_key` 诊断，但 Candidate 仍按原流程待用户确认；独立 Oracle 已验证业务行正确。该项不属于上下文功能根因，本轮不改验证器。没有执行 UI HVR，没有 Accept/Finalize 待审 Candidate，也不把 Provider 调用成功单独当作业务结果通过。真实 Provider 生成文件已由独立 Oracle 验证。数据库内所有 synthetic 线程、Candidate、Workbook 版本和 marker 记录均经 rollback 后 ORM 复核不存在；Provider SDK 审计没有保存凭据。
+
+### 评审请求
+
+请负责人审阅本次扩展范围的证据并决定关闭状态。没有负责人决定前，状态为“实现完成、待评审”，不改写原历史关闭状态。本轮未提交 Git。

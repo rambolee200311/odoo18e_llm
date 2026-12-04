@@ -30,6 +30,7 @@ def _budget():
 
 
 def _source():
+    """处理 `_source` 所标识的输入、状态或结果。返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Data"
@@ -56,6 +57,7 @@ def _source():
 
 
 class TestXlsxRowExpansion(TransactionCase):
+    """自动化测试类，覆盖 `TestXlsxRowExpansion` 所代表的组件行为及回归场景。"""
     def _expanded(self, count):
         source = _source()
         summary_row = find_summary_row(
@@ -73,6 +75,7 @@ class TestXlsxRowExpansion(TransactionCase):
         return content, workbook, workbook["Data"]
 
     def test_five_rows_shift_summary_formulas_merges_and_references(self):
+        """验证 `test_five_rows_shift_summary_formulas_merges_and_references` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         _content, workbook, sheet = self._expanded(5)
         try:
             self.assertEqual(sheet["F6"].value, "=D6*E6")
@@ -89,6 +92,7 @@ class TestXlsxRowExpansion(TransactionCase):
             workbook.close()
 
     def test_twenty_rows_have_no_template_line_count_cap(self):
+        """验证 `test_twenty_rows_have_no_template_line_count_cap` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         _content, workbook, sheet = self._expanded(20)
         try:
             self.assertEqual(sheet["F22"].value, "=D22*E22")
@@ -102,6 +106,7 @@ class TestXlsxRowExpansion(TransactionCase):
             workbook.close()
 
     def test_existing_capacity_is_unchanged(self):
+        """验证 `test_existing_capacity_is_unchanged` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = _source()
         summary_row = find_summary_row(
             source, sheet_name="Data", first_row=3, budget=_budget()
@@ -117,11 +122,13 @@ class TestXlsxRowExpansion(TransactionCase):
         self.assertEqual(result, source)
 
     def test_summary_row_is_discovered_from_formula_structure(self):
+        """验证 `test_summary_row_is_discovered_from_formula_structure` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         self.assertEqual(
             find_summary_row(_source(), sheet_name="Data", first_row=3, budget=_budget()), 6
         )
 
     def test_invalid_row_arguments_are_rejected(self):
+        """验证 `test_invalid_row_arguments_are_rejected` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = _source()
         for count in (0, -1, True, 1.5):
             with self.subTest(count=count), self.assertRaises(OfficeCoreError):
@@ -135,6 +142,7 @@ class TestXlsxRowExpansion(TransactionCase):
                 )
 
     def test_generic_instruction_expands_five_rows_and_moves_summary_to_row_28(self):
+        """验证 `test_generic_instruction_expands_five_rows_and_moves_summary_to_row_28` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Blad1"
@@ -177,6 +185,7 @@ class TestXlsxRowExpansion(TransactionCase):
             expanded.close()
 
     def test_generic_instruction_appends_rows_when_template_has_no_summary(self):
+        """验证 `test_generic_instruction_appends_rows_when_template_has_no_summary` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Import"
@@ -217,6 +226,7 @@ class TestXlsxRowExpansion(TransactionCase):
             expanded.close()
 
     def test_no_summary_repeat_rows_rejects_content_below_prototype(self):
+        """验证 `test_no_summary_repeat_rows_rejects_content_below_prototype` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Import"
@@ -241,6 +251,7 @@ class TestXlsxRowExpansion(TransactionCase):
             )
 
     def test_generic_instruction_fails_closed_for_unknown_keys_or_bad_columns(self):
+        """验证 `test_generic_instruction_fails_closed_for_unknown_keys_or_bad_columns` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = _source()
         base = {
             "action": "insert_repeat_rows",

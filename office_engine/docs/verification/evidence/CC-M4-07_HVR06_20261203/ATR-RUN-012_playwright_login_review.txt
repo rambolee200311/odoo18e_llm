@@ -1,0 +1,18 @@
+CC-M4-07 / HVR-06 — Playwright 登录前置状态
+日期：2026-12-03
+数据库：odoo18e_llm（本地开发）
+
+执行结果
+- 已发现本机 Playwright 包，并尝试其默认 Chromium；运行时未安装对应浏览器，启动失败。
+- 使用本机 Google Chrome、隔离的临时用户目录启动时，受沙箱限制无法读取默认 Crashpad 配置，启动失败。
+- 获准启动本机 Chrome 后，Playwright 以临时隔离配置访问 Odoo 正常登录页，HTTP 200；页面标题为 Login | My Website，表单含 login、password 和 Log in 控件。截图为 playwright_login_form.png。
+- 下一步自动填写并提交专用测试账号凭据的调用在执行前被自动审批拒绝。拒绝说明要求用户本人完成认证凭据输入和提交，并明确不得通过其他工具或间接执行绕过。
+- 因拒绝发生在浏览器操作执行前，本次没有提交密码、没有发起认证尝试、没有修改用户认证状态，也没有建立登录会话。未使用原 Administrator 或其他用户凭据。
+- 只读检查 Odoo 配置指向本地库 `odoo18e_llm`，HTTP 端口为 8091；日志文件为 `debug_logs/odoo_181.log`，`log_level=error`。该日志中没有专用测试账号的认证记录。由于本次没有发送登录请求，且当前日志级别为 error，这不能证明测试账号密码正确或错误，也不能定位负责人先前登录失败的原因。
+
+验收影响
+- 本轮没有登录后 Odoo UI、Provider 请求、Retriever/Office 调用、Candidate、Accept/Finalize、下载文件或 HVR-06 Oracle 结果。
+- CC-M4-07 的真实 Provider 集成和原始 HVR-06 仍为 BLOCKED / NOT REACHED。此结果不是功能 FAIL，也不是测试账号的密码错误结论。
+- 后续只有在用户本人完成该登录表单的凭据输入与提交后，才能在此授权的本地测试账号下继续真实 UI 验收。
+
+凭据未写入本记录、截图、代码或 Git。

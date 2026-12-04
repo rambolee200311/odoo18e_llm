@@ -1,3 +1,4 @@
+"""本模块包含 `test_office_document_request` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from io import BytesIO
 from uuid import uuid4
 
@@ -19,8 +20,10 @@ from ..models.office_document_request import (
 
 
 class TestOfficeDocumentRequest(TransactionCase):
+    """自动化测试类，覆盖 `TestOfficeDocumentRequest` 所代表的组件行为及回归场景。"""
     @classmethod
     def setUpClass(cls):
+        """为 `TestOfficeDocumentRequest` 准备测试环境与共享状态。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         super().setUpClass()
         cls.group_user = cls.env.ref("base.group_user")
         cls.user_a = cls.env["res.users"].create(
@@ -41,6 +44,7 @@ class TestOfficeDocumentRequest(TransactionCase):
         )
 
     def _request(self, user=None, request_uuid=None):
+        """处理 `_request` 所标识的输入、状态或结果。参数：`user`：当前用户或测试用户。；`request_uuid`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         model = self.env["office.document.request"].with_user(user or self.user_a)
         with _internal_mutation():
             return model.create(
@@ -51,6 +55,7 @@ class TestOfficeDocumentRequest(TransactionCase):
             )
 
     def test_minimal_fields_and_owner_is_forced(self):
+        """验证 `test_minimal_fields_and_owner_is_forced` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         request = self._request()
         expected = {
             "request_uuid",
@@ -73,6 +78,7 @@ class TestOfficeDocumentRequest(TransactionCase):
         self.assertEqual(request.state, "accepted")
 
     def test_spawn_core_and_independent_verify_golden_path(self):
+        """验证 `test_spawn_core_and_independent_verify_golden_path` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         workbook = Workbook()
         sheet = workbook.active
         sheet.title = "Sheet1"
@@ -124,12 +130,14 @@ class TestOfficeDocumentRequest(TransactionCase):
         rendered.close()
 
     def test_uuid_database_constraint_rejects_duplicate(self):
+        """验证 `test_uuid_database_constraint_rejects_duplicate` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         request_uuid = str(uuid4())
         self._request(request_uuid=request_uuid)
         with self.assertRaises(psycopg2.IntegrityError), self.cr.savepoint():
             self._request(request_uuid=request_uuid)
 
     def test_owner_rule_hides_other_users_request_and_write(self):
+        """验证 `test_owner_rule_hides_other_users_request_and_write` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         request = self._request()
         other_model = self.env["office.document.request"].with_user(self.user_b)
         self.assertFalse(other_model.search([("id", "=", request.id)]))
@@ -140,6 +148,7 @@ class TestOfficeDocumentRequest(TransactionCase):
             other_request.write({"state": "failed"})
 
     def test_direct_create_and_mutation_are_rejected(self):
+        """验证 `test_direct_create_and_mutation_are_rejected` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         with self.assertRaises(AccessError):
             self.env["office.document.request"].with_user(self.user_a).create(
                 {"request_uuid": str(uuid4()), "started_at": "2026-10-21 00:00:00"}
@@ -149,6 +158,7 @@ class TestOfficeDocumentRequest(TransactionCase):
             request.with_user(self.user_a).write({"state": "validating"})
 
     def test_state_transition_is_guarded(self):
+        """验证 `test_state_transition_is_guarded` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         request = self._request()
         with _internal_mutation():
             request.write({"state": "validating"})
@@ -157,6 +167,7 @@ class TestOfficeDocumentRequest(TransactionCase):
             request.write({"state": "generated"})
 
     def test_output_attachment_is_private_immutable_and_owner_scoped(self):
+        """验证 `test_output_attachment_is_private_immutable_and_owner_scoped` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         request = self._request()
         with _internal_mutation():
             request.write({"state": "validating"})

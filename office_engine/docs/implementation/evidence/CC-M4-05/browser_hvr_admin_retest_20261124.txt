@@ -1,0 +1,63 @@
+# CC-M4-05 — Administrator UI HVR 复测记录（2026-11-24）
+
+## 环境与边界
+
+- Odoo UI：`http://127.0.0.1:8091/odoo`；使用现有 `odoo.conf` 开发库 `odoo18e_llm`。
+- 浏览器：Codex Desktop 当前内置浏览器；通过 `mcp__node_repl__js` 控制当前 Odoo tab `2`。本记录中的业务操作均经 Odoo 页面完成。
+- 登录用户：Administrator，按负责人本次明确指示执行；不据此声称普通业务用户权限验收通过。
+- Provider / model：OpenAI GPT-5.6 Luna / `gpt-5.6-luna`。
+- 每次提交 UI 显示选中 6 项：`odoo_record_retriever`、`office_prepare_context`、`office_save_mapping_preview`、`office_restore_proposal_revision`、`office_finalize`、`office`。
+- Oracle：`sales_hvr_oracle.json`，SHA-256 `2fbaecb7f74ebc6203e20caca29626ce80666380bb00d6e3c3260ea2906192b9`。Oracle 未发送给 Agent。
+- 未查询数据库或直接调用 Odoo RPC 来执行业务操作；独立 Oracle 对照只读取已保存的合成 fixture manifest 和 UI 下载文件。
+
+## HVR-01 — 简单导出，Thread 2529
+
+用户输入：请导出客户名称中包含“M4 HVR 1F31FE4E”的未发送草稿报价，日期仅限 2026 年 11 月 2 日，制作 Excel，列出报价编号、客户、日期和未税金额。只导出，不修改报价。
+
+1. 首次工具调用 `call_01TbUbuGRiS6B9R2WiLs226w`：Agent 正确选择 `sale.order`、草稿状态、2026-11-02 日界、客户名称标记及四个输出字段；Retriever 返回 15 条。Provider response `resp_0c2b98bad3e6b7a2016b04eec9f9dc87d0b9cf0fa856a376ef`，request `req_74c077b476e6401581066e7bf1d568c5`，usage input/output `12366/3730`，耗时 51393 ms。Office 返回 `export_integrity_failed`（version 806；未执行/未发布），提示 `A planned export worksheet is missing.`，无可交付 Candidate。此失败保留。
+2. 未向 Agent 提供技术字段答案；只要求根据既有错误回执保持原业务约束安全恢复。恢复调用 `call_UloqtXG98eHeYpheteE6CUTA` 成功生成 version 807 Candidate：15 源记录，投影 `VERIFIED`、15 行身份与字段已核验；Provider response `resp_0c48b1b59b33abb2016b04ef3c4f6887d0a8ac07870dff5129`，request `req_5c481ea85219431cb34b2c389b24faef`，usage input/output `5123/2137`，耗时 29122 ms。Candidate SHA-256 `aaaf26f821440147951b527048c3f4d91b55deb20020a4bd6d9b20edb8229571`；handoff SHA-256 `7c3aa269b02ca0b7e941bf3d513e3c463d60dfe815203172135f0b89231dffe3`，2538 bytes。
+3. Agent 首次给出的相对下载链接被反斜杠转义，Odoo UI 报 `The action “content%5C” does not exist.`。随后通过 Odoo 对话取得同一附件的正常绝对链接并点击下载；没有重新生成 Candidate。
+4. 使用隐藏 Oracle 逐行比对：预期 15 条，实际 15 行，15 个唯一记录 ID 完全相同；报价编号、客户、日期、未税金额逐项完全一致。下载文件可由 openpyxl 读取，工作表“报价”，表头加 15 行。
+5. 通过 Odoo UI 发送“接受”。Accept 调用 `call_zueHAgkXVbzvdQityYZeCTrn` 返回 `accepted_current`，Current / last_valid version 均为 807，SHA 不变，校验等级 `PARTIALLY_VERIFIED`。
+6. 通过 Odoo UI 请求最终交付。Finalize 调用 `call_8qvOVOP8pQLFJzc71vcLmPyx` 返回 `finalized` / `delivered`，version 807 / version_no 1，document_revision 1，attachment 12823，delivery message 500326，SHA 仍为 `aaaf26f821440147951b527048c3f4d91b55deb20020a4bd6d9b20edb8229571`。再次点击 Odoo 最终下载链接取得文件，文件可读且 SHA 与 Candidate、Finalize 回执一致。
+
+## HVR-02 — 多条件、关系、汇总及分页，Thread 2530 与 2531
+
+用户输入（两次独立 Thread 相同）：请把客户名称中带有“M4 HVR 1F31FE4E”的未发送草稿报价整理成 Excel。日期范围为 2026 年 11 月 1 日至 11 月 10 日（含首尾）。一张明细表列出每笔报价及其商品明细，包括报价编号、客户、日期、商品、数量、单价和未税金额；另一张表按客户和商品汇总数量与未税金额。请包含全部符合条件的数据，不要修改任何报价。
+
+### Thread 2530
+
+- `call_GsOlIllKnegFfkb75lPMrZYz` 首次计划因 `An output column must reference a selected source field.` 被拒绝。后续 `call_59PdG8lXHZGq9hot6BNMRA99` 增加了关联字段，但仍使用 `semantic_transform`，回执为 `Aggregate operations require the grouped_aggregate verification profile.`。
+- 在不提供具体字段/Schema 答案的情况下，要求 Agent 根据回执保持原需求重试一次。`call_FUnp0RPg5oem0u2CGaHOBbDt` 将 profile 改为 `grouped_aggregate`，正确取得 148 笔父记录、296 条关联记录及 296 个关系对；handoff 104760 bytes，SHA-256 `8bb092cfa6cecb110b9dc42850c68907696389b7e00affee8cffe8d15519c058`。
+- Provider response `resp_0a170a443488f6e7016b04f0d9930487d0ac0eb0a7bf3f70d9`，request `req_8b9182655b124f14815305c4f3e972a2`；usage input/output `54395/5615`，耗时 66456 ms。回执为 `xlsx_output_missing_or_ambiguous` / `provider_export_unavailable`，version 808 失败尝试；无 XLSX、无 Candidate、Current 未推进。错误发生在输出文件提取边界；Provider 响应原文和 `incomplete_details` 未保存。该回执不是 token 截断证据。
+
+### Thread 2531 独立重复及有界恢复
+
+- 首次调用 `call_UdjJlcNBIlGQg1B47QdAlAYx` 选择了无效的关系方向，Office 明确返回 `Select a direct collection for One2many or Many2many values.`。
+- `call_EKhoNIZjhbrTYmo2rGhU76i1` 虽使用了直接关系集合，但仍以 `semantic_transform` 请求聚合，被拒绝并要求 `grouped_aggregate`。
+- `call_VjG20UEjwRHTsyb880u3Tlzk` 使用 `grouped_aggregate` 后成功收到 Provider Candidate，但完整性核验失败：`A planned export cell does not match its selected source value.` version 809 / Current 未推进。Candidate SHA-256 `255b45afb4bd24df1921e626fb5e8b23c9562d723cf089c7db378b261068947d`；Provider response `resp_045f904a5de7b860016b04f256c7d087d0b8e5243d63851a00`，request `req_4b325de7baf5486781b44ebe24507319`；usage input/output `54968/5546`，耗时 62034 ms。工具回执没有指出具体工作表/单元格；Tool 参数显示“日期”列曾选择 `order_id`，这是可疑映射，但只能作为根因线索，不是已确认的具体失败单元格。
+- 通过 Odoo UI 给出一次不含技术答案的有界恢复机会。`call_u1oGridVwY5bDTo5tzRHWxIB` 保留原查询条件和 `grouped_aggregate`，再次产生 Candidate 但返回同一完整性错误；version 810 / Current 未推进。Candidate SHA-256 `34556b62bcff9eeb3a27861279aacc2d09dd2e8a0ac3504315ec7d318caf4644`；Provider response `resp_09d510730dc5546e016b04f364c40c87d08097d6fd34e5255a`，request `req_7e63eced0b3e4569b706909649ca7c3b`；usage input/output `52407/3866`，耗时 46826 ms。Agent 随后报告已停止；未 Accept / Finalize / 下载，未修改业务报价。
+- HVR-02 判定 **FAIL**：检索范围及关系计数正确，但两次 Provider 导出没有通过内容完整性校验；不能交付文件。输出错误发生时 token 数显著低于 16384；具体失败单元格仍 UNKNOWN。独立 Oracle 中目标为 148 笔、296 行、12 个客户/商品组；Agent 未收到 Oracle。
+
+## HVR-03 — 同 Thread 追加、修改与业务纠正，Thread 2500
+
+- 使用既有 Thread 连续对话。用户在首轮任务后将日期范围明确收敛为仅 2026-11-02，保留客户标记、草稿/未发送口径、明细和客户/商品汇总要求；Agent 保留未修改条件并生成新 Candidate，没有要求模型/字段/Domain 技术答案。
+- Office Candidate version 805；15 笔报价、30 条明细/关系对，handoff 9767 bytes，SHA-256 `b75ebe5d095d62f073a796c33017097b925273bd200abda6616050ded8200a20`。投影与聚合回执 `VERIFIED`：明细表逐行身份和字段核验，汇总表 10 组客户/商品数量与行金额核验。Provider response `resp_041072098c913d9d016b04ecf8014087d0a3a496fbc0851737`，request `req_1a9ab1e6c04d4631997bb392bd51ebbc`，Tool call `call_UroKh9YRdrjhUDoJIHPHsngA`；usage input/output `10429/4444`，耗时 49700 ms；Candidate SHA-256 `09e5960c5695e81073c7e70982b9566fabb987d1f08b45043ded56dccfde92ca`。
+- 独立 Oracle 核对下载文件：15 个订单 ID 无遗漏/重复，30 条明细完整，10 个汇总组数量及金额完全一致。Accept `call_IOvwwCvPT79UmbObczbYQl6r` 后 Candidate 成为 Current；Finalize `call_p0iFrK9Y3fNQojDGJgKtLmAY` 返回 `completed`，最终附件和下载 SHA 均为 `09e5960c5695e81073c7e70982b9566fabb987d1f08b45043ded56dccfde92ca`。下载文件可读；未修改报价。
+- 此场景成功说明本轮真实 Odoo Discuss/EventSource 发送、工具执行、用户确认、Finalize 与下载链路可用；但不重建 2026-11-23 历史 CSRF/Session 事件的具体根因。
+
+## 输出预算、完整性错误与 Session 观察
+
+- `odoo.conf` 当前配置 `office_engine_m2_provider_max_output_tokens = 16384`；Adapter 从该配置构造 `AdapterLimits` 并传给 Responses API 的 `max_output_tokens`。真实成功响应中，HVR-03 使用 4444 个 output tokens（超过旧 4096 限制）并成功返回 XLSX；HVR-02 的 `xlsx_output_missing_or_ambiguous` 响应 output tokens 为 5615，随后两个返回候选的验证错误分别为 5546 和 3866。后几次错误不是已证实的 token 截断。
+- 当前三项 HVR 未观察到 `provider_response_incomplete`；HVR-02 缺文件响应进入 Adapter 的“completed response 但文件引用数量不为 1”错误分支。由于 Provider 原始响应体未保存，不能报告其 `incomplete_details` 具体内容。2026-11-23 历史不完整响应的 `incomplete_details` 也未留存，因此历史原因仍 UNKNOWN。
+- HVR-01 与 HVR-03 在当前登录态下完成消息发送/持久化、工具执行、Accept、Finalize 与下载，未再观察到 Session Expired 或 CSRF 错误。旧 session/CSRF 的具体历史触发原因未证实。
+- 旧 HVR-03 “必须身份列”失败所对应的原始 XLSX 已不可取回，故无法确认具体触发工作表。M3 定向测试及本轮 HVR-03 证明：明细投影需要身份列，纯汇总表不需要被当作明细表做身份校验；不降低既有完整性门禁。
+
+## 文件证据
+
+| 文件 | SHA-256 |
+|---|---|
+| `HVR01_admin_final_报价导出.xlsx` | `aaaf26f821440147951b527048c3f4d91b55deb20020a4bd6d9b20edb8229571` |
+| `HVR03_admin_final_odoo_draft_quotes_2026-11-02.xlsx` | `09e5960c5695e81073c7e70982b9566fabb987d1f08b45043ded56dccfde92ca` |
+| `sales_hvr_oracle.json` | `2fbaecb7f74ebc6203e20caca29626ce80666380bb00d6e3c3260ea2906192b9` |
+

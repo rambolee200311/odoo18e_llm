@@ -17,6 +17,7 @@ from .xlsx_adapter import XlsxAdapter
 
 @dataclass
 class ExecutionReport:
+    """封装 `ExecutionReport` 对应的数据或测试辅助行为，供所属模块复用。"""
     status: str
     stage: str
     operations: list[dict[str, Any]] = field(default_factory=list)
@@ -24,6 +25,7 @@ class ExecutionReport:
     output: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
+        """处理 `as_dict` 所标识的输入、状态或结果。返回：返回类型按注解 `dict[str, Any]` 声明。"""
         return {
             "status": self.status,
             "stage": self.stage,
@@ -215,6 +217,7 @@ class DocumentOperationEngine:
 
     @staticmethod
     def _failure_report(error: DocumentOperationError, normalized: dict[str, Any] | None) -> ExecutionReport:
+        """处理 `_failure_report` 所标识的输入、状态或结果。参数：`error`：待处理或报告的错误信息。；`normalized`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `ExecutionReport` 声明。"""
         operations = []
         failed_id = error.operation_id
         if normalized:
@@ -244,6 +247,7 @@ class DocumentOperationEngine:
 
 
 def _sha256(path: Path) -> str:
+    """处理 `_sha256` 所标识的输入、状态或结果。参数：`path`：文件或目录路径。 返回：返回类型按注解 `str` 声明。"""
     if not path.is_file():
         raise DocumentOperationError("input_file_missing_or_empty", "preflight", "Input XLSX is missing or empty.")
     digest = hashlib.sha256()

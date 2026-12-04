@@ -1,0 +1,8 @@
+{
+  "code": "# parse shared? none likely inlineStr\nroot=ET.fromstring(zf.read('xl/worksheets/sheet1.xml'))\nns={'a':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}\nrows=[]\nfor row in root.find('a:sheetData',ns):\n    vals=[]\n    for c in row:\n        t=c.attrib.get('t')\n        v=c.find('a:v',ns)\n        isel=c.find('a:is',ns)\n        if t=='inlineStr':\n            txt=''.join(x.text or '' for x in isel.iter() if x.tag.endswith('t')) if isel is not None else ''\n        else: txt=v.text if v is not None else ''\n        vals.append(txt)\n    rows.append(vals)\nrows[:3], len(rows)\n",
+  "container_id": "cntr_6b080f8017a4819187a44e55468f3310070c6601fe6e3c11",
+  "id": "ci_03c3e1e622978378016b080fb0c6d887d0a404d5b8b173e994",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

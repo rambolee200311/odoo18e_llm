@@ -1,0 +1,8 @@
+{
+  "code": "out='/mnt/data/completed_inbound_orders.xlsx'\nsheet_mod=sheet_text\nsheet_mod=sheet_mod.replace('ref=\"A1:G226\"', 'ref=\"A1:H226\"', 1)\nsheet_mod=sheet_mod.replace('</cols>', '<col width=\"40\" customWidth=\"1\" min=\"8\" max=\"8\"/></cols>', 1)\n\n# Insert H1\nh1='<c r=\"H1\" s=\"1\" t=\"inlineStr\"><is><t>目标位置</t></is></c>'\nsheet_mod=sheet_mod.replace('</row>', h1+'</row>', 1)\n\n# For each data row, replace closing row one by one using row number positions\nfor rnum in range(2,227):\n    loc=locmap.get(row_map.get(rnum,''),'')\n    if loc:\n        cell=f'<c r=\"H{rnum}\" s=\"2\" t=\"inlineStr\"><is><t>{escape(loc)}</t></is></c>'\n        # target exact row substring\n        pat=f'<row r=\"{rnum}\"'\n        start=sheet_mod.find(pat)\n        if start<0: raise ValueError(rnum)\n        end=sheet_mod.find('</row>', start)\n        if end<0: raise ValueError(rnum)\n        sheet_mod=sheet_mod[:end]+cell+sheet_mod[end:]\n# Verify H cell count\nprint(sheet_mod.count('r=\"H'), sheet_mod[:300], sheet_mod[-300:])\n",
+  "container_id": "cntr_6b0810f8af8c8191a7ef3f26ddc2c31d007d51f3cfea6c81",
+  "id": "ci_001493f1927a9e9f016b08113f30d887d0b343ec9b2069c970",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

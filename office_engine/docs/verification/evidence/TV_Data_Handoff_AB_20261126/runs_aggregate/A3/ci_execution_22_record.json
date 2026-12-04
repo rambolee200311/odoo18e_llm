@@ -1,0 +1,8 @@
+{
+  "code": "def cell_text(c):\n    if c.get('t')=='inlineStr':\n        t=c.find('a:is/a:t',ns)\n        return t.text if t is not None else ''\n    v=c.find('a:v',ns)\n    return v.text if v is not None else ''\nsheet_order_ids=[]\nfor row in list(rows)[1:]:\n    cells={c.get('r'):cell_text(c) for c in row}\n    sheet_order_ids.append(int(cells.get(f'E{row.get(\"r\")}') or 0))\nlen(sheet_order_ids), sheet_order_ids[:5], sheet_order_ids[-5:], set(sheet_order_ids)-set(loc_distinct), len(set(sheet_order_ids)&set(loc_distinct))\n",
+  "container_id": "cntr_6b08101b5964819193583b3f54cc1c7c04b6553831aa8f49",
+  "id": "ci_08a65541d34dbc8b016b081050e91087d0b75b0d351a020dea",
+  "outputs": null,
+  "status": "completed",
+  "type": "code_interpreter_call"
+}

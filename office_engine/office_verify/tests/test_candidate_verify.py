@@ -1,3 +1,4 @@
+"""本模块包含 `test_candidate_verify` 相关的 Office Engine 自动化测试与验证辅助代码。"""
 from __future__ import annotations
 
 import io
@@ -18,6 +19,7 @@ REL = "http://schemas.openxmlformats.org/package/2006/relationships"
 
 
 def minimal_workbook() -> bytes:
+    """处理 `minimal_workbook` 所标识的输入、状态或结果。返回：返回类型按注解 `bytes` 声明。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Data"
@@ -29,6 +31,7 @@ def minimal_workbook() -> bytes:
 
 
 def rich_workbook(*, value: int = 10, add_row: bool = False) -> bytes:
+    """处理 `rich_workbook` 所标识的输入、状态或结果。参数：`value`：待处理的值。；`add_row`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回类型按注解 `bytes` 声明。"""
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "Inventory"
@@ -57,6 +60,7 @@ def rich_workbook(*, value: int = 10, add_row: bool = False) -> bytes:
 
 
 def replace_part(source: bytes, name: str, content: bytes) -> bytes:
+    """处理 `replace_part` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`name`：目标名称。；`content`：待处理的文本或内容。 返回：返回类型按注解 `bytes` 声明。"""
     output = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(source), "r") as before, zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as after:
         replaced = False
@@ -69,10 +73,13 @@ def replace_part(source: bytes, name: str, content: bytes) -> bytes:
 
 
 class CandidateVerifyTests(unittest.TestCase):
+    """自动化测试类，覆盖 `CandidateVerifyTests` 所代表的组件行为及回归场景。"""
     def verify(self, source, candidate, *, budget=None):
+        """验证 `verify` 所标识的输入、状态或结果。参数：`source`：参与该处理的输入值，具体格式沿用现有调用约定。；`candidate`：参与该处理的输入值，具体格式沿用现有调用约定。；`budget`：参与该处理的输入值，具体格式沿用现有调用约定。 返回：返回当前实现读取、校验或计算得到的结果；异常遵循现有错误契约传播。"""
         return verify_candidate_output(source, candidate, "neutral.xlsx", MIME, budget=budget or VerificationBudget())
 
     def test_normal_cell_edit_is_reviewable_and_records_typed_actual_effect(self):
+        """验证 `test_normal_cell_edit_is_reviewable_and_records_typed_actual_effect` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = minimal_workbook()
         book = load_workbook(io.BytesIO(source))
         book["Data"]["B2"] = 15
@@ -90,6 +97,7 @@ class CandidateVerifyTests(unittest.TestCase):
         self.assertIsNone(report.error)
 
     def test_chart_table_merge_conditional_format_validation_error_and_formula_cache_changes_are_review_data(self):
+        """验证 `test_chart_table_merge_conditional_format_validation_error_and_formula_cache_changes_are_review_data` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = rich_workbook(value=10)
         candidate = rich_workbook(value=15, add_row=True)
 
@@ -104,6 +112,7 @@ class CandidateVerifyTests(unittest.TestCase):
         self.assertTrue(any("table" in item.lower() or "chart" in item.lower() for item in report.unknowns))
 
     def test_structured_reference_formula_and_existing_error_cell_do_not_block(self):
+        """验证 `test_structured_reference_formula_and_existing_error_cell_do_not_block` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = rich_workbook(value=10)
         book = load_workbook(io.BytesIO(source))
         book["Inventory"]["B2"] = 11
@@ -119,6 +128,7 @@ class CandidateVerifyTests(unittest.TestCase):
         self.assertEqual(formulas, [])
 
     def test_new_worksheet_structure_is_json_serializable_review_evidence(self):
+        """验证 `test_new_worksheet_structure_is_json_serializable_review_evidence` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = minimal_workbook()
         workbook = load_workbook(io.BytesIO(source))
         workbook.create_sheet("Review Notes")["A1"] = "结构检查"
@@ -136,10 +146,12 @@ class CandidateVerifyTests(unittest.TestCase):
         ))
 
     def test_invalid_xlsx_is_still_blocked(self):
+        """验证 `test_invalid_xlsx_is_still_blocked` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         with self.assertRaises(OfficeVerifyError):
             self.verify(minimal_workbook(), b"not an xlsx")
 
     def test_external_relationship_remains_blocked(self):
+        """验证 `test_external_relationship_remains_blocked` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = minimal_workbook()
         with zipfile.ZipFile(io.BytesIO(source), "r") as archive:
             rels = archive.read("xl/_rels/workbook.xml.rels")
@@ -150,6 +162,7 @@ class CandidateVerifyTests(unittest.TestCase):
             self.verify(source, candidate)
 
     def test_unrecognized_safe_ooxml_part_is_recorded_not_rejected(self):
+        """验证 `test_unrecognized_safe_ooxml_part_is_recorded_not_rejected` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = minimal_workbook()
         candidate = replace_part(source, "xl/customXml/item1.xml", b'<item xmlns="urn:synthetic">one</item>')
         types = zipfile.ZipFile(io.BytesIO(candidate)).read("[Content_Types].xml")
@@ -162,12 +175,14 @@ class CandidateVerifyTests(unittest.TestCase):
         self.assertTrue(any(item.get("target") == "xlsx:__package__!xl/customXml/item1.xml" for item in report.actual_effects))
 
     def test_macro_part_is_still_blocked(self):
+        """验证 `test_macro_part_is_still_blocked` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = minimal_workbook()
         candidate = replace_part(source, "xl/vbaProject.bin", b"synthetic macro")
         with self.assertRaises(OfficeVerifyError):
             self.verify(source, candidate)
 
     def test_m1_mapping_still_uses_strict_verifier(self):
+        """验证 `test_m1_mapping_still_uses_strict_verifier` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = minimal_workbook()
         book = load_workbook(io.BytesIO(source))
         book["Data"]["B2"] = 15
@@ -187,6 +202,7 @@ class CandidateVerifyTests(unittest.TestCase):
         self.assertEqual(report.status, "PASS")
 
     def test_fileless_creation_checks_integrity_and_reports_partial_without_input_sha(self):
+        """验证 `test_fileless_creation_checks_integrity_and_reports_partial_without_input_sha` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         candidate = minimal_workbook()
         report, metrics = verify_created_output_with_metrics(candidate, "created.xlsx", MIME)
         self.assertEqual(report.validation_result, "PARTIALLY_VERIFIED")
@@ -196,10 +212,12 @@ class CandidateVerifyTests(unittest.TestCase):
         self.assertTrue(metrics["worker_exited"])
 
     def test_fileless_creation_rejects_corrupt_xlsx(self):
+        """验证 `test_fileless_creation_rejects_corrupt_xlsx` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         with self.assertRaises(OfficeVerifyError):
             verify_created_output_with_metrics(b"not an xlsx", "created.xlsx", MIME)
 
     def test_resource_budget_still_applies(self):
+        """验证 `test_resource_budget_still_applies` 所表达的场景；具体通过条件由函数主体中的断言定义。返回：无返回值；测试结果通过断言或测试运行器状态呈现。"""
         source = minimal_workbook()
         with self.assertRaises(OfficeVerifyError) as raised:
             self.verify(source, source, budget=VerificationBudget(max_file_size=20))
