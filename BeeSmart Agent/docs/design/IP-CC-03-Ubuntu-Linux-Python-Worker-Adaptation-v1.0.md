@@ -1,14 +1,14 @@
-# IP-CC-03 — Ubuntu/Linux Python Worker Adaptation v0.1 Draft
+# IP-CC-03 — Ubuntu/Linux Python Worker Adaptation v1.0
 
 | 文档属性 | 内容 |
 |---|---|
 | 文档编号 | IP-CC-03 |
-| 版本 | v0.1 Draft |
+| 版本 | v1.0 |
 | 日期 | 2026-12-08 |
 | 模块 | `wd_agent` |
 | 基线 | 冻结 SRS v1.0、TDD v1.0、Implementation Plan v1.0 |
 | 关联基线 | IP-CC-01 v1.0、IP-CC-02 v1.0、Prototype-01/02 已有实现与验证证据 |
-| 状态 | 提交评审；未授权实施 |
+| 状态 | Approved and Frozen；2026-12-08 |
 
 ## 1. 建设目标
 
@@ -90,7 +90,11 @@ Linux 启动器从受限配置读取 Podman 路径及已准备的 Worker 镜像�
 
 Worker 输入仍由父进程在 stdin 传入，Worker 的 RPC 仍经 stdout 返回给父进程；stdout 不得混入 Python 脚本输出。父进程按当前实现校验 RPC、读取显式提供的 `result_refs`、写入新的临时结果集并在技术失败时回滚。输出仍由现有 `create_view(result_ref)` 展示。
 
-每次调用使用一个短生命周期容器。成功、异常、超时或 Odoo 执行取消时，父进程负责终止对应 Worker/容器并确认容器退出和移除；清理未完成必须按技术失败记录，不得遗留后台容器或转为宿主 Python 执行。具体容器标识和清理命令在核实 Podman 版本后选用最简单可靠做法。
+每次调用使用一个短生命周期容器。Worker 运行期限由 Podman 原生容器时限独立约束；Odoo 父进程现有 wall-clock timeout 继续保留，用于父进程在可处理情形下及时终止并返回技术超时。两项时限须分别配置并在 L1/L2 中验证，避免仅依赖父进程执行 `finally` 清理。Podman 官方 `run --timeout` 可让容器在配置时限后停止，`--rm` 用于容器退出后的原生自动移除；实际选项和时限按核实后的 Podman 版本确认。
+
+执行结果与资源清理结果分开处理：脚本只有在收到成功完成协议、输出结果已完整结束且 Worker/容器进程已确认停止后才视为执行成功。满足这些条件时，后续容器删除失败属于清理异常，单独写入现有诊断日志，不得回滚或废弃有效结果；现有 `create_view(result_ref)` 可继续交付该结果。若脚本失败、输出不完整或无法确认 Worker 已停止，则按原有执行失败处理、回滚未完成输出，并将清理状态作为独立诊断补充。清理异常不覆盖或改写脚本执行的主结果。
+
+对于可捕获的脚本异常、父进程 wall-clock timeout 及正常取消，父进程尽力停止并清理对应执行资源；无论清理是否成功，都分别记录执行结论和清理结论。对于 Odoo 父进程被 `SIGKILL`、崩溃或主机异常终止等不可捕获情况，不承诺即时回收或立即删除容器；通过 Podman 原生的独立执行时限让容器在上限到达后停止，并利用其原生退出清理行为。可能延迟出现的 stopped container 清理不引入守护进程、定时清理任务或容器管理平台。不能因为无法承诺不可捕获情形下的即时删除而静默改为宿主 Python 执行。
 
 镜像由部署端预先准备，单次任务启动时只使用本机已存在的指定镜像，不在请求期间拉取镜像；镜像不存在时返回明确错误。这样不会让模型选择镜像，也不会把宿主机联网/凭据路径引入 Worker 启动。容器保留现有 Worker 的 CPU、文件大小、core dump、打开文件数限制和现有 wall-clock 超时。容器级 CPU、memory、PID 限制按主机实际支持及确认的资源预算设置；要求生效的限制必须由 L1/L2 观察到，而不能只验证命令参数存在。若所需的 rootless 限制不可用，报告该环境不满足验收条件。
 
@@ -114,10 +118,11 @@ L1 在当前自动化测试环境完成，不要求真实模型或业务数据�
 2. 原有 Worker JSON Lines 协议兼容：启动帧、多个 RPC、结果写入、成功/失败帧及 stdout 隔离保持一致。
 3. 子进程只收到明确的最小环境变量；测试确认没有 Odoo 配置、数据库/API 凭据、用户完整环境或 Podman socket 被传递。
 4. 容器参数满足 rootless/no-network/只读根文件系统/无宿主敏感路径挂载等冻结设计；不能启动 Podman、镜像缺失或必需限制不可用时返回清晰技术错误，绝不回退为未隔离 Python。
-5. 正常结束、Worker 异常、超时与取消均终止并清理对应容器；父进程异常时不留下可继续运行的 Worker。
-6. 复用现有测试覆盖 Result Ref 范围、分页、结果 Schema、部分输出回滚、输入集不变和业务模型无写入；新增启动器不改变这些行为。
-7. 已有 macOS 启动路径的回归保持通过；不增加其他平台适配测试。
-8. 对容器可实际观察的资源限制进行技术断言；当前没有目标值时，只测试配置/拒绝行为，不声称资源限额已达到生产基线。
+5. 分别验证 Worker 脚本状态和容器清理状态：脚本错误或输出不完整时保留原执行错误并回滚未完成输出；同时发生清理错误时不得掩盖主错误。成功完成且 Worker 已确认停止时，即使容器删除失败也保留完整输出，并将清理异常作为独立诊断。
+6. 对可捕获异常、父进程 wall-clock timeout 和正常取消验证父进程的尽力停止/清理路径；验证 Podman 原生独立执行时限生效。对不可捕获的父进程终止，只验证容器在独立时限内停止，不断言容器会被即时删除或所有资源会即时回收。
+7. 复用现有测试覆盖 Result Ref 范围、分页、结果 Schema、部分输出回滚、输入集不变和业务模型无写入；新增启动器不改变这些行为。
+8. 已有 macOS 启动路径的回归保持通过；不增加其他平台适配测试。
+9. 对容器可实际观察的资源限制进行技术断言；当前没有目标值时，只测试配置/拒绝行为，不声称资源限额已达到生产基线。
 
 ## 8. L2 组件集成验证方案
 
@@ -127,9 +132,11 @@ L2 需使用经过第 4 节核查的 Ubuntu/Linux rootless Podman 集成环境�
 2. 使用 `create_view(result_ref)` 确认新结果结构可被既有原生 List View/Action 路径读取；不重新实现 View Generator。
 3. 通过容器内探针验证网络不可达、宿主敏感路径/配置不可读、输入仅来自父进程 IPC、没有 Odoo/DB/API 秘密；探针不能访问或输出真实业务数据。
 4. 记录 rootless 身份、Podman/OCI Runtime 版本、镜像标识、cgroup 模式及实际生效的资源限额。涉及 memory/PID/CPU 限额时核实实际 cgroup 观测值，而非仅记录启动参数。
-5. 注入 Python 异常和超时，确认 Odoo Savepoint 回滚新输出、输入保持不变、容器已退出且无遗留容器；记录错误类型和清理结果。
-6. 检查不满足 rootless 或必需资源控制条件时，Agent 得到明确技术失败；不存在 `sudo`、rootful 容器、宿主 Python 或弱隔离回退。
-7. 保存命令、主机事实摘要、日志、数据库检查及 Result View 技术结果作为 ATR 证据。测试不得增加业务正确性门禁。
+5. 注入 Python 异常和父进程 wall-clock timeout，确认失败输出按 Savepoint 回滚、输入保持不变；分别记录脚本状态及容器清理状态。可捕获场景下验证父进程尽力清理，不把“每次即时删除”作为验收条件。
+6. 在隔离的测试子进程中强制终止启动 Worker 的父进程，确认 Podman 原生执行时限仍使 Worker/容器在配置上限内停止；不要求父进程终止后容器立即删除。
+7. 在 Worker 成功完成、输出完整且 Worker 已停止后，注入或复现单独的容器删除失败，确认结果集仍有效、`create_view(result_ref)` 可继续使用，且清理异常单独记录；若脚本失败与清理异常同时出现，脚本失败仍作为主执行结论。
+8. 检查不满足 rootless 或必需资源控制条件时，Runtime 得到明确技术失败；不存在 `sudo`、rootful 容器、宿主 Python 或弱隔离回退。
+9. 保存命令、主机事实摘要、日志、数据库检查及 Result View 技术结果作为 ATR 证据。测试不得增加业务正确性门禁。
 
 若找不到可用 Ubuntu/Linux rootless Podman 集成环境，或测试镜像不能预先准备，L2 标记为 BLOCKED/未完成并说明缺失条件；不能用 macOS fake 测试替代实机结论，也不能宣称 IP-CC-03 已通过。
 
@@ -140,7 +147,9 @@ IP-CC-03 的 L1/L2 验收应同时满足：
 - Worker 仍通过原 API、原 JSON Lines IPC 及原 Result Set 读写机制运行。
 - Ubuntu/Linux rootless Podman 启动和必要执行边界在集成主机上实际生效；配置与镜像事实可追溯。
 - 当前用户/Run/TTL Result Ref 访问边界、输入保留、Savepoint 回滚及 `create_view(result_ref)` 调用路径未被改变。
-- 正常、异常、超时和取消均有明确诊断和容器资源清理；必要隔离不可用时失败关闭，不降级执行。
+- 脚本执行状态与容器清理状态可区分；成功 Worker 已停止且输出完整时，清理异常不废弃结果；脚本失败时不被清理异常掩盖。
+- 可捕获执行失败使用现有父进程尽力清理；不可捕获父进程终止由 Podman 原生独立时限限制 Worker 运行，不承诺即时删除或即时回收，也不建设守护进程/管理平台。
+- 必要隔离不可用时失败关闭，不降级执行。
 - L1 自动化测试和 L2 Ubuntu/Linux 集成验证有可复核证据；未知主机事实未被写成既成事实。
 - 交付最小源码变更、Worker 镜像构建定义、部署前置核查结果、L1/L2 ATR 及执行报告。
 
@@ -168,13 +177,17 @@ L1/L2 通过只证明组件及集成技术能力，不代表真实用户任务�
 | 《ERP Agent 建设与验证指南 V1.0》 | 以已确认的 Linux 平台缺口作为建设依据；先核实环境，再最小实现；用 L1/L2 证明组件与集成，不在功能未完整前要求用户执行业务任务；完整用户任务与部署验收安排到 IP-CC-04。 |
 | 《ERP Agent 负向架构设计原则 V1.1》 | 不以模型不确定性为由建设脚本计划器、计算引擎或业务验证器；不重复建设 Python/Podman 能力；不建跨平台框架或管理平台；必要隔离失败时明确报错，不静默弱化执行边界。 |
 
-## 12. 评审确认事项
+## 12. 已确认决策
 
-1. 同意先完成目标 Ubuntu/Linux 集成环境事实核查，再冻结具体 Podman 运行参数与资源配额；未核实主机值继续标为待确认。
-2. 同意 rootless Podman 作为 Linux 首选，且不满足必要隔离条件时失败关闭、不切换 rootful 或宿主 Python。
-3. 同意保留现有 macOS 原型路径，只支持现有开发宿主与本 CC 明确的 Linux 目标，不建设通用跨平台框架。
-4. 同意 L1 自动化与 L2 合成数据集集成作为本 CC 验收范围；真实用户任务及目标生产 L4 验收归 IP-CC-04。
-5. 同意不修改 Worker API、IPC、Workspace、结果写入和 View Generator 职责，不执行 PVT。
+IP-CC-03 v0.1 Draft 评审通过以下五项决策，现已纳入冻结版本：
+
+1. 先核实目标 Ubuntu/Linux 集成环境，再确定 Podman 参数和资源配额；尚未核实的主机条件继续作为待确认事实。
+2. Rootless Podman 是 Linux 首选；必要隔离不满足时失败关闭，不切换 rootful 或宿主 Python。
+3. 保留现有 macOS 原型路径；不建设通用跨平台框架。
+4. 本 CC 仅验收 L1 自动化与 L2 合成数据集集成；L3 完整用户任务及 L4 目标生产环境验收留给 IP-CC-04。
+5. 不改变 Worker API、IPC、Workspace、结果写入和 View Generator 职责；不执行 PVT。
+
+本次修订进一步明确了可捕获错误与不可捕获父进程终止的边界，以及脚本执行状态和资源清理状态的独立判定。不可捕获情况下不承诺即时清理；Worker 已停止且结果完整时，清理异常不使有效结果失效。
 
 ## 13. 参考资料
 
@@ -182,11 +195,12 @@ L1/L2 通过只证明组件及集成技术能力，不代表真实用户任务�
 - 已有 Worker：[Local Script Executor](../../wd_agent/models/local_script_executor.py)、[Python Worker](../../wd_agent/tools/local_python_worker.py)、[Worker 自动化测试](../../wd_agent/tests/test_local_script_executor.py)。
 - 已关闭建设记录：[IP-CC-01](IP-CC-01-Knowledge-Catalog-and-Version-Management-v1.0.md)、[IP-CC-02](IP-CC-02-Runtime-Knowledge-Selection-Association-and-Manifest-v1.0.md)。
 - 上位文件原文为本项目评审所提供的附件：《ERP Agent 架构设计思想 V1.1》《ERP Agent 建设与验证指南 V1.0》《ERP Agent 负向架构设计原则 V1.1》。
-- [Podman `run` 官方手册](https://docs.podman.io/en/stable/markdown/podman-run.1.html)：容器运行参数、网络、根文件系统和资源限制说明。
+- [Podman `run` 官方手册](https://docs.podman.io/en/stable/markdown/podman-run.1.html)：容器运行参数、`--timeout`、`--rm`、网络、根文件系统和资源限制说明。
 - [Podman Rootless Tutorial](https://github.com/containers/podman/blob/main/docs/tutorials/rootless_tutorial.md)：rootless 用户命名空间和 subuid/subgid 前置条件。
 
 ## 14. 修订记录
 
 | 版本 | 日期 | 说明 | 状态 |
 |---|---|---|---|
-| v0.1 Draft | 2026-12-08 | 基于冻结 SRS/TDD/Implementation Plan、现有 Worker 源码和上位方法文档，定义 Ubuntu/Linux rootless Podman 最小适配、前置核查及 L1/L2 验收；生产主机未知事实明确保留待确认 | 提交评审 |
+| v0.1 Draft | 2026-12-08 | 基于冻结 SRS/TDD/Implementation Plan、现有 Worker 源码和上位方法文档，定义 Ubuntu/Linux rootless Podman 最小适配、前置核查及 L1/L2 验收；生产主机未知事实明确保留待确认 | 评审通过 |
+| v1.0 Frozen | 2026-12-08 | 明确可捕获异常与不可捕获父进程终止的生命周期边界；区分脚本失败与容器清理异常；成功且 Worker 停止、结果完整时不因删除失败丢弃结果；同步修订 L1/L2 验收；冻结为 IP-CC-03 v1.0 | 正式冻结 |
