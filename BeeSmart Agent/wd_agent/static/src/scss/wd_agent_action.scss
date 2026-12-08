@@ -1,0 +1,96 @@
+.o_wd_agent {
+    display: flex;
+    height: calc(100vh - 46px);
+    min-height: 420px;
+    background: var(--o-view-background-color, #fff);
+}
+
+.o_wd_agent_sidebar {
+    width: 280px;
+    border-right: 1px solid var(--border-color, #ddd);
+    overflow: auto;
+    flex-shrink: 0;
+}
+
+.o_wd_agent_sidebar_header,
+.o_wd_agent_header,
+.o_wd_agent_composer_footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.o_wd_agent_sidebar_header,
+.o_wd_agent_header {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border-color, #ddd);
+}
+
+.o_wd_agent_context {
+    padding: 0.7rem 1rem;
+    color: #666;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.o_wd_agent_thread {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 0;
+    background: transparent;
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+}
+
+.o_wd_agent_thread.active { background: #eef3f8; }
+.o_wd_agent_thread_archive { color: #888; }
+
+.o_wd_agent_main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.o_wd_agent_messages {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem 8vw;
+}
+
+.o_wd_agent_message {
+    max-width: 900px;
+    margin: 0 auto 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.6rem;
+    background: #f5f6f7;
+}
+
+.o_wd_agent_message.user { background: #edf4ff; }
+.o_wd_agent_message_role { font-weight: 600; margin-bottom: 0.35rem; }
+.o_wd_agent_message_body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.o_wd_agent_attachments { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.6rem; }
+
+.o_wd_agent_composer {
+    padding: 0.8rem 8vw;
+    border-top: 1px solid var(--border-color, #ddd);
+}
+
+.o_wd_agent_composer textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    padding: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+.o_wd_agent_file_chip {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.4rem;
+    background: #f1f1f1;
+    border-radius: 0.3rem;
+}

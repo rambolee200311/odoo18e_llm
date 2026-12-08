@@ -1,0 +1,163 @@
+/** @odoo-module **/
+
+import { Component, onWillStart, useState } from "@odoo/owl";
+import { registry } from "@web/core/registry";
+import { useService } from "@web/core/utils/hooks";
+
+export class WdAgentAction extends Component {
+    static template = "wd_agent.WdAgentAction";
+    static props = ["*"];
+
+    setup() {
+        this.orm = useService("orm");
+        this.notification = useService("notification");
+        this.state = useState({
+            threads: [], messages: [], activeThreadId: null, text: "", files: [],
+            loading: true, busy: false, liveText: "", toolEvents: [],
+        });
+        this.contextSnapshot = this._captureBusinessContext(this.props.action || {});
+        onWillStart(async () => {
+            await this._loadThreads();
+        });
+    }
+
+    _captureBusinessContext(action) {
+        const ctx = action.context || {};
+        const params = action.params || {};
+        const result = {};
+        const model = ctx.active_model || params.active_model;
+        const id = ctx.active_id || params.active_id;
+        const ids = ctx.active_ids || params.active_ids;
+        if (typeof model === "string") result.active_model = model;
+        if (Number.isInteger(id) && id > 0) result.active_id = id;
+        if (Array.isArray(ids)) result.active_ids = ids.filter((value) => Number.isInteger(value) && value > 0).slice(0, 200);
+        if (Array.isArray(ctx.domain)) result.domain = ctx.domain;
+        return result;
+    }
+
+    async _loadThreads() {
+        this.state.loading = true;
+        try {
+            this.state.threads = await this.orm.searchRead(
+                "wd.agent.thread", [["active", "=", true]], ["name", "write_date", "company_id"],
+                { order: "write_date desc, id desc", limit: 100 }
+            );
+            if (!this.state.activeThreadId && this.state.threads.length) {
+                await this.selectThread(this.state.threads[0].id);
+            }
+        } catch (error) {
+            this.notification.add("无法载入 Agent 会话。", { type: "danger" });
+        } finally {
+            this.state.loading = false;
+        }
+    }
+
+    async createThread() {
+        const [threadId] = await this.orm.create("wd.agent.thread", [{ name: "New Agent Thread" }]);
+        this.state.activeThreadId = threadId;
+        this.state.messages = [];
+        await this._loadThreads();
+        this.state.activeThreadId = threadId;
+    }
+
+    async selectThread(threadId) {
+        this.state.activeThreadId = threadId;
+        const messages = await this.orm.searchRead(
+            "wd.agent.message", [["thread_id", "=", threadId]],
+            ["role", "body", "create_date", "attachment_ids", "model_id", "action_url"],
+            { order: "id asc", limit: 500 }
+        );
+        const ids = [...new Set(messages.flatMap((message) => message.attachment_ids || []))];
+        const attachments = ids.length ? await this.orm.searchRead(
+            "ir.attachment", [["id", "in", ids]], ["name", "mimetype"]
+        ) : [];
+        const byId = Object.fromEntries(attachments.map((attachment) => [attachment.id, attachment]));
+        this.state.messages = messages.map((message) => ({
+            ...message,
+            attachments: (message.attachment_ids || []).map((id) => ({ id, ...byId[id] })).filter((item) => item.name),
+        }));
+    }
+
+    onTextInput(ev) {
+        this.state.text = ev.target.value;
+    }
+
+    onFileChange(ev) {
+        this.state.files = Array.from(ev.target.files || []);
+    }
+
+    removeFile(index) {
+        this.state.files.splice(index, 1);
+    }
+
+    async sendMessage(ev) {
+        ev.preventDefault();
+        if (this.state.busy || (!this.state.text.trim() && !this.state.files.length)) return;
+        if (!this.state.activeThreadId) await this.createThread();
+        const form = new FormData();
+        form.append("csrf_token", odoo.csrf_token);
+        form.append("thread_id", String(this.state.activeThreadId));
+        form.append("message", this.state.text.trim());
+        form.append("business_context", JSON.stringify(this.contextSnapshot));
+        for (const file of this.state.files) form.append("files", file, file.name);
+
+        this.state.busy = true;
+        this.state.liveText = "";
+        this.state.toolEvents = [];
+        const sentText = this.state.text.trim();
+        this.state.text = "";
+        this.state.files = [];
+        try {
+            const response = await fetch("/wd_agent/send", {
+                method: "POST", body: form, credentials: "same-origin",
+            });
+            if (!response.ok || !response.body) throw new Error("send_failed");
+            await this._readSse(response.body);
+            await this._loadThreads();
+            await this.selectThread(this.state.activeThreadId);
+        } catch {
+            this.notification.add("请求未完成；请查看会话中的错误信息后再继续。", { type: "danger" });
+            if (sentText) this.state.text = sentText;
+        } finally {
+            this.state.busy = false;
+        }
+    }
+
+    async _readSse(body) {
+        const reader = body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            let boundary;
+            while ((boundary = buffer.indexOf("\n\n")) >= 0) {
+                const chunk = buffer.slice(0, boundary);
+                buffer = buffer.slice(boundary + 2);
+                const eventName = chunk.match(/^event: (.+)$/m)?.[1];
+                const dataLine = chunk.match(/^data: (.+)$/m)?.[1];
+                if (!eventName || !dataLine) continue;
+                const data = JSON.parse(dataLine);
+                if (eventName === "text") this.state.liveText += data.delta || "";
+                if (eventName === "tool") this.state.toolEvents.push(data);
+                if (eventName === "error") this.notification.add(data.message || "Agent 请求失败。", { type: "danger" });
+            }
+        }
+    }
+
+    async archiveThread(threadId) {
+        await this.orm.write("wd.agent.thread", [threadId], { active: false });
+        if (this.state.activeThreadId === threadId) {
+            this.state.activeThreadId = null;
+            this.state.messages = [];
+        }
+        await this._loadThreads();
+    }
+
+    get activeThread() {
+        return this.state.threads.find((thread) => thread.id === this.state.activeThreadId);
+    }
+}
+
+registry.category("actions").add("wd_agent.main", WdAgentAction);

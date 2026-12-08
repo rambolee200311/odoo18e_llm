@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_wd_agent_knowledge_documents" model="ir.actions.act_window">
+        <field name="name">Knowledge Catalog</field>
+        <field name="res_model">wd.agent.knowledge.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+
+    <record id="view_wd_agent_knowledge_document_list" model="ir.ui.view">
+        <field name="name">wd.agent.knowledge.document.list</field>
+        <field name="model">wd.agent.knowledge.document</field>
+        <field name="arch" type="xml">
+            <list string="Knowledge Catalog" default_order="kind, code">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="scope" optional="hide"/>
+                <field name="active"/>
+                <field name="current_published_version_id" string="Current Version"/>
+                <field name="write_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_knowledge_document_form" model="ir.ui.view">
+        <field name="name">wd.agent.knowledge.document.form</field>
+        <field name="model">wd.agent.knowledge.document</field>
+        <field name="arch" type="xml">
+            <form string="Knowledge Document">
+                <header>
+                    <button name="action_create_draft" type="object" string="Create Draft" class="oe_highlight" groups="base.group_system"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Knowledge title"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" readonly="id"/>
+                            <field name="kind" readonly="id"/>
+                            <field name="active"/>
+                            <field name="current_published_version_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="source_path" groups="base.group_system"/>
+                            <field name="scope"/>
+                            <field name="aliases" widget="text"/>
+                            <field name="model_hints" widget="text"/>
+                        </group>
+                    </group>
+                    <group string="Related Business Mappings" invisible="kind != 'skill'">
+                        <field name="mapping_ids" widget="many2many_tags" domain="[('kind', '=', 'mapping')]" options="{'no_create': True}"/>
+                    </group>
+                    <notebook>
+                        <page string="Versions">
+                            <field name="version_ids" readonly="1" context="{'active_test': False}">
+                                <list create="false" delete="false" default_order="version_no desc">
+                                    <field name="version_no"/>
+                                    <field name="state"/>
+                                    <field name="create_uid"/>
+                                    <field name="create_date"/>
+                                    <field name="published_by_id" optional="hide"/>
+                                    <field name="published_at" optional="hide"/>
+                                    <button name="action_compare" type="object" string="Compare" icon="fa-exchange"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wd_agent_knowledge_versions" model="ir.actions.act_window">
+        <field name="name">Knowledge Versions</field>
+        <field name="res_model">wd.agent.knowledge.version</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+
+    <record id="view_wd_agent_knowledge_version_list" model="ir.ui.view">
+        <field name="name">wd.agent.knowledge.version.list</field>
+        <field name="model">wd.agent.knowledge.version</field>
+        <field name="arch" type="xml">
+            <list string="Knowledge Versions" create="false" delete="false" default_order="document_id, version_no desc">
+                <field name="document_id"/>
+                <field name="version_no"/>
+                <field name="state"/>
+                <field name="create_uid"/>
+                <field name="create_date"/>
+                <field name="published_by_id"/>
+                <field name="published_at"/>
+                <field name="last_activated_by_id" optional="hide"/>
+                <field name="last_activated_at" optional="hide"/>
+                <button name="action_compare" type="object" string="Compare" icon="fa-exchange"/>
+                <button name="action_restore" type="object" string="Restore" icon="fa-undo" groups="base.group_system" invisible="state != 'history'" confirm="Restore this version as the current published version?"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_knowledge_version_form" model="ir.ui.view">
+        <field name="name">wd.agent.knowledge.version.form</field>
+        <field name="model">wd.agent.knowledge.version</field>
+        <field name="arch" type="xml">
+            <form string="Knowledge Version" delete="state == 'draft'">
+                <header>
+                    <button name="action_publish" type="object" string="Publish" class="oe_highlight" groups="base.group_system" invisible="state != 'draft'" confirm="Publish this immutable knowledge version?"/>
+                    <button name="action_compare" type="object" string="Compare" groups="base.group_system"/>
+                    <button name="action_restore" type="object" string="Restore" groups="base.group_system" invisible="state != 'history'" confirm="Restore this version as the current published version?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published,history"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="document_id" readonly="1"/>
+                            <field name="version_no" readonly="1"/>
+                            <field name="based_on_version_id" readonly="1"/>
+                            <field name="content_sha256" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="create_uid" readonly="1"/>
+                            <field name="create_date" readonly="1"/>
+                            <field name="published_by_id" readonly="1"/>
+                            <field name="published_at" readonly="1"/>
+                            <field name="last_activated_by_id" readonly="1"/>
+                            <field name="last_activated_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="change_summary" placeholder="Change summary" readonly="state != 'draft'" groups="base.group_system"/>
+                    <field name="source_refs_json" widget="text" readonly="state != 'draft'" groups="base.group_system" placeholder="JSON object containing source path, revision, or diff summary."/>
+                    <separator string="Markdown"/>
+                    <field name="markdown_body" nolabel="1" readonly="state != 'draft'" placeholder="Paste or edit the reviewed Markdown draft here."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_knowledge_compare_form" model="ir.ui.view">
+        <field name="name">wd.agent.knowledge.compare.form</field>
+        <field name="model">wd.agent.knowledge.compare</field>
+        <field name="arch" type="xml">
+            <form string="Compare Knowledge Versions">
+                <sheet>
+                    <group>
+                        <field name="document_id" invisible="1"/>
+                        <field name="left_version_id" options="{'no_create': True}"/>
+                        <field name="right_version_id" options="{'no_create': True}"/>
+                    </group>
+                    <field name="diff_text" nolabel="1" widget="text" readonly="1"/>
+                </sheet>
+                <footer>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_wd_agent_knowledge_catalog"
+              name="Knowledge Catalog"
+              parent="menu_wd_agent_root"
+              action="action_wd_agent_knowledge_documents"
+              sequence="30"
+              groups="base.group_system"/>
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_wd_agent" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.wd.agent</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="BeeSmart Agent" name="wd_agent">
+                    <block title="OpenAI">
+                        <setting string="API Key" help="Stored on the Odoo server and used only for OpenAI API requests.">
+                            <field name="wd_agent_openai_api_key" password="True" groups="base.group_system"/>
+                        </setting>
+                        <setting string="Model ID" help="Use GPT-6 Luna by default; switch to GPT-6 Sol for an approved comparison run.">
+                            <field name="wd_agent_model" groups="base.group_system"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

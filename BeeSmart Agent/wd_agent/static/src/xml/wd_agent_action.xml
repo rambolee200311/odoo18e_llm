@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="wd_agent.WdAgentAction">
+        <div class="o_wd_agent">
+            <aside class="o_wd_agent_sidebar">
+                <div class="o_wd_agent_sidebar_header">
+                    <strong>BeeSmart Agent</strong>
+                    <button class="btn btn-primary btn-sm" t-on-click="createThread">New</button>
+                </div>
+                <div t-if="contextSnapshot.active_model" class="o_wd_agent_context">
+                    Current record: <t t-esc="contextSnapshot.active_model"/>
+                    <t t-if="contextSnapshot.active_id"> #<t t-esc="contextSnapshot.active_id"/></t>
+                </div>
+                <div t-if="state.loading" class="p-3">Loading…</div>
+                <button t-foreach="state.threads" t-as="thread" t-key="thread.id"
+                        t-att-class="state.activeThreadId === thread.id ? 'o_wd_agent_thread active' : 'o_wd_agent_thread'"
+                        t-on-click="() => selectThread(thread.id)">
+                    <span t-esc="thread.name"/>
+                    <span class="o_wd_agent_thread_archive" t-on-click.stop="() => archiveThread(thread.id)" title="Archive">×</span>
+                </button>
+            </aside>
+            <main class="o_wd_agent_main">
+                <header class="o_wd_agent_header">
+                    <strong t-esc="activeThread?.name || 'New conversation'"/>
+                    <span t-if="state.busy" class="text-muted">Working…</span>
+                </header>
+                <section class="o_wd_agent_messages">
+                    <article t-foreach="state.messages" t-as="message" t-key="message.id"
+                             t-att-class="message.role === 'user' ? 'o_wd_agent_message user' : 'o_wd_agent_message assistant'">
+                        <div class="o_wd_agent_message_role" t-esc="message.role === 'user' ? 'You' : 'BeeSmart Agent'"/>
+                        <div class="o_wd_agent_message_body" t-esc="message.body"/>
+                        <div t-if="message.action_url" class="o_wd_agent_attachments">
+                            <a t-att-href="message.action_url" target="_blank" rel="noopener noreferrer">
+                                <i class="fa fa-list"/> Open Odoo List View
+                            </a>
+                        </div>
+                        <div t-if="message.attachments.length" class="o_wd_agent_attachments">
+                            <a t-foreach="message.attachments" t-as="attachment" t-key="attachment.id"
+                               t-att-href="'/web/content/' + attachment.id + '?download=true'">
+                                <i class="fa fa-paperclip"/> <t t-esc="attachment.name"/>
+                            </a>
+                        </div>
+                    </article>
+                    <article t-if="state.busy" class="o_wd_agent_message assistant">
+                        <div t-if="state.liveText" class="o_wd_agent_message_body" t-esc="state.liveText"/>
+                        <div t-if="state.toolEvents.length" class="small text-muted">
+                            <span t-esc="state.toolEvents[state.toolEvents.length - 1].name"/> ·
+                            <span t-esc="state.toolEvents[state.toolEvents.length - 1].status"/>
+                        </div>
+                    </article>
+                </section>
+                <form class="o_wd_agent_composer" t-on-submit="sendMessage">
+                    <textarea placeholder="Describe a business task…" t-att-value="state.text" t-on-input="onTextInput"
+                              t-att-disabled="state.busy" rows="3"/>
+                    <div class="o_wd_agent_composer_footer">
+                        <div>
+                            <label class="btn btn-secondary btn-sm">
+                                Attach files <input type="file" multiple="multiple" class="d-none" t-on-change="onFileChange"/>
+                            </label>
+                            <span t-foreach="state.files" t-as="file" t-key="file.name + file.size" class="o_wd_agent_file_chip">
+                                <t t-esc="file.name"/>
+                                <button type="button" class="btn btn-link btn-sm" t-on-click="() => removeFile(file_index)">×</button>
+                            </span>
+                        </div>
+                        <button class="btn btn-primary" type="submit" t-att-disabled="state.busy">Send</button>
+                    </div>
+                </form>
+            </main>
+        </div>
+    </t>
+    <t t-name="wd_agent.FormViewExtension" t-inherit="web.FormView" t-inherit-mode="extension">
+        <xpath expr="//Layout" position="inside">
+            <t t-set-slot="control-panel-always-buttons">
+                <button type="button" class="btn btn-secondary" t-on-click="openWdAgent">Ask Agent</button>
+            </t>
+        </xpath>
+    </t>
+</templates>

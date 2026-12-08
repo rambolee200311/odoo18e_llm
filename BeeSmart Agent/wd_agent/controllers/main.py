@@ -1,0 +1,199 @@
+import json
+import logging
+import base64
+import time
+from pathlib import PurePosixPath
+
+from odoo import api, http
+from odoo.http import Response, request
+from odoo.modules.registry import Registry
+
+_logger = logging.getLogger(__name__)
+
+
+def _event(name, payload):
+    """将单个进度事件编码为 SSE 字节。"""
+    return f"event: {name}\ndata: {json.dumps(payload, ensure_ascii=False, default=str)}\n\n".encode()
+
+
+def _safe_name(filename):
+    """仅保留附件文件名，去掉客户端路径。"""
+    return PurePosixPath((filename or "attachment").replace("\\", "/")).name[:255] or "attachment"
+
+
+class WdAgentController(http.Controller):
+    @http.route("/wd_agent/send", type="http", auth="user", methods=["POST"], csrf=True)
+    def send(self, **post):
+        """接收一条用户消息并以 SSE 返回 Agent 增量事件。"""
+        try:
+            thread_id = int(post.get("thread_id", ""))
+        except (TypeError, ValueError):
+            return Response("Invalid thread id", status=400)
+        body = (post.get("message") or "").strip()
+        context_json = post.get("business_context") or "{}"
+        try:
+            business_context = json.loads(context_json)
+        except (TypeError, ValueError):
+            business_context = {}
+
+        uploads = []
+        for upload in request.httprequest.files.getlist("files"):
+            if not upload or not upload.filename:
+                continue
+            uploads.append(
+                {
+                    "name": _safe_name(upload.filename),
+                    "mimetype": upload.mimetype or "application/octet-stream",
+                    "content": upload.read(),
+                }
+            )
+        if not body and not uploads:
+            return Response("A message or attachment is required", status=400)
+
+        dbname = request.cr.dbname
+        uid = request.env.uid
+        context = dict(request.env.context)
+
+        def stream():
+            request_started_at = time.monotonic()
+            with Registry(dbname).cursor() as cr:
+                env = api.Environment(cr, uid, context)
+                try:
+                    thread = env["wd.agent.thread"].browse(thread_id).exists()
+                    if not thread:
+                        yield _event("error", {"message": "Thread not found or not accessible."})
+                        return
+                    thread.check_access("write")
+                    if thread.company_id not in env.user.company_ids:
+                        yield _event("error", {"message": "Thread company is not available to this user."})
+                        return
+
+                    message = env["wd.agent.message"].create(
+                        {
+                            "thread_id": thread.id,
+                            "role": "user",
+                            "body": body,
+                            "context_snapshot": json.dumps(
+                                _clean_context(business_context), ensure_ascii=False, default=str
+                            ),
+                        }
+                    )
+                    attachment_ids = []
+                    for upload in uploads:
+                        attachment = env["ir.attachment"].create(
+                            {
+                                "name": upload["name"],
+                                "type": "binary",
+                                "datas": base64.b64encode(upload["content"]),
+                                "mimetype": upload["mimetype"],
+                                "res_model": "wd.agent.message",
+                                "res_id": message.id,
+                                "public": False,
+                            }
+                        )
+                        attachment_ids.append(attachment.id)
+                    message.attachment_ids = [(6, 0, attachment_ids)]
+                    if not thread.name or thread.name == "New Agent Thread":
+                        title = body or (uploads[0]["name"] if uploads else "New Agent Thread")
+                        thread.name = title[:96]
+
+                    yield _event("accepted", {"message_id": message.id})
+                    runtime = env["wd.agent.runtime"]
+                    final = None
+                    try:
+                        for kind, data in runtime.run_turn(thread, message):
+                            if kind == "complete":
+                                final = data
+                            else:
+                                yield _event(kind, data)
+                    except Exception as exc:
+                        assistant_message = env["wd.agent.message"].create(
+                            {
+                                "thread_id": thread.id,
+                                "role": "assistant",
+                                "body": f"请求未完成（{type(exc).__name__}）。",
+                            }
+                        )
+                        cr.commit()
+                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("done", {"status": "failed"})
+                        return
+                    if final is None:
+                        raise RuntimeError("Agent runtime returned no final result")
+                    assistant_message = env["wd.agent.message"].create(
+                        {
+                            "thread_id": thread.id,
+                            "role": "assistant",
+                            "body": final["text"] or ("文件已生成并附在此消息中。" if final["attachments"] else "任务已完成。"),
+                            "provider_response_id": final.get("response_id"),
+                            "model_id": final.get("model"),
+                            "usage_json": json.dumps(
+                                {
+                                    **(final.get("usage") or {}),
+                                    "runtime_elapsed_seconds": final.get("elapsed_seconds"),
+                                    "request_elapsed_seconds": round(time.monotonic() - request_started_at, 3),
+                                },
+                                ensure_ascii=False,
+                                default=str,
+                            ),
+                            "action_url": final.get("action_url"),
+                        }
+                    )
+                    created_attachments = []
+                    for file_data in final["attachments"]:
+                        attachment = env["ir.attachment"].create(
+                            {
+                                "name": file_data["name"],
+                                "type": "binary",
+                                "datas": base64.b64encode(file_data["content"]),
+                                "mimetype": file_data["mimetype"],
+                                "res_model": "wd.agent.message",
+                                "res_id": assistant_message.id,
+                                "public": False,
+                            }
+                        )
+                        assistant_message.attachment_ids = [(4, attachment.id)]
+                        created_attachments.append({"id": attachment.id, "name": attachment.name})
+
+                    cr.commit()
+                    yield _event("message", {
+                        "message_id": assistant_message.id,
+                        "attachments": created_attachments,
+                        "action_url": assistant_message.action_url,
+                    })
+                    yield _event("done", {"status": "completed"})
+                except Exception as exc:
+                    cr.rollback()
+                    _logger.error("BeeSmart Agent request failed (%s)", type(exc).__name__)
+                    yield _event("error", {"message": f"请求未完成（{type(exc).__name__}）。"})
+
+        return Response(
+            stream(),
+            direct_passthrough=True,
+            headers={
+                "Content-Type": "text/event-stream; charset=utf-8",
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+        )
+
+
+def _clean_context(value):
+    """只保存当前业务页面识别信息，不接受任意 ORM 环境上下文。"""
+    if not isinstance(value, dict):
+        return {}
+    result = {}
+    model = value.get("active_model")
+    if isinstance(model, str) and len(model) <= 128:
+        result["active_model"] = model
+    for key in ("active_id",):
+        item = value.get(key)
+        if type(item) is int and item > 0:
+            result[key] = item
+    ids = value.get("active_ids")
+    if isinstance(ids, list):
+        result["active_ids"] = [item for item in ids[:200] if type(item) is int and item > 0]
+    domain = value.get("domain")
+    if isinstance(domain, list):
+        result["domain"] = domain[:100]
+    return result

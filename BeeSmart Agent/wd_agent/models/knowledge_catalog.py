@@ -1,0 +1,543 @@
+import difflib
+import hashlib
+import json
+import logging
+from pathlib import Path
+
+from odoo import api, fields, models
+from odoo.exceptions import AccessError, MissingError, UserError, ValidationError
+
+from .agent_runtime import (
+    _BUSINESS_MAPPING_RULES,
+    _BUSINESS_SKILL_FILES,
+    _MAPPING_DIR,
+    _SKILL_DIR,
+)
+
+_logger = logging.getLogger(__name__)
+_SKILL_FILES = (
+    "inbound_order/SKILL.md",
+    "outbound_order/SKILL.md",
+    "package/SKILL.md",
+    "project/SKILL.md",
+    "stock/SKILL.md",
+)
+
+
+def _content_hash(content):
+    return hashlib.sha256((content or "").encode("utf-8")).hexdigest()
+
+
+def _is_knowledge_admin(env):
+    return env.is_superuser() or env.user.has_group("base.group_system")
+
+
+class WdAgentKnowledgeDocument(models.Model):
+    _name = "wd.agent.knowledge.document"
+    _description = "BeeSmart Agent Knowledge Document"
+    _order = "kind, code"
+
+    code = fields.Char(required=True, index=True, copy=False)
+    name = fields.Char(required=True, translate=False)
+    kind = fields.Selection(
+        [("mapping", "Business Mapping"), ("skill", "Business Skill")],
+        required=True,
+        index=True,
+        copy=False,
+    )
+    active = fields.Boolean(default=True, index=True)
+    scope = fields.Text()
+    aliases = fields.Text(help="One alias per line.")
+    model_hints = fields.Text(help="One Odoo model name per line.")
+    source_path = fields.Char(groups="base.group_system", copy=False)
+    current_published_version_id = fields.Many2one(
+        "wd.agent.knowledge.version",
+        string="Current Published Version",
+        readonly=True,
+        copy=False,
+        ondelete="restrict",
+    )
+    version_ids = fields.One2many("wd.agent.knowledge.version", "document_id", copy=False)
+    mapping_ids = fields.Many2many(
+        "wd.agent.knowledge.document",
+        "wd_agent_knowledge_skill_mapping_rel",
+        "skill_id",
+        "mapping_id",
+        string="Related Business Mappings",
+        domain=[("kind", "=", "mapping")],
+        copy=True,
+    )
+
+    _sql_constraints = [
+        ("knowledge_document_code_unique", "unique(code)", "Knowledge document codes must be unique."),
+        ("knowledge_document_code_not_empty", "CHECK (length(trim(code)) > 0)", "A knowledge document code is required."),
+    ]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("Only BeeSmart Agent administrators can create knowledge documents.")
+        for vals in vals_list:
+            if vals.get("current_published_version_id"):
+                raise AccessError("A current knowledge version can only be selected by publishing or restoring a version.")
+        records = super().create(vals_list)
+        records._check_mapping_relations()
+        return records
+
+    def write(self, vals):
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("Only BeeSmart Agent administrators can update knowledge documents.")
+        if "current_published_version_id" in vals:
+            raise AccessError("A current knowledge version can only be selected by publishing or restoring a version.")
+        if "code" in vals or "kind" in vals:
+            raise UserError("A knowledge document code and kind are stable after creation.")
+        result = super().write(vals)
+        self._check_mapping_relations()
+        return result
+
+    def unlink(self):
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("Only BeeSmart Agent administrators can delete knowledge documents.")
+        if any(record.version_ids for record in self):
+            raise UserError("A knowledge document with version history cannot be deleted. Disable it instead.")
+        return super().unlink()
+
+    @api.constrains("kind", "mapping_ids")
+    def _check_mapping_relations(self):
+        for document in self:
+            if document.kind != "skill" and document.mapping_ids:
+                raise ValidationError("Only a Business Skill can be linked to Business Mappings.")
+            if document.mapping_ids.filtered(lambda item: item.kind != "mapping"):
+                raise ValidationError("A Business Skill can only be linked to Business Mappings.")
+
+    def _check_admin(self):
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("Only BeeSmart Agent administrators can manage knowledge versions.")
+
+    def _lock_for_version_change(self):
+        self.ensure_one()
+        self.flush_recordset(["current_published_version_id"])
+        self.env.cr.execute(
+            f"SELECT id FROM {self._table} WHERE id = %s FOR UPDATE",
+            (self.id,),
+        )
+        if not self.env.cr.fetchone():
+            raise MissingError("The knowledge document no longer exists.")
+        self.invalidate_recordset(["current_published_version_id"])
+
+    def _set_current_version_internal(self, version):
+        self.ensure_one()
+        if version and version.document_id != self:
+            raise ValidationError("The selected version belongs to a different knowledge document.")
+        return super(WdAgentKnowledgeDocument, self).write({
+            "current_published_version_id": version.id if version else False,
+        })
+
+    def _next_version_number(self):
+        self.ensure_one()
+        numbers = set(self.env["wd.agent.knowledge.version"].search([
+            ("document_id", "=", self.id),
+        ]).mapped("version_no"))
+        number = 1
+        while number in numbers:
+            number += 1
+        return number
+
+    def action_create_draft(self):
+        self.ensure_one()
+        self._check_admin()
+        current = self.current_published_version_id
+        draft = self.env["wd.agent.knowledge.version"].create({
+            "document_id": self.id,
+            "version_no": self._next_version_number(),
+            "state": "draft",
+            "markdown_body": current.markdown_body if current else "",
+            "source_refs_json": current.source_refs_json or "{}" if current else "{}",
+            "change_summary": "",
+            "based_on_version_id": current.id if current else False,
+        })
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Knowledge Draft",
+            "res_model": "wd.agent.knowledge.version",
+            "view_mode": "form",
+            "res_id": draft.id,
+            "target": "current",
+        }
+
+    @api.model
+    def _static_knowledge_specs(self):
+        mapping_specs = []
+        mapping_codes_by_file = {}
+        for rule in _BUSINESS_MAPPING_RULES:
+            filename = rule["file"]
+            slug = Path(filename).stem
+            code = f"mapping.{slug}"
+            mapping_codes_by_file[filename] = code
+            mapping_specs.append({
+                "code": code,
+                "kind": "mapping",
+                "name": f"{slug.replace('_', ' ').title()} Mapping",
+                "source_path": f"mappings/{filename}",
+                "aliases": list(rule.get("aliases", ())),
+                "model_hints": list(rule.get("models", ())),
+                "mapping_codes": [],
+            })
+
+        skills_for_mapping = {}
+        for mapping_filename, skill_path in _BUSINESS_SKILL_FILES.items():
+            mapping_code = mapping_codes_by_file.get(mapping_filename)
+            if mapping_code:
+                skills_for_mapping.setdefault(skill_path, []).append(mapping_code)
+
+        skill_specs = []
+        for source_path in _SKILL_FILES:
+            slug = Path(source_path).parent.name
+            skill_specs.append({
+                "code": f"skill.{slug}",
+                "kind": "skill",
+                "name": slug.replace("_", " ").title() + " Skill",
+                "source_path": f"skills/{source_path}",
+                "aliases": [],
+                "model_hints": [],
+                "mapping_codes": [
+                    code for code in mapping_codes_by_file.values()
+                    if code in skills_for_mapping.get(source_path, [])
+                ],
+            })
+
+        return mapping_specs + skill_specs
+
+    @api.model
+    def _migrate_static_knowledge(self):
+        """Idempotently import only the fixed Mapping and Skill files shipped by wd_agent."""
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("The static knowledge migration requires an administrative environment.")
+
+        specs = self._static_knowledge_specs()
+        documents_by_code = {}
+        report = {"imported": [], "skipped": [], "conflicts": [], "metadata_backfilled": []}
+        paths = {"mapping": _MAPPING_DIR, "skill": _SKILL_DIR}
+
+        for spec in specs:
+            source_path = spec["source_path"]
+            expected_root = paths[spec["kind"]]
+            relative_path = source_path.split("/", 1)[1]
+            file_path = expected_root / relative_path
+            raw = file_path.read_bytes()
+            body = raw.decode("utf-8")
+            digest = hashlib.sha256(raw).hexdigest()
+            existing = self.search([("code", "=", spec["code"])], limit=1)
+            if existing:
+                current = existing.current_published_version_id
+                if current and current.markdown_body == body and current.content_sha256 == digest:
+                    metadata = {}
+                    if not existing.aliases and spec["aliases"]:
+                        metadata["aliases"] = "\n".join(spec["aliases"])
+                    if not existing.model_hints and spec["model_hints"]:
+                        metadata["model_hints"] = "\n".join(spec["model_hints"])
+                    if metadata:
+                        existing.write(metadata)
+                        report["metadata_backfilled"].append(spec["code"])
+                    documents_by_code[spec["code"]] = existing
+                    report["skipped"].append(spec["code"])
+                else:
+                    detail = {
+                        "code": spec["code"],
+                        "path": source_path,
+                        "source_hash": digest,
+                        "catalog_hash": current.content_sha256 if current else None,
+                    }
+                    report["conflicts"].append(detail)
+                    _logger.warning("Knowledge migration conflict; left catalog item unchanged: %s", detail)
+                continue
+
+            related_documents = self.browse([
+                documents_by_code[code].id
+                for code in spec["mapping_codes"]
+                if code in documents_by_code
+            ])
+            document = self.create({
+                "code": spec["code"],
+                "name": spec["name"],
+                "kind": spec["kind"],
+                "active": True,
+                "scope": "",
+                "aliases": "\n".join(spec["aliases"]),
+                "model_hints": "\n".join(spec["model_hints"]),
+                "source_path": source_path,
+                "mapping_ids": [(6, 0, related_documents.ids)],
+            })
+            version = self.env["wd.agent.knowledge.version"].create({
+                "document_id": document.id,
+                "version_no": document._next_version_number(),
+                "state": "draft",
+                "markdown_body": body,
+                "content_sha256": digest,
+                "source_refs_json": json.dumps({
+                    "path": source_path,
+                    "sha256": digest,
+                    "source": "module_markdown_import",
+                }, ensure_ascii=False, sort_keys=True),
+                "change_summary": "Initial import from the existing wd_agent Markdown asset.",
+            })
+            version.action_publish()
+            documents_by_code[spec["code"]] = document
+            report["imported"].append({
+                "code": spec["code"],
+                "path": source_path,
+                "version_no": version.version_no,
+                "sha256": digest,
+            })
+
+        _logger.info(
+            "BeeSmart Agent static knowledge migration: imported=%s skipped=%s conflicts=%s metadata_backfilled=%s",
+            len(report["imported"]), len(report["skipped"]), len(report["conflicts"]),
+            len(report["metadata_backfilled"]),
+        )
+        return report
+
+
+class WdAgentKnowledgeVersion(models.Model):
+    _name = "wd.agent.knowledge.version"
+    _description = "BeeSmart Agent Knowledge Version"
+    _order = "document_id, version_no desc, id desc"
+
+    document_id = fields.Many2one(
+        "wd.agent.knowledge.document",
+        required=True,
+        index=True,
+        ondelete="restrict",
+    )
+    version_no = fields.Integer(required=True, index=True, copy=False)
+    state = fields.Selection(
+        [("draft", "Draft"), ("published", "Published"), ("history", "History")],
+        required=True,
+        default="draft",
+        index=True,
+        copy=False,
+    )
+    markdown_body = fields.Text(default="", copy=False)
+    content_sha256 = fields.Char(required=True, index=True, copy=False)
+    source_refs_json = fields.Text(default="{}", groups="base.group_system", copy=False)
+    change_summary = fields.Text(groups="base.group_system", copy=False)
+    based_on_version_id = fields.Many2one(
+        "wd.agent.knowledge.version",
+        string="Based On Version",
+        ondelete="restrict",
+        copy=False,
+    )
+    published_at = fields.Datetime(readonly=True, copy=False)
+    published_by_id = fields.Many2one("res.users", readonly=True, copy=False)
+    last_activated_at = fields.Datetime(readonly=True, copy=False)
+    last_activated_by_id = fields.Many2one("res.users", readonly=True, copy=False)
+
+    _sql_constraints = [
+        (
+            "knowledge_version_number_unique",
+            "unique(document_id, version_no)",
+            "A knowledge version number must be unique within its document.",
+        ),
+        ("knowledge_version_number_positive", "CHECK (version_no > 0)", "A knowledge version number must be positive."),
+        ("knowledge_version_hash_not_empty", "CHECK (length(content_sha256) = 64)", "A knowledge content hash is required."),
+    ]
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("Only BeeSmart Agent administrators can create knowledge versions.")
+        for vals in vals_list:
+            if vals.get("state", "draft") != "draft":
+                raise AccessError("Knowledge versions must be created as editable drafts.")
+            document = self.env["wd.agent.knowledge.document"].browse(vals.get("document_id")).exists()
+            if not document:
+                raise ValidationError("A knowledge version requires an existing document.")
+            requested_number = vals.get("version_no")
+            if requested_number is None:
+                requested_number = document._next_version_number()
+            if type(requested_number) is not int or requested_number <= 0:
+                raise ValidationError("A knowledge version number must be a positive integer.")
+            if self.search_count([("document_id", "=", document.id), ("version_no", "=", requested_number)]):
+                raise ValidationError("That version number is already in use by this knowledge document.")
+            vals["version_no"] = requested_number
+            vals["state"] = "draft"
+            vals["markdown_body"] = vals.get("markdown_body") or ""
+            vals["content_sha256"] = _content_hash(vals["markdown_body"])
+            vals["source_refs_json"] = self._normalize_source_refs(vals.get("source_refs_json", "{}"))
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("Only BeeSmart Agent administrators can update knowledge versions.")
+        protected = {
+            "document_id", "version_no", "state", "markdown_body", "content_sha256",
+            "source_refs_json", "change_summary", "based_on_version_id", "published_at",
+            "published_by_id", "last_activated_at", "last_activated_by_id",
+        }
+        if "state" in vals:
+            raise AccessError("Version state can only change through publish or restore actions.")
+        for version in self:
+            if version.state != "draft" and protected.intersection(vals):
+                raise UserError("Published and historical knowledge versions are immutable.")
+        values = dict(vals)
+        if "markdown_body" in values:
+            values["content_sha256"] = _content_hash(values["markdown_body"])
+        if "source_refs_json" in values:
+            values["source_refs_json"] = self._normalize_source_refs(values["source_refs_json"])
+        return super().write(values)
+
+    @api.model
+    def _normalize_source_refs(self, value):
+        if value in (None, False, ""):
+            value = {}
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except (TypeError, ValueError) as error:
+                raise ValidationError("Source references must be a valid JSON object.") from error
+        if not isinstance(value, dict):
+            raise ValidationError("Source references must be a JSON object.")
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+    def unlink(self):
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("Only BeeSmart Agent administrators can discard knowledge drafts.")
+        if any(version.state != "draft" for version in self):
+            raise UserError("Published and historical knowledge versions cannot be deleted.")
+        return super().unlink()
+
+    def _write_lifecycle_internal(self, vals):
+        return super(WdAgentKnowledgeVersion, self).write(vals)
+
+    def action_publish(self):
+        self.ensure_one()
+        self.document_id._check_admin()
+        document = self.document_id
+        document._lock_for_version_change()
+        self.invalidate_recordset([
+            "state", "markdown_body", "content_sha256", "published_at", "published_by_id",
+        ])
+        document.invalidate_recordset(["current_published_version_id"])
+        if self.state != "draft":
+            raise UserError("Only a Draft knowledge version can be published.")
+        previous = document.current_published_version_id
+        if previous:
+            previous._write_lifecycle_internal({"state": "history"})
+        now = fields.Datetime.now()
+        self._write_lifecycle_internal({
+            "state": "published",
+            "content_sha256": _content_hash(self.markdown_body),
+            "published_at": now,
+            "published_by_id": self.env.uid,
+            "last_activated_at": now,
+            "last_activated_by_id": self.env.uid,
+        })
+        document._set_current_version_internal(self)
+        return True
+
+    def action_restore(self):
+        self.ensure_one()
+        self.document_id._check_admin()
+        document = self.document_id
+        document._lock_for_version_change()
+        self.invalidate_recordset([
+            "state", "markdown_body", "content_sha256", "last_activated_at", "last_activated_by_id",
+        ])
+        document.invalidate_recordset(["current_published_version_id"])
+        if self.state != "history":
+            raise UserError("Only a historical knowledge version can be restored.")
+        previous = document.current_published_version_id
+        if previous == self:
+            raise UserError("This version is already the current published version.")
+        now = fields.Datetime.now()
+        if previous:
+            previous._write_lifecycle_internal({"state": "history"})
+        self._write_lifecycle_internal({
+            "state": "published",
+            "last_activated_at": now,
+            "last_activated_by_id": self.env.uid,
+        })
+        document._set_current_version_internal(self)
+        return True
+
+    def action_compare(self):
+        self.ensure_one()
+        self.document_id._check_admin()
+        other = self.based_on_version_id
+        if not other or other.document_id != self.document_id:
+            other = self.document_id.version_ids.filtered(lambda item: item != self)[:1]
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Compare Knowledge Versions",
+            "res_model": "wd.agent.knowledge.compare",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_left_version_id": self.id,
+                "default_right_version_id": other.id if other else False,
+            },
+        }
+
+
+class WdAgentKnowledgeCompare(models.TransientModel):
+    _name = "wd.agent.knowledge.compare"
+    _description = "Compare BeeSmart Agent Knowledge Versions"
+
+    left_version_id = fields.Many2one(
+        "wd.agent.knowledge.version",
+        required=True,
+        string="Version A",
+        domain="[('document_id', '=', document_id)]",
+    )
+    right_version_id = fields.Many2one(
+        "wd.agent.knowledge.version",
+        required=True,
+        string="Version B",
+        domain="[('document_id', '=', document_id)]",
+    )
+    document_id = fields.Many2one("wd.agent.knowledge.document", compute="_compute_document", readonly=True)
+    diff_text = fields.Text(compute="_compute_diff", readonly=True)
+
+    @api.depends("left_version_id")
+    def _compute_document(self):
+        for wizard in self:
+            wizard.document_id = wizard.left_version_id.document_id
+
+    @api.depends(
+        "left_version_id.markdown_body",
+        "right_version_id.markdown_body",
+        "left_version_id.version_no",
+        "right_version_id.version_no",
+    )
+    def _compute_diff(self):
+        for wizard in self:
+            left = wizard.left_version_id
+            right = wizard.right_version_id
+            if not left or not right:
+                wizard.diff_text = "Select two versions from the same knowledge document."
+                continue
+            if left.document_id != right.document_id:
+                wizard.diff_text = "The selected versions belong to different knowledge documents."
+                continue
+            diff = list(difflib.unified_diff(
+                (left.markdown_body or "").splitlines(),
+                (right.markdown_body or "").splitlines(),
+                fromfile=f"v{left.version_no}",
+                tofile=f"v{right.version_no}",
+                lineterm="",
+            ))
+            wizard.diff_text = "\n".join(diff) if diff else "No content differences."
+
+    @api.constrains("left_version_id", "right_version_id")
+    def _check_same_document(self):
+        for wizard in self:
+            if wizard.left_version_id and wizard.right_version_id and (
+                wizard.left_version_id.document_id != wizard.right_version_id.document_id
+            ):
+                raise ValidationError("Only versions from the same knowledge document can be compared.")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("Only BeeSmart Agent administrators can compare knowledge versions.")
+        return super().create(vals_list)
