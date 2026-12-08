@@ -5,7 +5,7 @@
 | 项目 | BeeSmart Agent (`wd_agent`) |
 | 文档编号 | IP-CC-02 |
 | 版本 | v0.1 Draft |
-| 状态 | 提交评审；未授权实施 |
+| 状态 | 历史草案；已由 [IP-CC-02 v1.0](IP-CC-02-Runtime-Knowledge-Selection-Association-and-Manifest-v1.0.md) 正式冻结版取代 |
 | 日期 | 2026-12-08 |
 | 需求基线 | [BeeSmart Agent SRS v1.0](../SRS-BeeSmart-Agent-v1.0.md) |
 | 技术基线 | [BeeSmart Agent TDD v1.0](BeeSmart-Agent-TDD-v1.0.md) |
