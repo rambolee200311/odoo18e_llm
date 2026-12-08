@@ -14,11 +14,27 @@ export class WdAgentAction extends Component {
         this.state = useState({
             threads: [], messages: [], activeThreadId: null, text: "", files: [],
             loading: true, busy: false, liveText: "", toolEvents: [],
+            knowledgeMode: "auto", knowledgeDocuments: [], knowledgeSelectionIds: [],
         });
         this.contextSnapshot = this._captureBusinessContext(this.props.action || {});
         onWillStart(async () => {
+            await this._loadKnowledgeDocuments();
             await this._loadThreads();
         });
+    }
+
+    async _loadKnowledgeDocuments() {
+        try {
+            this.state.knowledgeDocuments = await this.orm.searchRead(
+                "wd.agent.knowledge.document",
+                [["active", "=", true], ["current_published_version_id", "!=", false]],
+                ["code", "name", "kind"],
+                { order: "kind, code", limit: 200 }
+            );
+        } catch {
+            this.state.knowledgeDocuments = [];
+            this.notification.add("无法载入可用的 Business Mapping / Skill。", { type: "warning" });
+        }
     }
 
     _captureBusinessContext(action) {
@@ -64,7 +80,7 @@ export class WdAgentAction extends Component {
         this.state.activeThreadId = threadId;
         const messages = await this.orm.searchRead(
             "wd.agent.message", [["thread_id", "=", threadId]],
-            ["role", "body", "create_date", "attachment_ids", "model_id", "action_url"],
+            ["role", "body", "create_date", "attachment_ids", "model_id", "action_url", "knowledge_mode", "knowledge_selection_ids"],
             { order: "id asc", limit: 500 }
         );
         const ids = [...new Set(messages.flatMap((message) => message.attachment_ids || []))];
@@ -76,6 +92,9 @@ export class WdAgentAction extends Component {
             ...message,
             attachments: (message.attachment_ids || []).map((id) => ({ id, ...byId[id] })).filter((item) => item.name),
         }));
+        const latestUserMessage = [...messages].reverse().find((message) => message.role === "user");
+        this.state.knowledgeMode = latestUserMessage?.knowledge_mode || "auto";
+        this.state.knowledgeSelectionIds = latestUserMessage?.knowledge_selection_ids || [];
     }
 
     onTextInput(ev) {
@@ -84,6 +103,21 @@ export class WdAgentAction extends Component {
 
     onFileChange(ev) {
         this.state.files = Array.from(ev.target.files || []);
+    }
+
+    onKnowledgeModeChange(ev) {
+        this.state.knowledgeMode = ev.target.value;
+    }
+
+    onKnowledgeSelectionChange(documentId, ev) {
+        const ids = new Set(this.state.knowledgeSelectionIds);
+        if (ev.target.checked) ids.add(documentId);
+        else ids.delete(documentId);
+        this.state.knowledgeSelectionIds = [...ids];
+    }
+
+    get showsManualKnowledgeSelection() {
+        return ["manual", "auto_plus_manual"].includes(this.state.knowledgeMode);
     }
 
     removeFile(index) {
@@ -98,6 +132,8 @@ export class WdAgentAction extends Component {
         form.append("csrf_token", odoo.csrf_token);
         form.append("thread_id", String(this.state.activeThreadId));
         form.append("message", this.state.text.trim());
+        form.append("knowledge_mode", this.state.knowledgeMode);
+        form.append("knowledge_selection_ids", JSON.stringify(this.state.knowledgeSelectionIds));
         form.append("business_context", JSON.stringify(this.contextSnapshot));
         for (const file of this.state.files) form.append("files", file, file.name);
 

@@ -1,0 +1,29 @@
+IP-CC-02 v1.0 — Final automated evidence
+Date: 2026-12-08 (Asia/Shanghai)
+Database: odoo18e_llm (existing database)
+Module: wd_agent 18.0.1.0.13
+
+Command:
+./venv/bin/python odoo-bin -c odoo.conf -d odoo18e_llm -u wd_agent \
+  --test-enable --test-tags /wd_agent --stop-after-init \
+  --http-port=8092 --logfile=/private/tmp/ipcc02-final-test.log
+
+Process exit code: 0
+Test cases started: 52
+Passed: 51
+Skipped: 1
+Failed: 0
+Errored: 0
+
+The skipped existing ACL test requires base.user_demo, which is absent from this database.
+The test process log also contains an existing unrelated registry error:
+  Model column.filter.field.info has no table.
+The running 8091 Odoo service remained in place for UI use, then was restarted after the final source update.
+
+Coverage added for IP-CC-02:
+- Four knowledge modes, metadata matching, Catalog data access, and Auto fallback boundaries.
+- Skill-to-Mapping associations, deduplication, and legacy order compatibility.
+- Legacy Skill metadata backfill and idempotency.
+- Manifest content, distinct SHA-256 definitions, and exact Responses input match.
+- Savepoint rollback and non-blocking Message/logger failures.
+- Fake Responses integration, correlation hashes, and native Conversation reuse.

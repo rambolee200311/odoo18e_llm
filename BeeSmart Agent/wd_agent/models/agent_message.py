@@ -10,6 +10,26 @@ class WdAgentMessage(models.Model):
     role = fields.Selection([("user", "User"), ("assistant", "Assistant")], required=True, index=True)
     body = fields.Text()
     context_snapshot = fields.Text()
+    knowledge_mode = fields.Selection(
+        [
+            ("auto", "Auto"),
+            ("manual", "Manual"),
+            ("auto_plus_manual", "Auto + Manual"),
+            ("all", "All"),
+        ],
+        required=True,
+        default="auto",
+        copy=False,
+    )
+    knowledge_selection_ids = fields.Many2many(
+        "wd.agent.knowledge.document",
+        "wd_agent_message_knowledge_rel",
+        "message_id",
+        "document_id",
+        string="Manually Selected Knowledge",
+        copy=False,
+    )
+    knowledge_manifest_json = fields.Text(readonly=True, copy=False)
     attachment_ids = fields.Many2many(
         "ir.attachment",
         "wd_agent_message_attachment_rel",

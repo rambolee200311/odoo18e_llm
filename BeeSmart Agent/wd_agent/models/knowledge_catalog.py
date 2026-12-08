@@ -22,6 +22,12 @@ _SKILL_FILES = (
     "project/SKILL.md",
     "stock/SKILL.md",
 )
+_LEGACY_SKILL_METADATA_PAIRS = (
+    ("skill.inbound_order", "mapping.inbound_order"),
+    ("skill.outbound_order", "mapping.outbound_order"),
+    ("skill.project", "mapping.project"),
+    ("skill.stock", "mapping.stock"),
+)
 
 
 def _content_hash(content):
@@ -295,6 +301,50 @@ class WdAgentKnowledgeDocument(models.Model):
             len(report["imported"]), len(report["skipped"]), len(report["conflicts"]),
             len(report["metadata_backfilled"]),
         )
+        return report
+
+    @api.model
+    def _backfill_legacy_skill_selection_metadata(self):
+        """Preserve the four pre-Catalog Runtime Skill routes in Catalog Auto metadata."""
+        if not _is_knowledge_admin(self.env):
+            raise AccessError("The legacy Skill metadata migration requires an administrative environment.")
+
+        report = []
+        for skill_code, mapping_code in _LEGACY_SKILL_METADATA_PAIRS:
+            skill = self.search([("code", "=", skill_code)], limit=1)
+            mapping = self.search([("code", "=", mapping_code)], limit=1)
+            if not skill or not mapping:
+                report.append({
+                    "skill_code": skill_code,
+                    "mapping_code": mapping_code,
+                    "status": "missing_document",
+                })
+                continue
+
+            updates = {}
+            added = {}
+            for field_name in ("aliases", "model_hints"):
+                existing_lines = [line.strip() for line in (skill[field_name] or "").splitlines() if line.strip()]
+                source_lines = [line.strip() for line in (mapping[field_name] or "").splitlines() if line.strip()]
+                seen = {line.casefold() for line in existing_lines}
+                additions = [line for line in source_lines if line.casefold() not in seen]
+                for line in additions:
+                    seen.add(line.casefold())
+                merged = existing_lines + additions
+                if merged != existing_lines:
+                    updates[field_name] = "\n".join(merged)
+                added[field_name] = additions
+
+            if updates:
+                skill.write(updates)
+            report.append({
+                "skill_code": skill_code,
+                "mapping_code": mapping_code,
+                "status": "updated" if updates else "unchanged",
+                "added": added,
+                "final_aliases": skill.aliases or "",
+                "final_model_hints": skill.model_hints or "",
+            })
         return report
 
 

@@ -6,6 +6,7 @@ import re
 import time
 import tempfile
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 from odoo import api, models
@@ -46,6 +47,10 @@ _COMBINED_INBOUND_OUTBOUND_TERMS = (
     "出入库", "入出库", "入库/出库", "出库/入库", "入库和出库", "出库和入库",
     "入库及出库", "出库及入库", "入库与出库", "出库与入库",
     "inbound/outbound", "outbound/inbound", "inbound and outbound", "outbound and inbound",
+)
+_LEGACY_ORDER_KNOWLEDGE_PAIRS = (
+    ("mapping.inbound_order", "skill.inbound_order"),
+    ("mapping.outbound_order", "skill.outbound_order"),
 )
 _BUSINESS_MAPPING_RULES = (
     {
@@ -92,7 +97,7 @@ class WdAgentRuntime(models.AbstractModel):
     _description = "BeeSmart Agent prototype runtime"
 
     @api.model
-    def run_turn(self, thread, message):
+    def run_turn(self, thread, message, *, selection_diagnostics=None):
         """逐轮运行 OpenAI Responses 工具调用并流式返回展示事件。"""
         run_id = uuid.uuid4().hex
         started_at = time.monotonic()
@@ -185,7 +190,10 @@ class WdAgentRuntime(models.AbstractModel):
                 uploaded_ids.append(file_id)
                 dataset_ids.append(file_id)
 
-            user_input = self._prepare_user_input(message, dataset_ids)
+            user_input, knowledge_manifest, manifest_evidence = self._prepare_user_input_with_manifest(
+                message, dataset_ids, run_id=run_id,
+                selection_diagnostics=selection_diagnostics,
+            )
             pending_input = user_input
             tools = self._tool_definitions(include_ci=bool(dataset_ids))
             while True:
@@ -203,6 +211,9 @@ class WdAgentRuntime(models.AbstractModel):
                     thread_id=thread_id,
                     message_id=message_id,
                     request_seq=responses_requests,
+                    knowledge_manifest_sha256=knowledge_manifest["manifest_sha256"],
+                    knowledge_block_sha256=knowledge_manifest["knowledge_block_sha256"],
+                    manifest_evidence=manifest_evidence,
                 )
                 response_id = getattr(response, "id", None) or response_id
                 request_usage = response_usage(response)
@@ -235,6 +246,7 @@ class WdAgentRuntime(models.AbstractModel):
                             "thread_id": thread_id, "message_id": message_id,
                             "request_seq": responses_requests,
                             "function_call_seq": function_call_index,
+                            "manifest_sha256": knowledge_manifest["manifest_sha256"],
                             "call_id": call_id, "tool_name": name,
                             "arguments": arguments, "result": output,
                             "tool_elapsed_ms": round((time.monotonic() - tool_started_at) * 1000),
@@ -247,6 +259,7 @@ class WdAgentRuntime(models.AbstractModel):
                             "thread_id": thread_id, "message_id": message_id,
                             "request_seq": responses_requests,
                             "function_call_seq": function_call_index,
+                            "manifest_sha256": knowledge_manifest["manifest_sha256"],
                             "call_id": call_id, "tool_name": name,
                             "arguments": arguments, "result": output,
                             "exception_type": type(exc).__name__, "exception": str(exc),
@@ -322,7 +335,8 @@ class WdAgentRuntime(models.AbstractModel):
     @api.model
     def _stream_response(
         self, client, *, model, conversation_id, input_items, tools, file_ids, on_text,
-        run_id, thread_id, message_id, request_seq,
+        run_id, thread_id, message_id, request_seq, knowledge_manifest_sha256,
+        knowledge_block_sha256, manifest_evidence,
     ):
         """读取 Responses SSE 事件，并返回已完成的 Response 对象。"""
         tool_list = [tool for tool in tools if tool.get("type") != "code_interpreter"]
@@ -346,6 +360,9 @@ class WdAgentRuntime(models.AbstractModel):
             "message_id": message_id,
             "request_seq": request_seq,
             "model": model,
+            "manifest_sha256": knowledge_manifest_sha256,
+            "knowledge_block_sha256": knowledge_block_sha256,
+            **manifest_evidence,
         }
         log_runtime_event(_logger, {
             "event": "responses_request_started",
@@ -1291,62 +1308,247 @@ class WdAgentRuntime(models.AbstractModel):
 
     @api.model
     def _prepare_user_input(self, message, file_ids):
+        return self._prepare_user_input_with_manifest(message, file_ids)[0]
+
+    @api.model
+    def _prepare_user_input_with_manifest(
+        self, message, file_ids, *, run_id=None, selection_diagnostics=None,
+    ):
+        """Resolve this Message's Catalog knowledge and record its Run manifest before Responses."""
+        run_id = run_id or uuid.uuid4().hex
+        thread_id = message.thread_id.id if getattr(message, "thread_id", False) else None
+        message_id = getattr(message, "id", None)
+        warnings = []
+        resolution_error = None
+        try:
+            documents, warnings = self._resolve_knowledge_documents(
+                message, selection_diagnostics=selection_diagnostics,
+            )
+        except Exception as exc:
+            documents = []
+            resolution_error = exc
+            warnings = [{"type": "resolver_failed", "exception_type": type(exc).__name__}]
+
+        block_segments = []
+        manifest_documents = []
+        for item in documents:
+            document = item["document"]
+            try:
+                version = document.current_published_version_id
+                body = version.markdown_body or ""
+                content_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
+                version_no = version.version_no
+                version_id = version.id
+            except Exception as exc:
+                warnings.append({
+                    "type": "document_version_unavailable",
+                    "code": document.code,
+                    "exception_type": type(exc).__name__,
+                })
+                continue
+
+            if version.content_sha256 and version.content_sha256 != content_hash:
+                warnings.append({"type": "published_content_hash_mismatch", "code": document.code})
+            heading = f"[{document.kind.title()}: {document.code} | v{version_no}]"
+            segment = f"{heading}\n{body}"
+            block_segments.append(segment)
+            manifest_documents.append({
+                "document_id": document.id,
+                "code": document.code,
+                "kind": document.kind,
+                "version_id": version_id,
+                "version_no": version_no,
+                "content_sha256": content_hash,
+                "block_segment_sha256": hashlib.sha256(segment.encode("utf-8")).hexdigest(),
+                "sources": item["sources"],
+            })
+
+        knowledge_block = ""
+        if block_segments:
+            knowledge_block = (
+                "Relevant BeeSmart business knowledge from the current Knowledge Catalog:\n\n"
+                + "\n\n---\n\n".join(block_segments)
+            )
+        block_hash = hashlib.sha256(knowledge_block.encode("utf-8")).hexdigest()
+        mode = getattr(message, "knowledge_mode", False) or "auto"
+        manifest = {
+            "schema": "wd_agent_knowledge_manifest_v1",
+            "run_id": run_id,
+            "thread_id": thread_id,
+            "message_id": message_id,
+            "resolved_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            "selection_mode": mode,
+            "resolution_status": "partial" if warnings else ("complete" if manifest_documents else "empty"),
+            "documents": manifest_documents,
+            "warnings": warnings,
+            "knowledge_block_sha256": block_hash,
+        }
+        canonical = json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        manifest["manifest_sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
         lines = [message.body or ""]
         if message.context_snapshot:
             lines.append("\nCurrent saved ERP page context (metadata only): " + message.context_snapshot)
-        mappings = self._business_mappings_for(message)
-        if mappings:
-            mapping_text = "\n\n".join(item["content"] for item in mappings)
-            lines.append("\nRelevant BeeSmart business mappings for this request (semantic context):\n" + mapping_text)
-            skills = []
-            for mapping in mappings:
-                relative_path = _BUSINESS_SKILL_FILES.get(mapping["file"])
-                skill_path = _SKILL_DIR / relative_path if relative_path else None
-                if skill_path and skill_path.is_file():
-                    skills.append(skill_path.read_text(encoding="utf-8"))
-            if skills:
-                lines.append("\nRelevant BeeSmart business skills for this request (semantic context):\n" + "\n\n".join(skills))
+        if knowledge_block:
+            lines.append("\n" + knowledge_block)
         if file_ids:
             lines.append("\nUser-provided files are mounted in the Hosted Code Interpreter container. Read them as needed.")
-        return [{"role": "user", "content": "\n".join(lines)}]
+        user_input = [{"role": "user", "content": "\n".join(lines)}]
+
+        manifest_evidence = self._record_knowledge_manifest(message, manifest)
+        if resolution_error:
+            log_runtime_event(_logger, {
+                "event": "knowledge_manifest_resolution_failed",
+                "run_id": run_id, "thread_id": thread_id, "message_id": message_id,
+                "manifest_sha256": manifest["manifest_sha256"],
+                "exception_type": type(resolution_error).__name__,
+            })
+        return user_input, manifest, manifest_evidence
 
     @api.model
-    def _business_mappings_for(self, message):
-        """Load only mappings selected by the current request and active model."""
-        request_text = (message.body or "").casefold()
-        active_model = ""
+    def _resolve_knowledge_documents(self, message, *, selection_diagnostics=None):
+        """Resolve current-user-readable published Catalog documents for one Message."""
+        catalog = self.env["wd.agent.knowledge.document"]
+        available = catalog.search([
+            ("active", "=", True),
+            ("current_published_version_id", "!=", False),
+        ], order="kind, code, id")
+        by_id = {document.id: document for document in available}
+        by_code = {document.code: document for document in available}
+        candidates = {}
+        warnings = list(selection_diagnostics or [])
+        diagnosed_selection_ids = {
+            item.get("document_id") for item in warnings if item.get("document_id")
+        }
+
+        def add(document, source, reason):
+            if not document or document.id not in by_id:
+                return False
+            item = candidates.setdefault(document.id, {"document": by_id[document.id], "sources": []})
+            entry = {"source": source, "reason": reason}
+            if entry not in item["sources"]:
+                item["sources"].append(entry)
+            return True
+
+        mode = getattr(message, "knowledge_mode", False) or "auto"
+        if mode not in {"auto", "manual", "auto_plus_manual", "all"}:
+            warnings.append({"type": "invalid_knowledge_mode", "mode": str(mode)})
+            mode = "auto"
+
+        explicit_ids = []
         try:
-            context = json.loads(message.context_snapshot or "{}")
-            active_model = context.get("active_model", "") if isinstance(context, dict) else ""
-        except (TypeError, ValueError):
-            pass
-        selected = []
-        for rule in _BUSINESS_MAPPING_RULES:
-            if not any(alias.casefold() in request_text for alias in rule["aliases"]) and active_model not in rule["models"]:
-                continue
-            path = _MAPPING_DIR / rule["file"]
-            if path.is_file():
-                selected.append({"file": rule["file"], "content": path.read_text(encoding="utf-8")})
+            explicit_ids = message.knowledge_selection_ids.ids
+        except (AttributeError, AccessError):
+            explicit_ids = []
+            warnings.append({"type": "manual_selection_unreadable"})
 
-        has_specific_order = any(
-            item["file"] in {"inbound_order.md", "outbound_order.md"} for item in selected
-        )
-        if not has_specific_order and any(term in request_text for term in ("订单", "单据", "order", "orders")):
-            for filename in ("inbound_order.md", "outbound_order.md"):
-                if any(item["file"] == filename for item in selected):
-                    continue
-                path = _MAPPING_DIR / filename
-                if path.is_file():
-                    selected.append({"file": filename, "content": path.read_text(encoding="utf-8")})
+        if mode in {"manual", "auto_plus_manual"}:
+            for document_id in explicit_ids:
+                document = by_id.get(document_id)
+                if document:
+                    add(document, "manual", "explicitly selected in the Composer")
+                elif document_id not in diagnosed_selection_ids:
+                    warnings.append({"type": "manual_selection_unavailable", "document_id": document_id})
 
-        if any(term in request_text for term in _COMBINED_INBOUND_OUTBOUND_TERMS):
-            for filename in ("inbound_order.md", "outbound_order.md"):
-                if any(item["file"] == filename for item in selected):
-                    continue
-                path = _MAPPING_DIR / filename
-                if path.is_file():
-                    selected.append({"file": filename, "content": path.read_text(encoding="utf-8")})
-        return selected
+        if mode == "all":
+            for document in available:
+                add(document, "all", "All mode includes readable active published knowledge")
+
+        if mode in {"auto", "auto_plus_manual"}:
+            context = {}
+            try:
+                decoded_context = json.loads(message.context_snapshot or "{}")
+                if isinstance(decoded_context, dict):
+                    context = decoded_context
+            except (TypeError, ValueError):
+                warnings.append({"type": "invalid_business_context_json"})
+            request_text = " ".join((message.body or "", message.context_snapshot or "")).casefold()
+            active_model = context.get("active_model", "")
+            for document in available:
+                matched_aliases = [
+                    alias.strip() for alias in (document.aliases or "").splitlines()
+                    if alias.strip() and alias.strip().casefold() in request_text
+                ]
+                matched_models = [
+                    hint.strip() for hint in (document.model_hints or "").splitlines()
+                    if hint.strip() and hint.strip() == active_model
+                ]
+                for alias in matched_aliases:
+                    add(document, "auto", f"Catalog alias matched: {alias}")
+                for model_hint in matched_models:
+                    add(document, "auto", f"active_model matched: {model_hint}")
+
+            selected_order_mappings = {
+                item["document"].code for item in candidates.values()
+                if item["document"].kind == "mapping"
+                and item["document"].code in {pair[0] for pair in _LEGACY_ORDER_KNOWLEDGE_PAIRS}
+            }
+            has_order_term = any(term in request_text for term in ("订单", "单据", "order", "orders"))
+            has_specific_order = bool(selected_order_mappings)
+            has_combined_order_term = any(term in request_text for term in _COMBINED_INBOUND_OUTBOUND_TERMS)
+            if (has_order_term and not has_specific_order) or has_combined_order_term:
+                reason = "legacy combined inbound/outbound compatibility rule" if has_combined_order_term else "legacy generic-order compatibility rule"
+                for mapping_code, skill_code in _LEGACY_ORDER_KNOWLEDGE_PAIRS:
+                    mapping = by_code.get(mapping_code)
+                    skill = by_code.get(skill_code)
+                    add(mapping, "legacy_compatibility", reason)
+                    add(skill, "legacy_compatibility", f"selected with {mapping_code} by the existing order route")
+
+        # A chosen Skill loads only its explicit, readable Mapping associations.
+        selected_skills = [item["document"] for item in candidates.values() if item["document"].kind == "skill"]
+        for skill in selected_skills:
+            try:
+                related_mappings = skill.mapping_ids
+                for mapping in related_mappings:
+                    if mapping.kind != "mapping" or not mapping.active or not mapping.current_published_version_id:
+                        warnings.append({"type": "associated_mapping_unavailable", "skill_code": skill.code})
+                        continue
+                    add(mapping, "skill_association", f"associated by {skill.code}")
+            except Exception as exc:
+                warnings.append({
+                    "type": "skill_associations_unavailable",
+                    "skill_code": skill.code,
+                    "exception_type": type(exc).__name__,
+                })
+
+        selected = list(candidates.values())
+        selected.sort(key=lambda item: (item["document"].kind != "mapping", item["document"].code))
+        return selected, warnings
+
+    @api.model
+    def _record_knowledge_manifest(self, message, manifest):
+        """Best-effort diagnostic persistence; a failed savepoint never blocks the task."""
+        message_saved = False
+        message_error = None
+        try:
+            with self.env.cr.savepoint():
+                message.write({
+                    "knowledge_manifest_json": json.dumps(
+                        manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                    ),
+                })
+            message_saved = True
+        except Exception as exc:
+            message_error = type(exc).__name__
+            _logger.warning("BeeSmart Agent Knowledge Manifest Message write failed (%s)", message_error)
+
+        event = {
+            "event": "knowledge_manifest_resolved",
+            "run_id": manifest["run_id"],
+            "thread_id": manifest["thread_id"],
+            "message_id": manifest["message_id"],
+            "manifest_sha256": manifest["manifest_sha256"],
+            "knowledge_block_sha256": manifest["knowledge_block_sha256"],
+            "manifest": manifest,
+            "message_manifest_write_ok": message_saved,
+            "message_manifest_write_exception": message_error,
+        }
+        logger_saved = log_runtime_event(_logger, event)
+        return {
+            "knowledge_manifest_persisted": message_saved,
+            "knowledge_manifest_event_logged": logger_saved,
+            "knowledge_manifest_evidence_missing": not (message_saved or logger_saved),
+        }
 
     @api.model
     def _download_output_files(self, client, response):

@@ -301,26 +301,30 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
                 "code": f"blocked.{uuid.uuid4().hex}", "name": "blocked", "kind": "mapping",
             })
 
-    def test_catalog_updates_do_not_change_static_runtime_loading(self):
-        from types import SimpleNamespace
-
+    def test_runtime_uses_the_current_published_catalog_version(self):
         document = self.documents.search([("code", "=", "mapping.contact")], limit=1)
         self.assertTrue(document)
         runtime = self.env["wd.agent.runtime"]
-        message = SimpleNamespace(body="查询联系人", context_snapshot="")
+        thread = self.env["wd.agent.thread"].with_user(self.admin).create({"name": "Catalog runtime test"})
+        message = self.env["wd.agent.message"].with_user(self.admin).create({
+            "thread_id": thread.id,
+            "role": "user",
+            "body": "查询联系人",
+        })
         before = runtime._prepare_user_input(message, [])
-        self.assertIn("Model Mapping", before[0]["content"])
+        self.assertIn(document.current_published_version_id.markdown_body, before[0]["content"])
 
         draft = self._draft(document, "Catalog-only change")
         draft.action_publish()
         after = runtime._prepare_user_input(message, [])
-        self.assertEqual(after, before)
-        self.assertNotIn("Catalog-only change", after[0]["content"])
+        self.assertNotEqual(after, before)
+        self.assertIn("Catalog-only change", after[0]["content"])
 
     def test_static_migration_is_exact_idempotent_and_reports_conflicts(self):
         report = self.documents._migrate_static_knowledge()
         self.assertEqual(len(report["imported"]) + len(report["skipped"]), 11)
         self.assertFalse(report["conflicts"])
+        self.documents._backfill_legacy_skill_selection_metadata()
 
         specs = self.documents._static_knowledge_specs()
         self.assertEqual(len(specs), 11)
@@ -335,8 +339,9 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
             self.assertEqual(version.markdown_body, body, spec["code"])
             self.assertEqual(version.content_sha256, hashlib.sha256(body_bytes).hexdigest(), spec["code"])
             self.assertEqual(document.source_path, spec["source_path"])
-            self.assertEqual(document.aliases, "\n".join(spec["aliases"]), spec["code"])
-            self.assertEqual(document.model_hints, "\n".join(spec["model_hints"]), spec["code"])
+            if spec["kind"] == "mapping":
+                self.assertEqual(document.aliases, "\n".join(spec["aliases"]), spec["code"])
+                self.assertEqual(document.model_hints, "\n".join(spec["model_hints"]), spec["code"])
 
         repeated = self.documents._migrate_static_knowledge()
         self.assertFalse(repeated["imported"])
@@ -351,8 +356,6 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         self.assertTrue(contact_mapping.aliases)
         self.assertEqual(contact_mapping.model_hints, "res.partner")
 
-        package_skill = self.documents.search([("code", "=", "skill.package")], limit=1)
-        self.assertFalse(package_skill.mapping_ids)
         expected_links = {
             "skill.inbound_order": "mapping.inbound_order",
             "skill.outbound_order": "mapping.outbound_order",
@@ -361,7 +364,14 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         }
         for skill_code, mapping_code in expected_links.items():
             skill = self.documents.search([("code", "=", skill_code)], limit=1)
-            self.assertEqual(skill.mapping_ids.code, mapping_code)
+            mapping = self.documents.search([("code", "=", mapping_code)], limit=1)
+            self.assertEqual(skill.mapping_ids, mapping)
+            self.assertEqual(skill.aliases, mapping.aliases)
+            self.assertEqual(skill.model_hints, mapping.model_hints)
+
+        package_skill = self.documents.search([("code", "=", "skill.package")], limit=1)
+        self.assertFalse(package_skill.aliases)
+        self.assertFalse(package_skill.model_hints)
 
         conflict_doc = self.documents.search([("code", "=", "mapping.contact")], limit=1)
         conflict_version = conflict_doc.current_published_version_id
@@ -373,6 +383,30 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         conflicted = self.documents._migrate_static_knowledge()
         self.assertIn("mapping.contact", [item["code"] for item in conflicted["conflicts"]])
         self.assertEqual(conflict_version.markdown_body, "local catalog edit")
+
+    def test_legacy_skill_auto_metadata_backfill_is_stable_and_idempotent(self):
+        skill = self.documents.search([("code", "=", "skill.inbound_order")], limit=1)
+        mapping = self.documents.search([("code", "=", "mapping.inbound_order")], limit=1)
+        self.assertTrue(skill and mapping)
+        skill.write({"aliases": "administrator alias\n入库", "model_hints": "custom.model"})
+
+        report = self.documents._backfill_legacy_skill_selection_metadata()
+        entry = next(item for item in report if item["skill_code"] == skill.code)
+        self.assertEqual(entry["mapping_code"], mapping.code)
+        self.assertEqual(skill.aliases.splitlines()[:2], ["administrator alias", "入库"])
+        self.assertIn("inbound", skill.aliases.splitlines())
+        self.assertEqual(skill.model_hints.splitlines()[:2], ["custom.model", "world.depot.inbound.order"])
+        self.assertEqual(len({item.casefold() for item in skill.aliases.splitlines()}), len(skill.aliases.splitlines()))
+
+        repeated = self.documents._backfill_legacy_skill_selection_metadata()
+        repeated_entry = next(item for item in repeated if item["skill_code"] == skill.code)
+        self.assertEqual(repeated_entry["status"], "unchanged")
+        self.assertFalse(repeated_entry["added"]["aliases"])
+        self.assertFalse(repeated_entry["added"]["model_hints"])
+
+        package_skill = self.documents.search([("code", "=", "skill.package")], limit=1)
+        self.assertFalse(package_skill.aliases)
+        self.assertFalse(package_skill.model_hints)
 
     def test_document_row_lock_blocks_another_transaction(self):
         document = self.documents.search([], limit=1)

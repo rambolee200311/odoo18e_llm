@@ -21,6 +21,34 @@ def _safe_name(filename):
     return PurePosixPath((filename or "attachment").replace("\\", "/")).name[:255] or "attachment"
 
 
+def _validate_knowledge_selection(env, document_ids):
+    """Retain only extant IDs and describe unavailable choices without reading hidden data."""
+    documents = env["wd.agent.knowledge.document"]
+    existing_ids = documents.browse(document_ids).exists().ids
+    existing_set = set(existing_ids)
+    active_ids = set(documents.search([
+        ("id", "in", existing_ids), ("active", "=", True),
+    ]).ids)
+    published_ids = set(documents.search([
+        ("id", "in", existing_ids),
+        ("active", "=", True),
+        ("current_published_version_id", "!=", False),
+    ]).ids)
+    warnings = []
+    for document_id in document_ids:
+        if document_id not in existing_set:
+            warning_type = "manual_selection_not_found"
+        elif document_id not in active_ids:
+            # Current-user rules deliberately conceal inactive/unreadable documents.
+            warning_type = "manual_selection_inactive_or_not_readable"
+        elif document_id not in published_ids:
+            warning_type = "manual_selection_without_current_published_version"
+        else:
+            continue
+        warnings.append({"type": warning_type, "document_id": document_id})
+    return existing_ids, warnings
+
+
 class WdAgentController(http.Controller):
     @http.route("/wd_agent/send", type="http", auth="user", methods=["POST"], csrf=True)
     def send(self, **post):
@@ -30,6 +58,18 @@ class WdAgentController(http.Controller):
         except (TypeError, ValueError):
             return Response("Invalid thread id", status=400)
         body = (post.get("message") or "").strip()
+        knowledge_mode = post.get("knowledge_mode") or "auto"
+        if knowledge_mode not in {"auto", "manual", "auto_plus_manual", "all"}:
+            return Response("Invalid knowledge mode", status=400)
+        try:
+            submitted_knowledge_ids = json.loads(post.get("knowledge_selection_ids") or "[]")
+        except (TypeError, ValueError):
+            return Response("Invalid knowledge selection", status=400)
+        if not isinstance(submitted_knowledge_ids, list) or any(
+            type(item) is not int or item <= 0 for item in submitted_knowledge_ids
+        ):
+            return Response("Invalid knowledge selection", status=400)
+        submitted_knowledge_ids = list(dict.fromkeys(submitted_knowledge_ids))
         context_json = post.get("business_context") or "{}"
         try:
             business_context = json.loads(context_json)
@@ -68,11 +108,22 @@ class WdAgentController(http.Controller):
                         yield _event("error", {"message": "Thread company is not available to this user."})
                         return
 
+                    selection_diagnostics = []
+                    if knowledge_mode in {"manual", "auto_plus_manual"}:
+                        knowledge_ids, selection_diagnostics = _validate_knowledge_selection(
+                            env, submitted_knowledge_ids,
+                        )
+                    else:
+                        knowledge_ids = env["wd.agent.knowledge.document"].browse(
+                            submitted_knowledge_ids,
+                        ).exists().ids
                     message = env["wd.agent.message"].create(
                         {
                             "thread_id": thread.id,
                             "role": "user",
                             "body": body,
+                            "knowledge_mode": knowledge_mode,
+                            "knowledge_selection_ids": [(6, 0, knowledge_ids)],
                             "context_snapshot": json.dumps(
                                 _clean_context(business_context), ensure_ascii=False, default=str
                             ),
@@ -101,7 +152,9 @@ class WdAgentController(http.Controller):
                     runtime = env["wd.agent.runtime"]
                     final = None
                     try:
-                        for kind, data in runtime.run_turn(thread, message):
+                        for kind, data in runtime.run_turn(
+                            thread, message, selection_diagnostics=selection_diagnostics,
+                        ):
                             if kind == "complete":
                                 final = data
                             else:

@@ -1,0 +1,324 @@
+import hashlib
+import json
+import uuid
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from odoo.tests.common import TransactionCase
+
+from ..controllers.main import _validate_knowledge_selection
+from ..models.agent_message import WdAgentMessage
+
+
+class TestWdAgentRuntimeKnowledge(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.admin = cls.env.ref("base.user_admin")
+        cls.regular_user = cls.env["res.users"].search([("share", "=", False)], order="id").filtered(
+            lambda user: user.has_group("base.group_user") and not user.has_group("base.group_system")
+        )[:1]
+
+    def setUp(self):
+        super().setUp()
+        self.documents = self.env["wd.agent.knowledge.document"].with_user(self.admin)
+        self.versions = self.env["wd.agent.knowledge.version"].with_user(self.admin)
+        self.runtime = self.env["wd.agent.runtime"].with_user(self.admin)
+
+    def _document(self, kind, body, *, aliases="", model_hints="", mapping_ids=None, active=True, publish=True):
+        code = f"test.{kind}.{uuid.uuid4().hex}"
+        document = self.documents.create({
+            "code": code,
+            "name": code,
+            "kind": kind,
+            "active": active,
+            "aliases": aliases,
+            "model_hints": model_hints,
+            "mapping_ids": [(6, 0, mapping_ids or [])],
+        })
+        version = self.versions.create({
+            "document_id": document.id,
+            "markdown_body": body,
+            "change_summary": "Runtime knowledge test fixture",
+        })
+        if publish:
+            version.action_publish()
+        return document
+
+    def _message(self, body, *, mode="auto", selected=None, context=None):
+        thread = self.env["wd.agent.thread"].with_user(self.admin).create({
+            "name": "Runtime knowledge test",
+        })
+        return self.env["wd.agent.message"].with_user(self.admin).create({
+            "thread_id": thread.id,
+            "role": "user",
+            "body": body,
+            "knowledge_mode": mode,
+            "knowledge_selection_ids": [(6, 0, selected.ids if selected else [])],
+            "context_snapshot": json.dumps(context or {}, ensure_ascii=False),
+        })
+
+    def test_auto_selects_catalog_metadata_and_loads_skill_mappings_once(self):
+        mapping = self._document("mapping", "Mapping body", aliases="alpha phrase")
+        skill = self._document("skill", "Skill body", aliases="skill phrase", mapping_ids=[mapping.id])
+        message = self._message("alpha phrase plus skill phrase")
+
+        selected, warnings = self.runtime._resolve_knowledge_documents(message)
+
+        by_code = {item["document"].code: item for item in selected}
+        self.assertEqual(set(by_code), {mapping.code, skill.code})
+        self.assertFalse(warnings)
+        mapping_sources = {item["source"] for item in by_code[mapping.code]["sources"]}
+        self.assertEqual(mapping_sources, {"auto", "skill_association"})
+        skill_sources = {item["source"] for item in by_code[skill.code]["sources"]}
+        self.assertEqual(skill_sources, {"auto"})
+
+    def test_manual_selection_is_not_auto_filtered_or_reverse_expanded(self):
+        mapping = self._document("mapping", "Manual body", aliases="not in this request")
+        related_skill = self._document("skill", "Related skill body", aliases="unmatched skill", mapping_ids=[mapping.id])
+        message = self._message("unrelated task", mode="manual", selected=mapping)
+
+        selected, warnings = self.runtime._resolve_knowledge_documents(message)
+
+        self.assertEqual([item["document"].id for item in selected], [mapping.id])
+        self.assertEqual(selected[0]["sources"][0]["source"], "manual")
+        self.assertFalse(warnings)
+        self.assertNotEqual(mapping.id, related_skill.id)
+
+    def test_auto_plus_manual_unions_and_all_uses_only_readable_published_documents(self):
+        auto_document = self._document("mapping", "Auto body", aliases="auto beacon")
+        manual_document = self._document("skill", "Manual body", aliases="never matched")
+        message = self._message("auto beacon", mode="auto_plus_manual", selected=manual_document)
+        selected, warnings = self.runtime._resolve_knowledge_documents(message)
+        selected_ids = {item["document"].id for item in selected}
+        self.assertEqual(selected_ids, {auto_document.id, manual_document.id})
+        self.assertFalse(warnings)
+
+        all_message = self._message("no matching terms", mode="all")
+        all_selected, all_warnings = self.runtime._resolve_knowledge_documents(all_message)
+        all_ids = {item["document"].id for item in all_selected}
+        expected_ids = set(self.documents.search([
+            ("active", "=", True), ("current_published_version_id", "!=", False),
+        ]).ids)
+        self.assertEqual(all_ids, expected_ids)
+        self.assertFalse(all_warnings)
+        self.assertTrue(all(item["document"].current_published_version_id for item in all_selected))
+
+    def test_auto_no_match_stays_empty_and_legacy_order_route_remains_narrow(self):
+        empty_message = self._message("unmatched synthetic phrase")
+        empty, warnings = self.runtime._resolve_knowledge_documents(empty_message)
+        self.assertFalse(empty)
+        self.assertFalse(warnings)
+
+        self.documents._backfill_legacy_skill_selection_metadata()
+        generic_order = self._message("show all orders")
+        selected, warnings = self.runtime._resolve_knowledge_documents(generic_order)
+        codes = {item["document"].code for item in selected}
+        self.assertTrue({
+            "mapping.inbound_order", "mapping.outbound_order",
+            "skill.inbound_order", "skill.outbound_order",
+        }.issubset(codes))
+        self.assertFalse(warnings)
+
+    def test_active_model_matches_catalog_model_hints(self):
+        mapping = self._document("mapping", "Model context body", model_hints="x.test.model")
+        message = self._message("unrelated request", context={"active_model": "x.test.model"})
+        selected, warnings = self.runtime._resolve_knowledge_documents(message)
+        self.assertEqual([item["document"].id for item in selected], [mapping.id])
+        self.assertIn("active_model matched: x.test.model", selected[0]["sources"][0]["reason"])
+        self.assertFalse(warnings)
+
+    def test_unpublished_manual_selection_is_not_injected_for_regular_user(self):
+        if not self.regular_user:
+            self.skipTest("The database has no internal non-administrator user.")
+        hidden = self._document("mapping", "Must not be injected", aliases="hidden marker", publish=False)
+        inactive = self._document("mapping", "Also must not be injected", aliases="inactive marker", active=False)
+        user_env = self.env["wd.agent.knowledge.document"].with_user(self.regular_user).env
+        selected_ids, diagnostics = _validate_knowledge_selection(
+            user_env, [hidden.id, inactive.id, 999999999],
+        )
+        self.assertEqual(selected_ids, [hidden.id, inactive.id])
+        self.assertEqual(
+            {item["type"] for item in diagnostics},
+            {
+                "manual_selection_without_current_published_version",
+                "manual_selection_inactive_or_not_readable",
+                "manual_selection_not_found",
+            },
+        )
+        thread = self.env["wd.agent.thread"].with_user(self.regular_user).create({"name": "Knowledge ACL test"})
+        message = self.env["wd.agent.message"].with_user(self.regular_user).create({
+            "thread_id": thread.id,
+            "role": "user",
+            "body": "hidden marker",
+            "knowledge_mode": "manual",
+            "knowledge_selection_ids": [(6, 0, selected_ids)],
+        })
+        runtime = self.env["wd.agent.runtime"].with_user(self.regular_user)
+        selected, warnings = runtime._resolve_knowledge_documents(message, selection_diagnostics=diagnostics)
+        self.assertFalse(selected)
+        self.assertEqual(warnings, diagnostics)
+
+    def test_manifest_hashes_match_the_exact_catalog_input_and_are_saved(self):
+        body = "Exact UTF-8 body: 数据\nline two"
+        mapping = self._document("mapping", body, aliases="manifest marker")
+        message = self._message("manifest marker")
+        runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
+        with patch.object(runtime_module, "log_runtime_event", return_value=True):
+            input_items, manifest, evidence = self.runtime._prepare_user_input_with_manifest(
+                message, [], run_id="stable-run-id",
+            )
+
+        content = input_items[0]["content"]
+        segment = f"[Mapping: {mapping.code} | v{mapping.current_published_version_id.version_no}]\n{body}"
+        expected_block = "Relevant BeeSmart business knowledge from the current Knowledge Catalog:\n\n" + segment
+        expected_body_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
+        expected_block_hash = hashlib.sha256(expected_block.encode("utf-8")).hexdigest()
+        self.assertIn(expected_block, content)
+        self.assertEqual(manifest["knowledge_block_sha256"], expected_block_hash)
+        self.assertEqual(manifest["documents"][0]["content_sha256"], expected_body_hash)
+        self.assertEqual(manifest["documents"][0]["block_segment_sha256"], hashlib.sha256(segment.encode("utf-8")).hexdigest())
+        hash_input = dict(manifest)
+        actual_manifest_hash = hash_input.pop("manifest_sha256")
+        canonical = json.dumps(hash_input, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        self.assertEqual(actual_manifest_hash, hashlib.sha256(canonical.encode("utf-8")).hexdigest())
+        self.assertTrue(evidence["knowledge_manifest_persisted"])
+        self.assertTrue(evidence["knowledge_manifest_event_logged"])
+        saved_manifest = json.loads(message.knowledge_manifest_json)
+        self.assertEqual(saved_manifest, manifest)
+        self.assertNotIn(body, message.knowledge_manifest_json)
+
+    def test_manifest_savepoint_failure_does_not_poison_transaction(self):
+        mapping = self._document("mapping", "Savepoint body", aliases="savepoint marker")
+        message = self._message("savepoint marker")
+        original_write = WdAgentMessage.write
+
+        def write_then_raise(records, values):
+            original_write(records, values)
+            raise RuntimeError("injected diagnostic write failure")
+
+        runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
+        with patch.object(WdAgentMessage, "write", new=write_then_raise), patch.object(
+            runtime_module, "log_runtime_event", return_value=True,
+        ):
+            _, manifest, evidence = self.runtime._prepare_user_input_with_manifest(
+                message, [], run_id="savepoint-run",
+            )
+        message.invalidate_recordset(["knowledge_manifest_json"])
+        self.assertFalse(message.knowledge_manifest_json)
+        self.assertFalse(evidence["knowledge_manifest_persisted"])
+        self.assertTrue(evidence["knowledge_manifest_event_logged"])
+        self.assertFalse(evidence["knowledge_manifest_evidence_missing"])
+        self.assertTrue(manifest["documents"])
+        self.assertTrue(self.env["wd.agent.thread"].search_count([("id", "=", message.thread_id.id)]))
+        self.env["wd.agent.thread"].with_user(self.admin).create({"name": "Transaction remains usable"})
+
+    def _run_fake_response(
+        self, *, manifest_logger_result=True, fail_manifest_message_write=False,
+        thread=None, body="provider marker",
+    ):
+        document = self._document("mapping", "Provider-captured knowledge", aliases="provider marker")
+        if thread:
+            message = self.env["wd.agent.message"].with_user(self.admin).create({
+                "thread_id": thread.id,
+                "role": "user",
+                "body": body,
+            })
+        else:
+            message = self._message(body)
+            thread = message.thread_id
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.openai_api_key", "test-api-key")
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.model_id", "gpt-6-luna")
+        request_payloads = []
+        logged_events = []
+
+        class FakeResponse:
+            id = "resp-test"
+            output = []
+            usage = None
+
+        fake_response = FakeResponse()
+        completed_event = SimpleNamespace(type="response.completed", response=fake_response)
+
+        class FakeClient:
+            def __init__(self):
+                self.conversations = SimpleNamespace(create=lambda: SimpleNamespace(id="conv-test"))
+                self.responses = SimpleNamespace(create=self.create_response)
+                self.files = SimpleNamespace(delete=lambda _file_id: None)
+
+            def create_response(_self, **payload):
+                request_payloads.append(payload)
+                return [completed_event]
+
+        fake_client = FakeClient()
+        runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
+
+        def fake_log(_logger, event):
+            logged_events.append(event)
+            if event.get("event") == "knowledge_manifest_resolved":
+                return manifest_logger_result
+            return True
+
+        original_write = WdAgentMessage.write
+
+        def write_then_raise(records, values):
+            original_write(records, values)
+            raise RuntimeError("injected manifest database failure")
+
+        write_patch = patch.object(WdAgentMessage, "write", new=write_then_raise) if fail_manifest_message_write else patch(
+            "odoo.addons.wd_agent.models.agent_message.WdAgentMessage.write", new=original_write,
+        )
+        with write_patch, patch.object(runtime_module, "log_runtime_event", side_effect=fake_log), patch(
+            "openai.OpenAI", return_value=fake_client,
+        ):
+            events = list(self.runtime.run_turn(thread, message))
+
+        return message, request_payloads, logged_events, events
+
+    def test_responses_request_uses_catalog_and_carries_stable_manifest_hash(self):
+        message, requests, events, stream_events = self._run_fake_response()
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(stream_events[-1][0], "complete")
+        manifest = json.loads(message.knowledge_manifest_json)
+        self.assertEqual(manifest["run_id"], events[0]["run_id"])
+        self.assertTrue(any(
+            item["event"] == "responses_request_started"
+            and item.get("manifest_sha256") == manifest["manifest_sha256"]
+            and item.get("knowledge_block_sha256") == manifest["knowledge_block_sha256"]
+            for item in events
+        ))
+        self.assertIn("Provider-captured knowledge", requests[0]["input"][0]["content"])
+        self.assertEqual(events[-1]["event"], "task_completed")
+
+    def test_followup_message_reuses_the_thread_conversation_and_has_its_own_manifest(self):
+        first_message, first_requests, _, _ = self._run_fake_response()
+        thread = first_message.thread_id
+        first_manifest = json.loads(first_message.knowledge_manifest_json)
+        second_message, second_requests, second_events, second_stream = self._run_fake_response(
+            thread=thread, body="provider marker follow-up",
+        )
+        second_manifest = json.loads(second_message.knowledge_manifest_json)
+        self.assertEqual(first_requests[0]["conversation"], "conv-test")
+        self.assertEqual(second_requests[0]["conversation"], "conv-test")
+        self.assertNotEqual(first_message.id, second_message.id)
+        self.assertNotEqual(first_manifest["message_id"], second_manifest["message_id"])
+        self.assertEqual(second_stream[-1][0], "complete")
+        self.assertTrue(any(
+            event.get("event") == "responses_request_started"
+            and event.get("manifest_sha256") == second_manifest["manifest_sha256"]
+            for event in second_events
+        ))
+
+    def test_manifest_write_and_logger_failures_do_not_block_first_responses_request(self):
+        message, requests, events, stream_events = self._run_fake_response(
+            manifest_logger_result=False, fail_manifest_message_write=True,
+        )
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(stream_events[-1][0], "complete")
+        started = next(item for item in events if item.get("event") == "responses_request_started")
+        self.assertTrue(started["knowledge_manifest_evidence_missing"])
+        self.assertFalse(started["knowledge_manifest_persisted"])
+        self.assertFalse(started["knowledge_manifest_event_logged"])
+        message.invalidate_recordset(["knowledge_manifest_json"])
+        self.assertFalse(message.knowledge_manifest_json)
+        self.assertTrue(any(item.get("event") == "task_completed" for item in events))

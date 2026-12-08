@@ -28,6 +28,9 @@
                     <article t-foreach="state.messages" t-as="message" t-key="message.id"
                              t-att-class="message.role === 'user' ? 'o_wd_agent_message user' : 'o_wd_agent_message assistant'">
                         <div class="o_wd_agent_message_role" t-esc="message.role === 'user' ? 'You' : 'BeeSmart Agent'"/>
+                        <div t-if="message.role === 'user' &amp;&amp; message.knowledge_mode" class="small text-muted">
+                            Knowledge: <t t-esc="message.knowledge_mode"/>
+                        </div>
                         <div class="o_wd_agent_message_body" t-esc="message.body"/>
                         <div t-if="message.action_url" class="o_wd_agent_attachments">
                             <a t-att-href="message.action_url" target="_blank" rel="noopener noreferrer">
@@ -52,6 +55,30 @@
                 <form class="o_wd_agent_composer" t-on-submit="sendMessage">
                     <textarea placeholder="Describe a business task…" t-att-value="state.text" t-on-input="onTextInput"
                               t-att-disabled="state.busy" rows="3"/>
+                    <div class="o_wd_agent_knowledge_controls">
+                        <label for="o_wd_agent_knowledge_mode">Business knowledge</label>
+                        <select id="o_wd_agent_knowledge_mode" class="form-select form-select-sm"
+                                t-att-value="state.knowledgeMode" t-on-change="onKnowledgeModeChange"
+                                t-att-disabled="state.busy">
+                            <option value="auto">Auto</option>
+                            <option value="manual">Manual</option>
+                            <option value="auto_plus_manual">Auto + Manual</option>
+                            <option value="all">All</option>
+                        </select>
+                        <div t-if="showsManualKnowledgeSelection" class="o_wd_agent_knowledge_choices">
+                            <label t-foreach="state.knowledgeDocuments" t-as="document" t-key="document.id"
+                                   class="o_wd_agent_knowledge_choice">
+                                <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
+                                       t-on-change="(ev) => onKnowledgeSelectionChange(document.id, ev)"
+                                       t-att-disabled="state.busy"/>
+                                <span t-esc="document.name"/>
+                                <small t-esc="document.kind === 'mapping' ? 'Mapping' : 'Skill'"/>
+                            </label>
+                            <div t-if="!state.knowledgeDocuments.length" class="text-muted small">
+                                No active published knowledge is available.
+                            </div>
+                        </div>
+                    </div>
                     <div class="o_wd_agent_composer_footer">
                         <div>
                             <label class="btn btn-secondary btn-sm">
