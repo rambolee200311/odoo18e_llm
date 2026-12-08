@@ -2,7 +2,7 @@
 
 ## 结论
 
-已按冻结的 IP-CC-02 v1.0 完成实现和 L1/L2 验证，模块版本为 `wd_agent 18.0.1.0.13`。现有 8091 服务已重启并运行在 `odoo18e_llm`。技术测试通过，等待用户验收；不代表 IP-CC-02 已由用户关闭。
+已按冻结的 IP-CC-02 v1.0 完成实现和 L1/L2 验证，模块版本为 `wd_agent 18.0.1.0.13`。现有 8091 服务已重启并运行在 `odoo18e_llm`。用户已确认实施验收通过，IP-CC-02 于 2026-12-08 正式关闭。
 
 ## 实现摘要
 
@@ -29,9 +29,9 @@
 - 最终自动化摘要：[测试证据](evidence/IP-CC-02-test-summary.txt)
 - 真实 Odoo Composer：[手工模式截图](evidence/IP-CC-02-composer-manual-mode.png)
 
-## 限制与待验收
+## 已知限制
 
 - Auto 是基于当前任务文本、页面模型与 Catalog 别名/模型提示的确定性选择；不包含语义搜索。
 - 不活跃且对当前用户隐藏的文档与不可读记录按 `inactive_or_not_readable` 诊断，不读取受限正文以进一步区分状态。
 - 当前启动仍有既存 `column.filter.field.info` 模型无表日志及 WorldDepot 创建方法弃用警告；本次未触及相关模块。
-- 当前 CC 到此停止，等待用户验收指令；不启动 IP-CC-03 或 PVT。
+- IP-CC-02 已关闭；本报告不代表 IP-CC-03 或 PVT 已启动。
