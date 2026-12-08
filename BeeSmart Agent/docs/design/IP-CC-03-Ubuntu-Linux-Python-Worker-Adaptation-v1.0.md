@@ -140,6 +140,20 @@ L2 需使用经过第 4 节核查的 Ubuntu/Linux rootless Podman 集成环境�
 
 若找不到可用 Ubuntu/Linux rootless Podman 集成环境，或测试镜像不能预先准备，L2 标记为 BLOCKED/未完成并说明缺失条件；不能用 macOS fake 测试替代实机结论，也不能宣称 IP-CC-03 已通过。
 
+### 8.1 本机 Docker Desktop Ubuntu 嵌套环境（条件式 L2）
+
+如无独立 Ubuntu 集成主机，可优先尝试在本机 Docker Desktop 提供的 Ubuntu 容器中运行 Odoo、PostgreSQL 和真实 rootless Podman。该方式只替代 L2 的承载环境，不改变产品架构或 Worker 启动器：Odoo Runtime 必须在 Ubuntu 环境内调用 rootless `podman` CLI 启动 Worker；Docker 不得成为产品 Worker 的启动路径或回退路径。
+
+完整环境准备前先做最小 rootless Podman 探针：
+
+1. 在 Ubuntu 容器中以非 root 测试服务用户运行 `podman info`，确认 Podman 报告 rootless 模式及实际存储、user namespace、cgroup 信息。
+2. 预先提供本地测试镜像后，运行一次 `podman run --rm --pull=never --network=none` 探针容器，确认 inner Podman 能实际创建、运行并退出容器，且容器内进程不是 UID 0。
+3. 若探针失败，记录 Docker Desktop 版本、Ubuntu 镜像、失败命令及实际错误；不修改产品代码适配外层测试限制，L2 保持 BLOCKED。
+
+探针通过后，才在 Docker Desktop 环境内准备 Odoo 与 PostgreSQL 集成环境。数据库只能使用现有本地测试数据库 `odoo18e_llm` 的备份或隔离副本；不得连接生产数据库、生产网络或生产凭据。Worker 集成步骤继续使用合成临时结果集，不把业务记录提交给 Worker 或模型。
+
+该嵌套环境的证据需明确区分 Docker Desktop 外层、Ubuntu 用户空间、rootless Podman 内层、内核及 cgroup 控制器。即使 L2 通过，也只证明该嵌套环境中的组件集成，不代表目标 Ubuntu systemd 服务身份、真实宿主资源限制或生产部署通过；L4 仍须在正式 Ubuntu 部署环境完成。不得以外层 Docker 的可用能力推断生产环境能力。
+
 ## 9. 验收标准与退出条件
 
 IP-CC-03 的 L1/L2 验收应同时满足：
@@ -204,3 +218,4 @@ IP-CC-03 v0.1 Draft 评审通过以下五项决策，现已纳入冻结版本：
 |---|---|---|---|
 | v0.1 Draft | 2026-12-08 | 基于冻结 SRS/TDD/Implementation Plan、现有 Worker 源码和上位方法文档，定义 Ubuntu/Linux rootless Podman 最小适配、前置核查及 L1/L2 验收；生产主机未知事实明确保留待确认 | 评审通过 |
 | v1.0 Frozen | 2026-12-08 | 明确可捕获异常与不可捕获父进程终止的生命周期边界；区分脚本失败与容器清理异常；成功且 Worker 停止、结果完整时不因删除失败丢弃结果；同步修订 L1/L2 验收；冻结为 IP-CC-03 v1.0 | 正式冻结 |
+| v1.0 执行环境补充 | 2026-12-08 | 允许先探测 Docker Desktop 内 Ubuntu 的 rootless Podman；探针通过后可承载 L2 组件集成，Worker 仍由真实 Podman 启动；限定数据库使用本地测试备份/副本，并明确嵌套环境不能替代 L4 | 执行补充 |

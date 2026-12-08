@@ -1,7 +1,9 @@
 import ast
 import json
+import os
 import uuid
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from odoo import fields
@@ -242,3 +244,119 @@ finish_result()
         self.assertIn("create_view", definitions)
         self.assertEqual(set(definitions["execute_local_script"]["parameters"]["required"]), {"result_refs", "script"})
         self.assertNotIn("python", definitions["transform_result"]["parameters"]["properties"])
+
+    def test_linux_worker_command_uses_rootless_one_shot_isolation_and_optional_limits(self):
+        config = {
+            "podman_binary": "/usr/bin/podman",
+            "image": "localhost/wd-agent-worker:test",
+            "timeout_seconds": 75,
+            "memory_limit": "512m",
+            "pids_limit": "64",
+            "cpus_limit": "1.5",
+        }
+        command = self.executor._build_linux_worker_command(config, "wd-agent-worker-test")
+
+        self.assertEqual(command[0:3], ["/usr/bin/podman", "run", "--rm"])
+        self.assertIn("--pull=never", command)
+        self.assertIn("--network=none", command)
+        self.assertIn("--read-only", command)
+        self.assertIn("--cap-drop=all", command)
+        self.assertIn("--security-opt=no-new-privileges", command)
+        self.assertEqual(command[command.index("--timeout") + 1], "75")
+        self.assertEqual(command[command.index("--memory") + 1], "512m")
+        self.assertEqual(command[command.index("--pids-limit") + 1], "64")
+        self.assertEqual(command[command.index("--cpus") + 1], "1.5")
+        self.assertEqual(command[-1], config["image"])
+        self.assertNotIn("--privileged", command)
+        self.assertNotIn("--volume", command)
+        self.assertNotIn("--mount", command)
+        self.assertNotIn("--read-only-tmpfs=false", command)
+
+    def test_linux_podman_environment_does_not_inherit_secrets_or_remote_connection(self):
+        with patch.dict(os.environ, {
+            "HOME": "/srv/odoo",
+            "XDG_RUNTIME_DIR": "/run/user/1001",
+            "PGPASSWORD": "should-not-pass",
+            "OPENAI_API_KEY": "should-not-pass",
+            "CONTAINER_HOST": "unix:///tmp/podman.sock",
+        }, clear=True):
+            child_env = self.executor._podman_environment("/usr/bin/podman")
+
+        self.assertEqual(set(child_env), {"PATH", "LANG", "HOME", "XDG_RUNTIME_DIR"})
+        self.assertEqual(child_env["HOME"], "/srv/odoo")
+        self.assertEqual(child_env["XDG_RUNTIME_DIR"], "/run/user/1001")
+        self.assertNotIn("PGPASSWORD", child_env)
+        self.assertNotIn("OPENAI_API_KEY", child_env)
+        self.assertNotIn("CONTAINER_HOST", child_env)
+
+    def test_linux_missing_preloaded_worker_image_is_reported_explicitly(self):
+        config = {"podman_binary": "/usr/bin/podman", "image": "localhost/wd-agent-worker:missing"}
+        with patch.object(local_script_executor.subprocess, "run", return_value=SimpleNamespace(returncode=1)) as run:
+            with self.assertRaises(SafeToolExecutionError) as missing_image:
+                self.executor._require_local_worker_image(config)
+
+        self.assertEqual(missing_image.exception.error_type, "script_worker_image_unavailable")
+        self.assertEqual(run.call_args.args[0], ["/usr/bin/podman", "image", "exists", config["image"]])
+
+    def test_linux_worker_config_requires_non_root_preloaded_image_and_finite_timeout(self):
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.worker_podman_binary", "/bin/sh")
+        params.set_param("wd_agent.worker_image", "localhost/wd-agent-worker:test")
+        params.set_param("wd_agent.worker_container_timeout_seconds", "75")
+        params.set_param("wd_agent.worker_memory_limit", "512m")
+        params.set_param("wd_agent.worker_pids_limit", "64")
+        params.set_param("wd_agent.worker_cpus_limit", "1.5")
+
+        with patch.object(local_script_executor.os, "geteuid", return_value=1001):
+            config = self.executor._linux_worker_config()
+        self.assertEqual(config["podman_binary"], "/bin/sh")
+        self.assertEqual(config["image"], "localhost/wd-agent-worker:test")
+        self.assertEqual(config["timeout_seconds"], 75)
+        self.assertEqual(config["memory_limit"], "512m")
+        self.assertEqual(config["pids_limit"], "64")
+        self.assertEqual(config["cpus_limit"], "1.5")
+
+        params.set_param("wd_agent.worker_container_timeout_seconds", "0")
+        with patch.object(local_script_executor.os, "geteuid", return_value=1001):
+            with self.assertRaises(SafeToolExecutionError) as invalid_timeout:
+                self.executor._linux_worker_config()
+        self.assertEqual(invalid_timeout.exception.error_type, "script_sandbox_unavailable")
+
+        with patch.object(local_script_executor.os, "geteuid", return_value=0):
+            with self.assertRaises(SafeToolExecutionError) as root_user:
+                self.executor._linux_worker_config()
+        self.assertEqual(root_user.exception.error_type, "script_sandbox_unavailable")
+
+    def test_linux_worker_cleanup_failure_preserves_only_confirmed_success(self):
+        config = {"podman_binary": "/usr/bin/podman"}
+        clean_container = {"exists": True, "running": False, "exit_code": 0}
+        executor_class = type(self.executor)
+        with patch.object(executor_class, "_inspect_linux_worker", return_value=clean_container), \
+             patch.object(executor_class, "_remove_linux_worker", return_value=False), \
+             patch.object(local_script_executor, "log_runtime_event") as log_event:
+            status = self.executor._finish_linux_worker(config, "wd-agent-worker-x", 125, "run-x")
+
+        self.assertEqual(status, "remove_failed_result_preserved")
+        self.assertEqual(log_event.call_args.args[1]["event"], "local_script_container_cleanup_failed")
+        self.assertTrue(log_event.call_args.args[1]["result_preserved"])
+
+        with patch.object(executor_class, "_inspect_linux_worker", return_value={
+            "exists": False, "running": False, "exit_code": None,
+        }):
+            with self.assertRaises(SafeToolExecutionError) as unknown_exit:
+                self.executor._finish_linux_worker(config, "wd-agent-worker-x", 125, "run-x")
+        self.assertEqual(unknown_exit.exception.error_type, "script_worker_failed")
+
+        with patch.object(executor_class, "_inspect_linux_worker", return_value={
+            "exists": True, "running": False, "exit_code": 1,
+        }):
+            with self.assertRaises(SafeToolExecutionError) as failed_worker:
+                self.executor._finish_linux_worker(config, "wd-agent-worker-x", 1, "run-x")
+        self.assertEqual(failed_worker.exception.error_type, "script_worker_failed")
+
+        with patch.object(executor_class, "_inspect_linux_worker", return_value=clean_container), \
+             patch.object(executor_class, "_remove_linux_worker", return_value=False), \
+             patch.object(local_script_executor, "log_runtime_event") as log_event:
+            self.executor._best_effort_cleanup_linux_worker(config, "wd-agent-worker-x", "run-x")
+        self.assertEqual(log_event.call_args.args[1]["event"], "local_script_container_cleanup_failed")
+        self.assertFalse(log_event.call_args.args[1]["result_preserved"])

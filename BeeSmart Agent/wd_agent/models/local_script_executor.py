@@ -5,12 +5,14 @@ import logging
 import os
 import re
 import selectors
+import signal
 import shutil
 import subprocess
 import sys
 import sysconfig
 import time
 import traceback
+import uuid
 from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
@@ -30,7 +32,11 @@ _MAX_COLUMNS = 32
 _MAX_BATCH_SIZE = 500
 _SCRIPT_WALL_SECONDS = 60
 _SCRIPT_CPU_SECONDS = 30
+_PODMAN_DEFAULT_TIMEOUT_SECONDS = 60
+_PODMAN_CONTROL_TIMEOUT_SECONDS = 3
 _STATEMENT_TIMEOUT = "8s"
+_MEMORY_LIMIT_PATTERN = re.compile(r"[1-9][0-9]*[bBkKmMgG]?\Z")
+_CPU_LIMIT_PATTERN = re.compile(r"(?:[1-9][0-9]*|[0-9]+\.[0-9]+)\Z")
 _RESULT_KEY_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 _SLOT_PREFIX = {
     "char": "char",
@@ -57,10 +63,15 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
             raise SafeToolExecutionError("invalid_script", "A non-empty Python script is required.")
         if len(script.encode("utf-8")) > _MAX_SCRIPT_BYTES:
             raise SafeToolExecutionError("script_too_large", "The Python script exceeds the prototype size limit.")
-        if sys.platform != "darwin" or not shutil.which("sandbox-exec"):
+        if sys.platform == "darwin" and not shutil.which("sandbox-exec"):
             raise SafeToolExecutionError(
                 "script_sandbox_unavailable",
-                "The current prototype requires the macOS execution sandbox on this host.",
+                "The macOS execution sandbox is unavailable on this host.",
+            )
+        if sys.platform not in {"darwin", "linux"}:
+            raise SafeToolExecutionError(
+                "script_sandbox_unavailable",
+                "The local Python worker is supported only by the existing macOS prototype and the Linux Podman adapter.",
             )
 
         run_key = run_key.strip()
@@ -353,28 +364,325 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 self.env.cr.execute("SELECT set_config('statement_timeout', %s, true)", (previous_timeout,))
 
     @api.model
+    def _linux_worker_config(self):
+        """Read administrator-owned settings for the rootless Podman launcher."""
+        if os.geteuid() == 0:
+            raise SafeToolExecutionError(
+                "script_sandbox_unavailable",
+                "The Linux Python worker must be launched by a non-root Odoo service user.",
+            )
+        params = self.env["ir.config_parameter"].sudo()
+        podman_binary = params.get_param("wd_agent.worker_podman_binary") or shutil.which("podman")
+        if not podman_binary or not Path(podman_binary).is_absolute() or not Path(podman_binary).is_file() or not os.access(podman_binary, os.X_OK):
+            raise SafeToolExecutionError(
+                "script_sandbox_unavailable",
+                "The configured rootless Podman executable is unavailable.",
+            )
+        image = (params.get_param("wd_agent.worker_image") or "").strip()
+        if not image or any(char.isspace() for char in image):
+            raise SafeToolExecutionError(
+                "script_sandbox_unavailable",
+                "A preloaded local Python worker image must be configured.",
+            )
+        try:
+            timeout_seconds = int(params.get_param(
+                "wd_agent.worker_container_timeout_seconds",
+                str(_PODMAN_DEFAULT_TIMEOUT_SECONDS),
+            ))
+        except (TypeError, ValueError):
+            timeout_seconds = 0
+        if timeout_seconds <= 0:
+            raise SafeToolExecutionError(
+                "script_sandbox_unavailable",
+                "The rootless worker container must have a finite positive execution timeout.",
+            )
+
+        memory_limit = (params.get_param("wd_agent.worker_memory_limit") or "").strip()
+        if memory_limit and not _MEMORY_LIMIT_PATTERN.fullmatch(memory_limit):
+            raise SafeToolExecutionError("script_sandbox_unavailable", "The configured worker memory limit is invalid.")
+        pids_limit = (params.get_param("wd_agent.worker_pids_limit") or "").strip()
+        if pids_limit and (not pids_limit.isdecimal() or int(pids_limit) <= 0):
+            raise SafeToolExecutionError("script_sandbox_unavailable", "The configured worker pids limit is invalid.")
+        cpus_limit = (params.get_param("wd_agent.worker_cpus_limit") or "").strip()
+        if cpus_limit and not _CPU_LIMIT_PATTERN.fullmatch(cpus_limit):
+            raise SafeToolExecutionError("script_sandbox_unavailable", "The configured worker CPU limit is invalid.")
+        if cpus_limit and float(cpus_limit) <= 0:
+            raise SafeToolExecutionError("script_sandbox_unavailable", "The configured worker CPU limit must be positive.")
+
+        return {
+            "podman_binary": podman_binary,
+            "image": image,
+            "timeout_seconds": timeout_seconds,
+            "memory_limit": memory_limit or None,
+            "pids_limit": pids_limit or None,
+            "cpus_limit": cpus_limit or None,
+        }
+
+    @api.model
+    def _podman_environment(self, podman_binary):
+        """Give the Podman client only the host variables needed for rootless mode."""
+        env = {
+            "PATH": os.pathsep.join((str(Path(podman_binary).parent), "/usr/bin", "/bin")),
+            "LANG": "C.UTF-8",
+        }
+        for key in ("HOME", "XDG_RUNTIME_DIR"):
+            value = os.environ.get(key)
+            if value:
+                env[key] = value
+        return env
+
+    @api.model
+    def _require_local_worker_image(self, config):
+        try:
+            result = subprocess.run(
+                [config["podman_binary"], "image", "exists", config["image"]],
+                env=self._podman_environment(config["podman_binary"]),
+                cwd="/",
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                close_fds=True,
+                timeout=_PODMAN_CONTROL_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            raise SafeToolExecutionError(
+                "script_sandbox_unavailable",
+                "The rootless Podman image store could not be checked.",
+            ) from None
+        if result.returncode == 1:
+            raise SafeToolExecutionError(
+                "script_worker_image_unavailable",
+                "The configured Python worker image is not present in the rootless Podman user's local image store.",
+            )
+        if result.returncode != 0:
+            raise SafeToolExecutionError(
+                "script_sandbox_unavailable",
+                "The rootless Podman image store could not be checked.",
+                {"podman_exit_code": result.returncode},
+            )
+
+    @api.model
+    def _build_linux_worker_command(self, config, container_name):
+        command = [
+            config["podman_binary"], "run",
+            "--rm",
+            "--interactive",
+            "--attach=stdin",
+            "--attach=stdout",
+            "--attach=stderr",
+            "--pull=never",
+            "--sig-proxy=true",
+            "--timeout", str(config["timeout_seconds"]),
+            "--name", container_name,
+            "--network=none",
+            "--read-only",
+            "--cap-drop=all",
+            "--security-opt=no-new-privileges",
+        ]
+        if config.get("memory_limit"):
+            command.extend(("--memory", config["memory_limit"]))
+        if config.get("pids_limit"):
+            command.extend(("--pids-limit", config["pids_limit"]))
+        if config.get("cpus_limit"):
+            command.extend(("--cpus", config["cpus_limit"]))
+        command.append(config["image"])
+        return command
+
+    @api.model
+    def _inspect_linux_worker(self, config, container_name):
+        try:
+            exists = subprocess.run(
+                [config["podman_binary"], "container", "exists", container_name],
+                env=self._podman_environment(config["podman_binary"]),
+                cwd="/",
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                close_fds=True,
+                timeout=_PODMAN_CONTROL_TIMEOUT_SECONDS,
+                check=False,
+            )
+            if exists.returncode == 1:
+                return {"exists": False, "running": False, "exit_code": None}
+            if exists.returncode != 0:
+                return None
+            inspected = subprocess.run(
+                [
+                    config["podman_binary"], "inspect",
+                    "--format", "{{.State.Running}}:{{.State.ExitCode}}",
+                    container_name,
+                ],
+                env=self._podman_environment(config["podman_binary"]),
+                cwd="/",
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                close_fds=True,
+                timeout=_PODMAN_CONTROL_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if inspected.returncode != 0:
+            return None
+        match = re.fullmatch(r"(true|false):([0-9]+)\s*", inspected.stdout or "")
+        if not match:
+            return None
+        return {
+            "exists": True,
+            "running": match.group(1) == "true",
+            "exit_code": int(match.group(2)),
+        }
+
+    @api.model
+    def _remove_linux_worker(self, config, container_name):
+        try:
+            result = subprocess.run(
+                [config["podman_binary"], "rm", container_name],
+                env=self._podman_environment(config["podman_binary"]),
+                cwd="/",
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                close_fds=True,
+                timeout=_PODMAN_CONTROL_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return False
+        return result.returncode == 0
+
+    @api.model
+    def _finish_linux_worker(self, config, container_name, podman_return_code, run_key):
+        """Confirm the worker stopped; keep a complete result if only cleanup failed."""
+        container = self._inspect_linux_worker(config, container_name)
+        if container is None or container.get("running"):
+            raise SafeToolExecutionError(
+                "script_worker_failed",
+                "The worker container did not reach a confirmed stopped state.",
+                {"podman_exit_code": podman_return_code},
+            )
+        if container.get("exists") and container.get("exit_code") != 0:
+            raise SafeToolExecutionError(
+                "script_worker_failed",
+                "The worker container exited unsuccessfully after reporting completion.",
+                {"podman_exit_code": podman_return_code, "worker_exit_code": container.get("exit_code")},
+            )
+        if not container.get("exists") and podman_return_code != 0:
+            # --rm may already have removed a container that exited unsuccessfully.
+            # Absence alone cannot prove the Worker exited cleanly.
+            raise SafeToolExecutionError(
+                "script_worker_failed",
+                "Podman reported a non-zero exit and the Worker exit status is unavailable.",
+                {"podman_exit_code": podman_return_code},
+            )
+
+        removed = not container.get("exists") or self._remove_linux_worker(config, container_name)
+        cleanup_status = "removed" if removed else "remove_failed_result_preserved"
+        if not removed:
+            log_runtime_event(_logger, {
+                "event": "local_script_container_cleanup_failed",
+                "run_id": run_key,
+                "container_name": container_name,
+                "result_preserved": True,
+                "podman_exit_code": podman_return_code,
+            })
+        return cleanup_status
+
+    @api.model
+    def _best_effort_cleanup_linux_worker(self, config, container_name, run_key):
+        container = self._inspect_linux_worker(config, container_name)
+        if container is None:
+            log_runtime_event(_logger, {
+                "event": "local_script_container_cleanup_status_unknown",
+                "run_id": run_key,
+                "container_name": container_name,
+            })
+            return
+        if not container.get("exists"):
+            return
+        if container.get("running"):
+            try:
+                stopped = subprocess.run(
+                    [config["podman_binary"], "stop", "--time", "1", container_name],
+                    env=self._podman_environment(config["podman_binary"]),
+                    cwd="/",
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    close_fds=True,
+                    timeout=_PODMAN_CONTROL_TIMEOUT_SECONDS,
+                    check=False,
+                )
+                if stopped.returncode != 0:
+                    raise OSError("Podman stop returned a non-zero exit code")
+            except (OSError, subprocess.TimeoutExpired):
+                log_runtime_event(_logger, {
+                    "event": "local_script_container_stop_pending_native_timeout",
+                    "run_id": run_key,
+                    "container_name": container_name,
+                })
+                return
+            container = self._inspect_linux_worker(config, container_name)
+            if container is None:
+                log_runtime_event(_logger, {
+                    "event": "local_script_container_cleanup_status_unknown",
+                    "run_id": run_key,
+                    "container_name": container_name,
+                })
+                return
+            if not container.get("exists") or container.get("running"):
+                log_runtime_event(_logger, {
+                    "event": "local_script_container_stop_pending_native_timeout",
+                    "run_id": run_key,
+                    "container_name": container_name,
+                })
+                return
+
+        if not self._remove_linux_worker(config, container_name):
+            log_runtime_event(_logger, {
+                "event": "local_script_container_cleanup_failed",
+                "run_id": run_key,
+                "container_name": container_name,
+                "result_preserved": False,
+            })
+
+    @api.model
     def _run_worker(self, script, result_refs, state, run_key):
         worker_path = Path(__file__).resolve().parents[1] / "tools" / "local_python_worker.py"
-        python_executable = Path(sys.executable).resolve()
-        sandbox_executable = shutil.which("sandbox-exec")
-        if not worker_path.is_file() or not sandbox_executable:
-            raise SafeToolExecutionError("script_sandbox_unavailable", "The isolated Python worker is unavailable.")
-        command = [
-            sandbox_executable,
-            "-p",
-            self._sandbox_profile(worker_path, python_executable),
-            str(python_executable),
-            "-I",
-            "-B",
-            "-u",
-            str(worker_path),
-        ]
-        # No Odoo, database, API, home-directory, or user secrets are inherited.
-        child_env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+        container_name = None
+        linux_config = None
+        if sys.platform == "darwin":
+            python_executable = Path(sys.executable).resolve()
+            sandbox_executable = shutil.which("sandbox-exec")
+            if not worker_path.is_file() or not sandbox_executable:
+                raise SafeToolExecutionError("script_sandbox_unavailable", "The isolated Python worker is unavailable.")
+            command = [
+                sandbox_executable,
+                "-p",
+                self._sandbox_profile(worker_path, python_executable),
+                str(python_executable),
+                "-I",
+                "-B",
+                "-u",
+                str(worker_path),
+            ]
+            child_env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+        elif sys.platform == "linux":
+            linux_config = self._linux_worker_config()
+            self._require_local_worker_image(linux_config)
+            container_name = "wd-agent-worker-" + uuid.uuid4().hex
+            command = self._build_linux_worker_command(linux_config, container_name)
+            child_env = self._podman_environment(linux_config["podman_binary"])
+        else:
+            raise SafeToolExecutionError("script_sandbox_unavailable", "No isolated Python worker is configured for this platform.")
         deadline = time.monotonic() + _SCRIPT_WALL_SECONDS
         started_at = time.monotonic()
         process = None
         selector = None
+        linux_cleanup_checked = False
         try:
             process = subprocess.Popen(
                 command,
@@ -430,7 +738,10 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                         if not state["finished"]:
                             raise SafeToolExecutionError("script_output_missing", "The script did not finish an output dataset.")
                         return_code = process.wait(timeout=2)
-                        if return_code != 0:
+                        if sys.platform == "linux":
+                            self._finish_linux_worker(linux_config, container_name, return_code, run_key)
+                            linux_cleanup_checked = True
+                        elif return_code != 0:
                             raise SafeToolExecutionError(
                                 "script_worker_failed",
                                 "The isolated Python worker exited unsuccessfully after reporting completion.",
@@ -468,11 +779,35 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 selector.close()
             if process is not None:
                 if process.poll() is None:
-                    process.kill()
+                    try:
+                        if sys.platform == "linux":
+                            process.send_signal(signal.SIGTERM)
+                        else:
+                            process.kill()
+                    except OSError:
+                        pass
                 try:
                     process.wait(timeout=2)
                 except subprocess.TimeoutExpired:
-                    pass
+                    try:
+                        process.kill()
+                        process.wait(timeout=2)
+                    except (OSError, subprocess.TimeoutExpired):
+                        if sys.platform == "linux":
+                            log_runtime_event(_logger, {
+                                "event": "local_script_podman_client_stop_pending_native_timeout",
+                                "run_id": run_key,
+                                "container_name": container_name,
+                            })
+                if sys.platform == "linux" and container_name and not linux_cleanup_checked:
+                    try:
+                        self._best_effort_cleanup_linux_worker(linux_config, container_name, run_key)
+                    except Exception:
+                        log_runtime_event(_logger, {
+                            "event": "local_script_container_cleanup_diagnostic_failed",
+                            "run_id": run_key,
+                            "container_name": container_name,
+                        })
                 for stream in (process.stdin, process.stdout):
                     try:
                         stream.close()

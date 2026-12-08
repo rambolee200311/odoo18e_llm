@@ -1,0 +1,35 @@
+IP-CC-03 v1.0 — Local evidence summary
+Date: 2026-12-08 (Asia/Shanghai)
+Database: odoo18e_llm (existing local test database)
+Module: wd_agent 18.0.1.0.15
+
+Final L1 command:
+./venv/bin/python odoo-bin -c odoo.conf -d odoo18e_llm -u wd_agent \
+  --test-enable --test-tags /wd_agent --stop-after-init \
+  --http-port=8092 --logfile=/private/tmp/ipcc03-l1-final.log
+
+Final process exit code: 0
+Test cases started: 57
+Skipped: 1 (existing ACL test requires base.user_demo, absent from this database)
+Failures: 0
+Test errors: 0
+
+The first run exposed a test-only mock targeting an immutable Odoo recordset instance.
+The test was corrected to patch the Registry model class, then the full module
+suite was rerun. The final run passed. The log also contains an existing
+Registry error (`Model column.filter.field.info has no table.`), expected SQL
+diagnostics emitted by tests that exercise unique-key and lock failures, and
+unrelated WorldDepot field warnings.
+
+New L1 assertions also cover explicit missing local worker-image reporting;
+the executor does not pull an image during a task.
+
+Odoo UI upgrade: completed for wd_agent.
+Read-only module state check: installed_version=18.0.1.0.15,
+latest_version=18.0.1.0.15.
+UI evidence: IP-CC-03-module-upgraded.png
+
+L2 probe status: NOT RUN / BLOCKED.
+docker CLI unavailable; podman CLI unavailable; /Applications/Docker.app absent.
+No Ubuntu container, Worker image, rootless Podman process, database backup/copy,
+or production data was used. L1/macOS evidence does not substitute for L2.
