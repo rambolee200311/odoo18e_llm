@@ -88,6 +88,22 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         with self.assertRaises(IntegrityError), self.env.cr.savepoint():
             self._document(code=mapping_a.code)
 
+    def test_version_display_name_uses_document_name_and_version_number(self):
+        document = self._document(name="Contact Mapping")
+        version = self._draft(document, "Contact knowledge")
+
+        self.assertEqual(version.display_name, "Contact Mapping v1")
+        self.assertTrue(version.action_publish())
+        document.invalidate_recordset(["current_published_version_id"])
+        self.assertEqual(
+            document.current_published_version_id.display_name,
+            "Contact Mapping v1",
+        )
+
+        document.write({"name": "Contact Business Mapping"})
+        version.invalidate_recordset(["display_name"])
+        self.assertEqual(version.display_name, "Contact Business Mapping v1")
+
     def test_draft_hash_and_deleted_draft_number_reuse(self):
         document = self._document()
         body = "## 中文标题\r\n保留 CRLF\n最后一行\n"

@@ -5,8 +5,8 @@
 | 日期 | 2026-12-08 |
 | Odoo | Odoo 18 CE，Python 3.11 |
 | 数据库 | 现有 `odoo18e_llm` |
-| 模块版本 | `wd_agent` 18.0.1.0.11 |
-| 最终状态 | 通过；无失败测试 |
+| 模块版本 | `wd_agent` 18.0.1.0.12 |
+| 最终状态 | 通过；IP-CC-01 已验收关闭 |
 
 ## L1 组件自动化
 
@@ -45,7 +45,19 @@ venv/bin/python odoo-bin -c odoo.conf -d odoo18e_llm -u wd_agent --test-enable -
 | 权限与事务行为 | `TransactionCase` 使用当前库已有普通内部用户检查 ACL/Record Rule；发布/恢复由两个事务及异常注入覆盖 | 通过 |
 | Runtime 边界和既有功能 | `wd_agent` 全套回归测试；不发起 Responses 网络请求 | 通过 |
 
-最终只读数据库核验：模块 `installed`，最新及安装版本均为 `18.0.1.0.11`；目录为 11 条（6 Mapping、5 Skill），11 个版本均为当前发布版本；Skill—Mapping 关联 4 条；6 个 Mapping 均有 aliases 与 model_hints；相关字段类型为 Text。
+原完整 L1 套件完成后的只读数据库核验：模块 `installed`，最新及安装版本均为 `18.0.1.0.11`；目录为 11 条（6 Mapping、5 Skill），11 个版本均为当前发布版本；Skill—Mapping 关联 4 条；6 个 Mapping 均有 aliases 与 model_hints；相关字段类型为 Text。验收后显示修正的当前模块版本及界面结果见下节。
+
+### 验收后定向显示验证
+
+- 执行 `test_version_display_name_uses_document_name_and_version_number`，覆盖版本 `display_name` 的名称/版本格式、发布后 Current Published Version Many2one 显示及 Document 改名后的依赖重算。Odoo 命令退出码为 0；目标用例启动，未记录该用例失败。
+- 定向测试命令：
+  ```text
+  venv/bin/python odoo-bin -c odoo.conf -d odoo18e_llm -u wd_agent --test-enable --test-tags /wd_agent:TestWdAgentKnowledgeCatalog.test_version_display_name_uses_document_name_and_version_number --stop-after-init --http-port=8092 --max-cron-threads=0 --logfile=debug_logs/odoo_ip_cc_01_display_name_test.log
+  ```
+- `wd_agent` 升级至 `18.0.1.0.12` 后重启 8091。真实浏览器重新打开 Contact Mapping 表单，Current Published Version 链接及可访问名称均为 `Contact Mapping v1`。
+- 在 Odoo Apps 界面再次执行模块 Upgrade；其 Module Info 显示 Latest Version 为 `18.0.1.0.12`。升级后只读 ORM 确认模块状态为 `installed`，`installed_version` 和 `latest_version` 均为 `18.0.1.0.12`。
+- 定向测试启动期间，日志仍报告环境中已有的 `Model column.filter.field.info has no table.`；该问题属于既有其他模块，与目标用例无关。没有重跑全部 `wd_agent` 测试套件；本次只验证所请求的显示修正。
+- 修正后真实 Odoo Form 截图：[Current Published Version 显示](evidence/IP-CC-01-current-version-display.png)。
 
 真实 UI 截图：
 

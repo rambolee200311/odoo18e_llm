@@ -303,6 +303,12 @@ class WdAgentKnowledgeVersion(models.Model):
     _description = "BeeSmart Agent Knowledge Version"
     _order = "document_id, version_no desc, id desc"
 
+    @api.depends("document_id.name", "version_no")
+    def _compute_display_name(self):
+        for version in self:
+            document_name = version.document_id.name or version.document_id.code
+            version.display_name = f"{document_name} v{version.version_no}"
+
     document_id = fields.Many2one(
         "wd.agent.knowledge.document",
         required=True,
