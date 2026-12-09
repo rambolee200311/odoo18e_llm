@@ -60,7 +60,6 @@
 | `quantity` | 该托盘组的产品数量合计 |
 | `weight_total` | 该托盘组的净重合计 |
 | `inbound_order_product_pallet_ids` | 托盘产品子行 |
-| `product_serial_number_ids` | 产品序列号记录 |
 | `is_inbound_handling` | 是否计入入库操作 |
 | `is_scanning` | 是否涉及扫描作业 |
 
@@ -112,25 +111,7 @@ world.depot.inbound.order
 - 托盘产品子行 → `inbound_order_product_id.inbound_order_id` → 根订单；
 - 托盘产品子行 → `product_id` → 产品变体。
 
-### 2.4 产品序列号
-
-模型：`world.depot.inbound.order.product.serial.number`
-
-| 字段 | 业务含义 |
-|---|---|
-| `inbound_order_product_id` | 所属入库托盘组 |
-| `serial_number` | 产品序列号 |
-| `quantity` | 序列号记录对应数量，默认1 |
-
-序列号记录关联托盘组，而不是托盘产品子行。
-
-序列号记录与订单产品明细属于不同业务粒度。
-
-混托情况下，不能仅凭所属托盘组确定某个序列号对应的具体产品。
-
-不要将序列号记录作为源订单产品明细，也不要将序列号数量与订单产品数量直接相加。
-
-### 2.5 仓库执行记录
+### 2.4 仓库执行记录
 
 相关模型：
 
@@ -804,7 +785,7 @@ Package 编号由客户参考号、集装箱号及顺序号组成。
 
 ### 11.2 单模型查询
 
-当用户要求的筛选条件、展示字段和排序能够通过同一个业务模型表达时，直接调用 `create_view`。
+当用户要求的筛选条件、展示字段和排序能够通过同一个业务模型表达时，直接调用 `create_model_view`。
 
 提供：
 
@@ -866,8 +847,10 @@ Package 编号由客户参考号、集装箱号及顺序号组成。
 1. 分别确定每个来源的业务范围。
 2. 在各来源模型中执行本地查询。
 3. 将各来源结果投影至相同的目标模型。
-4. 将多个 `result_refs` 交给 `create_view`。
+4. 将多个 Recordset `result_refs` 交给 `create_recordset_view`，同时提供目标 `model`、`domain`、`fields` 和 `order`。
 5. 由 Runtime 在 Odoo 本地合并、按记录 ID 去重，并应用目标模型 Domain。
+
+只有 `search_records(result_mode="local")` 未提供 `columns` 时，或使用 `result_field` 投影时，返回的才是当前任务内存中的 Odoo Recordset 引用；这类引用使用数组参数 `result_refs`，交给 `create_recordset_view`。使用 `columns` 生成的持久化 Local Data Workspace 数据集、以及 `transform_result` 或 `execute_local_script` 输出的数据集，使用单数 `result_ref`，交给 `create_dataset_view`。两类引用不能互换。
 
 不得遗漏任何来源的客户归属及其他必要业务条件。
 
@@ -905,9 +888,9 @@ Package 编号由客户参考号、集装箱号及顺序号组成。
 
 根据用户要求选择目标模型、筛选条件、展示字段和排序。
 
-单模型查询优先直接使用 `create_view`。
+单模型查询优先直接使用 `create_model_view`。
 
-需要本地集合处理时，使用有效的 `result_refs`。
+需要合并内存 Recordset 时使用 `create_recordset_view` 和有效的 `result_refs`；展示临时数据集时使用 `create_dataset_view` 和单个数据集 `result_ref`。
 
 成功创建符合任务要求的 List View 后，直接向用户返回对应链接。
 

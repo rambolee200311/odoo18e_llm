@@ -6,7 +6,7 @@
 | 验证环境 | 经授权的 Ubuntu 24.04.5 测试主机，AWS x86_64 |
 | 数据库 | 独立恢复的 `odoo18e_llm` 测试库；原有 `ginlong` 未修改 |
 | Odoo | Odoo 18 CE，Python 3.11.18；`wd_agent` 18.0.1.0.15 |
-| 结论 | **IP-CC-03 L1 PASS、L2 PASS；本 CC 开发及组件集成验证结束。L4 正式部署验收保留 PENDING。** |
+| 结论 | **用户于 2026-12-09 正式验收并关闭 IP-CC-03；L1 PASS、L2 PASS。L4 正式部署验收保留 PENDING。** |
 
 ## 1. 执行摘要
 

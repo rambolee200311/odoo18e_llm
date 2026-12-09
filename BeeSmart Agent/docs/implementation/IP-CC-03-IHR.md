@@ -7,7 +7,7 @@
 | 实施版本 | `18.0.1.0.15` |
 | 数据库 | Ubuntu L2 使用独立恢复的 `odoo18e_llm` 测试副本；既有 `ginlong` 未修改；无 PostgreSQL 容器 |
 | 日期 | 2026-12-08 至 2026-12-09 |
-| 状态 | IP-CC-03 L1 PASS、L2 PASS；本 CC 开发及组件集成验证结束；L4 保留 PENDING，转由 IP-CC-04 验收 |
+| 状态 | 用户于 2026-12-09 正式验收并关闭 IP-CC-03；L1 PASS、L2 PASS；L4 保留 PENDING |
 
 > 状态注记（2026-12-09）：本记录早期执行结果中的 Docker Desktop 嵌套 Podman 及其 cgroup 失败仅代表该本地测试承载环境。Ubuntu 24.04 远端 L2 已通过，当前状态以文末“Ubuntu L2 补充记录”和[远端报告](IP-CC-03-Ubuntu24-Remote-L2-Deployment-and-Validation-Report.md)为准。
 

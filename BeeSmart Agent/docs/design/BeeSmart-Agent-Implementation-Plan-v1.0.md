@@ -259,7 +259,7 @@ PVT-01、PVT-03、PVT-04 等不受本次改动影响的既有 KEEP 能力复用 
 |---|---|---|
 | IP-CC-01 Knowledge Catalog | PASS，已验收关闭 | 复用已归档 L1/L2 证据 |
 | IP-CC-02 Runtime Knowledge Selection | PASS，已验收关闭 | 复用已归档 L1/L2 证据 |
-| IP-CC-03 Worker 适配 | L1 PASS、L2 PASS；本 CC 开发及组件集成验证结束 | 不重复测试；L4 保留 PENDING，由 IP-CC-04 在正式目标环境验收 |
-| IP-CC-04 产品集成 | 冻结、尚未启动真实用户任务 | PVT-08 的 Linux Worker 环境阻塞已解除；真实用户任务等待用户授权 |
+| IP-CC-03 Worker 适配 | 用户正式验收并关闭；L1 PASS、L2 PASS；L4 PENDING | 不重复 L1/L2；L4 留待正式目标环境 |
+| IP-CC-04 产品集成 | 用户已批准实施；PVT-05、PVT-06、PVT-07 PASS 并关闭；PVT-10 All/Manifest/多轮上下文 PASS、用户任务 PARTIAL；PVT-02 报告已接受归档但任务 INCOMPLETE | AWS Ubuntu PVT-02/PVT-08 准备当前因本 Thread SSH 认证失败而 BLOCKED；恢复连接后核验并对齐代码、知识、测试数据和 Worker 配置；不提交用户任务 |
 
 IP-CC-03 Ubuntu 证据见 [Ubuntu 24 远端部署与 L2 验证报告](../implementation/IP-CC-03-Ubuntu24-Remote-L2-Deployment-and-Validation-Report.md) 及 [项目验收状态](../implementation/Project-Acceptance-Status.md)。该 L2 结果不等同于 L4，也不代表 BeeSmart Agent v1.0 整体验收完成。

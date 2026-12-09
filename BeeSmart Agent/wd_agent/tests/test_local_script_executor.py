@@ -241,7 +241,10 @@ finish_result()
         definitions = {tool.get("name"): tool for tool in self.runtime._tool_definitions(include_ci=False)}
         self.assertIn("execute_local_script", definitions)
         self.assertIn("search_records", definitions)
-        self.assertIn("create_view", definitions)
+        self.assertIn("create_dataset_view", definitions)
+        self.assertIn("create_model_view", definitions)
+        self.assertIn("create_recordset_view", definitions)
+        self.assertNotIn("create_view", definitions)
         self.assertEqual(set(definitions["execute_local_script"]["parameters"]["required"]), {"result_refs", "script"})
         self.assertNotIn("python", definitions["transform_result"]["parameters"]["properties"])
 

@@ -153,7 +153,7 @@ stock.quant.package（实际托盘）
 - 任务要查托盘编号、条码、来源订单或生命周期标记时，以 `stock.quant.package` 为主模型；需要产品明细时改用 Quant/Move Line 结果粒度或本地投影，不能把 One2many 的 `quant_ids` 当作 List View 中可展开的多列。
 - 任务要查托盘从哪里入库、移到哪里、何时耗尽或经哪个出库订单时，以 `stock.move.line` 为历史事实主模型，并按 `picking_id` 关联业务单据。使用 `state='done'` 区分已完成移动；未完成、取消的作业不等同于库存已发生。
 - 精确找扫描托盘优先用 `barcode = ...`；托盘编号使用 `name`；原来源托盘标识使用 `original_pallet_no`。用户说“条码”时不要默认改查 `name`。
-- View Generator 的直接模型列要求目标 Registry 模型上的直接字段名。Many2one 列可以显示关联记录名称；`quant_ids.*`、`package_id.name` 等任意关联路径不能自动成为独立 List 列。需要多层关联或计算列时使用现有本地结果投影/临时数据集能力，完整数据留在本地。
+- 直接业务模型视图使用 `create_model_view`；其列要求目标 Registry 模型上的直接字段名。Many2one 列可以显示关联记录名称；`quant_ids.*`、`package_id.name` 等任意关联路径不能自动成为独立 List 列。需要多层关联或计算列时使用现有本地结果投影/临时数据集能力，并通过 `create_dataset_view(result_ref=...)` 展示数据集；完整数据留在本地。若查询产生的是内存 Odoo Recordset 引用，则使用 `create_recordset_view(result_refs=[...])`。两类引用不可互换。
 - 查询当前用户可读数据时使用授权 ORM 查询，不加 `sudo()`，不以字段存在推断用户具有访问权限。
 
 ## 9. 源码依据

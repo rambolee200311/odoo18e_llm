@@ -187,7 +187,7 @@
 
 - Business Mapping 已明确目标模型时直接使用；只为当前任务缺少的字段/关联调用 `describe_model`。
 - 当前库存和托盘库存明细优先以 `stock.quant` 为主模型，保留产品、库位、Lot、Package、Owner 和数量粒度。只有用户要产品集合时才按变体去重；不要默认合并 Quant。
-- `search_records(result_mode="local")` 在 Odoo 本地按当前用户权限查询完整 ORM 结果并返回 `result_ref`，不会把完整数据行/ID 列表发送给模型。可用 `create_view(result_refs=...)` 在本地合并同模型结果；`result_field` 会投影到关联模型并改变结果粒度，仅在用户目标确实是该关联模型时采用。
+- `search_records(result_mode="local")` 在 Odoo 本地按当前用户权限查询完整 ORM 结果，不会把完整数据行/ID 列表发送给模型。未提供 `columns`（或使用 `result_field` 投影）时返回内存 Recordset 引用，使用 `create_recordset_view(result_refs=[...])` 在本地合并同模型结果；`result_field` 会投影到关联模型并改变结果粒度，仅在用户目标确实是该关联模型时采用。提供 `columns` 时返回持久化 Local Data Workspace 数据集引用，使用 `create_dataset_view(result_ref=...)`。直接业务模型使用 `create_model_view`。Recordset 引用与数据集引用不互换。
 - View Generator 的 `fields` 经目标模型 `fields_get(allfields=...)` 校验，并逐个写成 `<field name="..."><...>` List View 节点。因此列表列必须是目标模型 Registry 中的直接字段名。Many2one 字段可作为列显示关联记录的 display name；不能把 `product_id.default_code`、`location_id.complete_name` 等任意点分路径当作独立列。目标模型若有直接 related 字段（例如 Quant 的 `warehouse_id`）则可单独展示；否则只能改变视图目标模型/记录粒度或说明限制。
 - Domain 由当前用户下的 Odoo ORM `search()` 执行，关系 Domain 可使用 ORM 支持的字段路径，并受 Odoo 可读字段、权限和记录规则约束。
 - Order 会先由 Generator 正规化，再通过 `model.search(domain, limit=1, order=...)` 实际交给 Odoo ORM 校验，并写入 List View 的 `default_order`。Generator 的正则允许点号不代表任意 `many2one.field` 排序都有效；Odoo ORM 对直接 Many2one 按关联模型 `_order` 排序，非存储 related 只有在 ORM 能经关系链映射到 SQL 字段时才可排序。非存储计算字段（如当前 `available_quantity`、`on_hand`、`product_qty`）不可因此推断为可排序。排序字段也不会自动成为可见列；需使用本模型可排序字段并保留明确方向。

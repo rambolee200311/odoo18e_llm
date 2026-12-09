@@ -6,7 +6,7 @@
 | 模块版本 | `18.0.1.0.15` |
 | 数据库 | L2 在 Ubuntu 上使用 `odoo18e_llm` 独立恢复副本；既有 `ginlong` 未修改；没有 PostgreSQL 容器 |
 | 日期 | 2026-12-08 至 2026-12-09 |
-| 结论 | IP-CC-03 L1 PASS、L2 PASS；开发及组件集成验证结束；L4 保留 PENDING，转由 IP-CC-04 验收 |
+| 结论 | 用户于 2026-12-09 正式验收并关闭 IP-CC-03；L1 PASS、L2 PASS；L4 保留 PENDING |
 
 > 状态注记（2026-12-09）：本 ATR 后续原有 Docker Desktop 小节保留为该环境的历史验证结果；Ubuntu 24.04 rootless Podman 的完整 Odoo-to-Worker L2 集成已通过，当前验收结论及证据见文末“L2 补验”和[远端报告](IP-CC-03-Ubuntu24-Remote-L2-Deployment-and-Validation-Report.md)。
 

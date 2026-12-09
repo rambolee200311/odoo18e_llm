@@ -12,8 +12,11 @@ class TestWdAgentLocalViewResults(TransactionCase):
         cls.runtime = cls.env["wd.agent.runtime"]
 
     def test_local_search_has_no_fixed_cap_and_returns_only_reference_metadata(self):
-        candidates = self.env["res.partner"].search([], limit=101)
-        self.assertEqual(len(candidates), 101, "This database must contain at least 101 readable partners for the cap test.")
+        candidates = self.env["res.partner"].create([
+            {"name": "CC-local-result-cap-%03d" % index}
+            for index in range(101)
+        ])
+        self.assertEqual(len(candidates), 101)
         local_results = {}
 
         result = self.runtime._search_records({
@@ -31,8 +34,12 @@ class TestWdAgentLocalViewResults(TransactionCase):
         self.assertEqual(len(local_results[result["result_ref"]]), 101)
 
     def test_relation_projection_and_multiple_refs_are_merged_deduplicated_locally(self):
-        partner = self.env["res.partner"].search([("country_id", "!=", False)], limit=1)
-        self.assertTrue(partner, "This database must contain a readable partner with a country for the relation test.")
+        country = self.env["res.country"].search([], limit=1)
+        self.assertTrue(country, "Base country records are required for the relation test.")
+        partner = self.env["res.partner"].create({
+            "name": "CC-recordset-merge-partner",
+            "country_id": country.id,
+        })
         country = partner.country_id
         local_results = {}
         projected = self.runtime._search_records({
@@ -49,7 +56,7 @@ class TestWdAgentLocalViewResults(TransactionCase):
 
         self.assertEqual(projected["model"], "res.country")
         self.assertEqual(projected["result_count"], 1)
-        view = self.runtime._create_view_from_tool({
+        view = self.runtime._execute_tool("create_recordset_view", {
             "name": "Local result test",
             "view_type": "list",
             "model": "res.country",
@@ -57,13 +64,33 @@ class TestWdAgentLocalViewResults(TransactionCase):
             "domain": [("id", "=", country.id)],
             "fields": ["name"],
             "order": "name asc",
-        }, local_results)
+        }, [], [], None, local_results)
 
         self.assertEqual(view["record_count"], 1)
         self.assertNotIn("records", view)
         self.assertNotIn("ids", view)
         action = self.env["ir.actions.act_window"].sudo().browse(view["action_id"])
         self.assertEqual(ast.literal_eval(action.domain), [("id", "in", [country.id])])
+
+    def test_recordset_view_requires_recordset_references_and_reports_dataset_reference_type(self):
+        run_key = uuid.uuid4().hex
+        header = self.env["wd.agent.result.set"]._create_internal(run_key=run_key)
+        with self.assertRaises(ValidationError) as caught:
+            self.runtime._execute_tool("create_recordset_view", {
+                "name": "Wrong reference type",
+                "view_type": "list",
+                "model": "res.partner",
+                "domain": [],
+                "fields": ["name"],
+                "order": "name asc",
+                "result_refs": [header.result_ref],
+            }, [], [], None, {}, run_key=run_key)
+
+        error = caught.exception
+        self.assertEqual(error.error_type, "result_reference_type_mismatch")
+        self.assertEqual(error.details["expected_reference_type"], "odoo_recordset")
+        self.assertEqual(error.details["actual_reference_type"], "local_data_workspace_dataset")
+        self.assertEqual(error.details["use_function"], "create_dataset_view")
 
     def test_result_references_are_scoped_to_the_current_execution(self):
         with self.assertRaises(ValidationError):

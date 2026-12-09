@@ -1,0 +1,162 @@
+{
+  "schema": "wd_agent_knowledge_manifest_v1",
+  "run_id": "5612e1d0e86944ccad28838aba27caeb",
+  "thread_id": 23394,
+  "message_id": 228,
+  "resolved_at": "2026-12-09T08:28:31.823+00:00",
+  "selection_mode": "auto",
+  "resolution_status": "complete",
+  "documents": [
+    {
+      "document_id": 1,
+      "code": "mapping.contact",
+      "kind": "mapping",
+      "version_id": 1,
+      "version_no": 1,
+      "content_sha256": "3ca5e5c2d525061f75cf63f27a35a9a992b1262d4d57b9ab5c9ef5fa59b3557b",
+      "block_segment_sha256": "55d9b76dd1318bb6fd583622a072b179275b6e69a515a327a282ea0c0ed9377b",
+      "sources": [
+        {
+          "source": "auto",
+          "reason": "Catalog alias matched: 客户"
+        }
+      ]
+    },
+    {
+      "document_id": 4,
+      "code": "mapping.inbound_order",
+      "kind": "mapping",
+      "version_id": 4,
+      "version_no": 1,
+      "content_sha256": "686417c1e7387b47509e9014c5e651b046e5bee8fb045aa9a9d03a5a8b87d5cf",
+      "block_segment_sha256": "0b3a9b8b61d433446f8f07d859e6c1cf821897f76ebf915980cb4a5826f0bf98",
+      "sources": [
+        {
+          "source": "auto",
+          "reason": "Catalog alias matched: 入库"
+        },
+        {
+          "source": "legacy_compatibility",
+          "reason": "legacy combined inbound/outbound compatibility rule"
+        },
+        {
+          "source": "skill_association",
+          "reason": "associated by skill.inbound_order"
+        }
+      ]
+    },
+    {
+      "document_id": 5,
+      "code": "mapping.outbound_order",
+      "kind": "mapping",
+      "version_id": 5,
+      "version_no": 1,
+      "content_sha256": "5b407ff426192b581721ac5de65ad5ec3384bbe19ad4aacee2bb844e3e6e4d41",
+      "block_segment_sha256": "6b076b133c5188a20dfda9bde496a478677c8522113bdb626722c72fe14b466b",
+      "sources": [
+        {
+          "source": "auto",
+          "reason": "Catalog alias matched: 出库"
+        },
+        {
+          "source": "legacy_compatibility",
+          "reason": "legacy combined inbound/outbound compatibility rule"
+        },
+        {
+          "source": "skill_association",
+          "reason": "associated by skill.outbound_order"
+        }
+      ]
+    },
+    {
+      "document_id": 3,
+      "code": "mapping.product",
+      "kind": "mapping",
+      "version_id": 3,
+      "version_no": 1,
+      "content_sha256": "4d1ca255f1b0066a45153e077376a944975535ad192090ed1af465287b7fa0bd",
+      "block_segment_sha256": "7fa250db0e9f03484b207d7e44d9bcde4e5805cc68a6e7ed7771a03b3339018d",
+      "sources": [
+        {
+          "source": "auto",
+          "reason": "Catalog alias matched: 产品"
+        }
+      ]
+    },
+    {
+      "document_id": 6,
+      "code": "mapping.stock",
+      "kind": "mapping",
+      "version_id": 6,
+      "version_no": 1,
+      "content_sha256": "8648780460f0ffa6c69204bfc4e56271df75a7450b74e35c520e37b62a205df7",
+      "block_segment_sha256": "974a8eca55d91d573f93617968e404c70bbbf3280e1dc2155d240887d1ca8b69",
+      "sources": [
+        {
+          "source": "auto",
+          "reason": "Catalog alias matched: 库存"
+        },
+        {
+          "source": "skill_association",
+          "reason": "associated by skill.stock"
+        }
+      ]
+    },
+    {
+      "document_id": 7,
+      "code": "skill.inbound_order",
+      "kind": "skill",
+      "version_id": 336,
+      "version_no": 3,
+      "content_sha256": "7f5507b34ca4f7f139c5f4d05f517b29d41807267e0f9b70c1472c1e158c79d7",
+      "block_segment_sha256": "289d0e53ee2af21f54ff901d1f98ba593e7a992c108405fd42a9e88bd2fef3a1",
+      "sources": [
+        {
+          "source": "auto",
+          "reason": "Catalog alias matched: 入库"
+        },
+        {
+          "source": "legacy_compatibility",
+          "reason": "selected with mapping.inbound_order by the existing order route"
+        }
+      ]
+    },
+    {
+      "document_id": 8,
+      "code": "skill.outbound_order",
+      "kind": "skill",
+      "version_id": 337,
+      "version_no": 2,
+      "content_sha256": "a6be23b34324655dbc1aaea131c1abadb5f2a48a1d73ec0e6aeeeec76e4e4131",
+      "block_segment_sha256": "48389a2f349cb324fdad9024762d0ab2ba7de7a0a2e691efed9dc0f028992788",
+      "sources": [
+        {
+          "source": "auto",
+          "reason": "Catalog alias matched: 出库"
+        },
+        {
+          "source": "legacy_compatibility",
+          "reason": "selected with mapping.outbound_order by the existing order route"
+        }
+      ]
+    },
+    {
+      "document_id": 11,
+      "code": "skill.stock",
+      "kind": "skill",
+      "version_id": 339,
+      "version_no": 2,
+      "content_sha256": "2e22743f23fe64b92783a3a5dcdffad3b575e4e7497cb17e9d426e3f75bf4823",
+      "block_segment_sha256": "4fc113f1a8690795064cde74dbdaf79da49507b429fb794516b936e68ae91b0a",
+      "sources": [
+        {
+          "source": "auto",
+          "reason": "Catalog alias matched: 库存"
+        }
+      ]
+    }
+  ],
+  "warnings": [],
+  "knowledge_block_sha256": "b15ff1abeb2bc01ad70b6364243bf546298c9d49946cf88e5bf156ac828bda38",
+  "manifest_sha256": "4e695235e01128c60ae698278851306b6d249156b785bd8de7dc1191beebcc13"
+}

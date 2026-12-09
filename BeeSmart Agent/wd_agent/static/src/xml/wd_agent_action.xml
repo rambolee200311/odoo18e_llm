@@ -69,7 +69,7 @@
                             <label t-foreach="state.knowledgeDocuments" t-as="document" t-key="document.id"
                                    class="o_wd_agent_knowledge_choice">
                                 <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
-                                       t-on-change="(ev) => onKnowledgeSelectionChange(document.id, ev)"
+                                       t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
                                        t-att-disabled="state.busy"/>
                                 <span t-esc="document.name"/>
                                 <small t-esc="document.kind === 'mapping' ? 'Mapping' : 'Skill'"/>

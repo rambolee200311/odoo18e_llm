@@ -181,3 +181,87 @@ Ubuntu L2 测试主机、rootless Podman、cgroup、Worker 镜像和测试数据
 - 不重复 L1/L2 已通过测试，不修改产品代码，不扩大建设范围。
 
 关联记录：[IP-CC-03 Ubuntu 24 远端部署与 L2 验证报告](../implementation/IP-CC-03-Ubuntu24-Remote-L2-Deployment-and-Validation-Report.md)、[项目验收状态](../implementation/Project-Acceptance-Status.md)。
+
+## 13. 执行状态更新（2026-12-09）
+
+- 用户已正式验收并关闭 IP-CC-03：L1 PASS、L2 PASS，L4 仍为 PENDING。
+- 用户已批准实施 IP-CC-04，并确认 PVT-08 所需的 Ubuntu 24.04 Linux Worker 环境阻塞解除。
+- PVT-05 已按 Auto 模式在新 Thread 中提交一次；用户于 2026-12-09 确认库存数据正确并正式判定 PASS。详见 [PVT-05 执行报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-05-Current-Stock-Auto/report.md)。
+- PVT-06 Manual 设置阶段发生前端错误，用户任务未提交、没有 Responses 或 Function Calling；详见 [PVT-06 阻塞记录](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-06-Inbound-Order-Products-Manual/attempt-01-setup-error/report.md)。
+- PVT-08 当前 Linux Worker 环境已具备；尚未执行。PVT-06 当前因 Manual 选择界面的工程错误停在提交前，不绕过 UI、不自动修复或重试。
+
+## 14. 执行状态更新：PVT-06 Manual（2026-12-09）
+
+- 用户更新工程缺陷处理原则并授权在当前范围内自主修复可复现缺陷后继续任务。PVT-06 的 Manual checkbox 回调最小修复并升级为 `wd_agent 18.0.1.0.16`；真实浏览器勾选 Inbound Order Skill 成功，无 JavaScript 错误。
+- PVT-06 原始用户任务在同一空 Thread 首次提交一次（Thread `23392`、Message `225`、Run `f2adb33197f4415d8a4ed4c61f7b3db0`）。修复前没有用户 Message/Runtime Run，因此首次实际提交不计为任务重试。
+- Manifest 实际包含 `skill.inbound_order` v1 和其关联 `mapping.inbound_order` v1；Run 完成 6 次 Responses、7 次 Function Calling，创建并通过真实浏览器打开 Action 1201。
+- 详见 [PVT-06 完整执行报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-06-Inbound-Order-Products-Manual/report.md)。技术交付已完成，业务正确性待用户检查。没有执行其他 PVT。
+
+## 15. 执行状态更新：PVT-06 关闭及 PVT-02 Auto + Manual（2026-12-09）
+
+- 用户确认 PVT-06 List View 业务数据正确，正式判定 PASS 并关闭 PVT-06。
+- 随后按冻结计划进入 PVT-02 Auto + Manual。新 Thread 中仅提交一次原始 PVT-02 用户任务；手工选择 Inbound Order Skill 与 Outbound Order Skill，其余知识由 Auto 规则选择。
+- PVT-02 Run 在第 14 次 Responses 请求 pending 时按用户明确要求终止；Docker 生命周期显示旧 Odoo 容器 `die` 于 `03:21:55.703820Z`。Run 墙钟耗时统一为 15:13.769；没有最终交付链接，业务状态 NOT VERIFIED。详见 [PVT-02 执行报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-02-Hoymiles-Product-Archive-Auto-Plus-Manual/report.md) 与 [终止记录](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-02-Hoymiles-Product-Archive-Auto-Plus-Manual/termination-record.json)。
+- 用户已接受 PVT-02 最终报告并归档本次 Run；判定保持知识选择/Manifest PASS、用户任务 INCOMPLETE / USER-TERMINATED。用户指定 PVT-02 复验与 PVT-08 Linux Worker 用户任务统一安排在 AWS Ubuntu，远端验证前须复核产品版本、知识版本、测试数据和 Worker 配置一致性。此前只读检查发现远端模块登记仍为 `.15`，不表示已完成当前版本同步。详见 [PVT-02 Run 归档记录](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-02-Hoymiles-Product-Archive-Auto-Plus-Manual/acceptance.md) 与 [环境检查报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-02-Hoymiles-Product-Archive-Auto-Plus-Manual/revalidation-environment-check.md)。
+
+## 16. 执行状态更新：PVT-07 Auto（2026-12-09）
+
+- 在本地 Docker Odoo 新 Thread 中仅提交一次原始 PVT-07 用户任务，使用 GPT-6 Luna 和 Auto 知识选择；Thread `23394`、Message `228`、Run `8aae01c8f819489d809d6b881cce8b58`。
+- Manifest 完整，实际加载 Contact、Outbound Order、Product Mapping 和 Outbound Order Skill。Agent 使用三次字段描述、一次本地 ORM 投影查询和一次 `create_view(result_ref)`，创建 Action `1202`，本地结果 306 行；未向模型传递完整结果集。
+- 真实浏览器已打开 List View，技术交付完成。本次业务数据正确性由用户验收；本报告未检查业务记录和值，故等待用户判定，不预先标记业务 PASS。
+- 详见 [PVT-07 完整执行报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-07-Outbound-Order-Products-Auto/report.md)。本节记录当时等待用户验收的状态；用户后续判定及关闭记录见 §17。
+
+## 17. 执行状态更新：PVT-07 用户验收与关闭（2026-12-09）
+
+- 用户确认本次 PVT-07 业务数据正确，正式判定 PASS 并关闭 PVT-07。
+- 本次确认不依赖历史 PVT-07 第二轮判定；PVT-07 当前 IP-CC-04 Run 的完整证据与用户验收记录见 [执行报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-07-Outbound-Order-Products-Auto/report.md) 和 [验收记录](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-07-Outbound-Order-Products-Auto/acceptance.md)。
+- 用户随后授权继续 PVT-10；本节 supersede §16 中“等待用户验收，不执行 PVT-10”的当时状态。
+
+## 18. 执行状态更新：PVT-10 All 连续 List View（2026-12-09）
+
+- 同一 Thread `23395` 中依次提交四项固定任务，全部使用 GPT-6 Luna 与 All 模式；每次完成后先通过真实浏览器打开返回的 Action，再提交下一项。
+- 四个 Run 的 Knowledge Manifest 完整，加载相同的六套 Mapping 和五项 Skill；原生 Conversation 历史按同一 Thread 继续传递。用户判定 All 知识选择、Manifest 与上下文继承 PASS。每项独立报告、逐请求 Runtime Trace、Manifest、Execution Summary 和浏览器证据见 [PVT-10 总体报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-10-Continuous-List-View-All/report.md) 和 [验收记录](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-10-Continuous-List-View-All/acceptance.md)。
+- 四个 List View 链接均可打开。第一项漏掉用户要求的国家代码列，后续视图继续沿用该字段集合；Task 3 增加电话、电子邮件、上级公司，Task 4 修改为德国并移除城市限制、按城市和名称升序。
+- 用户任务整体判定 PARTIAL：模型未选择现有 Local Projection 路径，首轮缺少国家代码列；执行者没有核对业务记录值。
+- 记录同一 Thread 中相同知识块可能重复注入、导致上下文持续增长的问题。每个 Run 首个 Responses 输入约 63.3k 字符，知识块 SHA-256 相同；首个请求输入 Token 依次为 30,616、60,608、90,240、120,030。逐请求实际证据见 [知识块重复注入证据](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-10-Continuous-List-View-All/knowledge-repetition-evidence.json)。不修改 Runtime、不新增上下文管理机制，也不重试 PVT-10。
+- PVT-02 用户任务仍为 INCOMPLETE / USER-TERMINATED；本节记录时 AWS SSH 认证未就绪。后续环境准备结果见 §19。PVT-02 复验和 PVT-08 均未提交。详见 [AWS 准备状态](../../prototype/evidence/PVT_20261209/IP-CC-04/AWS-PVT02-PVT08-Preparation/status.md)。IP-CC-04 与 BeeSmart Agent v1.0 整体验收均未完成。
+
+## 19. AWS Ubuntu 环境准备完成（2026-12-09）
+
+- 用户加载 SSH Agent 身份后，当前 Thread 可连接获批的 AWS 测试主机。仅操作独立测试 Odoo 和 `odoo18e_llm`；未访问端口 `8069` 的另一 Odoo 实例。
+- 测试 Odoo 中 `wd_agent` 源码和数据库模块登记均已对齐为 `18.0.1.0.16`。模块升级退出码 0；只重启绑定 `127.0.0.1:8091` 的测试实例，登录页返回 HTTP 200。升级日志里出现其他模型的 `has no table` 错误行，详见准备报告；升级 Registry 和随后常驻服务均正常加载。
+- 当前 AWS Catalog 中 11 个启用、已发布 v1 Mapping/Skill 的正文哈希与本地文件一致；GPT-6 Luna 配置、测试业务模型记录数及 IP-CC-03 L2 已验收的 rootless Podman Worker 镜像和资源参数均已只读核验。
+- 本次没有调用模型、启动 Worker、执行 PVT 或核对业务值。PVT-02 复验与 PVT-08 用户任务仍须单独提交并记录；IP-CC-04 和 BeeSmart Agent v1.0 整体验收未完成。
+- 完整环境与命令证据见 [AWS PVT-02/PVT-08 环境准备报告](../../prototype/evidence/PVT_20261209/IP-CC-04/AWS-PVT02-PVT08-Preparation/status.md)。
+
+
+## 21. 执行状态更新：PVT-02 Auto + Manual AWS Run-02（2026-12-09）
+
+- 用户授权选择 PVT-02 或 PVT-08；按当前验证顺序只执行 PVT-02。AWS 测试环境运行版本为 `wd_agent 18.0.1.0.16`，新 Thread `23391`，GPT-6 Luna，Auto + Manual，实际提交一次原始 PVT-02 提示词。
+- Manifest 完整记录 5 个 Mapping（Contact、Inbound Order、Outbound Order、Product、Stock）和 3 个 Skill（Inbound Order、Outbound Order、Stock）；手工选择入库/出库 Skill，其余由自动规则加载。
+- Run 于 55.301 秒后完成 7 次 Responses、13 次 Function Calling。正数库存查询本地处理 251,760 源行并得到 1,252 个产品结果；首批入/出库查询各为 0。再次使用 `ilike` 查询时，ORM 在读取入库托盘结果时因 SQL 预取了 `serial_number` 而报 `UndefinedColumn`；该字段见远端运行时 Registry，但当前核对源码将其定义在另一序列号明细模型，托盘表无此列。用户要求的条形码是 `barcode`，本次工具参数未请求 `serial_number`。未创建 List View。
+- 首次 SQL 异常后 Runtime 未回滚工具事务；后续 9 次 Function Calling 均失败于 `InFailedSqlTransaction`。最终响应的 Assistant Message 写库也失败，Controller rollback，真实 UI 没有保留结果消息。分类为测试库 Schema/Registry 不一致及 Runtime 工具异常事务隔离缺陷；业务数据正确性未核对。
+- 用户在 Run 后补充筛选意图为“客户名称包含 Hoymiles”。此说明单独归档，不回写已发送 Prompt。本次任务 INCOMPLETE / 技术失败 / 业务 NOT VERIFIED；不重试。PVT-08 未执行。
+- 完整调用链、逐请求 Tokens/耗时、原始工具参数/异常及 UI 截图见 [PVT-02 AWS Run-02 报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-02-Hoymiles-Product-Archive-Auto-Plus-Manual-AWS-Run-02/report.md)。IP-CC-04 与 BeeSmart Agent v1.0 整体验收仍未完成。
+
+
+## 22. 执行状态更新：PVT-02 AWS Run 05 用户验收与关闭（2026-12-09）
+
+- 用户确认 PVT-02 AWS Run 05 List View 业务数据正确，正式判定 PVT-02 业务 PASS 并关闭。
+- Run 05 使用 `wd_agent 18.0.1.0.17`、GPT-6 Luna、Auto + Manual 和真实 AWS Odoo UI；`create_recordset_view` 合并三个本地 Recordset 并交付 Action。
+- 保留配置偏差：五份 Skill 首次 Catalog 发布在 Odoo Shell 退出时回滚；Run 05 Manifest 实际注入 Inbound Skill v2、Outbound Skill v1、Stock Skill v1。Run 结束后新版本才显式提交并核验。因此，本次用户 PASS 不代表更新后的五份 Skill 参与本轮验证。完整 Manifest、事务补正证据和执行链路见 [Run 05 报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-02-Hoymiles-Product-Archive-Auto-Plus-Manual-AWS-Run-05/report.md) 与 [验收记录](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-02-Hoymiles-Product-Archive-Auto-Plus-Manual-AWS-Run-05/acceptance.md)。
+
+## 23. 执行状态更新：Function 契约修复 CC 技术验收（2026-12-09）
+
+- Function 契约修复 CC 标记 **技术 PASS**：24 项定向 Odoo 回归通过，静态检查通过。
+- PVT-02 AWS Run 05 实际调用 `create_recordset_view` 成功；PVT-08 AWS Run 01 实际调用 `create_dataset_view` 成功，补充证明三个独立 Function 与当前 Runtime 集成可用。
+- 该技术判定不替代用户业务验收；PVT-08 业务结果仍待用户检查。详见 [CC 实施及验收报告](../implementation/CC-Function-Contract-Error-Feedback-Implementation-Report.md)。
+
+## 24. 执行状态更新：PVT-08 AWS Ubuntu Run 01（2026-12-09）
+
+- 使用 AWS Ubuntu 24.04 测试实例、`odoo18e_llm`、`wd_agent 18.0.1.0.17`、GPT-6 Luna、Auto 知识选择及真实 Agent UI，原始 PVT-08 用户任务提交一次。测试 Odoo 以 `ubuntu` 非 root 用户运行；使用已通过 IP-CC-03 L2 的 rootless Podman Worker 镜像。
+- Manifest 在首次模型请求前持久化成功，加载 Contact、Inbound Order、Outbound Order、Product、Stock Mapping 及 Inbound v3、Outbound v2、Stock v2 Skill。
+- Run 完成 6 次 Responses、8 次 Function Calling。两次 `search_records` 初始 Domain/Order 失败后模型在同一 Run 内修正；随后两次来源数据提取、`execute_local_script`（本地读取 1,528 行，Linux Worker 7 次 RPC，产生 285 行结果）及 `create_dataset_view` 均成功。
+- 真实浏览器打开 `/odoo/action-1204`；六个指定列呈现，分页显示 1–80 / 285。执行者没有检查业务数据值或运行 Oracle。
+- PVT-08 技术链路 **PASS**；业务结果 **NOT VERIFIED，待用户检查**，本轮未关闭 PVT-08。完整请求、工具、脚本、Manifest、Token、耗时和截图见 [PVT-08 AWS Run 01 报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-08-Monthly-Product-In-Out-Statistics-AWS-Run-01/report.md)。
+- 运行结束后确认 rootless Podman 无遗留 Worker 容器；测试 Odoo PID 183495 继续监听 `127.0.0.1:8091` 并返回 HTTP 200，供用户验收。IP-CC-03 L4 仍为 PENDING，BeeSmart Agent v1.0 整体验收未完成。

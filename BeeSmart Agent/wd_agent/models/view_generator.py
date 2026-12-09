@@ -40,7 +40,7 @@ class WdAgentViewGenerator(models.AbstractModel):
         if relation_fields:
             raise SafeToolExecutionError(
                 "unsupported_relation_path",
-                "Direct-model List Views cannot display related field paths. For readable scalar paths through Many2one fields, use search_records with result_mode='local' and columns.source, then create_view with the returned result_ref. One2many and Many2many fan-out is not supported by local projection.",
+                "Direct-model List Views cannot display related field paths. For readable scalar paths through Many2one fields, use search_records with result_mode='local' and columns.source, then create_dataset_view with the returned dataset result_ref. One2many and Many2many fan-out is not supported by local projection.",
                 {
                     "mode": "direct_model",
                     "fields": relation_fields,
@@ -48,7 +48,7 @@ class WdAgentViewGenerator(models.AbstractModel):
                         "tool": "search_records",
                         "result_mode": "local",
                         "column_source_paths": True,
-                        "then_tool": "create_view",
+                        "then_tool": "create_dataset_view",
                         "reference_parameter": "result_ref",
                         "supported_relation_paths": ["many2one"],
                     },

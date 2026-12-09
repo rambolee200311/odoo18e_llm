@@ -204,14 +204,17 @@ class TestWdAgentResultSetStorage(TransactionCase):
     def test_direct_model_view_remains_available_and_is_registered(self):
         owner = self.env.ref("base.user_admin")
         run_key = uuid4().hex
-        result = self.env["wd.agent.view.generator"].with_user(owner).create_view(
-            name="CC01 direct model view",
-            view_type="list",
-            model="res.partner",
-            domain=[],
-            fields=["name"],
-            order="name asc",
-            run_key=run_key,
+        result = self.env["wd.agent.runtime"].with_user(owner)._execute_tool(
+            "create_model_view",
+            {
+                "name": "CC01 direct model view",
+                "view_type": "list",
+                "model": "res.partner",
+                "domain": [],
+                "fields": ["name"],
+                "order": "name asc",
+            },
+            [], [], None, {}, run_key=run_key,
         )
         self.assertTrue(result["url"].startswith("/odoo/action-"))
         self.assertEqual(result["model"], "res.partner")

@@ -330,7 +330,7 @@
 
 ### 6.2 单模型查询
 
-当用户要求的筛选条件、展示字段和排序能够通过同一个业务模型表达时，直接调用 `create_view`。
+当用户要求的筛选条件、展示字段和排序能够通过同一个业务模型表达时，直接调用 `create_model_view`。
 
 提供：
 
@@ -376,8 +376,10 @@
 1. 分别确定每个来源的业务范围。
 2. 在各来源模型中执行本地查询。
 3. 将各来源结果投影至相同的目标模型。
-4. 将多个 `result_refs` 交给 `create_view`。
+4. 将多个 Recordset `result_refs` 交给 `create_recordset_view`，同时提供目标 `model`、`domain`、`fields` 和 `order`。
 5. 由 Runtime 在 Odoo 本地合并、按记录 ID 去重，并应用目标模型 Domain。
+
+只有 `search_records(result_mode="local")` 未提供 `columns` 时，或使用 `result_field` 投影时，返回的才是当前任务内存中的 Odoo Recordset 引用；这类引用使用数组参数 `result_refs`，交给 `create_recordset_view`。使用 `columns` 生成的持久化 Local Data Workspace 数据集、以及 `transform_result` 或 `execute_local_script` 输出的数据集，使用单数 `result_ref`，交给 `create_dataset_view`。两类引用不能互换。
 
 不得遗漏任何来源的客户归属及其他必要业务条件。
 
@@ -412,9 +414,9 @@
 
 根据用户要求选择目标模型、筛选条件、展示字段和排序。
 
-单模型查询优先直接使用 `create_view`。
+单模型查询优先直接使用 `create_model_view`。
 
-需要本地集合处理时，使用有效的 `result_refs`。
+需要合并内存 Recordset 时使用 `create_recordset_view` 和有效的 `result_refs`；展示临时数据集时使用 `create_dataset_view` 和单个数据集 `result_ref`。
 
 成功创建符合任务要求的 List View 后，直接向用户返回对应链接。
 

@@ -1,7 +1,7 @@
 # IP-CC-03 — Execution Report
 
 原 Docker Desktop 执行日期：2026-12-08；Ubuntu L2 补验日期：2026-12-09。
-最新结论：IP-CC-03 L1 PASS、Ubuntu 24.04 rootless Podman L2 PASS；本 CC 开发及组件集成验证结束，L4 保留 PENDING。下文原 Docker Desktop 结果作为该环境的历史证据保留；Ubuntu 最新报告见 [远端部署与 L2 验证报告](IP-CC-03-Ubuntu24-Remote-L2-Deployment-and-Validation-Report.md)。
+最新结论：用户于 2026-12-09 正式验收并关闭 IP-CC-03；L1 PASS、Ubuntu 24.04 rootless Podman L2 PASS，L4 保留 PENDING。下文原 Docker Desktop 结果作为该环境的历史证据保留；Ubuntu 最新报告见 [远端部署与 L2 验证报告](IP-CC-03-Ubuntu24-Remote-L2-Deployment-and-Validation-Report.md)。
 
 > 范围说明：以下既有执行章节记载 2026-12-08 的 Docker Desktop 嵌套测试。该环境的 cgroup/Worker 限制结果仍保留，但不代表 2026-12-09 Ubuntu 24.04 远端 L2 结果；最新验收结论见本文末尾和[远端部署报告](IP-CC-03-Ubuntu24-Remote-L2-Deployment-and-Validation-Report.md)。
 

@@ -1,5 +1,6 @@
 import ast
 import uuid
+from unittest.mock import patch
 
 from odoo.tests.common import TransactionCase
 
@@ -43,8 +44,13 @@ class TestWdAgentResultProjection(TransactionCase):
         return header, run_key
 
     def test_local_projection_resolves_many2one_path_and_computes_values(self):
-        partner = self.env["res.partner"].search([("country_id.currency_id", "!=", False)], limit=1)
-        self.assertTrue(partner, "A readable partner with a country currency is required for the relation projection test.")
+        country = self.env["res.country"].search([("currency_id", "!=", False)], limit=1)
+        if not country:
+            self.skipTest("A country with a currency is required for the relation projection test.")
+        partner = self.env["res.partner"].create({
+            "name": "CC-local-projection-partner",
+            "country_id": country.id,
+        })
         run_key = uuid.uuid4().hex
         result = self.runtime._search_records({
             "model": "res.partner",
@@ -223,12 +229,12 @@ class TestWdAgentResultProjection(TransactionCase):
         headers._create_rows_internal(header.result_ref, [
             {"char_01": "CC02 view row", "float_02": 0.0},
         ], run_key=run_key)
-        result = self.env["wd.agent.runtime"].with_user(owner)._create_view_from_tool({
+        result = self.env["wd.agent.runtime"].with_user(owner)._execute_tool("create_dataset_view", {
             "name": "CC02 result view",
             "view_type": "list",
             "result_ref": header.result_ref,
             "fields": ["name", "qty"],
-        }, {}, run_key=run_key)
+        }, [], [], None, {}, run_key=run_key)
 
         action = self.env["ir.actions.act_window"].sudo().browse(result["action_id"])
         list_view = self.env["ir.ui.view"].sudo().browse(result["view_id"])
@@ -246,13 +252,13 @@ class TestWdAgentResultProjection(TransactionCase):
         self.assertEqual(resource_models, {"ir.actions.act_window", "ir.ui.view"})
         self.assertEqual(len(header.resource_refs_json["resources"]), 3)
 
-        second = self.env["wd.agent.runtime"].with_user(owner)._create_view_from_tool({
+        second = self.env["wd.agent.runtime"].with_user(owner)._execute_tool("create_dataset_view", {
             "name": "CC02 result view second",
             "view_type": "list",
             "result_ref": header.result_ref,
             "fields": ["name"],
             "order_by": [{"column": "qty", "direction": "asc"}],
-        }, {}, run_key=run_key)
+        }, [], [], None, {}, run_key=run_key)
         second_action = self.env["ir.actions.act_window"].sudo().browse(second["action_id"])
         self.assertNotEqual(action.id, second_action.id)
         self.assertEqual(ast.literal_eval(second_action.domain), [("result_set_id", "=", header.id)])
@@ -275,13 +281,61 @@ class TestWdAgentResultProjection(TransactionCase):
         definitions = {tool.get("name"): tool for tool in self.runtime._tool_definitions(include_ci=False)}
         self.assertIn("transform_result", definitions)
         self.assertNotIn("export_records", definitions)
-        create_view = definitions["create_view"]["parameters"]
-        self.assertEqual(set(create_view["required"]), {"name", "view_type"})
-        self.assertIn("result_ref", create_view["properties"])
+        self.assertEqual(
+            {name for name in definitions if name.startswith("create_")},
+            {"create_model_view", "create_recordset_view", "create_dataset_view"},
+        )
+        self.assertNotIn("create_view", definitions)
+        model_view = definitions["create_model_view"]["parameters"]
+        self.assertEqual(set(model_view["required"]), {"name", "view_type", "model", "domain", "fields", "order"})
+        self.assertNotIn("result_ref", model_view["properties"])
+        recordset_view = definitions["create_recordset_view"]["parameters"]
+        self.assertEqual(set(recordset_view["required"]), {"name", "view_type", "model", "domain", "fields", "order", "result_refs"})
+        self.assertEqual(recordset_view["properties"]["result_refs"]["type"], "array")
+        self.assertEqual(recordset_view["properties"]["result_refs"]["minItems"], 1)
+        self.assertNotIn("result_ref", recordset_view["properties"])
+        dataset_view = definitions["create_dataset_view"]["parameters"]
+        self.assertEqual(set(dataset_view["required"]), {"name", "view_type", "result_ref"})
+        self.assertEqual(dataset_view["properties"]["result_ref"]["type"], "string")
+        self.assertNotIn("result_refs", dataset_view["properties"])
+        self.assertIn("fields", dataset_view["properties"])
+        self.assertIn("order_by", dataset_view["properties"])
         search_records = definitions["search_records"]["parameters"]["properties"]
         self.assertIn("columns", search_records)
         self.assertIn("order_by", search_records)
         self.assertNotIn("join", definitions["transform_result"]["parameters"]["properties"])
+
+    def test_materialization_failure_logs_redacted_exception_phase_and_batch_position(self):
+        partner = self.env["res.partner"].create({"name": "CC-materialization-log-partner"})
+        run_key = uuid.uuid4().hex
+
+        with patch("odoo.addons.wd_agent.models.agent_runtime.log_runtime_event") as log_event:
+            with patch.object(
+                type(self.headers),
+                "_create_rows_internal",
+                side_effect=RuntimeError("password=secret-value\nSTATEMENT: SELECT * FROM res_partner WHERE name='Private Person'"),
+            ):
+                with self.assertRaises(SafeToolExecutionError) as caught:
+                    self.runtime._search_records({
+                        "model": "res.partner",
+                        "domain": [("id", "=", partner.id)],
+                        "result_mode": "local",
+                        "order": "id asc",
+                        "columns": [{"key": "name", "label": "Name", "type": "char", "source": "name"}],
+                    }, {}, run_key=run_key)
+
+        self.assertEqual(caught.exception.error_type, "result_materialization_failed")
+        event = log_event.call_args.args[1]
+        self.assertEqual(event["event"], "result_materialization_failed")
+        self.assertEqual(event["phase"], "persist_result_batch")
+        self.assertEqual(event["batch_index"], 1)
+        self.assertEqual(event["offset"], 0)
+        self.assertEqual(event["exception_type"], "RuntimeError")
+        self.assertNotIn("secret-value", event["exception_message"])
+        self.assertNotIn("Private Person", event["exception_message"])
+        self.assertNotIn("SELECT *", event["exception_message"])
+        self.assertTrue(event["traceback"])
+        self.assertTrue(all({"file", "line", "function"}.issubset(frame) for frame in event["traceback"]))
 
     def test_references_are_current_user_and_run_scoped(self):
         header, run_key = self._make_float_result([1.0])

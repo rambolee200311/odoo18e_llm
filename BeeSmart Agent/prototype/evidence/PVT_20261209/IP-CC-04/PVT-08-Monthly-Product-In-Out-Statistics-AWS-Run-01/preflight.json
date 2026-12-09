@@ -1,0 +1,60 @@
+{
+  "checked_at_utc": "2026-12-09T08:28:20Z",
+  "checked_at_timezone": "UTC",
+  "submission_count": 1,
+  "host": "3.79.7.8",
+  "host_name": "ip-172-31-37-109",
+  "os": "Ubuntu 24.04.5 LTS x86_64",
+  "test_instance": {
+    "config": "/home/ubuntu/beesmart-cc03/odoo.conf",
+    "database": "odoo18e_llm",
+    "postgres": "127.0.0.1:5555",
+    "http_bind": "127.0.0.1",
+    "http_port": 8091,
+    "process_user": "ubuntu",
+    "pid": 183495,
+    "http_status": 200
+  },
+  "unrelated_instance": {
+    "database": "ginlong",
+    "http_port": 8069,
+    "pid": 181611,
+    "process_modified": false,
+    "probe": "unauthenticated GET /web/login returned HTTP 200; no authenticated UI, database query, or write"
+  },
+  "module": {
+    "name": "wd_agent",
+    "version": "18.0.1.0.17",
+    "installed_in_test_db": true,
+    "local_remote_key_file_hashes_match": true,
+    "sha256": {
+      "__manifest__.py": "d690683751a7e03c4edb108876c7ed90c5f82b3ba87cdcc5689500480f1eddd2",
+      "models/agent_runtime.py": "bc98a50187b96c7fa261a22b032dae1080f9cb74a0d255abe7f98efa6b5de32b",
+      "models/local_script_executor.py": "9edbb551515b1a9d775b386ebfb0b01928887fdc6414182ae220702878ab5912",
+      "models/view_generator.py": "9d938d78222c646c1d4fc7ea225fc16d2b5f21d36199c7fa7a397abae7556eef"
+    }
+  },
+  "runtime_functions": [
+    "create_model_view",
+    "create_recordset_view",
+    "create_dataset_view"
+  ],
+  "legacy_create_view_exposed": false,
+  "model": "gpt-6-luna",
+  "knowledge_mode": "auto",
+  "worker": {
+    "podman_version": "4.9.3",
+    "rootless": true,
+    "cgroup_manager": "systemd",
+    "binary": "/usr/bin/podman",
+    "image": "localhost/wd-agent-worker:18.0.1.0.15",
+    "image_id": "768293bff2657572f4d4b946ceaeed28c00c1a1c32c1266b3fa4c15e52f3044c",
+    "timeout_seconds": 60,
+    "memory": "256m",
+    "cpus": "1.0",
+    "pids_limit": 64,
+    "no_new_worker_image_build": true
+  },
+  "log_source": "/home/ubuntu/beesmart-cc03/odoo.log (active descriptor fd 3 on Odoo PID 183495)",
+  "log_note": "The earlier service.log offset was stale; active process log was identified via /proc/183495/fd and the Run was isolated by run_id."
+}

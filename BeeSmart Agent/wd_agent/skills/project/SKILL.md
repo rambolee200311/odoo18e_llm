@@ -61,7 +61,7 @@
 
 - Business Mapping 已明确 Project 模型和关系时直接使用；仅当任务缺少相关字段信息时调用 `describe_model`。
 - 先确定要查询的是项目档案、项目订单、仓库作业还是库存 Quant，再选主模型。项目 Owner 联系人从 `project.owner` 取；项目库存沿实际 Picking/Order/Package 关联。
-- `search_records(result_mode="local")` 可将完整 ORM 结果留在 Odoo 本地；返回 `result_ref` 后用 `create_view` 交付，不将完整订单或库存明细传给模型。
+- `search_records(result_mode="local")` 可将完整 ORM 结果留在 Odoo 本地。未提供 `columns`（或使用 `result_field` 投影）时返回内存 Recordset 引用，使用 `create_recordset_view(result_refs=[...])`；提供 `columns` 时返回持久化 Local Data Workspace 数据集引用，使用 `create_dataset_view(result_ref=...)`。直接业务模型使用 `create_model_view`。不将完整订单或库存明细传给模型。
 - 动态 List View `fields` 需为目标模型可读的直接 Registry 字段。Many2one 可直接作为列显示关联记录；若需关联对象的某个独立属性，先确认目标模型存在直接 related 字段，不要把点分路径当作独立列。
 - 查询和展示都使用当前用户权限。`allowed_user_ids` 不是绕过 ACL/record rule 的依据。
 

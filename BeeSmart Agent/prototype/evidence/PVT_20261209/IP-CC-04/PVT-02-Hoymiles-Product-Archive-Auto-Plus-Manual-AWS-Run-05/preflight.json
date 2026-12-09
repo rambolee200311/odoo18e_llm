@@ -1,0 +1,48 @@
+{
+  "checked_before_prompt_submission": true,
+  "host": "3.79.7.8",
+  "host_name": "ip-172-31-37-109",
+  "os": "Ubuntu 24.04",
+  "test_instance": {
+    "config": "/home/ubuntu/beesmart-cc03/odoo.conf",
+    "database": "odoo18e_llm",
+    "postgres": "127.0.0.1:5555",
+    "http_port": 8091,
+    "listener_before_start": "free",
+    "started_pid": 183495,
+    "http_status": 200
+  },
+  "unrelated_instance": {
+    "config": "/www/wwwroot/odoo18ce/odoo.conf",
+    "database": "ginlong",
+    "http_port": 8069,
+    "pid": 181611,
+    "modified": false
+  },
+  "module": {
+    "name": "wd_agent",
+    "version": "18.0.1.0.17",
+    "installed_in_test_db": true
+  },
+  "model_config": {
+    "model_id": "gpt-6-luna",
+    "api_key_present": true,
+    "key_value_recorded": false
+  },
+  "exposed_view_functions": [
+    "create_model_view",
+    "create_recordset_view",
+    "create_dataset_view"
+  ],
+  "old_create_view_exposed": false,
+  "knowledge_mode": "auto_plus_manual",
+  "manually_selected_skills": [
+    "skill.inbound_order",
+    "skill.outbound_order"
+  ],
+  "prompt": {
+    "source": "Run 04 user-prompt.txt",
+    "byte_identical": true
+  },
+  "submission_count": 1
+}
