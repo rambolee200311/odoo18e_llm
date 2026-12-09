@@ -265,3 +265,13 @@ Ubuntu L2 测试主机、rootless Podman、cgroup、Worker 镜像和测试数据
 - 真实浏览器打开 `/odoo/action-1204`；六个指定列呈现，分页显示 1–80 / 285。执行者没有检查业务数据值或运行 Oracle。
 - PVT-08 技术链路 **PASS**；业务结果 **NOT VERIFIED，待用户检查**，本轮未关闭 PVT-08。完整请求、工具、脚本、Manifest、Token、耗时和截图见 [PVT-08 AWS Run 01 报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-08-Monthly-Product-In-Out-Statistics-AWS-Run-01/report.md)。
 - 运行结束后确认 rootless Podman 无遗留 Worker 容器；测试 Odoo PID 183495 继续监听 `127.0.0.1:8091` 并返回 HTTP 200，供用户验收。IP-CC-03 L4 仍为 PENDING，BeeSmart Agent v1.0 整体验收未完成。
+
+## 25. 最终集成验收状态更新（2026-12-09）
+
+本节记录 IP-CC-04 各项用户任务的最终状态，不修改冻结验收标准，也不将用户业务确认转化为 Runtime 校验机制。
+
+- 用户确认 PVT-08 AWS Ubuntu Run 01 的业务数据正确，正式判定 PASS 并关闭 PVT-08。技术链路、浏览器证据及用户判定见 [PVT-08 报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-08-Monthly-Product-In-Out-Statistics-AWS-Run-01/report.md) 与 [验收记录](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-08-Monthly-Product-In-Out-Statistics-AWS-Run-01/acceptance.md)。
+- IP-CC-04 选定任务执行结果：PVT-05、PVT-06、PVT-02 AWS Run 05、PVT-07、PVT-08 均由用户确认业务数据正确并关闭；PVT-10 的知识选择、Manifest 和原生 Conversation 多轮继承判定 PASS，但首轮任务漏列国家代码，用户任务整体为 PARTIAL。
+- Function 契约修复 CC 的定向组件回归及 `create_recordset_view` / `create_dataset_view` 两条真实集成交付链路均技术 PASS。IP-CC-03 L1/L2 已验收关闭，正式生产部署 L4 仍为 PENDING。
+- 因 PVT-10 仍为 PARTIAL 且 L4 尚未完成，按本冻结文件 §8，**IP-CC-04 最终集成结论为 PARTIAL，BeeSmart Agent v1.0 产品整体验收未完成**。不将其他通过项或 PVT-08 的关闭替代剩余验收要求。
+- 完整汇总见 [IP-CC-04 最终集成验收报告](../implementation/IP-CC-04-Final-Integration-Acceptance-Report.md) 和 [BeeSmart Agent v1.0 总体建设总结](../implementation/BeeSmart-Agent-v1.0-Overall-Construction-Summary.md)。
