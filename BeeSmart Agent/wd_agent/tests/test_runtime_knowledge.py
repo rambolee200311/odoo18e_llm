@@ -165,7 +165,7 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         message = self._message("manifest marker")
         runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
         with patch.object(runtime_module, "log_runtime_event", return_value=True):
-            input_items, manifest, evidence = self.runtime._prepare_user_input_with_manifest(
+            input_items, manifest, evidence, knowledge_block = self.runtime._prepare_user_input_with_manifest(
                 message, [], run_id="stable-run-id",
             )
 
@@ -174,7 +174,9 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         expected_block = "Relevant BeeSmart business knowledge from the current Knowledge Catalog:\n\n" + segment
         expected_body_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
         expected_block_hash = hashlib.sha256(expected_block.encode("utf-8")).hexdigest()
-        self.assertIn(expected_block, content)
+        self.assertNotIn(expected_block, content)
+        self.assertEqual(knowledge_block, expected_block)
+        self.assertIn(message.body, content)
         self.assertEqual(manifest["knowledge_block_sha256"], expected_block_hash)
         self.assertEqual(manifest["documents"][0]["content_sha256"], expected_body_hash)
         self.assertEqual(manifest["documents"][0]["block_segment_sha256"], hashlib.sha256(segment.encode("utf-8")).hexdigest())
@@ -201,7 +203,7 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         with patch.object(WdAgentMessage, "write", new=write_then_raise), patch.object(
             runtime_module, "log_runtime_event", return_value=True,
         ):
-            _, manifest, evidence = self.runtime._prepare_user_input_with_manifest(
+            _, manifest, evidence, knowledge_block = self.runtime._prepare_user_input_with_manifest(
                 message, [], run_id="savepoint-run",
             )
         message.invalidate_recordset(["knowledge_manifest_json"])
@@ -210,12 +212,13 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         self.assertTrue(evidence["knowledge_manifest_event_logged"])
         self.assertFalse(evidence["knowledge_manifest_evidence_missing"])
         self.assertTrue(manifest["documents"])
+        self.assertIn("Savepoint body", knowledge_block)
         self.assertTrue(self.env["wd.agent.thread"].search_count([("id", "=", message.thread_id.id)]))
         self.env["wd.agent.thread"].with_user(self.admin).create({"name": "Transaction remains usable"})
 
     def _run_fake_response(
         self, *, manifest_logger_result=True, fail_manifest_message_write=False,
-        thread=None, body="provider marker",
+        thread=None, body="provider marker", include_function_call=False,
     ):
         document = self._document("mapping", "Provider-captured knowledge", aliases="provider marker")
         if thread:
@@ -238,7 +241,17 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
             usage = None
 
         fake_response = FakeResponse()
-        completed_event = SimpleNamespace(type="response.completed", response=fake_response)
+        responses_to_return = [fake_response]
+        if include_function_call:
+            call_response = FakeResponse()
+            call_response.id = "resp-tool-call"
+            call_response.output = [SimpleNamespace(
+                type="function_call",
+                name="describe_model",
+                arguments=json.dumps({"model": "res.partner", "fields": ["name"]}),
+                call_id="call-test-instructions",
+            )]
+            responses_to_return = [call_response, fake_response]
 
         class FakeClient:
             def __init__(self):
@@ -248,7 +261,8 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
 
             def create_response(_self, **payload):
                 request_payloads.append(payload)
-                return [completed_event]
+                response = responses_to_return[min(len(request_payloads) - 1, len(responses_to_return) - 1)]
+                return [SimpleNamespace(type="response.completed", response=response)]
 
         fake_client = FakeClient()
         runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
@@ -287,8 +301,33 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
             and item.get("knowledge_block_sha256") == manifest["knowledge_block_sha256"]
             for item in events
         ))
-        self.assertIn("Provider-captured knowledge", requests[0]["input"][0]["content"])
+        self.assertNotIn("Provider-captured knowledge", requests[0]["input"][0]["content"])
+        self.assertIn("Provider-captured knowledge", requests[0]["instructions"])
+        instructions_hash = hashlib.sha256(requests[0]["instructions"].encode("utf-8")).hexdigest()
+        started = next(item for item in events if item.get("event") == "responses_request_started")
+        self.assertEqual(started["instructions_sha256"], instructions_hash)
+        self.assertEqual(started["instructions_characters"], len(requests[0]["instructions"]))
+        self.assertEqual(started["request"]["instructions"], requests[0]["instructions"])
+        self.assertEqual(started["knowledge_block_sha256"], manifest["knowledge_block_sha256"])
         self.assertEqual(events[-1]["event"], "task_completed")
+
+    def test_same_run_function_call_continuation_reuses_exact_instructions(self):
+        message, requests, events, stream_events = self._run_fake_response(include_function_call=True)
+
+        self.assertEqual(len(requests), 2)
+        self.assertEqual(stream_events[-1][0], "complete")
+        self.assertEqual(requests[0]["instructions"], requests[1]["instructions"])
+        self.assertEqual(requests[0]["conversation"], requests[1]["conversation"])
+        request_events = [item for item in events if item.get("event") == "responses_request_started"]
+        self.assertEqual(len(request_events), 2)
+        self.assertEqual(requests[0]["instructions"], request_events[0]["request"]["instructions"])
+        self.assertEqual(requests[1]["instructions"], request_events[1]["request"]["instructions"])
+        self.assertEqual(requests[1]["input"][0]["type"], "function_call_output")
+        self.assertEqual(
+            request_events[0]["instructions_sha256"],
+            request_events[1]["instructions_sha256"],
+        )
+        self.assertTrue(any(item.get("event") == "function_call_completed" for item in events))
 
     def test_followup_message_reuses_the_thread_conversation_and_has_its_own_manifest(self):
         first_message, first_requests, _, _ = self._run_fake_response()

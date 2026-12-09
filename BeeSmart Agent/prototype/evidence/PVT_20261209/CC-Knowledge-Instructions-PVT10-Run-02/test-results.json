@@ -1,0 +1,44 @@
+{
+  "database": "odoo18e_llm",
+  "module": "wd_agent",
+  "database_module_version": "18.0.1.0.17",
+  "syntax_check": {
+    "command": "python3 -m py_compile wd_agent/models/agent_runtime.py wd_agent/tests/test_runtime_knowledge.py wd_agent/tests/test_knowledge_catalog.py",
+    "result": "PASS"
+  },
+  "diff_check": {
+    "command": "git diff --check",
+    "result": "PASS"
+  },
+  "targeted_regression": {
+    "command": "docker compose run --rm --no-deps odoo -d odoo18e_llm -u wd_agent --test-enable --test-tags /wd_agent:TestWdAgentRuntimeKnowledge,/wd_agent:TestWdAgentKnowledgeCatalog.test_runtime_uses_the_current_published_catalog_version --stop-after-init --http-port=8092",
+    "exit_code": 0,
+    "result": "PASS",
+    "test_count": 13,
+    "coverage": [
+      "Knowledge stays out of user input",
+      "Catalog block and manifest hashes follow the published version",
+      "Message manifest fallback",
+      "Responses request instructions and hash",
+      "same exact instructions across Function Calling continuation",
+      "native Conversation reuse across follow-up Run"
+    ]
+  },
+  "full_module_suite": {
+    "command": "docker compose run --rm --no-deps odoo -d odoo18e_llm -u wd_agent --test-enable --test-tags /wd_agent --stop-after-init --http-port=8092",
+    "exit_code": 1,
+    "result": "PARTIAL: 3 failures and 7 errors among 63 tests",
+    "observed_unrelated_causes": [
+      "Local Python Worker tests cannot run in this Docker environment because the preloaded worker image is not configured (script_sandbox_unavailable).",
+      "Catalog static migration test expected 11 imported/skipped assets but observed 6 and reported 5 content conflicts against database-published Skill versions.",
+      "An existing ACL regression fixture failed to create res.partner because non-null autopost_bills was omitted."
+    ],
+    "scope_action": "No unrelated Runtime, Catalog content, Worker, or business fixture changes were made."
+  },
+  "service_after_tests": {
+    "container": "bee-smart-ipcc03-l2-odoo-1",
+    "status": "Up",
+    "url": "http://127.0.0.1:8070/web/login",
+    "http_status": 200
+  }
+}

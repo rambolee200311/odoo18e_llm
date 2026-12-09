@@ -201,10 +201,14 @@ class WdAgentRuntime(models.AbstractModel):
                 uploaded_ids.append(file_id)
                 dataset_ids.append(file_id)
 
-            user_input, knowledge_manifest, manifest_evidence = self._prepare_user_input_with_manifest(
+            user_input, knowledge_manifest, manifest_evidence, knowledge_block = self._prepare_user_input_with_manifest(
                 message, dataset_ids, run_id=run_id,
                 selection_diagnostics=selection_diagnostics,
             )
+            instructions = _INSTRUCTIONS
+            if knowledge_block:
+                instructions = f"{_INSTRUCTIONS}\n\n{knowledge_block}"
+            instructions_sha256 = hashlib.sha256(instructions.encode("utf-8")).hexdigest()
             pending_input = user_input
             tools = self._tool_definitions(include_ci=bool(dataset_ids))
             while True:
@@ -214,6 +218,8 @@ class WdAgentRuntime(models.AbstractModel):
                     client,
                     model=model,
                     conversation_id=conversation_id,
+                    instructions=instructions,
+                    instructions_sha256=instructions_sha256,
                     input_items=pending_input,
                     tools=tools,
                     file_ids=dataset_ids,
@@ -345,7 +351,8 @@ class WdAgentRuntime(models.AbstractModel):
 
     @api.model
     def _stream_response(
-        self, client, *, model, conversation_id, input_items, tools, file_ids, on_text,
+        self, client, *, model, conversation_id, instructions, instructions_sha256,
+        input_items, tools, file_ids, on_text,
         run_id, thread_id, message_id, request_seq, knowledge_manifest_sha256,
         knowledge_block_sha256, manifest_evidence,
     ):
@@ -359,7 +366,7 @@ class WdAgentRuntime(models.AbstractModel):
         request_payload = {
             "model": model,
             "conversation": conversation_id,
-            "instructions": _INSTRUCTIONS,
+            "instructions": instructions,
             "input": input_items,
             "tools": tool_list,
             "stream": True,
@@ -373,6 +380,8 @@ class WdAgentRuntime(models.AbstractModel):
             "model": model,
             "manifest_sha256": knowledge_manifest_sha256,
             "knowledge_block_sha256": knowledge_block_sha256,
+            "instructions_sha256": instructions_sha256,
+            "instructions_characters": len(instructions),
             **manifest_evidence,
         }
         log_runtime_event(_logger, {
@@ -1642,8 +1651,6 @@ class WdAgentRuntime(models.AbstractModel):
         lines = [message.body or ""]
         if message.context_snapshot:
             lines.append("\nCurrent saved ERP page context (metadata only): " + message.context_snapshot)
-        if knowledge_block:
-            lines.append("\n" + knowledge_block)
         if file_ids:
             lines.append("\nUser-provided files are mounted in the Hosted Code Interpreter container. Read them as needed.")
         user_input = [{"role": "user", "content": "\n".join(lines)}]
@@ -1656,7 +1663,7 @@ class WdAgentRuntime(models.AbstractModel):
                 "manifest_sha256": manifest["manifest_sha256"],
                 "exception_type": type(resolution_error).__name__,
             })
-        return user_input, manifest, manifest_evidence
+        return user_input, manifest, manifest_evidence, knowledge_block
 
     @api.model
     def _resolve_knowledge_documents(self, message, *, selection_diagnostics=None):

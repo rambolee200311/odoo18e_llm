@@ -311,14 +311,17 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
             "role": "user",
             "body": "查询联系人",
         })
-        before = runtime._prepare_user_input(message, [])
-        self.assertIn(document.current_published_version_id.markdown_body, before[0]["content"])
+        before_input, before_manifest, _, before_block = runtime._prepare_user_input_with_manifest(message, [])
+        self.assertNotIn(document.current_published_version_id.markdown_body, before_input[0]["content"])
+        self.assertIn(document.current_published_version_id.markdown_body, before_block)
 
         draft = self._draft(document, "Catalog-only change")
         draft.action_publish()
-        after = runtime._prepare_user_input(message, [])
-        self.assertNotEqual(after, before)
-        self.assertIn("Catalog-only change", after[0]["content"])
+        after_input, after_manifest, _, after_block = runtime._prepare_user_input_with_manifest(message, [])
+        self.assertEqual(after_input, before_input)
+        self.assertNotIn("Catalog-only change", after_input[0]["content"])
+        self.assertNotEqual(before_manifest["knowledge_block_sha256"], after_manifest["knowledge_block_sha256"])
+        self.assertIn("Catalog-only change", after_block)
 
     def test_static_migration_is_exact_idempotent_and_reports_conflicts(self):
         report = self.documents._migrate_static_knowledge()

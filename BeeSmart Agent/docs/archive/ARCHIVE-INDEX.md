@@ -19,7 +19,7 @@
 |---|---|---|---|
 | ERP Agent 建设与验证指南 | [V1.0](ERP-Agent-建设与验证指南-v1.0.md)，2026-12-08 | [V1.1](ERP-Agent-Construction-and-Validation-Guide-v1.1.md)，2026-12-09 | V1.1 的上位文档更新为《ERP Agent 架构设计思想 V1.2》。 |
 | ERP Agent 架构设计思想 | [V1.1](ERP-Agent-架构设计思想-v1.1.md)，2026-12-08 | [V1.2](ERP-Agent-Architecture-Design-Philosophy-v1.2.md)，2026-12-09 | 保留 V1.1 历史副本；V1.2 与同日发布的指南、负向原则版本配套。 |
-| ERP Agent 负向架构设计原则 | [V1.1](ERP-Agent-负向架构设计原则-v1.1.md)，2026-12-08 | [V1.2](ERP-Agent-Negative-Architecture-Principles-v1.2.md)，2026-12-09 | V1.2 的配套文档标注为架构设计思想 V1.2、建设与验证指南 V1.1。 |
+| ERP Agent 负向架构设计原则 | [V1.1](ERP-Agent-负向架构设计原则-v1.1.md)，2026-12-08；[V1.2](ERP-Agent-Negative-Architecture-Principles-v1.2.md)，2026-12-09 | [V1.3](ERP-Agent-Negative-Architecture-Principles-v1.3.md)，2026-12-09 | V1.3 保留 NP-01 至 NP-32 并新增 NP-33，补充原生平台能力与 API 使用原则；配套文档为架构设计思想 V1.2、建设与验证指南 V1.1。 |
 
 上述版本对应关系根据各文件内的版本、日期及配套文档元数据整理。较新版本作为该文档的后续版本，旧版保留用于历史追溯。
 
