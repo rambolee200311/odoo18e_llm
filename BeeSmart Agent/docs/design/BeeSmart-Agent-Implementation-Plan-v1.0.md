@@ -249,3 +249,17 @@ PVT-01、PVT-03、PVT-04 等不受本次改动影响的既有 KEEP 能力复用 
 | v1.0 Draft | 2026-12-08 | 基于冻结 SRS/TDD、当前源码和既有 CC/PVT 证据，安排仅含 ADD/IMPROVE/必要 REVIEW 的实施范围、4 个组件/验收 CC 及对应验证层次；纳入负向架构原则，澄清 Run Manifest/Conversation 边界及整体验收条件；不安排 KEEP 重建 | 提交冻结评审 |
 | v1.0 Frozen | 2026-12-08 | 评审通过，正式冻结为 BeeSmart Agent Implementation Plan v1.0 | 正式冻结 |
 
+
+
+## 11. 当前执行状态更新（2026-12-09）
+
+本节记录冻结计划下的实际验收进度，不改变 Implementation Plan v1.0 的需求范围、CC 划分或验收标准。
+
+| 工作项 | 当前状态 | 执行决定 |
+|---|---|---|
+| IP-CC-01 Knowledge Catalog | PASS，已验收关闭 | 复用已归档 L1/L2 证据 |
+| IP-CC-02 Runtime Knowledge Selection | PASS，已验收关闭 | 复用已归档 L1/L2 证据 |
+| IP-CC-03 Worker 适配 | L1 PASS、L2 PASS；本 CC 开发及组件集成验证结束 | 不重复测试；L4 保留 PENDING，由 IP-CC-04 在正式目标环境验收 |
+| IP-CC-04 产品集成 | 冻结、尚未启动真实用户任务 | PVT-08 的 Linux Worker 环境阻塞已解除；真实用户任务等待用户授权 |
+
+IP-CC-03 Ubuntu 证据见 [Ubuntu 24 远端部署与 L2 验证报告](../implementation/IP-CC-03-Ubuntu24-Remote-L2-Deployment-and-Validation-Report.md) 及 [项目验收状态](../implementation/Project-Acceptance-Status.md)。该 L2 结果不等同于 L4，也不代表 BeeSmart Agent v1.0 整体验收完成。
