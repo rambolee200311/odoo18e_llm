@@ -92,6 +92,7 @@ BeeSmart Agent 是嵌入 BeeSmart 3PL ERP 的自然语言查询与数据分析 A
 | FR-AG-04 | Agent 自主选择模型发现、字段描述、ORM 查询、Python 加工和 View Generator 工具；系统不得强制某个任务的固定调用序列。 | 已实现原则；模型执行效率待观察 |
 | FR-AG-05 | 同一 Thread 后续任务应能继承该 Thread 中相关的用户要求、此前对话及 Agent 已交付信息；用户可用“其他条件不变”等表达调整任务。沿用现有 Thread 与 Responses 会话上下文，不建立独立上下文引擎或查询状态管理组件。 | 新增需求；PVT-10 验证了连续对话交付，完整继承语义待完善 |
 | FR-AG-06 | 对话上下文继承不改变 `result_ref` 的当前 Run/用户/有效期边界。后续任务需要新鲜数据时，Agent 按当前权限重新查询；不得仅因历史消息中出现过引用而跨 Run 读取临时结果。 | 已实现边界，需求明确化 |
+| FR-AG-07 | 新 Thread 使用默认名称。首次正常任务 Run 中，LLM 根据用户任务语义生成简短标题，并随同一 Responses 调用链返回；Runtime 移除内部标题标记后再向用户流式展示和保存正常任务答复，不增加 Responses 请求或 Function，不改变用户可见任务响应协议。用户可在 Odoo UI 手工重命名；手工名称优先，后续 Run 不覆盖。自动或手工名称均持久化，刷新及重新打开 Thread 后保持。复用现有 Thread、ORM 事务和访问规则。 | 正式冻结；实现及 L1/L2/L3 技术验收 PASS；Sunrise 业务数据正确性未核对，见 [CC-THREAD-NAMING v0.1](design/CC-Thread-Auto-Naming-and-User-Maintenance-v0.1.md) |
 
 ### 5.2 ORM 数据访问与 Local Data Workspace
 
@@ -263,3 +264,4 @@ BeeSmart Agent 是嵌入 BeeSmart 3PL ERP 的自然语言查询与数据分析 A
 | v1.0 Draft | 2026-12-08 | 依据 PVT 总体报告及已确认决策，明确 Local Data Workspace、Python Worker、Skill Management、当前只读 List View 范围与未来方向；取消原 CC-04/05 自定义数据处理协议 | 历史稿 |
 | v1.0 Revised Draft | 2026-12-08 | 按评审意见补充 Odoo 原生 Skill 管理、知识加载模式、AI 辅助更新、Thread 上下文继承、开发报告要求、智能/确定性分工、32 列限制定位及未来业务写入路径 | 已批准来源稿 |
 | v1.0 | 2026-12-08 | 经评审批准并冻结为正式产品需求基线；正文沿用 Revised Draft | 正式冻结 |
+| v1.0 FR-AG-07 增补 | 2026-12-09 | 经用户批准增加 Thread 自动语义命名、用户手工维护、同一 Responses 链路交付及原生持久化要求；不改变其他冻结需求 | 正式冻结；L1/L2/L3 技术验收 PASS；见 [CC-THREAD-NAMING v0.1](design/CC-Thread-Auto-Naming-and-User-Maintenance-v0.1.md) |

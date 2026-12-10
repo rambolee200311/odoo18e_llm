@@ -144,10 +144,6 @@ class WdAgentController(http.Controller):
                         )
                         attachment_ids.append(attachment.id)
                     message.attachment_ids = [(6, 0, attachment_ids)]
-                    if not thread.name or thread.name == "New Agent Thread":
-                        title = body or (uploads[0]["name"] if uploads else "New Agent Thread")
-                        thread.name = title[:96]
-
                     yield _event("accepted", {"message_id": message.id})
                     runtime = env["wd.agent.runtime"]
                     final = None

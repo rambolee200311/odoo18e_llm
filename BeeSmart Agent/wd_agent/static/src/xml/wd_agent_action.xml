@@ -21,7 +21,23 @@
             </aside>
             <main class="o_wd_agent_main">
                 <header class="o_wd_agent_header">
-                    <strong t-esc="activeThread?.name || 'New conversation'"/>
+                    <div class="o_wd_agent_thread_title">
+                        <t t-if="state.editingThreadName">
+                            <input type="text" class="form-control form-control-sm"
+                                   t-att-value="state.threadNameDraft" t-on-input="onThreadNameInput"
+                                   t-on-keydown="onThreadNameKeydown" aria-label="Thread name"/>
+                            <button type="button" class="btn btn-primary btn-sm" t-on-click="saveThreadName">Save</button>
+                            <button type="button" class="btn btn-secondary btn-sm"
+                                    t-on-click="() => this.state.editingThreadName = false">Cancel</button>
+                        </t>
+                        <t t-else="">
+                            <strong t-esc="activeThread?.name || 'New conversation'"/>
+                            <button t-if="activeThread" type="button" class="btn btn-link btn-sm"
+                                    title="Rename Thread" aria-label="Rename Thread" t-on-click="startThreadRename">
+                                <i class="fa fa-pencil"/>
+                            </button>
+                        </t>
+                    </div>
                     <span t-if="state.busy" class="text-muted">Working…</span>
                 </header>
                 <section class="o_wd_agent_messages">

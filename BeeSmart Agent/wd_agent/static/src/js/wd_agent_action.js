@@ -15,6 +15,7 @@ export class WdAgentAction extends Component {
             threads: [], messages: [], activeThreadId: null, text: "", files: [],
             loading: true, busy: false, liveText: "", toolEvents: [],
             knowledgeMode: "auto", knowledgeDocuments: [], knowledgeSelectionIds: [],
+            editingThreadName: false, threadNameDraft: "",
         });
         this.contextSnapshot = this._captureBusinessContext(this.props.action || {});
         onWillStart(async () => {
@@ -78,6 +79,7 @@ export class WdAgentAction extends Component {
 
     async selectThread(threadId) {
         this.state.activeThreadId = threadId;
+        this.state.editingThreadName = false;
         const messages = await this.orm.searchRead(
             "wd.agent.message", [["thread_id", "=", threadId]],
             ["role", "body", "create_date", "attachment_ids", "model_id", "action_url", "knowledge_mode", "knowledge_selection_ids"],
@@ -95,6 +97,43 @@ export class WdAgentAction extends Component {
         const latestUserMessage = [...messages].reverse().find((message) => message.role === "user");
         this.state.knowledgeMode = latestUserMessage?.knowledge_mode || "auto";
         this.state.knowledgeSelectionIds = latestUserMessage?.knowledge_selection_ids || [];
+    }
+
+    startThreadRename() {
+        if (!this.activeThread) return;
+        this.state.threadNameDraft = this.activeThread.name || "";
+        this.state.editingThreadName = true;
+    }
+
+    onThreadNameInput(ev) {
+        this.state.threadNameDraft = ev.target.value;
+    }
+
+    onThreadNameKeydown(ev) {
+        if (ev.key === "Enter") {
+            ev.preventDefault();
+            this.saveThreadName();
+        } else if (ev.key === "Escape") {
+            this.state.editingThreadName = false;
+        }
+    }
+
+    async saveThreadName() {
+        const threadId = this.state.activeThreadId;
+        const name = this.state.threadNameDraft.trim();
+        if (!threadId || !name) {
+            this.notification.add("Thread 名称不能为空。", { type: "warning" });
+            return;
+        }
+        try {
+            await this.orm.write("wd.agent.thread", [threadId], { name });
+            const thread = this.state.threads.find((item) => item.id === threadId);
+            if (thread) thread.name = name;
+            this.state.editingThreadName = false;
+            this.notification.add("Thread 名称已更新。", { type: "success" });
+        } catch {
+            this.notification.add("无法更新 Thread 名称。", { type: "danger" });
+        }
     }
 
     onTextInput(ev) {
