@@ -1808,6 +1808,31 @@ class WdAgentRuntime(models.AbstractModel):
         diagnosed_selection_ids = {
             item.get("document_id") for item in warnings if item.get("document_id")
         }
+        mappings_by_skill = {}
+        usable_skill_mapping_ids = set()
+        for skill in available.filtered(lambda document: document.kind == "skill"):
+            try:
+                related_mappings = skill.mapping_ids
+                usable_mappings = related_mappings.filtered(
+                    lambda mapping: mapping.id in by_id
+                    and mapping.kind == "mapping"
+                    and mapping.active
+                    and mapping.current_published_version_id
+                )
+                if any(
+                    mapping.kind != "mapping" or not mapping.active or not mapping.current_published_version_id
+                    for mapping in related_mappings
+                ):
+                    warnings.append({"type": "associated_mapping_unavailable", "skill_code": skill.code})
+                mappings_by_skill[skill.id] = usable_mappings
+                usable_skill_mapping_ids.update(usable_mappings.ids)
+            except Exception as exc:
+                mappings_by_skill[skill.id] = False
+                warnings.append({
+                    "type": "skill_associations_unavailable",
+                    "skill_code": skill.code,
+                    "exception_type": type(exc).__name__,
+                })
 
         def add(document, source, reason):
             if not document or document.id not in by_id:
@@ -1834,12 +1859,18 @@ class WdAgentRuntime(models.AbstractModel):
             for document_id in explicit_ids:
                 document = by_id.get(document_id)
                 if document:
-                    add(document, "manual", "explicitly selected in the Composer")
+                    if document.kind == "skill":
+                        add(document, "manual", "explicitly selected in the Composer")
+                    else:
+                        warnings.append({
+                            "type": "manual_mapping_selection_ignored",
+                            "document_id": document.id,
+                        })
                 elif document_id not in diagnosed_selection_ids:
                     warnings.append({"type": "manual_selection_unavailable", "document_id": document_id})
 
         if mode == "all":
-            for document in available:
+            for document in available.filtered(lambda item: item.kind == "skill"):
                 add(document, "all", "All mode includes readable active published knowledge")
 
         if mode in {"auto", "auto_plus_manual"}:
@@ -1853,6 +1884,11 @@ class WdAgentRuntime(models.AbstractModel):
             request_text = " ".join((message.body or "", message.context_snapshot or "")).casefold()
             active_model = context.get("active_model", "")
             for document in available:
+                if document.kind == "mapping" and document.id in usable_skill_mapping_ids:
+                    # An available Mapping linked to an available Skill is supplied through
+                    # that Skill. If all linked Skills are inactive, unpublished, or unreadable,
+                    # the Mapping stays eligible for its legacy independent Auto discovery.
+                    continue
                 matched_aliases = [
                     alias.strip() for alias in (document.aliases or "").splitlines()
                     if alias.strip() and alias.strip().casefold() in request_text
@@ -1866,38 +1902,41 @@ class WdAgentRuntime(models.AbstractModel):
                 for model_hint in matched_models:
                     add(document, "auto", f"active_model matched: {model_hint}")
 
-            selected_order_mappings = {
+            selected_order_documents = {
                 item["document"].code for item in candidates.values()
-                if item["document"].kind == "mapping"
-                and item["document"].code in {pair[0] for pair in _LEGACY_ORDER_KNOWLEDGE_PAIRS}
+                if item["document"].code in {
+                    code for pair in _LEGACY_ORDER_KNOWLEDGE_PAIRS for code in pair
+                }
             }
             has_order_term = any(term in request_text for term in ("订单", "单据", "order", "orders"))
-            has_specific_order = bool(selected_order_mappings)
+            has_specific_order = bool(selected_order_documents)
             has_combined_order_term = any(term in request_text for term in _COMBINED_INBOUND_OUTBOUND_TERMS)
             if (has_order_term and not has_specific_order) or has_combined_order_term:
                 reason = "legacy combined inbound/outbound compatibility rule" if has_combined_order_term else "legacy generic-order compatibility rule"
                 for mapping_code, skill_code in _LEGACY_ORDER_KNOWLEDGE_PAIRS:
                     mapping = by_code.get(mapping_code)
                     skill = by_code.get(skill_code)
-                    add(mapping, "legacy_compatibility", reason)
-                    add(skill, "legacy_compatibility", f"selected with {mapping_code} by the existing order route")
+                    if skill:
+                        add(skill, "legacy_compatibility", f"selected with {mapping_code} by the existing order route")
+                    related_ids = set(mappings_by_skill.get(skill.id).ids) if skill and mappings_by_skill.get(skill.id) else set()
+                    if mapping and mapping.id not in related_ids:
+                        add(mapping, "legacy_compatibility", reason)
 
         # A chosen Skill loads only its explicit, readable Mapping associations.
         selected_skills = [item["document"] for item in candidates.values() if item["document"].kind == "skill"]
         for skill in selected_skills:
-            try:
-                related_mappings = skill.mapping_ids
-                for mapping in related_mappings:
-                    if mapping.kind != "mapping" or not mapping.active or not mapping.current_published_version_id:
-                        warnings.append({"type": "associated_mapping_unavailable", "skill_code": skill.code})
-                        continue
-                    add(mapping, "skill_association", f"associated by {skill.code}")
-            except Exception as exc:
+            related_mappings = mappings_by_skill.get(skill.id)
+            if related_mappings is False:
+                # The failure was already recorded while building the local association index.
+                continue
+            if related_mappings is None:
                 warnings.append({
-                    "type": "skill_associations_unavailable",
+                    "type": "associated_mapping_unavailable",
                     "skill_code": skill.code,
-                    "exception_type": type(exc).__name__,
                 })
+                continue
+            for mapping in related_mappings:
+                add(mapping, "skill_association", f"associated by {skill.code}")
 
         selected = list(candidates.values())
         selected.sort(key=lambda item: (item["document"].kind != "mapping", item["document"].code))

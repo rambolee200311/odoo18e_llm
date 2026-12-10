@@ -25,8 +25,8 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         self.versions = self.env["wd.agent.knowledge.version"].with_user(self.admin)
         self.runtime = self.env["wd.agent.runtime"].with_user(self.admin)
 
-    def _document(self, kind, body, *, aliases="", model_hints="", mapping_ids=None, active=True, publish=True):
-        code = f"test.{kind}.{uuid.uuid4().hex}"
+    def _document(self, kind, body, *, aliases="", model_hints="", mapping_ids=None, active=True, publish=True, code=None):
+        code = code or f"test.{kind}.{uuid.uuid4().hex}"
         document = self.documents.create({
             "code": code,
             "name": code,
@@ -69,40 +69,82 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         self.assertEqual(set(by_code), {mapping.code, skill.code})
         self.assertFalse(warnings)
         mapping_sources = {item["source"] for item in by_code[mapping.code]["sources"]}
-        self.assertEqual(mapping_sources, {"auto", "skill_association"})
+        self.assertEqual(mapping_sources, {"skill_association"})
         skill_sources = {item["source"] for item in by_code[skill.code]["sources"]}
         self.assertEqual(skill_sources, {"auto"})
 
-    def test_manual_selection_is_not_auto_filtered_or_reverse_expanded(self):
+    def test_manual_selects_skills_and_ignores_legacy_mapping_ids(self):
         mapping = self._document("mapping", "Manual body", aliases="not in this request")
         related_skill = self._document("skill", "Related skill body", aliases="unmatched skill", mapping_ids=[mapping.id])
         message = self._message("unrelated task", mode="manual", selected=mapping)
 
         selected, warnings = self.runtime._resolve_knowledge_documents(message)
 
-        self.assertEqual([item["document"].id for item in selected], [mapping.id])
-        self.assertEqual(selected[0]["sources"][0]["source"], "manual")
+        self.assertFalse(selected)
+        self.assertEqual(warnings, [{
+            "type": "manual_mapping_selection_ignored",
+            "document_id": mapping.id,
+        }])
+
+        selected_skill = self._message("unrelated task", mode="manual", selected=related_skill)
+        selected, warnings = self.runtime._resolve_knowledge_documents(selected_skill)
+        self.assertEqual({item["document"].id for item in selected}, {mapping.id, related_skill.id})
         self.assertFalse(warnings)
-        self.assertNotEqual(mapping.id, related_skill.id)
+        skill_sources = next(item["sources"] for item in selected if item["document"].id == related_skill.id)
+        self.assertEqual(skill_sources[0]["source"], "manual")
+        mapping_sources = next(item["sources"] for item in selected if item["document"].id == mapping.id)
+        self.assertEqual({item["source"] for item in mapping_sources}, {"skill_association"})
 
     def test_auto_plus_manual_unions_and_all_uses_only_readable_published_documents(self):
         auto_document = self._document("mapping", "Auto body", aliases="auto beacon")
-        manual_document = self._document("skill", "Manual body", aliases="never matched")
+        manual_mapping = self._document("mapping", "Manual mapping body")
+        manual_document = self._document("skill", "Manual body", aliases="never matched", mapping_ids=[manual_mapping.id])
         message = self._message("auto beacon", mode="auto_plus_manual", selected=manual_document)
         selected, warnings = self.runtime._resolve_knowledge_documents(message)
         selected_ids = {item["document"].id for item in selected}
-        self.assertEqual(selected_ids, {auto_document.id, manual_document.id})
+        self.assertEqual(selected_ids, {auto_document.id, manual_document.id, manual_mapping.id})
         self.assertFalse(warnings)
 
         all_message = self._message("no matching terms", mode="all")
         all_selected, all_warnings = self.runtime._resolve_knowledge_documents(all_message)
         all_ids = {item["document"].id for item in all_selected}
-        expected_ids = set(self.documents.search([
+        available = self.documents.search([
             ("active", "=", True), ("current_published_version_id", "!=", False),
-        ]).ids)
+        ])
+        skills = available.filtered(lambda document: document.kind == "skill")
+        expected_ids = set(skills.ids)
+        expected_ids.update(
+            mapping.id for skill in skills for mapping in skill.mapping_ids if mapping in available
+        )
         self.assertEqual(all_ids, expected_ids)
         self.assertFalse(all_warnings)
         self.assertTrue(all(item["document"].current_published_version_id for item in all_selected))
+
+    def test_auto_keeps_mapping_discovery_when_only_linked_skill_is_unavailable(self):
+        disabled_mapping = self._document("mapping", "Disabled skill fallback", aliases="fallback marker")
+        self._document(
+            "skill", "Disabled skill body", aliases="fallback skill marker",
+            mapping_ids=[disabled_mapping.id], active=False,
+        )
+        unpublished_mapping = self._document("mapping", "Unpublished skill fallback", aliases="fallback marker")
+        self._document(
+            "skill", "Unpublished skill body", aliases="fallback skill marker",
+            mapping_ids=[unpublished_mapping.id], publish=False,
+        )
+        unavailable_mapping = self._document(
+            "mapping", "Unavailable mapping", aliases="fallback marker", active=False,
+        )
+        message = self._message("fallback marker")
+
+        selected, warnings = self.runtime._resolve_knowledge_documents(message)
+
+        self.assertEqual(
+            {item["document"].id for item in selected},
+            {disabled_mapping.id, unpublished_mapping.id},
+        )
+        self.assertNotIn(unavailable_mapping.id, {item["document"].id for item in selected})
+        self.assertTrue(all(item["document"].kind == "mapping" for item in selected))
+        self.assertFalse(warnings)
 
     def test_auto_no_match_stays_empty_and_legacy_order_route_remains_narrow(self):
         empty_message = self._message("unmatched synthetic phrase")
@@ -119,6 +161,48 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
             "skill.inbound_order", "skill.outbound_order",
         }.issubset(codes))
         self.assertFalse(warnings)
+
+    def test_specific_order_skill_prevents_generic_order_fallback(self):
+        legacy_pairs = (
+            ("test.mapping.inbound_route", "test.skill.inbound_route"),
+            ("test.mapping.outbound_route", "test.skill.outbound_route"),
+        )
+        inbound_mapping = self._document(
+            "mapping", "Inbound map", code=legacy_pairs[0][0],
+        )
+        inbound_skill = self._document(
+            "skill", "Inbound skill", model_hints="test.inbound.order.model",
+            mapping_ids=[inbound_mapping.id], code=legacy_pairs[0][1],
+        )
+        outbound_mapping = self._document(
+            "mapping", "Outbound map", code=legacy_pairs[1][0],
+        )
+        outbound_skill = self._document(
+            "skill", "Outbound skill", aliases="outbound-only marker",
+            mapping_ids=[outbound_mapping.id], code=legacy_pairs[1][1],
+        )
+        runtime_module = __import__(
+            "odoo.addons.wd_agent.models.agent_runtime",
+            fromlist=["_LEGACY_ORDER_KNOWLEDGE_PAIRS"],
+        )
+
+        with patch.object(runtime_module, "_LEGACY_ORDER_KNOWLEDGE_PAIRS", legacy_pairs):
+            specific_message = self._message(
+                "show orders", context={"active_model": "test.inbound.order.model"},
+            )
+            specific, specific_warnings = self.runtime._resolve_knowledge_documents(specific_message)
+            specific_ids = {item["document"].id for item in specific}
+            self.assertTrue({inbound_mapping.id, inbound_skill.id}.issubset(specific_ids))
+            self.assertNotIn(outbound_skill.id, specific_ids)
+            self.assertFalse(specific_warnings)
+
+            generic_message = self._message("show all orders")
+            generic, generic_warnings = self.runtime._resolve_knowledge_documents(generic_message)
+            generic_ids = {item["document"].id for item in generic}
+            self.assertTrue(
+                {inbound_mapping.id, inbound_skill.id, outbound_mapping.id, outbound_skill.id}.issubset(generic_ids)
+            )
+            self.assertFalse(generic_warnings)
 
     def test_active_model_matches_catalog_model_hints(self):
         mapping = self._document("mapping", "Model context body", model_hints="x.test.model")

@@ -71,7 +71,7 @@
                     <textarea placeholder="Describe a business task…" t-att-value="state.text" t-on-input="onTextInput"
                               t-att-disabled="state.busy" rows="3"/>
                     <div class="o_wd_agent_knowledge_controls">
-                        <label for="o_wd_agent_knowledge_mode">Business knowledge</label>
+                        <label for="o_wd_agent_knowledge_mode">Business Skills</label>
                         <select id="o_wd_agent_knowledge_mode" class="form-select form-select-sm"
                                 t-att-value="state.knowledgeMode" t-on-change="onKnowledgeModeChange"
                                 t-att-disabled="state.busy">
@@ -87,10 +87,9 @@
                                        t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
                                        t-att-disabled="state.busy"/>
                                 <span t-esc="document.name"/>
-                                <small t-esc="document.kind === 'mapping' ? 'Mapping' : 'Skill'"/>
                             </label>
                             <div t-if="!state.knowledgeDocuments.length" class="text-muted small">
-                                No active published knowledge is available.
+                                No active published Business Skill is available.
                             </div>
                         </div>
                     </div>

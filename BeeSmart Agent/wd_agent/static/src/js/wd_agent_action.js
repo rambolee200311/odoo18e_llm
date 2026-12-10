@@ -58,13 +58,13 @@ export class WdAgentAction extends Component {
         try {
             this.state.knowledgeDocuments = await this.orm.searchRead(
                 "wd.agent.knowledge.document",
-                [["active", "=", true], ["current_published_version_id", "!=", false]],
+                [["active", "=", true], ["current_published_version_id", "!=", false], ["kind", "=", "skill"]],
                 ["code", "name", "kind"],
                 { order: "kind, code", limit: 200 }
             );
         } catch {
             this.state.knowledgeDocuments = [];
-            this.notification.add("无法载入可用的 Business Mapping / Skill。", { type: "warning" });
+            this.notification.add("无法载入可用的 Business Skill。", { type: "warning" });
         }
     }
 
@@ -144,7 +144,9 @@ export class WdAgentAction extends Component {
         }));
         const latestUserMessage = [...messages].reverse().find((message) => message.role === "user");
         this.state.knowledgeMode = latestUserMessage?.knowledge_mode || "auto";
-        this.state.knowledgeSelectionIds = latestUserMessage?.knowledge_selection_ids || [];
+        const availableSkillIds = new Set(this.state.knowledgeDocuments.map((document) => document.id));
+        this.state.knowledgeSelectionIds = (latestUserMessage?.knowledge_selection_ids || [])
+            .filter((documentId) => availableSkillIds.has(documentId));
     }
 
     startThreadRename() {
