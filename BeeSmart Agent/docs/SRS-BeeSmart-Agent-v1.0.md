@@ -40,11 +40,12 @@ BeeSmart Agent 是嵌入 BeeSmart 3PL ERP 的自然语言查询与数据分析 A
 - Odoo 原生 List View、Search View、Window Action 生成、链接交付、筛选、分页和排序。
 - Business Mapping 与 Business Skill 的维护、关联、选择、版本和运行加载追溯能力。
 - Responses 与 Function Calling 执行诊断，包括 Token、耗时、工具调用、错误和任务终止信息。
+- Agent 对话中已存在的 Office 附件只读预览与下载，按 FR-AG-08 复用 Odoo Discuss 附件卡片及现有 ONLYOFFICE 集成；不包含 Office 文件生成或编辑。
 
 ### 2.2 不纳入当前版本
 
 - ERP 业务模型的创建、修改、删除、自动审批或其他 ORM 写入。
-- Office Engine、Excel 生成、模板填报、Office 文件编辑及 Hosted Code Interpreter 作为业务数据加工路径。
+- Office Engine、Excel 生成、模板填报、Office 文件编辑及 Hosted Code Interpreter 作为业务数据加工路径。Agent 对话中已存在 Office 附件的只读预览仅按 FR-AG-08 纳入，不扩展为文件生成或编辑能力。
 - Odoo Pivot View、Graph View 及其他新的分析交付视图。
 - 通过 `transform_result` 扩展一套自定义多操作计算协议、日期运算协议、Join/Union/聚合协议或执行计划协议。
 - 业务任务规划器、独立报表引擎、DSL/表达式执行引擎、业务结果验证器和额外业务正确性门禁。
@@ -93,6 +94,7 @@ BeeSmart Agent 是嵌入 BeeSmart 3PL ERP 的自然语言查询与数据分析 A
 | FR-AG-05 | 同一 Thread 后续任务应能继承该 Thread 中相关的用户要求、此前对话及 Agent 已交付信息；用户可用“其他条件不变”等表达调整任务。沿用现有 Thread 与 Responses 会话上下文，不建立独立上下文引擎或查询状态管理组件。 | 新增需求；PVT-10 验证了连续对话交付，完整继承语义待完善 |
 | FR-AG-06 | 对话上下文继承不改变 `result_ref` 的当前 Run/用户/有效期边界。后续任务需要新鲜数据时，Agent 按当前权限重新查询；不得仅因历史消息中出现过引用而跨 Run 读取临时结果。 | 已实现边界，需求明确化 |
 | FR-AG-07 | 新 Thread 使用默认名称。首次正常任务 Run 中，LLM 根据用户任务语义生成简短标题，并随同一 Responses 调用链返回；Runtime 移除内部标题标记后再向用户流式展示和保存正常任务答复，不增加 Responses 请求或 Function，不改变用户可见任务响应协议。用户可在 Odoo UI 手工重命名；手工名称优先，后续 Run 不覆盖。自动或手工名称均持久化，刷新及重新打开 Thread 后保持。复用现有 Thread、ORM 事务和访问规则。 | 正式冻结；实现及 L1/L2/L3 技术验收 PASS；Sunrise 业务数据正确性未核对，见 [CC-THREAD-NAMING v0.1](design/CC-Thread-Auto-Naming-and-User-Maintenance-v0.1.md) |
+| FR-AG-08 | Agent 消息中的 Office 附件复用 Odoo `mail.AttachmentList` 及已安装 `onlyoffice_odoo` 的附件图标扩展，显示文件类型图标、文件名/类型、ONLYOFFICE 图标和下载图标，不显示 Preview/Download 文本链接；操作图标提供提示。ONLYOFFICE 预览在新页以只读模式打开，关闭后可回到原 Thread；下载继续使用 Odoo 附件机制。不得修改原附件或配置写回。 | 卡片、只读预览、二维码及用户 UI 验收 PASS；真实私有附件内容端点验证所有者 200、正常登录非所有者 403；下载控件已通过真实 UI 点击，浏览器未提供本地落盘事件；Hoot 1/1；见 [CC-OFFICE-ATTACHMENT-PREVIEW v0.1](design/CC-OFFICE-ATTACHMENT-PREVIEW-v0.1.md) |
 
 ### 5.2 ORM 数据访问与 Local Data Workspace
 
@@ -265,3 +267,4 @@ BeeSmart Agent 是嵌入 BeeSmart 3PL ERP 的自然语言查询与数据分析 A
 | v1.0 Revised Draft | 2026-12-08 | 按评审意见补充 Odoo 原生 Skill 管理、知识加载模式、AI 辅助更新、Thread 上下文继承、开发报告要求、智能/确定性分工、32 列限制定位及未来业务写入路径 | 已批准来源稿 |
 | v1.0 | 2026-12-08 | 经评审批准并冻结为正式产品需求基线；正文沿用 Revised Draft | 正式冻结 |
 | v1.0 FR-AG-07 增补 | 2026-12-09 | 经用户批准增加 Thread 自动语义命名、用户手工维护、同一 Responses 链路交付及原生持久化要求；不改变其他冻结需求 | 正式冻结；L1/L2/L3 技术验收 PASS；见 [CC-THREAD-NAMING v0.1](design/CC-Thread-Auto-Naming-and-User-Maintenance-v0.1.md) |
+| v1.0 FR-AG-08 增补 | 2026-12-10 | 经用户批准补充 Agent 消息 Office 附件复用 Discuss 卡片与 ONLYOFFICE 只读新页预览、下载要求；不纳入 Office 生成或编辑 | 卡片/预览/二维码用户验收通过；所有者与非所有者内容端点分别返回 200/403；下载按钮已在真实 UI 执行，浏览器下载完成事件未暴露 |

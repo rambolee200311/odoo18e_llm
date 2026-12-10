@@ -1,9 +1,9 @@
 {
     "name": "BeeSmart Agent Prototype",
-    "version": "18.0.1.0.18",
+    "version": "18.0.1.0.19",
     "summary": "Odoo-native Agent prototype using OpenAI Responses API",
     "license": "LGPL-3",
-    "depends": ["base", "web"],
+    "depends": ["base", "web", "onlyoffice_odoo"],
     "external_dependencies": {"python": ["openai"]},
     "data": [
         "security/ir.model.access.csv",
@@ -16,9 +16,13 @@
     "assets": {
         "web.assets_backend": [
             "wd_agent/static/src/js/wd_agent_action.js",
+            "wd_agent/static/src/js/attachment_preview_utils.js",
             "wd_agent/static/src/js/wd_agent_form_button.js",
             "wd_agent/static/src/xml/wd_agent_action.xml",
             "wd_agent/static/src/scss/wd_agent_action.scss",
+        ],
+        "web.assets_unit_tests": [
+            "wd_agent/static/tests/attachment_preview_utils.test.js",
         ],
     },
     "installable": True,

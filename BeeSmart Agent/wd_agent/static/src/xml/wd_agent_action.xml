@@ -14,7 +14,7 @@
                 <div t-if="state.loading" class="p-3">Loading…</div>
                 <button t-foreach="state.threads" t-as="thread" t-key="thread.id"
                         t-att-class="state.activeThreadId === thread.id ? 'o_wd_agent_thread active' : 'o_wd_agent_thread'"
-                        t-on-click="() => selectThread(thread.id)">
+                        t-on-click="() => this.selectThread(thread.id)">
                     <span t-esc="thread.name"/>
                     <span class="o_wd_agent_thread_archive" t-on-click.stop="() => archiveThread(thread.id)" title="Archive">×</span>
                 </button>
@@ -53,12 +53,11 @@
                                 <i class="fa fa-list"/> Open Odoo List View
                             </a>
                         </div>
-                        <div t-if="message.attachments.length" class="o_wd_agent_attachments">
-                            <a t-foreach="message.attachments" t-as="attachment" t-key="attachment.id"
-                               t-att-href="'/web/content/' + attachment.id + '?download=true'">
-                                <i class="fa fa-paperclip"/> <t t-esc="attachment.name"/>
-                            </a>
-                        </div>
+                        <AttachmentList t-if="message.attachments.length"
+                                        attachments="message.attachments"
+                                        unlinkAttachment="() => {}"
+                                        imagesHeight="75"
+                                        onlyofficeFormats="state.onlyofficeFormats"/>
                     </article>
                     <article t-if="state.busy" class="o_wd_agent_message assistant">
                         <div t-if="state.liveText" class="o_wd_agent_message_body" t-esc="state.liveText"/>

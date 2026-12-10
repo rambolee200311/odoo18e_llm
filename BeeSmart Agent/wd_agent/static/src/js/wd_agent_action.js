@@ -1,12 +1,31 @@
 /** @odoo-module **/
 
 import { Component, onWillStart, useState } from "@odoo/owl";
+import { AttachmentList } from "@mail/core/common/attachment_list";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { getAttachmentExtension, getOnlyofficePreviewUrl, isOnlyofficePreviewable } from "./attachment_preview_utils";
+
+class WdAgentAttachmentList extends AttachmentList {
+    static props = ["attachments", "unlinkAttachment", "imagesHeight", "messageSearch?", "onlyofficeFormats"];
+
+    get showDelete() {
+        return false;
+    }
+
+    onlyofficeCanOpen(attachment) {
+        return isOnlyofficePreviewable(attachment?.name, this.props.onlyofficeFormats);
+    }
+
+    openOnlyoffice(attachment) {
+        window.open(getOnlyofficePreviewUrl(attachment), "_blank", "noopener,noreferrer");
+    }
+}
 
 export class WdAgentAction extends Component {
     static template = "wd_agent.WdAgentAction";
     static props = ["*"];
+    static components = { AttachmentList: WdAgentAttachmentList };
 
     setup() {
         this.orm = useService("orm");
@@ -16,12 +35,23 @@ export class WdAgentAction extends Component {
             loading: true, busy: false, liveText: "", toolEvents: [],
             knowledgeMode: "auto", knowledgeDocuments: [], knowledgeSelectionIds: [],
             editingThreadName: false, threadNameDraft: "",
+            onlyofficeFormats: [],
         });
         this.contextSnapshot = this._captureBusinessContext(this.props.action || {});
         onWillStart(async () => {
+            await this._loadOnlyofficeFormats();
             await this._loadKnowledgeDocuments();
             await this._loadThreads();
         });
+    }
+
+    async _loadOnlyofficeFormats() {
+        try {
+            const response = await fetch("/onlyoffice_odoo/static/assets/document_formats/onlyoffice-docs-formats.json");
+            if (response.ok) this.state.onlyofficeFormats = await response.json();
+        } catch {
+            this.state.onlyofficeFormats = [];
+        }
     }
 
     async _loadKnowledgeDocuments() {
@@ -92,7 +122,25 @@ export class WdAgentAction extends Component {
         const byId = Object.fromEntries(attachments.map((attachment) => [attachment.id, attachment]));
         this.state.messages = messages.map((message) => ({
             ...message,
-            attachments: (message.attachment_ids || []).map((id) => ({ id, ...byId[id] })).filter((item) => item.name),
+            attachments: (message.attachment_ids || []).map((id) => {
+                const attachment = byId[id];
+                if (!attachment?.name) return null;
+                const mimetype = attachment.mimetype || "application/octet-stream";
+                const isImage = mimetype.startsWith("image/");
+                return {
+                    ...attachment,
+                    filename: attachment.name,
+                    extension: getAttachmentExtension(attachment.name).toLowerCase(),
+                    type: "binary",
+                    uploading: false,
+                    isImage,
+                    isViewable: isImage || mimetype === "application/pdf" || mimetype.startsWith("text/"),
+                    isDeletable: false,
+                    urlRoute: `/web/content/${id}`,
+                    urlQueryParams: {},
+                    downloadUrl: `/web/content/${id}?download=true`,
+                };
+            }).filter(Boolean),
         }));
         const latestUserMessage = [...messages].reverse().find((message) => message.role === "user");
         this.state.knowledgeMode = latestUserMessage?.knowledge_mode || "auto";
