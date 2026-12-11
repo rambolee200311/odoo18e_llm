@@ -2,7 +2,7 @@
 
 | 文档属性 | 内容 |
 |---|---|
-| 状态 | Frozen v1.0 — 已批准实施；L1/L2 实施验收通过，等待用户验收 |
+| 状态 | Frozen v1.0 — L1/L2 PASS；2026-12-11 用户验收通过并正式关闭 |
 | 版本 | v1.0 |
 | 日期 | 2026-12-11 |
 | SRS 基线 | [SRS-Agent-Access-Control-v1.2（Frozen）](../SRS-Agent-Access-Control-v1.2.md) |

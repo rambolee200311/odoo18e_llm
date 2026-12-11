@@ -2,7 +2,7 @@
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | L1 PASS；L2 PASS |
+| 状态 | L1 PASS；L2 PASS；用户验收通过，IP-CC-02 正式关闭 |
 | 日期 | 2026-12-11 |
 | 产品版本 | `wd_agent` 18.0.1.0.30 |
 | 环境 | 本地 Docker Odoo 18 CE / Ubuntu 24 / Python 3.11，数据库 `odoo18e_llm`（非生产） |
@@ -27,13 +27,13 @@
 | 诊断日志不记录地址参数值或结果值 | PASS | `test_function_schema_and_api_logs_do_not_include_address_values` |
 | IP-CC-01 Object Access 回归 | PASS | 最终组合命令中 `TestWdAgentObjectAccess` 9 项通过 |
 | Odoo List/Form、菜单父级/顺序、UI 保存及 UI 下禁用确认 | PASS | 内置浏览器实际访问 `Configuration → Agent Security`；截图记录两个同级项、列表、默认关闭、启用和恢复关闭；真实保存后 Runtime Function 状态另以 Odoo Shell 确认 |
-| 独立已提交事务/新 cursor 撤权后 dispatch 检查 | PASS | [L2 证据记录](evidence/ip-cc-02-business-api-access/IP-CC-02-L2-cross-cursor.md)：提交 Enabled 后新 cursor dispatch 成功；提交 Disabled 后新 cursor 收到 `business_api_disabled`；测试 finally 恢复原始授权状态 |
+| 独立已提交事务/新 cursor 撤权后 dispatch 检查 | PASS | [L2 证据记录](evidence/IP-CC-02-L2-cross-cursor.md)：提交 Enabled 后新 cursor dispatch 成功；提交 Disabled 后新 cursor 收到 `business_api_disabled`；测试 finally 恢复原始授权状态 |
 
-UI 截图及逐项结果见 [L2 证据索引](evidence/ip-cc-02-business-api-access/INDEX.md)。管理员通过真实浏览器完成 UI 操作；普通用户拒绝依 Odoo `base.group_system` 菜单/Action 与 ACL 规则，并由 `with_user` ORM 读写拒绝测试验证，没有另开第二个普通用户浏览器会话。
+UI 截图及逐项结果见 [L2 证据索引](evidence/INDEX.md)。管理员通过真实浏览器完成 UI 操作；普通用户拒绝依 Odoo `base.group_system` 菜单/Action 与 ACL 规则，并由 `with_user` ORM 读写拒绝测试验证，没有另开第二个普通用户浏览器会话。
 
 ## 2. 最终自动化验收
 
-最终回归日志为 [IP-CC-02-L1-final-regression.log](evidence/ip-cc-02-business-api-access/IP-CC-02-L1-final-regression.log)：
+最终回归日志为 [IP-CC-02-L1-final-regression.log](evidence/IP-CC-02-L1-final-regression.log)：
 
 - `wd_agent_api_test`：12 项通过。
 - `wd_agent` 的 `TestWdAgentObjectAccess`：9 项通过。

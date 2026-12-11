@@ -1,6 +1,6 @@
 # 归档文档索引
 
-本目录保存已归档的历史文档及其后续版本副本。归档副本保持原文内容；原始文件仍保留在其原位置。
+本目录保存已归档的历史文档及其版本副本。架构/需求设计基线继续保留在 `docs/design` 或原需求目录；已关闭 CC 的 IHR、ATR、执行报告及测试证据按项目归档目录集中保存，原始证据内容不改写。
 
 ## 文档体系定位
 
@@ -53,3 +53,14 @@
 - [ATR — 自动化与集成测试记录](implementation/IP-CC-01-Object-Access-Rights/IP-CC-01-Object-Access-Rights-ATR.md)
 - [执行报告](implementation/IP-CC-01-Object-Access-Rights/IP-CC-01-Object-Access-Rights-Execution-Report.md)
 - [原始测试及 UI 证据目录](implementation/IP-CC-01-Object-Access-Rights/evidence/)
+
+## IP-CC-02 Business API Access Rights
+
+用户已于 2026-12-11 验收并正式关闭 IP-CC-02；L1/L2 均为 PASS。最终 21 项定向回归通过；首次全量回归及中间失败日志均保留，不由后续通过记录覆盖。
+
+- [Frozen 执行契约 v1.0](../design/IP-CC-02-Business-API-Access-Rights-v1.0.md)
+- [IHR — 实施历史](implementation/IP-CC-02-Business-API-Access-Rights/IP-CC-02-IHR.md)
+- [ATR — 自动化与集成测试记录](implementation/IP-CC-02-Business-API-Access-Rights/IP-CC-02-ATR.md)
+- [执行报告](implementation/IP-CC-02-Business-API-Access-Rights/IP-CC-02-Execution-Report.md)
+- [全部原始测试、UI 截图及集成证据](implementation/IP-CC-02-Business-API-Access-Rights/evidence/INDEX.md)
+- 历史全量尝试：首次运行 108 项，3 failed、9 error；测试夹具的中间失败和最终 21/21 通过日志均保留。
