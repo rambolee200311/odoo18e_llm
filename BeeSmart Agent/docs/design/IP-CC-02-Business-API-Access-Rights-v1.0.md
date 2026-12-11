@@ -1,9 +1,9 @@
-# IP-CC-02 — Business API Access Rights v0.1 Draft
+# IP-CC-02 — Business API Access Rights v1.0
 
 | 文档属性 | 内容 |
 |---|---|
-| 状态 | Draft — 提交评审；未授权实施 |
-| 版本 | v0.1 |
+| 状态 | Frozen v1.0 — 已批准实施；L1/L2 实施验收通过，等待用户验收 |
+| 版本 | v1.0 |
 | 日期 | 2026-12-11 |
 | SRS 基线 | [SRS-Agent-Access-Control-v1.2（Frozen）](../SRS-Agent-Access-Control-v1.2.md) |
 | 技术设计 | [TDD-Agent-Access-Control-v1.1（Frozen）](TDD-Agent-Access-Control-v1.1.md) |
@@ -13,7 +13,7 @@
 
 ## 1. 目标与范围
 
-交付最小的 Business API 全局开关管理能力：管理员只能启用或停用服务器可信代码已经注册的 API；LLM 和配置表单均不能创建新的执行入口。一次 API 调用必须同时满足 API 已注册且 Enabled、注册项有效、所有声明的 Agent Object 授权允许，以及当前 Odoo 用户的 ACL/实际目标 Record Rules 允许。管理员用户同样遵守该交集。
+交付最小的 Business API 全局开关管理能力：管理员只能启用或停用服务器可信代码已经注册的 API；LLM 和配置表单均不能创建新的执行入口。处理器执行前检查 API 注册状态、Enabled、所有声明的 Agent Object 权限和当前 Odoo 用户 Model ACL；处理器通过当前用户 ORM 实际访问目标记录时，由 Odoo 执行 Record Rules。管理员用户同样遵守该权限交集。
 
 本 CC 按冻结 Implementation Plan 实现 `wd.agent.api.access`、管理员原生 List/Form、静态可信注册及 Function Schema/dispatch 的最小机制，并以非生产测试项覆盖 Odoo Model Method、ORM Service、HTTP Stub。除本契约明确列出的 `partner.lookup_address` 验证实例外，不增加其他业务 API；该实例仅作测试 API，不进入生产注册清单。
 
@@ -25,7 +25,7 @@
 - 每个已注册 API 的 `permission_bindings` 必须通过现有 Object Access 检查，并以当前请求用户的 Odoo Environment 执行 ACL、目标记录 Record Rules 及真实 ORM 操作。
 - 不以管理员身份、`sudo()`、API 锚点模型名或已缓存工具清单代替当前用户和实际记录授权。
 - 只建设本 CC 的 API 授权及测试 dispatch 路径。完整 Runtime 入口收敛、所有工具路径接入、Action/RPC 撤权及跨 worker 全路径验证依赖 IP-CC-03。
-- 本文件冻结并不授权实施。评审通过并由用户明确批准后，方可启动 CC-02。
+- 本契约 v1.0 已通过评审并获用户授权实施。实施必须受本契约与冻结 SRS/TDD/Implementation Plan 约束，不得扩大范围。
 
 ## 3. 数据模型与管理界面
 
@@ -58,22 +58,21 @@ API 只由安装模块中的可信服务端代码注册。注册项至少声明�
 
 ### 4.2 调用检查顺序
 
-每次 dispatch 都重新执行以下检查，任一步拒绝即不调用处理器：
+每次 dispatch 都重新检查 API 注册、启用状态、参数契约、Agent Object bindings 和当前用户 Model ACL。前述检查任一拒绝，处理器不得执行。实际目标记录的 Record Rules 在处理器执行对应 ORM 读写时由 Odoo 原生机制执行；不得为提前判断 Record Rules 额外预查询或重复读取业务数据。
 
 1. API Code 存在于当前可信注册表，适配器和固定处理器有效。
 2. `wd.agent.api.access` 存在且 `enabled=True`。
 3. 参数符合该注册项独立 Schema；不得接受身份、权限布尔值、执行身份、方法名、URL、Header 或凭证等覆盖参数。
-4. 逐项检查所有代码声明的 Object Model/Operation Agent 授权及当前用户 Odoo Model ACL。
-5. 在当前用户 Environment 下解析并检查本次实际目标记录的 Odoo Record Rules。注册绑定不是目标记录检查的替代品。
-6. HTTP 适配器另行检查实际外部对象及操作范围；Odoo 授权锚点不能替代该检查。
-7. 仅在前述步骤全部通过后调用固定适配器。
+4. 逐项检查所有代码声明的 Object Model/Operation Agent 授权及当前用户 Odoo Model ACL。以上拒绝在处理器前返回。
+5. 调用固定处理器后，处理器通过当前用户 Environment 实际执行 ORM 读写；由该 ORM 操作应用实际目标记录的 Record Rules。Record Rule 可过滤搜索结果，也可在后续读取/写入时拒绝。不能假定 Record Rule 拒绝必须发生在处理器入口之前。
+6. HTTP 适配器在发起请求前另行检查实际外部对象及操作范围；Odoo 授权锚点不能替代该检查。
 
 授权变更已提交后，同一 Thread/Conversation 的后续实际调用必须读取新值。旧 Responses 工具列表、旧 Run 知识或先前授权状态不能放行已撤销的 API。正在事务中执行的当前调用不强制中断。
 
 ### 4.3 适配器和事务
 
-- **Odoo Model Method**：固定 Model 与固定 Method，当前用户 Environment 执行；绑定和目标记录均检查 ACL/Record Rules。具体测试 API 的间接访问、`sudo()`、副作用和目标规则均须源码审查。
-- **ORM Service**：固定受信任 Service Callable，接收当前用户 Environment 与经 Schema 验证的参数；声明直接及间接 Model/Operation 并检查目标记录。不得新增通用 ORM 代理或任意 ORM 写入工具。
+- **Odoo Model Method**：固定 Model 与固定 Method，当前用户 Environment 执行；处理器前检查声明绑定的 Agent Object 权限和 Model ACL。实际目标 Record Rules 由方法内真实 ORM 读写执行。具体测试 API 的间接访问、`sudo()`、副作用和 ORM 目标访问均须源码审查；不在处理器前重复查询目标记录。
+- **ORM Service**：固定受信任 Service Callable，接收当前用户 Environment 与经 Schema 验证的参数；声明直接及间接 Model/Operation 并在处理器前检查对应 Agent 权限和 Model ACL；实际目标 Record Rules 由处理器中的 ORM 操作执行。不得新增通用 ORM 代理或任意 ORM 写入工具。
 - **HTTP Stub**：仅调用隔离测试 Stub，目标及请求方式为代码固定值；参数不允许指定 URL、Method、Header 或凭证。实际外部对象规则由 API 专属检查。无生产外连。
 - Model Method/ORM Service 在单次 Function 边界复用现有 Odoo Cursor Savepoint。处理器失败须逸出 Savepoint 作用域以回滚本次 Odoo 局部写入，再由既有 Runtime 错误处理反馈。HTTP Stub 的本地 Odoo 回滚不代表外部副作用可回滚，不建设补偿机制。
 - 测试注册项只能存在于隔离测试夹具/非生产测试环境，不出现在默认生产 API 注册清单中。
@@ -128,15 +127,15 @@ API 只由安装模块中的可信服务端代码注册。注册项至少声明�
 | 场景 | 设置 | 预期 |
 |---|---|---|
 | 1 | API Enabled；partner/country Agent Read 允许；当前用户 ACL 与实际记录规则允许 | 返回首个可读匹配联系人的六个字段。 |
-| 2 | API Disabled | Dispatcher 拒绝且方法未执行。 |
+| 2 | API Disabled | 该 API Function 不暴露于新 Run；直接或旧工具清单 dispatcher 调用拒绝且方法未执行。其他已授权 Function 仍照常暴露和执行。 |
 | 3 | `res.partner` Agent Read 关闭 | 拒绝且方法未执行。 |
 | 4 | `res.country` Agent Read 关闭 | 拒绝且不得泄露国家数据。 |
 | 5 | 当前用户 `res.partner` 或 `res.country` 原生 ACL 拒绝 | 拒绝；Agent allow 不扩大用户权限。 |
-| 6 | Odoo Record Rules 隐藏匹配联系人或目标国家 | 受限记录不返回；测试使用可区分的非生产夹具确认不泄露隐藏联系人/国家信息。 |
+| 6 | Odoo Record Rules 隐藏匹配联系人或目标国家 | 由实际 ORM 查询过滤记录，或在访问该记录时拒绝；确认受限字段/记录未泄露。处理器可已启动，不要求额外前置查询，也不要求处理器未执行。 |
 | 7 | 旧 Thread 中提交并生效 API 撤权 | 下一次实际 dispatcher 调用读取新授权并拒绝，旧工具清单不能放行。 |
 | 8 | 恢复 API 与对象/用户权限 | 后续调用成功。 |
 
-所有负向场景直接调用 API dispatcher/服务并断言处理器未执行、无数据副作用；不得只看 LLM 是否主动拒绝。允许用 LLM 的完整 UI 任务只用于 CC-04 的最终验证。
+API 未注册、Disabled、Agent Object binding 拒绝和用户 Model ACL 拒绝等前置授权场景直接调用 dispatcher，断言处理器未执行。Record Rule 场景通过真实当前用户 ORM 操作验证过滤或拒绝，不重复查询业务数据，也不要求处理器未启动。不得只看 LLM 是否主动拒绝。完整 UI 任务只在 CC-04 验证。
 
 ## 7. CC-02 验证方案与通过标准
 
@@ -144,7 +143,7 @@ API 只由安装模块中的可信服务端代码注册。注册项至少声明�
 
 1. API Access 唯一 API Code、默认 False、未知/未注册/失效 code 拒绝；权限配置模型仅系统管理员可维护。
 2. 注册表只暴露静态定义的独立 Function 名称/Schema；Model Method、ORM Service、HTTP Stub 类型固定绑定；任意方法、Callable、URL、HTTP Method、Header、凭证和未知参数不能改变目标或调用身份。
-3. TV-BUSINESS-API 的场景 1–8 对 dispatcher、API/Object binding、用户 ACL/Record Rules 做定向测试；拒绝时固定处理器未执行。
+3. TV-BUSINESS-API 的场景 1–8 对 dispatcher、API/Object binding、用户 ACL/Record Rules 做定向测试。API/Agent Object/Model ACL 的前置拒绝必须发生在处理器之前；Record Rules 通过实际 ORM 操作过滤或拒绝，不要求处理器未执行。
 4. TV-AGENT 的四格授权组合和主表/明细多 binding 作为授权服务/API dispatch 组件覆盖；只记录组件结果，不声称 Inbound Runtime/UI TV 已完成。
 5. API 在已生成 Function 列表/同一对话授权关闭后再次 dispatch 必须拒绝。
 6. Model Method/ORM Service 先写入非业务测试夹具再抛错，证明现有 Cursor Savepoint 回滚本次本地写入且请求事务可继续；HTTP Stub 仅断言本地 Odoo 回滚，不声称远端回滚。
@@ -152,7 +151,7 @@ API 只由安装模块中的可信服务端代码注册。注册项至少声明�
 ### L2 — Odoo 组件集成
 
 1. 在非生产测试库安装/升级模块，使用系统管理员真实 Odoo List/Form 核实 API Code、只读说明、Enabled、默认关闭及菜单同级关系；普通用户 UI 和 RPC 无权维护。
-2. 实际运行三个固定测试适配类型。至少 Model Method 的 `partner.lookup_address` 正向与各授权拒绝情况通过当前用户 ORM 和真实 ACL/Record Rules 验证；ORM Service 与隔离 HTTP Stub 验证绑定、拒绝和固定目标。
+2. 实际运行三个固定测试适配类型。至少 Model Method 的 `partner.lookup_address` 正向与授权拒绝情况通过当前用户 ORM 和真实 ACL/Record Rules 验证；Record Rule 场景以实际 ORM 过滤/拒绝结果判定，不要求处理器未启动。ORM Service 与隔离 HTTP Stub 验证绑定、前置拒绝和固定目标。
 3. 通过独立 cursor/用户环境验证授权提交/撤销对旧 Thread 后续 dispatch 生效。不得因 CC-02 实测替代 CC-03 的跨 worker/完整 Runtime 路径验收。
 4. 对目标记录规则、Service/Method 的间接访问、`sudo()`、副作用和事务边界作代码及执行证据审查。失败场景无 Odoo 局部数据残留；HTTP 外部副作用只记录边界。
 
@@ -160,7 +159,8 @@ API 只由安装模块中的可信服务端代码注册。注册项至少声明�
 
 - `wd.agent.api.access` 只持久化 SRS 规定的字段；API 默认关闭；配置表单不能定义执行入口。
 - 注册 Function 和服务器 dispatch 均受同一 API Code 注册及 Enabled 状态约束；旧工具列表、直接 dispatcher/RPC 调用不能绕过。
-- API 绑定的 Agent Object 权限、当前用户 ACL、目标记录 Record Rules 任一拒绝均在处理器/外部 HTTP 请求之前阻断，包括管理员。
+- API 注册/Enabled、绑定的 Agent Object 权限或当前用户 Model ACL 任一拒绝，均须在处理器/外部 HTTP 请求之前阻断，包括管理员。目标 Record Rules 由实际 ORM 访问执行；以过滤结果或 ORM 拒绝验证，不额外预查询，也不要求处理器未启动。
+- 禁用某个 API 只影响该 API Function，不影响其他已授权 Function。TV 依据实际 Function 暴露、调用和服务器授权判定；模型使用合法 ORM Function 完成任务不构成 Business API 绕过。
 - TV-BUSINESS-API 的 8 个场景具备可追溯 L1/L2 证据。TV-AGENT 的完整 TV 不作为 CC-02 关闭前置条件；其适用组件测试须通过，完整 UI/Runtime 项留 CC-04，不能提前标 PASS。
 - 本 CC 只报告 API 权限技术结果；不对 `partner.lookup_address` 所返业务地址做产品运行时二次核验。
 - 可复现工程缺陷在授权范围内按最小变更处理；若需架构/范围变更则暂停相关项并提交用户决定。最终提交 IHR、ATR、执行报告及测试证据，不自动启动 CC-03 或 CC-04。
@@ -170,7 +170,7 @@ API 只由安装模块中的可信服务端代码注册。注册项至少声明�
 CC-04 执行两项完整 TV：
 
 1. **TV-AGENT-ACCESS-CONTROL-01**：完成 §5 的用户 A/B、TV01–TV08 场景。特别包含管理员 Inbound Read 关闭、开启、再次关闭；已有 Thread 新请求验证；Agent List 撤权后刷新/分页/搜索/导出；直接底层 Function 检查。
-2. **TV-BUSINESS-API-ACCESS-01**：以共享测试环境中已完成 IP-CC-03 接入的 Runtime，通过真实 Agent UI 验证 `partner.lookup_address` 的 API 开启、关闭、恢复三个状态；报告知识、Responses/Function、Token、耗时、实际返回、授权结果及完整链路。负向直接 dispatcher 证据复用 CC-02，不以 LLM 口头拒绝替代。
+2. **TV-BUSINESS-API-ACCESS-01**：以共享测试环境中已完成 IP-CC-03 接入的 Runtime，通过真实 Agent UI 验证 `partner.lookup_address` 的 API 开启、关闭、恢复三个状态；检查 API Function 的实际暴露和调用。API Disabled 只禁用该 API，其他已授权 Function 仍可用。若模型通过合法 ORM Function 完成任务，不据此判定 API 绕过；以 API 暴露、实际调用及服务器授权判定。报告知识、Responses/Function、Token、耗时、实际返回、授权结果及完整链路。负向直接 dispatcher 证据复用 CC-02，不以 LLM 口头拒绝替代。
 
 两项 TV 的完整 UI 测试依赖 IP-CC-03 Runtime 集成完成。CC-02 只交付其组件基础和测试证据，不能因组件通过宣称最终安全验收完成。
 
@@ -229,11 +229,12 @@ CC-04 执行两项完整 TV：
 | ERP Agent 负向架构设计原则 V1.3 | NP-01～NP-33 均符合或不适用 | 逐项依据见上表；无例外。 |
 | ERP Agent Security Policy V1.3 | 符合 | API 全局开关与 Object/用户原生权限交集；无任意方法、提权或 HTTP 目标输入。 |
 
-## 11. 待评审确认项
+## 11. 冻结与变更记录
 
-1. 同意在隔离测试扩展中加入只读 `res.partner.api_lookup_address(name)`，并只在非生产测试注册表及测试 UI 环境启用；默认生产注册表不含此 API。
-2. 同意将 TV-AGENT-ACCESS-CONTROL-01 的完整 Inbound UI/Runtime 验收保留在 CC-04；CC-02 只验收可复用授权检查的组件部分。
-3. 同意 TV-BUSINESS-API-ACCESS-01 的八个授权场景纳入 CC-02 L1/L2，且其 API UI 三状态真实任务由 CC-04 完成。
-4. 是否冻结本 v0.1，并在冻结后另行授权实施。
+IP-CC-02 v1.0 已获评审通过及实施授权。冻结前依据评审意见明确：
 
-以上未获评审确认前，不启动 CC-02 实施。
+1. API 注册状态、Enabled、Agent Object bindings 和当前用户 Model ACL 在处理器执行前检查；目标记录 Record Rules 由真实 ORM 操作执行。不为预判 Record Rules 增加重复业务查询，也不要求所有 Record Rule 负向场景处理器未启动。
+2. 关闭单个 API 只影响该 API 的暴露/执行，不影响其他已授权 Function。最终 TV 以 Function 暴露和实际执行授权为证据；模型使用合法 ORM Function 完成任务不构成 API 绕过。
+3. 批准隔离非生产测试环境的 `res.partner.api_lookup_address(name)` 验证实例，以及两项 TV 的 CC-02 / CC-04 阶段安排。
+
+实施中如需改变上述契约、冻结 SRS/TDD/Implementation Plan 或建设范围，先停止受影响项并提交用户评审。

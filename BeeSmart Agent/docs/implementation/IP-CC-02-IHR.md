@@ -1,43 +1,31 @@
-# IP-CC-02 — Implementation History Record
+# IP-CC-02 Implementation History Record (IHR)
 
 | 属性 | 内容 |
 |---|---|
-| 基线 | IP-CC-02 v1.0 |
-| 模块 | `wd_agent` |
-| 实施版本 | `18.0.1.0.13` |
-| 数据库 | `odoo18e_llm`（复用现有数据库） |
-| 日期 | 2026-12-08 |
-| 状态 | 验收通过，正式关闭 |
+| 状态 | 实施完成；L1 PASS；L2 PASS；等待用户验收 |
+| 日期 | 2026-12-11 |
+| 产品版本 | `wd_agent` 18.0.1.0.30 |
+| 数据库 | 本地非生产测试库 `odoo18e_llm` |
+| 执行依据 | 冻结 SRS-Agent-Access-Control v1.2、TDD v1.1、Implementation Plan v1.1、IP-CC-02 v1.0 |
+| 范围 | Business API 全局启停、静态可信注册、Function 暴露与 dispatch 授权、三类隔离验证适配器 |
 
-## 目标
+## 1. 已交付
 
-将 Runtime 知识输入切换到 Knowledge Catalog 当前已发布版本；在现有 Composer、Message、Controller、Runtime 和事务外诊断日志上实现 Auto、Manual、Auto + Manual、All，并记录每个 Run 实际注入的知识及 Manifest 哈希。
+1. 新增 `wd.agent.api.access`，业务配置仅持久化唯一 `api_code` 和默认关闭的 `enabled`；Odoo 标准访问日志字段按模型默认行为保留。名称及说明从当前安装的可信注册项计算，不保存执行器、方法、URL、凭证或参数定义。
+2. 增加仅系统管理员可维护的标准 List/Form 和 `Configuration → Agent Security → Business API Access Rights` 同级菜单。
+3. 新增静态服务端注册表。允许注册代码只声明 `model_method`、`orm_service`、`http_stub` 固定类型、参数 Schema、Object 权限绑定、副作用和事务边界；数据库表单只控制启停。
+4. Runtime 仅为已注册且启用的 API 暴露独立 Function。每次 dispatch 重新核对注册、启用、参数、所有 Agent Object 权限及当前用户 Model ACL；实际目标记录的 Record Rules 由对应 ORM 操作执行。停用一个 API 不影响其他工具，旧工具清单不能绕过服务器端复核。
+5. 以 Cursor Savepoint 包住 API 执行；结构化区分授权、参数及执行错误。Runtime Trace 仅保留参数名/类型和返回字段名/类型，不记录地址值；异常诊断仅记录 API Code 和异常类型。
+6. 新增独立、非自动安装的 `wd_agent_api_test` 隔离测试附加模块。仅该模块注册 `partner.lookup_address` 和保存失败回滚测试用的适配器。地址查询通过当前用户 ORM、`name ilike`、`id asc`、`limit=1` 读取，不使用 `sudo`，不写业务数据。它不进入产品基础模块的生产注册清单。
+7. 在 Compose 测试服务中只读挂载该测试附加模块，供实际 Odoo Registry/ORM/ACL/Record Rules 集成测试使用。
 
-## 实施内容
+## 2. 授权执行语义
 
-1. 在 `wd.agent.message` 增加 `knowledge_mode`、`knowledge_selection_ids`、`knowledge_manifest_json`。每次消息独立保存选择，未创建 Thread 级或 Run 管理模型。
-2. Composer 加入四种模式选择。Manual 和 Auto + Manual 显示当前用户可读、active 且有已发布版本的 Mapping/Skill 多选项；切换 Thread 时恢复最近一条用户消息的模式和选择。
-3. `/wd_agent/send` 校验模式与 ID 格式，使用当前用户 ORM 检查选择项；诊断不存在、不可读/停用和无当前发布版本的选择。无效项不注入，也不提升权限。
-4. Runtime 改为按当前用户权限从 Catalog 读取当前发布版本，不再从静态 Markdown 文件加载运行时正文。实现四种模式、别名/模型提示匹配、Skill→Mapping 单向关联、去重与稳定排序。
-5. 保留既有泛订单及复合出入库的窄兼容分支；该分支只加载已知 Inbound/Outbound 文档对，不反向展开普通 Mapping 的关联 Skill。
-6. `knowledge_manifest_json` 在默认 flush 的 Odoo Savepoint 中写入；Savepoint 外捕获诊断写入失败。随后调用现有事务外 logger。两种诊断写入均不作为阻断模型请求的条件。
-7. Manifest 记录 Run、Thread、Message、模式、实际注入版本、来源/理由、警告及三个不同用途的 SHA-256。响应请求和 Function Calling 事件携带相同 `run_id` 与 `manifest_sha256`；Manifest 和知识正文不重复写入诊断事件。
-8. 增加 18.0.1.0.13 post-migration：将四个旧自动加载 Skill 对应 Mapping 的 aliases/model_hints 按稳定去重并集回填到 Skill。保留管理员已有顺序和值；不改正文、哈希、Mapping、关系或 Package Skill 元数据。
+- API 未注册/未启用、Agent Object 权限拒绝、当前用户 Model ACL 拒绝、参数不合约：均在处理器执行前拒绝。
+- Record Rules 不通过额外预查询模拟；目标记录的真实 ORM 读取执行时由 Odoo 过滤或拒绝。不会因为 Record Rule 场景强求处理器尚未启动，也不重复查询业务记录。
+- API 的 Agent Object binding 是该 API 声明的最小授权锚点；业务访问仍使用当前请求用户 Environment。
+- 外部 HTTP 测试适配是固定本地 Stub，不联网。没有新增生产 HTTP API。
 
-## 交付文件
+## 3. 架构与范围核对
 
-- `wd_agent/models/agent_message.py`
-- `wd_agent/controllers/main.py`
-- `wd_agent/models/agent_runtime.py`
-- `wd_agent/models/knowledge_catalog.py`
-- `wd_agent/static/src/js/wd_agent_action.js`
-- `wd_agent/static/src/xml/wd_agent_action.xml`
-- `wd_agent/static/src/scss/wd_agent_action.scss`
-- `wd_agent/migrations/18.0.1.0.13/post-migrate.py`
-- `wd_agent/tests/test_runtime_knowledge.py`
-- 更新的 `wd_agent/tests/test_knowledge_catalog.py` 与 `tests/__init__.py`
-- `wd_agent/__manifest__.py` 版本提升至 `18.0.1.0.13`
-
-## 未纳入
-
-未改 Mapping/Skill Markdown 正文、Provider Conversation 语义、Tool Schema、ORM/Workspace/Worker/View、Prompt、数据权限、业务模型或 PVT。未调用真实 LLM，未执行产品业务任务。
+符合 IP-CC-02 冻结边界：不建设通用权限代理、ORM 拦截器、API 管理平台、通用写入能力或业务验证器；不改 Prompt、Mapping、Skill、已有查询 Function 和完整 Runtime 安全接入。不调用真实 LLM，不执行 PVT，不启动 CC-03/04。

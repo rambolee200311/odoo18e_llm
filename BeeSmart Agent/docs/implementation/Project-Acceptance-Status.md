@@ -5,7 +5,7 @@
 | 工作项 | 技术状态 | 业务/总体状态 | 后续安排 |
 |---|---|---|---|
 | IP-CC-01 Object Access Rights | L1 PASS；L2 PASS | 用户验收通过，正式关闭 | IHR、ATR、执行报告及原始测试证据已归档；运行时全路径集成仍属于 IP-CC-03 |
-| IP-CC-02 Business API Access Rights | 执行契约 v0.1 Draft | 待评审；未授权实施 | 按冻结 SRS/TDD/Implementation Plan 及本契约评审后再决定实施 |
+| IP-CC-02 Business API Access Rights | 执行契约 v1.0 Frozen；L1 PASS；L2 PASS | 实施验收证据已提交；等待用户最终验收/关闭 | 真实管理员 List/Form、启停后的 Function 暴露、ORM/ACL/Record Rule/Savepoint、独立事务撤权通过；不启动 CC-03/04 |
 | IP-CC-01 Knowledge Catalog | PASS | 用户验收并关闭 | 复用已归档证据 |
 | IP-CC-02 Runtime Knowledge Selection | PASS | 用户验收并关闭 | 复用已归档证据 |
 | IP-CC-03 Ubuntu/Linux Worker | L1 PASS；L2 PASS | 用户已正式验收并关闭本 CC；L4 PENDING | 正式目标部署环境完成 L4 后再更新 |
@@ -20,7 +20,7 @@
 
 ## 当前结论
 
-用户已于 2026-12-11 验收并关闭 IP-CC-01 Object Access Rights：`wd_agent` 18.0.1.0.29 的 L1/L2 均为 PASS，实施报告及原始证据已归档。IP-CC-02 Business API Access Rights 执行契约 v0.1 Draft 待评审，尚未授权实施。用户已于 2026-12-09 正式验收并关闭 IP-CC-03；L1、Ubuntu 24.04 L2 均为 PASS，正式生产 L4 保留 PENDING。Docker Desktop 嵌套 Podman 的限制作为历史证据保留。IP-CC-04 下 PVT-05、PVT-06、PVT-07、PVT-02 AWS Run 05 和 PVT-08 AWS Run 01 均经用户确认业务数据正确并正式关闭。PVT-02 Run 05 首次 Skill 发布事务未提交的配置偏差仍保留：本轮实际使用旧 Skill 版本，新版本没有参与验证。Function 契约修复 CC 的 24 项定向回归及 Recordset/Dataset 两条 AWS 实际交付路径均技术 PASS。PVT-10 用户任务 PARTIAL（首轮未展示国家代码），并保留知识块重复注入和 Token 增长证据。因此 IP-CC-04 最终集成结论为 PARTIAL；IP-CC-03 L4 和 BeeSmart Agent v1.0 整体验收仍未完成。
+用户已于 2026-12-11 验收并关闭 IP-CC-01 Object Access Rights：`wd_agent` 18.0.1.0.29 的 L1/L2 均为 PASS，实施报告及原始证据已归档。IP-CC-02 Business API Access Rights v1.0 已实施：L1 21 项定向/组件回归 PASS，L2 的真实 Odoo ORM/ACL/Record Rule/Savepoint、管理员 List/Form、启停后的 Runtime Function 暴露及独立事务撤权均 PASS；IHR、ATR、执行报告和原始证据已提交，等待用户最终验收/关闭。本 CC 不启动 CC-03/04。用户已于 2026-12-09 正式验收并关闭 IP-CC-03；L1、Ubuntu 24.04 L2 均为 PASS，正式生产 L4 保留 PENDING。Docker Desktop 嵌套 Podman 的限制作为历史证据保留。IP-CC-04 下 PVT-05、PVT-06、PVT-07、PVT-02 AWS Run 05 和 PVT-08 AWS Run 01 均经用户确认业务数据正确并正式关闭。PVT-02 Run 05 首次 Skill 发布事务未提交的配置偏差仍保留：本轮实际使用旧 Skill 版本，新版本没有参与验证。Function 契约修复 CC 的 24 项定向回归及 Recordset/Dataset 两条 AWS 实际交付路径均技术 PASS。PVT-10 用户任务 PARTIAL（首轮未展示国家代码），并保留知识块重复注入和 Token 增长证据。因此 IP-CC-04 最终集成结论为 PARTIAL；IP-CC-03 L4 和 BeeSmart Agent v1.0 整体验收仍未完成。
 
 ## 证据
 
@@ -52,4 +52,7 @@
 - [IP-CC-04 最终集成验收报告](IP-CC-04-Final-Integration-Acceptance-Report.md)
 - [BeeSmart Agent v1.0 总体建设总结](BeeSmart-Agent-v1.0-Overall-Construction-Summary.md)
 - [IP-CC-01 Object Access Rights 归档索引](../archive/ARCHIVE-INDEX.md#ip-cc-01-object-access-rights)
-- [IP-CC-02 Business API Access Rights 执行契约 v0.1 Draft](../design/IP-CC-02-Business-API-Access-Rights-v0.1.md)
+- [IP-CC-02 Business API Access Rights 执行契约 v1.0](../design/IP-CC-02-Business-API-Access-Rights-v1.0.md)
+- [IP-CC-02 IHR](IP-CC-02-IHR.md)
+- [IP-CC-02 ATR](IP-CC-02-ATR.md)
+- [IP-CC-02 Execution Report](IP-CC-02-Execution-Report.md)

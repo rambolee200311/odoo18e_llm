@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_wd_agent_business_api_access" model="ir.actions.act_window">
+        <field name="name">Business API Access Rights</field>
+        <field name="res_model">wd.agent.api.access</field>
+        <field name="view_mode">list,form</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+
+    <record id="view_wd_agent_business_api_access_list" model="ir.ui.view">
+        <field name="name">wd.agent.api.access.list</field>
+        <field name="model">wd.agent.api.access</field>
+        <field name="arch" type="xml">
+            <list string="Business API Access Rights" default_order="api_code, id">
+                <field name="api_code"/>
+                <field name="api_name"/>
+                <field name="enabled"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wd_agent_business_api_access_form" model="ir.ui.view">
+        <field name="name">wd.agent.api.access.form</field>
+        <field name="model">wd.agent.api.access</field>
+        <field name="arch" type="xml">
+            <form string="Business API Access Right">
+                <sheet>
+                    <group>
+                        <field name="api_code" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="api_name" readonly="1"/>
+                        <field name="enabled"/>
+                    </group>
+                    <group string="Registered API Description">
+                        <field name="description" readonly="1" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_wd_agent_business_api_access_rights"
+              name="Business API Access Rights"
+              parent="menu_wd_agent_security"
+              action="action_wd_agent_business_api_access"
+              sequence="20"
+              groups="base.group_system"/>
+</odoo>

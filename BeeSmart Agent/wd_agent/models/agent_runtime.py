@@ -420,6 +420,12 @@ class WdAgentRuntime(models.AbstractModel):
                         output = self._execute_tool(name, arguments, dataset_ids, uploaded_ids, client, local_results, run_id)
                         if name in {"create_model_view", "create_recordset_view", "create_dataset_view"}:
                             action_url = output.get("url")
+                        log_arguments = arguments
+                        log_result = output
+                        if name.startswith("business_api__"):
+                            summary = self.env["wd.agent.api.access"]._function_trace_summary(arguments, output)
+                            log_arguments = summary["arguments"]
+                            log_result = summary["result"]
                         log_runtime_event(_logger, {
                             "event": "function_call_completed", "run_id": run_id,
                             "thread_id": thread_id, "message_id": message_id,
@@ -427,12 +433,17 @@ class WdAgentRuntime(models.AbstractModel):
                             "function_call_seq": function_call_index,
                             "manifest_sha256": knowledge_manifest["manifest_sha256"],
                             "call_id": call_id, "tool_name": name,
-                            "arguments": arguments, "result": output,
+                            "arguments": log_arguments, "result": log_result,
                             "tool_elapsed_ms": round((time.monotonic() - tool_started_at) * 1000),
                         })
                         yield ("tool", {"name": name, "status": "completed"})
                     except Exception as exc:
                         output = {"error": self._tool_error(exc, tool_name=name)}
+                        log_arguments = arguments
+                        exception_message = str(exc)
+                        if name.startswith("business_api__"):
+                            log_arguments = self.env["wd.agent.api.access"]._function_trace_summary(arguments)["arguments"]
+                            exception_message = "Business API execution failed."
                         log_runtime_event(_logger, {
                             "event": "function_call_failed", "run_id": run_id,
                             "thread_id": thread_id, "message_id": message_id,
@@ -440,8 +451,8 @@ class WdAgentRuntime(models.AbstractModel):
                             "function_call_seq": function_call_index,
                             "manifest_sha256": knowledge_manifest["manifest_sha256"],
                             "call_id": call_id, "tool_name": name,
-                            "arguments": arguments, "result": output,
-                            "exception_type": type(exc).__name__, "exception": str(exc),
+                            "arguments": log_arguments, "result": output,
+                            "exception_type": type(exc).__name__, "exception": exception_message,
                             "tool_elapsed_ms": round((time.monotonic() - tool_started_at) * 1000),
                         })
                         yield ("tool", {"name": name, "status": "failed"})
@@ -820,6 +831,14 @@ class WdAgentRuntime(models.AbstractModel):
             tools.append({"type": "code_interpreter", "container": {"type": "auto", "memory_limit": "1g"}})
         else:
             tools = [tool for tool in tools if tool.get("name") != "export_records"]
+        for descriptor in self.env["wd.agent.api.access"]._enabled_descriptors():
+            tools.append({
+                "type": "function",
+                "name": descriptor["function_name"],
+                "description": descriptor["description"],
+                "parameters": descriptor["parameters"],
+                "strict": False,
+            })
         return tools
 
     @api.model
@@ -899,6 +918,8 @@ class WdAgentRuntime(models.AbstractModel):
                         },
                     )
             return self._create_view_from_tool(arguments, local_results, run_key=run_key)
+        if name.startswith("business_api__"):
+            return self.env["wd.agent.api.access"]._dispatch_function(name, arguments)
         raise ValidationError("Unknown Odoo tool.")
 
     @api.model
@@ -2181,6 +2202,12 @@ class WdAgentRuntime(models.AbstractModel):
         if isinstance(exc, SafeToolExecutionError):
             return {"type": exc.error_type, "message": str(exc), "details": exc.details}
         if isinstance(exc, AccessError):
+            if getattr(exc, "error_type", None):
+                return {
+                    "type": exc.error_type,
+                    "message": str(exc),
+                    "details": getattr(exc, "details", {}),
+                }
             return {"type": "access_denied", "message": "The current user cannot access the requested resource.", "details": {}}
         if isinstance(exc, ValidationError):
             if tool_name in {"create_view", "create_model_view", "create_recordset_view", "create_dataset_view"}:

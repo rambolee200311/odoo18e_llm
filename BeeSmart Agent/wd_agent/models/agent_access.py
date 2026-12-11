@@ -27,6 +27,16 @@ _PROTECTED_MODELS = frozenset({
 })
 
 
+class AgentObjectAccessError(AccessError):
+    """Access denial with a stable internal category for API diagnostics."""
+
+    def __init__(self, error_type, message, *, model_name=None, operation=None):
+        super().__init__(message)
+        self.error_type = error_type
+        self.model_name = model_name
+        self.operation = operation
+
+
 class WdAgentAccess(models.Model):
     _name = "wd.agent.access"
     _description = "BeeSmart Agent Object Access Rights"
@@ -68,16 +78,31 @@ class WdAgentAccess(models.Model):
         if not isinstance(operation, str) or operation not in _OPERATION_FIELDS:
             raise ValidationError("The requested Object Access operation is invalid.")
         if not isinstance(model_name, str) or model_name not in self.env.registry.models:
-            raise AccessError("The requested Odoo model is unavailable.")
+            raise AgentObjectAccessError(
+                "object_agent_denied",
+                "The requested Odoo model is unavailable.",
+                model_name=model_name if isinstance(model_name, str) else None,
+                operation=operation,
+            )
         if model_name in _PROTECTED_MODELS:
-            raise AccessError("Agent access to protected configuration is denied.")
+            raise AgentObjectAccessError(
+                "protected_object",
+                "Agent access to protected configuration is denied.",
+                model_name=model_name,
+                operation=operation,
+            )
 
         grant = self.sudo().search([
             ("model_id.model", "=", model_name),
             ("active", "=", True),
         ], limit=1)
         if not grant or not getattr(grant, _OPERATION_FIELDS[operation]):
-            raise AccessError(f"Agent Object Access denies {operation} on {model_name}.")
+            raise AgentObjectAccessError(
+                "object_agent_denied",
+                f"Agent Object Access denies {operation} on {model_name}.",
+                model_name=model_name,
+                operation=operation,
+            )
 
         model = self.env[model_name]
         if records is None:
@@ -91,5 +116,10 @@ class WdAgentAccess(models.Model):
         try:
             target.check_access(operation)
         except AccessError as exc:
-            raise AccessError(f"Current Odoo user access denies {operation} on {model_name}.") from exc
+            raise AgentObjectAccessError(
+                "odoo_model_access_denied",
+                f"Current Odoo user access denies {operation} on {model_name}.",
+                model_name=model_name,
+                operation=operation,
+            ) from exc
         return True
