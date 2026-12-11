@@ -11,7 +11,17 @@
 | ERP Agent 架构设计思想 | 上位原则 | 确立架构方向、设计思想与职责边界。 |
 | ERP Agent 建设与验证指南 | 实施方法 | 指导需求、设计、开发、验证及交付。 |
 | ERP Agent 负向架构设计原则 | 核心评审门禁（最高优先级） | 起草或修订 TDD、CC 时必须逐项对照；识别重复建设、职责错位、过度工程及错误架构方向。 |
+| ERP Agent Security Policy | 安全策略 | 明确数据访问、正式业务操作、用户授权及安全隔离边界。 |
 | PVT / HVR / CC 报告 | 证据来源 | 记录实际执行结果、成功经验、失败原因及工程决策依据。 |
+
+## BeeSmart Agent 四大核心架构文档
+
+| 核心文档 | 当前版本 | 核心职责 |
+|---|---|---|
+| [Architecture Design Philosophy（ERP Agent 架构设计思想）](ERP-Agent-Architecture-Design-Philosophy-v1.2.md) | V1.2 | 架构思想，决定建设方向。 |
+| [Construction and Validation Guide（ERP Agent 建设与验证指南）](ERP-Agent-Construction-and-Validation-Guide-v1.1.md) | V1.1 | 建设方法、实施过程与验收标准。 |
+| [Negative Architecture Principles（ERP Agent 负向架构设计原则）](ERP-Agent-Negative-Architecture-Principles-v1.3.md) | V1.3 | 负向原则，防止错误建设与过度工程。 |
+| [Security Policy（ERP Agent 安全策略）](ERP-Agent-Security-Policy-v1.3.md) | V1.3 Draft | 安全策略，明确不可逾越的操作边界。 |
 
 ## 架构方法论文档版本沿革
 
@@ -20,6 +30,7 @@
 | ERP Agent 建设与验证指南 | [V1.0](ERP-Agent-建设与验证指南-v1.0.md)，2026-12-08 | [V1.1](ERP-Agent-Construction-and-Validation-Guide-v1.1.md)，2026-12-09 | V1.1 的上位文档更新为《ERP Agent 架构设计思想 V1.2》。 |
 | ERP Agent 架构设计思想 | [V1.1](ERP-Agent-架构设计思想-v1.1.md)，2026-12-08 | [V1.2](ERP-Agent-Architecture-Design-Philosophy-v1.2.md)，2026-12-09 | 保留 V1.1 历史副本；V1.2 与同日发布的指南、负向原则版本配套。 |
 | ERP Agent 负向架构设计原则 | [V1.1](ERP-Agent-负向架构设计原则-v1.1.md)，2026-12-08；[V1.2](ERP-Agent-Negative-Architecture-Principles-v1.2.md)，2026-12-09 | [V1.3](ERP-Agent-Negative-Architecture-Principles-v1.3.md)，2026-12-09 | V1.3 保留 NP-01 至 NP-32 并新增 NP-33，补充原生平台能力与 API 使用原则；配套文档为架构设计思想 V1.2、建设与验证指南 V1.1。 |
+| ERP Agent Security Policy | [V1.1](ERP-Agent-Security-Policy-v1.1.md)，2026-12-11 归档；[V1.2](ERP-Agent-Security-Policy-v1.2.md)，2026-12-11 归档 | [V1.3](ERP-Agent-Security-Policy-v1.3.md)，2026-12-11 Draft | V1.3 明确 Object Access 与 API Code Access 两类 Agent 全局授权，并与当前用户 Odoo ACL/Record Rules 取交集；关联 SRS-Agent-Access-Control-v1.2 Draft，补充实际目标 Record Rules、HTTP 外部对象范围、间接操作/`sudo()`/副作用审查及 Savepoint 失败回滚边界。 |
 
 上述版本对应关系根据各文件内的版本、日期及配套文档元数据整理。较新版本作为该文档的后续版本，旧版保留用于历史追溯。
 
@@ -30,3 +41,6 @@
 | [Odoo Docker 开发环境配置说明 V1.0](Odoo-Docker-开发环境配置说明-v1.0.md) | Docker Odoo 开发环境配置文档副本。 |
 | [BeeSmart Agent SRS V0.1 Draft](SRS-BeeSmart-Agent-v0.1-Draft.md) | BeeSmart Agent 初始 SRS 草稿。 |
 | [List / Pivot / Graph 历史最小技术验证方案](历史最小技术验证方案_List-Pivot-Graph_2026-12-04.md) | 2026-12-04 的历史验证方案。 |
+| [ERP Agent Security Policy V1.1](ERP-Agent-Security-Policy-v1.1.md) | 安全策略历史版本归档副本；2026-12-11 归档，保持源文件内容不变。 |
+| [ERP Agent Security Policy V1.2](ERP-Agent-Security-Policy-v1.2.md) | 安全策略 V1.2 归档副本；2026-12-11 归档，保持源文件内容不变。 |
+| [ERP Agent Security Policy V1.3 Draft](ERP-Agent-Security-Policy-v1.3.md) | 安全策略 V1.3 修订草案；待评审冻结。 |
