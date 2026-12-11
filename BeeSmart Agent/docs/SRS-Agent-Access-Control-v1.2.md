@@ -4,9 +4,9 @@
 |---|---|
 | 模块 | `wd_agent` |
 | 平台 | Odoo 18 CE |
-| 状态 | Revised Draft — 待评审 |
+| 状态 | Frozen — 正式需求基线 |
 | 日期 | 2026-12-11 |
-| 基线 | 修订 SRS-Agent-Access-Control-v1.1；V1.2 经评审冻结后替代 V1.1 |
+| 基线 | 修订 SRS-Agent-Access-Control-v1.1；V1.2 于 2026-12-11 冻结并替代 V1.1 |
 | 上位依据 | ERP Agent 架构设计思想 V1.2；ERP Agent 建设与验证指南 V1.1；ERP Agent 负向架构设计原则 V1.3；ERP Agent Security Policy V1.3 |
 
 ## 1. 背景与目标
@@ -212,7 +212,7 @@ Runtime 仅向模型暴露已注册且当前启用的 API Function，每个 Func
 | ERP Agent 架构设计思想 V1.2 | 符合 | Odoo 负责权限、ORM、事务；LLM 不能决定授权。复用原生能力，不建设权限决策智能体。 |
 | ERP Agent 建设与验证指南 V1.1 | 符合 | 以明确授权需求为建设依据；中间自动化/集成测试，最终真实 UI 与任务。 |
 | ERP Agent 负向架构设计原则 V1.3 | 符合 | 不建 Planner、业务验证器、用户组授权平台、通用 ORM 写入、任意方法执行、lineage 引擎或不必要门禁。 |
-| ERP Agent Security Policy V1.3 | 已同步，符合 | Policy 已明确 Object Access 与 API Code Access 两类 Agent 全局授权，并与当前用户 Odoo ACL/Record Rules 取交集；引用已更新为 SRS v1.2 Draft。实际目标 Record Rules、HTTP 外部对象范围、逐 API 间接操作/`sudo()`/副作用审查及 Savepoint 失败回滚边界均已对齐。Policy 仍为 Draft，须与本 SRS 一并完成冻结评审。 |
+| ERP Agent Security Policy V1.3 | 已同步，符合 | Policy 已明确 Object Access 与 API Code Access 两类 Agent 全局授权，并与当前用户 Odoo ACL/Record Rules 取交集；引用已更新为本 SRS v1.2。实际目标 Record Rules、HTTP 外部对象范围、逐 API 间接操作/`sudo()`/副作用审查及 Savepoint 失败回滚边界均已对齐。Policy 自身仍为 Draft，按其独立评审状态管理，不改变本 SRS 的冻结基线。 |
 
 ### 8.2 负向原则核对
 
@@ -220,8 +220,8 @@ Runtime 仅向模型暴露已注册且当前启用的 API Function，每个 Func
 
 ## 9. 安全策略一致性结论
 
-Security Policy V1.3 已同步明确 Object Access 与 API Code Access 两类 Agent 全局授权；两者均与当前用户 Odoo 原生 ACL/Record Rules 取交集。API Code Enabled 记录落实 Policy 的 Business API 明确开放要求，并与每个对象上的 CRUD 授权共同判定，不替代对象授权。Policy 已引用本 SRS v1.2 Draft；两份文件均待本轮冻结评审。
+Security Policy V1.3 已同步明确 Object Access 与 API Code Access 两类 Agent 全局授权；两者均与当前用户 Odoo 原生 ACL/Record Rules 取交集。API Code Enabled 记录落实 Policy 的 Business API 明确开放要求，并与每个对象上的 CRUD 授权共同判定，不替代对象授权。Policy 已引用本 SRS v1.2。SRS v1.2 于 2026-12-11 冻结为正式需求基线；Security Policy V1.3 仍按其自身评审流程保持 Draft。
 
 ## 10. 版本记录
 
-V1.2 Draft（2026-12-11 修订）：在 V1.1 Object Access 基础上，增加受信任代码注册的 Business API、API Code Enable/Disable 全局授权及三类执行适配；明确 API 开关、所声明的 Object CRUD 权限、当前用户 Odoo Model/Record 权限的交集；补充 API 目标记录校验、HTTP 外部对象范围和 Savepoint 失败回滚验收。按用户确认采用 Local Data Workspace 方案 A，不建设数据血缘或逐行撤权重验。具体 ORM/RPC 关系路径与 Action 实现仍待实际行为验证。
+V1.2（2026-12-11 冻结）：在 V1.1 Object Access 基础上，增加受信任代码注册的 Business API、API Code Enable/Disable 全局授权及三类执行适配；明确 API 开关、所声明的 Object CRUD 权限、当前用户 Odoo Model/Record 权限的交集；补充 API 目标记录校验、HTTP 外部对象范围和 Savepoint 失败回滚验收。按用户确认采用 Local Data Workspace 方案 A，不建设数据血缘或逐行撤权重验。具体 ORM/RPC 关系路径与 Action 实现仍待实际行为验证。

@@ -30,7 +30,7 @@
 | ERP Agent 建设与验证指南 | [V1.0](ERP-Agent-建设与验证指南-v1.0.md)，2026-12-08 | [V1.1](ERP-Agent-Construction-and-Validation-Guide-v1.1.md)，2026-12-09 | V1.1 的上位文档更新为《ERP Agent 架构设计思想 V1.2》。 |
 | ERP Agent 架构设计思想 | [V1.1](ERP-Agent-架构设计思想-v1.1.md)，2026-12-08 | [V1.2](ERP-Agent-Architecture-Design-Philosophy-v1.2.md)，2026-12-09 | 保留 V1.1 历史副本；V1.2 与同日发布的指南、负向原则版本配套。 |
 | ERP Agent 负向架构设计原则 | [V1.1](ERP-Agent-负向架构设计原则-v1.1.md)，2026-12-08；[V1.2](ERP-Agent-Negative-Architecture-Principles-v1.2.md)，2026-12-09 | [V1.3](ERP-Agent-Negative-Architecture-Principles-v1.3.md)，2026-12-09 | V1.3 保留 NP-01 至 NP-32 并新增 NP-33，补充原生平台能力与 API 使用原则；配套文档为架构设计思想 V1.2、建设与验证指南 V1.1。 |
-| ERP Agent Security Policy | [V1.1](ERP-Agent-Security-Policy-v1.1.md)，2026-12-11 归档；[V1.2](ERP-Agent-Security-Policy-v1.2.md)，2026-12-11 归档 | [V1.3](ERP-Agent-Security-Policy-v1.3.md)，2026-12-11 Draft | V1.3 明确 Object Access 与 API Code Access 两类 Agent 全局授权，并与当前用户 Odoo ACL/Record Rules 取交集；关联 SRS-Agent-Access-Control-v1.2 Draft，补充实际目标 Record Rules、HTTP 外部对象范围、间接操作/`sudo()`/副作用审查及 Savepoint 失败回滚边界。 |
+| ERP Agent Security Policy | [V1.1](ERP-Agent-Security-Policy-v1.1.md)，2026-12-11 归档；[V1.2](ERP-Agent-Security-Policy-v1.2.md)，2026-12-11 归档 | [V1.3](ERP-Agent-Security-Policy-v1.3.md)，2026-12-11 Draft | V1.3 明确 Object Access 与 API Code Access 两类 Agent 全局授权，并与当前用户 Odoo ACL/Record Rules 取交集；关联冻结的 SRS-Agent-Access-Control-v1.2，补充实际目标 Record Rules、HTTP 外部对象范围、间接操作/`sudo()`/副作用审查及 Savepoint 失败回滚边界。 |
 
 上述版本对应关系根据各文件内的版本、日期及配套文档元数据整理。较新版本作为该文档的后续版本，旧版保留用于历史追溯。
 
@@ -44,3 +44,12 @@
 | [ERP Agent Security Policy V1.1](ERP-Agent-Security-Policy-v1.1.md) | 安全策略历史版本归档副本；2026-12-11 归档，保持源文件内容不变。 |
 | [ERP Agent Security Policy V1.2](ERP-Agent-Security-Policy-v1.2.md) | 安全策略 V1.2 归档副本；2026-12-11 归档，保持源文件内容不变。 |
 | [ERP Agent Security Policy V1.3 Draft](ERP-Agent-Security-Policy-v1.3.md) | 安全策略 V1.3 修订草案；待评审冻结。 |
+
+## IP-CC-01 Object Access Rights
+
+用户已于 2026-12-11 验收并正式关闭 IP-CC-01；L1/L2 均为 PASS。以下文件及原始测试证据保留为不可覆盖的验收记录：
+
+- [IHR — 实施历史](implementation/IP-CC-01-Object-Access-Rights/IP-CC-01-Object-Access-Rights-IHR.md)
+- [ATR — 自动化与集成测试记录](implementation/IP-CC-01-Object-Access-Rights/IP-CC-01-Object-Access-Rights-ATR.md)
+- [执行报告](implementation/IP-CC-01-Object-Access-Rights/IP-CC-01-Object-Access-Rights-Execution-Report.md)
+- [原始测试及 UI 证据目录](implementation/IP-CC-01-Object-Access-Rights/evidence/)

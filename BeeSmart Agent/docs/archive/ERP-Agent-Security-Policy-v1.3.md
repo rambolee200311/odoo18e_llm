@@ -6,7 +6,7 @@
 | 日期 | 2026-12-11 |
 | 状态 | Revised Draft — 待评审 |
 | 上位文档 | ERP Agent 架构设计思想 V1.2；ERP Agent 建设与验证指南 V1.1；ERP Agent 负向架构设计原则 V1.3 |
-| 关联需求 | SRS-Agent-Access-Control-v1.2 Draft（修订中） |
+| 关联需求 | [SRS-Agent-Access-Control-v1.2（Frozen，2026-12-11）](../SRS-Agent-Access-Control-v1.2.md) |
 
 ## 1. 目的
 
@@ -198,7 +198,7 @@ V1.2：根据明确的管理员授权需求，增加独立 Agent Access Control�
 
 V1.3 Draft：明确 Agent 授权是按业务模型配置的全局权限基线，不绑定 Odoo 用户或用户组；每项访问必须同时满足 Agent 全局授权和当前用户 Odoo 原生权限，包括管理员用户。安全验证补充四种授权组合及 Inbound Order 撤销场景。
 
-V1.3 Draft 修订（2026-12-11）：关联需求更新至 SRS-Agent-Access-Control-v1.2；明确 Object Access 与 API Code Access 两类全局授权，补充 API 实际目标记录 Record Rules、HTTP 外部对象范围、逐 API 检查 `sudo()`/间接操作/副作用及 Model Method/ORM Service Savepoint 失败回滚要求。本次仍为 Draft，待 Security Policy 评审冻结。
+V1.3 Draft 修订（2026-12-11）：关联需求更新至 SRS-Agent-Access-Control-v1.2；明确 Object Access 与 API Code Access 两类全局授权，补充 API 实际目标记录 Record Rules、HTTP 外部对象范围、逐 API 检查 `sudo()`/间接操作/副作用及 Model Method/ORM Service Savepoint 失败回滚要求。SRS v1.2 已冻结为需求基线；Security Policy V1.3 自身仍为 Draft，待独立评审冻结。
 
 **充分释放智能能力，严格控制正式业务数据操作。**
 

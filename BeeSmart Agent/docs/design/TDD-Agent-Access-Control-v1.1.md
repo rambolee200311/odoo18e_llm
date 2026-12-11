@@ -1,10 +1,10 @@
-# BeeSmart Agent — Agent Access Control TDD v1.1 Draft
+# BeeSmart Agent — Agent Access Control TDD v1.1
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | Draft — 待评审 |
-| SRS 基线 | [SRS-Agent-Access-Control-v1.2 Draft](../SRS-Agent-Access-Control-v1.2.md) |
-| 替代 | TDD-Agent-Access-Control-v1.0 Draft（本文件评审通过后替代） |
+| 状态 | Frozen — 正式技术设计 |
+| SRS 基线 | [SRS-Agent-Access-Control-v1.2（Frozen）](../SRS-Agent-Access-Control-v1.2.md) |
+| 替代 | TDD-Agent-Access-Control-v1.0 Draft（已由本版替代） |
 | 上位依据 | ERP Agent 架构设计思想 V1.2；ERP Agent 建设与验证指南 V1.1；ERP Agent 负向架构设计原则 V1.3；ERP Agent Security Policy V1.3 |
 | 日期 | 2026-12-11 |
 
@@ -256,7 +256,7 @@ L1/L2 使用测试 Model Method 和 ORM Service：在 Savepoint 内先执行一�
 | ERP Agent 架构设计思想 V1.2 | 符合 | §2 智能与确定性分离；权限由 Odoo 确定性执行；复用 ORM/原生 UI；Python不连业务 ORM；正式写入仅经明确 Business API。 |
 | ERP Agent 建设与验证指南 V1.1 | 符合 | 明确 SRS 缺口后再建；中间 CC L1/L2，最终 UI/真实任务；Function 契约与错误测试；技术/业务验收分开。 |
 | ERP Agent 负向架构设计原则 V1.3 | 逐项见下表 NP-01～NP-33；无例外 | 不建用户/组 ACL 系统、通用方法/ORM 执行器、Planner、业务验证器、lineage平台或管理平台。 |
-| ERP Agent Security Policy V1.3 | 核心原则一致，修订后同步双授权表述 | Policy §5/6 的 API 明确开放、Model 权限、当前用户 ACL/Record Rules、任务范围及间接副作用要求，落实为 API Code Enabled + 每个 Object binding + 实际目标记录检查；HTTP anchor 不替代外部对象范围；失败使用 Odoo Savepoint。Policy 已同步引用 SRS v1.2 Draft。 |
+| ERP Agent Security Policy V1.3 | 核心原则一致，修订后同步双授权表述 | Policy §5/6 的 API 明确开放、Model 权限、当前用户 ACL/Record Rules、任务范围及间接副作用要求，落实为 API Code Enabled + 每个 Object binding + 实际目标记录检查；HTTP anchor 不替代外部对象范围；失败使用 Odoo Savepoint。Policy 已同步引用冻结的 SRS v1.2。 |
 
 ### NP-01～NP-33 逐项符合性
 
@@ -330,4 +330,4 @@ L1/L2 使用测试 Model Method 和 ORM Service：在 Savepoint 内先执行一�
 
 ### 治理文档状态
 
-Security Policy V1.3 仍标记 Revised Draft — 待评审。其内容已按本轮要求同步 Object/API 双授权、实际目标 Record Rules、HTTP 外部范围、Savepoint 与 SRS v1.2 引用；Security Policy 的冻结状态仍由相应文档评审流程决定。
+Security Policy V1.3 仍标记 Revised Draft — 待评审。其内容已按本轮要求同步 Object/API 双授权、实际目标 Record Rules、HTTP 外部范围、Savepoint 与冻结 SRS v1.2 引用；Security Policy 的冻结状态仍由相应文档评审流程决定。

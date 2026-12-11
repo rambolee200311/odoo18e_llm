@@ -1,11 +1,11 @@
-# BeeSmart Agent — Agent Access Control Implementation Plan v1.1 Draft
+# BeeSmart Agent — Agent Access Control Implementation Plan v1.1
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | Draft — 待评审 |
-| SRS | [SRS-Agent-Access-Control-v1.2 Draft](../SRS-Agent-Access-Control-v1.2.md) |
-| TDD | [TDD-Agent-Access-Control-v1.1 Draft](TDD-Agent-Access-Control-v1.1.md) |
-| 替代 | Implementation-Plan-Agent-Access-Control-v1.0 Draft（本文件评审通过后替代） |
+| 状态 | Frozen — 正式实施计划 |
+| SRS | [SRS-Agent-Access-Control-v1.2（Frozen）](../SRS-Agent-Access-Control-v1.2.md) |
+| TDD | [TDD-Agent-Access-Control-v1.1（Frozen）](TDD-Agent-Access-Control-v1.1.md) |
+| 替代 | Implementation-Plan-Agent-Access-Control-v1.0 Draft（已由本版替代） |
 | 上位依据 | ERP Agent 架构设计思想 V1.2；ERP Agent 建设与验证指南 V1.1；ERP Agent 负向架构设计原则 V1.3；ERP Agent Security Policy V1.3 |
 | 日期 | 2026-12-11 |
 
@@ -159,7 +159,7 @@
 | ERP Agent 架构设计思想 V1.2 | 符合：LLM 选择任务/API，ERP 确定权限/执行；复用 ORM、Odoo ACL、原生 UI；不引入通用写入。 |
 | ERP Agent 建设与验证指南 V1.1 | 符合：增量 CC；中间组件自动化与集成测试，完整真实任务集中最终验收；报告区分技术和业务结果。 |
 | ERP Agent 负向架构设计原则 V1.3 | NP-01～NP-33 的逐项结论在 TDD §11.2；符合，无架构例外。 |
-| ERP Agent Security Policy V1.3 | 本轮已同步修订：引用 SRS v1.2；明确 Object/API 双授权、实际目标 Record Rules、HTTP 外部范围、间接操作/`sudo()`/副作用和 Savepoint。Security Policy 仍是 Draft，待其自身评审冻结。 |
+| ERP Agent Security Policy V1.3 | 已同步修订并引用冻结的 SRS v1.2：明确 Object/API 双授权、实际目标 Record Rules、HTTP 外部范围、间接操作/`sudo()`/副作用和 Savepoint。Security Policy 仍为 Draft，按其自身评审流程管理。 |
 
 负向原则不转成额外 Runtime 功能/门禁；Local Data Workspace 沿用方案 A；不建设血缘与逐行撤权重验。
 
@@ -173,4 +173,4 @@
 
 ## 7. 本版交付状态
 
-本文件为 Draft，仅安排四个 CC 的最小建设范围和验收层次；不修改代码、不运行测试、不启动任一 CC。SRS v1.2、TDD v1.1 和本计划待评审后再冻结。
+本计划 v1.1 于 2026-12-11 与 SRS v1.2、TDD v1.1 一并冻结。计划仍仅含四个 CC 的最小建设范围和验收层次；冻结本计划不构成任何 CC 的实施授权。

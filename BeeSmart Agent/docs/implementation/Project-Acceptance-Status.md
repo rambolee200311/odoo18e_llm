@@ -1,9 +1,10 @@
 # BeeSmart Agent 项目验收状态
 
-更新时间：2026-12-09
+更新时间：2026-12-11
 
 | 工作项 | 技术状态 | 业务/总体状态 | 后续安排 |
 |---|---|---|---|
+| IP-CC-01 Object Access Rights | L1 PASS；L2 PASS | 用户验收通过，正式关闭 | IHR、ATR、执行报告及原始测试证据已归档；运行时全路径集成仍属于 IP-CC-03 |
 | IP-CC-01 Knowledge Catalog | PASS | 用户验收并关闭 | 复用已归档证据 |
 | IP-CC-02 Runtime Knowledge Selection | PASS | 用户验收并关闭 | 复用已归档证据 |
 | IP-CC-03 Ubuntu/Linux Worker | L1 PASS；L2 PASS | 用户已正式验收并关闭本 CC；L4 PENDING | 正式目标部署环境完成 L4 后再更新 |
@@ -18,7 +19,7 @@
 
 ## 当前结论
 
-用户已于 2026-12-09 正式验收并关闭 IP-CC-03；L1、Ubuntu 24.04 L2 均为 PASS，正式生产 L4 保留 PENDING。Docker Desktop 嵌套 Podman 的限制作为历史证据保留。IP-CC-04 下 PVT-05、PVT-06、PVT-07、PVT-02 AWS Run 05 和 PVT-08 AWS Run 01 均经用户确认业务数据正确并正式关闭。PVT-02 Run 05 首次 Skill 发布事务未提交的配置偏差仍保留：本轮实际使用旧 Skill 版本，新版本没有参与验证。Function 契约修复 CC 的 24 项定向回归及 Recordset/Dataset 两条 AWS 实际交付路径均技术 PASS。PVT-10 用户任务 PARTIAL（首轮未展示国家代码），并保留知识块重复注入和 Token 增长证据。因此 IP-CC-04 最终集成结论为 PARTIAL；IP-CC-03 L4 和 BeeSmart Agent v1.0 整体验收仍未完成。
+用户已于 2026-12-11 验收并关闭 IP-CC-01 Object Access Rights：`wd_agent` 18.0.1.0.29 的 L1/L2 均为 PASS，实施报告及原始证据已归档。用户已于 2026-12-09 正式验收并关闭 IP-CC-03；L1、Ubuntu 24.04 L2 均为 PASS，正式生产 L4 保留 PENDING。Docker Desktop 嵌套 Podman 的限制作为历史证据保留。IP-CC-04 下 PVT-05、PVT-06、PVT-07、PVT-02 AWS Run 05 和 PVT-08 AWS Run 01 均经用户确认业务数据正确并正式关闭。PVT-02 Run 05 首次 Skill 发布事务未提交的配置偏差仍保留：本轮实际使用旧 Skill 版本，新版本没有参与验证。Function 契约修复 CC 的 24 项定向回归及 Recordset/Dataset 两条 AWS 实际交付路径均技术 PASS。PVT-10 用户任务 PARTIAL（首轮未展示国家代码），并保留知识块重复注入和 Token 增长证据。因此 IP-CC-04 最终集成结论为 PARTIAL；IP-CC-03 L4 和 BeeSmart Agent v1.0 整体验收仍未完成。
 
 ## 证据
 
@@ -49,3 +50,4 @@
 - [Function 契约修复 CC 实施及技术验收报告](CC-Function-Contract-Error-Feedback-Implementation-Report.md)
 - [IP-CC-04 最终集成验收报告](IP-CC-04-Final-Integration-Acceptance-Report.md)
 - [BeeSmart Agent v1.0 总体建设总结](BeeSmart-Agent-v1.0-Overall-Construction-Summary.md)
+- [IP-CC-01 Object Access Rights 归档索引](../archive/ARCHIVE-INDEX.md#ip-cc-01-object-access-rights)
