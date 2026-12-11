@@ -1079,7 +1079,7 @@ class WdAgentRuntime(models.AbstractModel):
         if not isinstance(model_name, str) or model_name not in self.env.registry.models:
             raise SafeToolExecutionError("invalid_model", "The requested Odoo model is unavailable.")
         model = self.env[model_name]
-        model.check_access("read")
+        self.env["wd.agent.access"]._check_model_operation(model_name, "read")
         return model
 
     @api.model
@@ -1135,6 +1135,15 @@ class WdAgentRuntime(models.AbstractModel):
         fields = arguments.get("fields", [])
         if not isinstance(fields, list):
             raise ValidationError("Fields must be an array.")
+        access = self.env["wd.agent.access"]
+        access._check_model_paths(model._name, fields)
+        access._check_domain_paths(model._name, domain)
+        requested_order = arguments.get("order") or "id asc"
+        if isinstance(requested_order, str):
+            access._check_model_paths(
+                model._name,
+                [term.strip().split()[0] for term in requested_order.split(",") if term.strip()],
+            )
         limit = arguments.get("limit", 100)
         offset = arguments.get("offset", 0)
         if type(limit) is not int or type(offset) is not int or limit < 1 or offset < 0:
@@ -1142,6 +1151,8 @@ class WdAgentRuntime(models.AbstractModel):
         limit = min(limit, 100)
         count = model.search_count(domain)
         rows = model.search_read(domain, fields=fields or None, limit=limit, offset=offset, order=arguments.get("order") or "id asc")
+        relation_fields = fields or (list(rows[0]) if rows else [])
+        self.env["wd.agent.access"]._check_relation_values(model._name, relation_fields, rows)
         return {"model": model._name, "count": count, "offset": offset, "returned": len(rows), "is_truncated": offset + len(rows) < count, "records": rows}
 
     @api.model
@@ -1400,6 +1411,11 @@ class WdAgentRuntime(models.AbstractModel):
                 value = value[step["name"]]
                 if not value:
                     return None
+                self.env["wd.agent.access"]._check_model_operation(
+                    value._name,
+                    "read",
+                    records=value,
+                )
                 if step["terminal"]:
                     return value.display_name or None
             else:
@@ -1768,7 +1784,14 @@ class WdAgentRuntime(models.AbstractModel):
             metadata = model.fields_get(attributes=["type"])
             fields = [name for name, detail in metadata.items() if detail.get("type") != "binary"]
         fields = list(dict.fromkeys(fields + (["id"] if "id" not in fields else [])))
+        access._check_export_relation_fields(model._name, fields)
+        access._check_domain_paths(model._name, domain)
         order = arguments.get("order") or "id asc"
+        if isinstance(order, str):
+            access._check_model_paths(
+                model._name,
+                [term.strip().split()[0] for term in order.split(",") if term.strip()],
+            )
         if "id" not in {part.strip().split()[0] for part in order.split(",") if part.strip()}:
             order = f"{order}, id asc"
         expected_count = model.search_count(domain)
@@ -1787,6 +1810,7 @@ class WdAgentRuntime(models.AbstractModel):
                 batch = model.search_read(domain, fields=fields, limit=_PAGE_SIZE, offset=offset, order=order)
                 if not batch:
                     raise UserError("分页提前结束；未将不完整数据作为文件交付。")
+                access._check_relation_values(model._name, fields, batch)
                 for row in batch:
                     encoded = json.dumps(row, ensure_ascii=False, separators=(",", ":"), default=str).encode("utf-8")
                     chunk = encoded if first else b"," + encoded

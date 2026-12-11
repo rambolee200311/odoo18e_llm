@@ -8,3 +8,5 @@ from . import test_private_knowledge
 from . import test_runtime_knowledge
 from . import test_thread_naming
 from . import test_agent_access
+from . import test_security_integration
+from . import test_export_record_rule_probe

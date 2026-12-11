@@ -64,3 +64,17 @@
 - [执行报告](implementation/IP-CC-02-Business-API-Access-Rights/IP-CC-02-Execution-Report.md)
 - [全部原始测试、UI 截图及集成证据](implementation/IP-CC-02-Business-API-Access-Rights/evidence/INDEX.md)
 - 历史全量尝试：首次运行 108 项，3 failed、9 error；测试夹具的中间失败和最终 21/21 通过日志均保留。
+
+## IP-CC-03 Security Integration — Agent Access Control
+
+用户于 2026-12-11 正式验收并关闭 IP-CC-03 Security Integration v1.0。L1/L2 及补充导出验证通过；L4 跨 worker 验收仍为 PENDING，后续由 Agent Access Control IP-CC-04 处理。所有关闭材料及原始证据按原内容归档，不覆盖历史失败记录：
+
+- [冻结执行契约 v1.0](../design/IP-CC-03-Security-Integration-v1.0.md)
+- [IHR — 实施历史](implementation/IP-CC-03-Security-Integration/IHR.md)
+- [ATR — 自动化与集成测试记录](implementation/IP-CC-03-Security-Integration/ATR.md)
+- [执行报告](implementation/IP-CC-03-Security-Integration/Execution-Report.md)
+- [补充验收报告](implementation/IP-CC-03-Security-Integration/Supplementary-Acceptance-Report.md)
+- [用户验收关闭记录](implementation/IP-CC-03-Security-Integration/Acceptance-Closure.md)
+- [访问路径追溯图](implementation/IP-CC-03-Security-Integration/Access-Path-Trace.md)
+- [全部原始日志、截图及清理核查](implementation/IP-CC-03-Security-Integration/evidence/INDEX.md)
+- 已保留最终 L1/L2 测试、CC-01/02 既有 21 项授权回归、原生 Export Record Rule 探针、初次探针失败、全量回归 4 failed/17 errors 等历史证据。

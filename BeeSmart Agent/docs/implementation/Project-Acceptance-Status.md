@@ -5,8 +5,9 @@
 | 工作项 | 技术状态 | 业务/总体状态 | 后续安排 |
 |---|---|---|---|
 | IP-CC-01 Object Access Rights | L1 PASS；L2 PASS | 用户验收通过，正式关闭 | IHR、ATR、执行报告及原始测试证据已归档；运行时全路径集成仍属于 IP-CC-03 |
-| IP-CC-02 Business API Access Rights | 执行契约 v1.0 Frozen；L1 PASS；L2 PASS | 用户验收通过，正式关闭 | IHR、ATR、执行报告及原始证据已归档；首次全量回归及中间测试夹具失败均保留；IP-CC-03 契约 Draft 待评审 |
-| IP-CC-03 Security Integration | 执行契约 v0.1 Draft | 待评审；未授权实施 | 复用 CC-01/02 授权组件；完整用户任务和两项 Security TV 留 IP-CC-04 |
+| IP-CC-02 Business API Access Rights | 执行契约 v1.0 Frozen；L1 PASS；L2 PASS | 用户验收通过，正式关闭 | IHR、ATR、执行报告及原始证据已归档；首次全量回归及中间测试夹具失败均保留；IP-CC-03 Security Integration v1.0 已冻结，L1/L2 验收记录见本页对应交付项 |
+| IP-CC-03 Security Integration | 契约 v1.0 Frozen；L1 PASS；L2 PASS（含补充导出与 21 项回归）；L4 PENDING（跨 worker） | 用户验收通过，正式关闭 | IHR、ATR、执行报告、访问路径图及全部原始证据已归档；原生 CSV/XLSX 关联 Record Rule 探针未发现泄露；历史全量回归失败保留；跨 worker 与两项 Security TV 进入 Agent Access Control IP-CC-04 |
+| IP-CC-04 Agent Access Control Final Integration & Security TV | v0.1 Draft | 待评审；未授权实施 | 完成 TV-AGENT-ACCESS-CONTROL-01、TV-BUSINESS-API-ACCESS-01、真实任务回归、目标环境跨 worker 撤权及历史失败分类 |
 | IP-CC-01 Knowledge Catalog | PASS | 用户验收并关闭 | 复用已归档证据 |
 | IP-CC-02 Runtime Knowledge Selection | PASS | 用户验收并关闭 | 复用已归档证据 |
 | IP-CC-03 Ubuntu/Linux Worker | L1 PASS；L2 PASS | 用户已正式验收并关闭本 CC；L4 PENDING | 正式目标部署环境完成 L4 后再更新 |
@@ -21,7 +22,7 @@
 
 ## 当前结论
 
-用户已于 2026-12-11 验收并关闭 IP-CC-01 Object Access Rights：`wd_agent` 18.0.1.0.29 的 L1/L2 均为 PASS，实施报告及原始证据已归档。IP-CC-02 Business API Access Rights v1.0 的 L1 21 项定向/组件回归 PASS，L2 的真实 Odoo ORM/ACL/Record Rule/Savepoint、管理员 List/Form、启停后的 Runtime Function 暴露及独立事务撤权均 PASS；用户已正式验收关闭，IHR、ATR、执行报告及全部原始证据已归档。首次全量回归 3 failed/9 error 及中间失败记录继续保留，不以最终 21 项定向通过覆盖历史。IP-CC-03 Security Integration 执行契约 v0.1 Draft 已起草，待评审，尚未实施。用户已于 2026-12-09 正式验收并关闭 Worker 适配 IP-CC-03；L1、Ubuntu 24.04 L2 均为 PASS，正式生产 L4 保留 PENDING。Docker Desktop 嵌套 Podman 的限制作为历史证据保留。IP-CC-04 下 PVT-05、PVT-06、PVT-07、PVT-02 AWS Run 05 和 PVT-08 AWS Run 01 均经用户确认业务数据正确并正式关闭。PVT-02 Run 05 首次 Skill 发布事务未提交的配置偏差仍保留：本轮实际使用旧 Skill 版本，新版本没有参与验证。Function 契约修复 CC 的 24 项定向回归及 Recordset/Dataset 两条 AWS 实际交付路径均技术 PASS。PVT-10 用户任务 PARTIAL（首轮未展示国家代码），并保留知识块重复注入和 Token 增长证据。因此 IP-CC-04 最终集成结论为 PARTIAL；Worker 适配 IP-CC-03 L4 和 BeeSmart Agent v1.0 整体验收仍未完成。
+用户已于 2026-12-11 验收并关闭 IP-CC-01 Object Access Rights，IP-CC-02 Business API Access Rights 的 21 项组件回归及 L2 UI/ORM 授权验收也已 PASS 并关闭；两 CC 的历史全量和中间失败记录均保留。**IP-CC-03 Security Integration（Agent Access Control）** 已按冻结 v1.0 完成，L1/L2 PASS；补充原生 CSV/XLSX 关联 Record Rule 探针未发现受限数据泄露，CC-01/02 的 21 项授权回归再次通过。用户已正式验收关闭，IHR、ATR、执行报告、访问路径追溯图及全部原始证据现归档于 `docs/archive/implementation/IP-CC-03-Security-Integration/`。原全量 `/wd_agent` 回归 104 项中 4 failed、17 errors 的记录原样保留，未据此扩大无关修复。跨 worker L4 与两项 Security TV 尚未执行，纳入新起草的 **IP-CC-04 Agent Access Control Final Integration & Security TV**；该契约仅为 v0.1 Draft，待评审且未授权实施。**另一个同编号工作项 IP-CC-03 Ubuntu/Linux Worker 适配**已于 2026-12-09 正式验收并关闭：L1、Ubuntu 24.04 L2 PASS，正式生产 L4 保留 PENDING。IP-CC-04 产品集成下 PVT-05、PVT-06、PVT-07、PVT-02 AWS Run 05 和 PVT-08 AWS Run 01 均经用户确认业务数据正确并关闭；PVT-02 Run 05 的新 Skill 未参与本轮配置偏差保留。Function 契约修复 CC 的 24 项回归及 Recordset/Dataset 两条 AWS 交付路径均技术 PASS。PVT-10 用户任务 PARTIAL（首轮未展示国家代码），因此 IP-CC-04 产品集成最终结论仍为 PARTIAL，BeeSmart Agent v1.0 整体验收未完成。
 
 ## 证据
 
@@ -29,6 +30,12 @@
 - [IP-CC-03 IHR](IP-CC-03-IHR.md)
 - [IP-CC-03 ATR](IP-CC-03-ATR.md)
 - [IP-CC-03 Execution Report](IP-CC-03-Execution-Report.md)
+- [IP-CC-03 Security Integration IHR](../archive/implementation/IP-CC-03-Security-Integration/IHR.md)
+- [IP-CC-03 Security Integration ATR](../archive/implementation/IP-CC-03-Security-Integration/ATR.md)
+- [IP-CC-03 Security Integration 执行报告](../archive/implementation/IP-CC-03-Security-Integration/Execution-Report.md)
+- [IP-CC-03 Security Integration 访问路径图](../archive/implementation/IP-CC-03-Security-Integration/Access-Path-Trace.md)
+- [IP-CC-03 Security Integration 补充验收报告](../archive/implementation/IP-CC-03-Security-Integration/Supplementary-Acceptance-Report.md)
+- [IP-CC-04 Agent Access Control Final Integration & Security TV Draft](../design/IP-CC-04-Agent-Access-Control-Final-Integration-and-Security-TV-v0.1-Draft.md)
 - [IP-CC-04 执行契约与准备状态](../design/IP-CC-04-Final-Product-Integration-and-User-Task-Acceptance-v1.0.md)
 - [IP-CC-04 PVT-05 执行报告](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-05-Current-Stock-Auto/report.md)
 - [IP-CC-04 PVT-06 Manual 选择阻塞记录](../../prototype/evidence/PVT_20261209/IP-CC-04/PVT-06-Inbound-Order-Products-Manual/attempt-01-setup-error/report.md)
@@ -58,4 +65,4 @@
 - [IP-CC-02 归档 ATR](../archive/implementation/IP-CC-02-Business-API-Access-Rights/IP-CC-02-ATR.md)
 - [IP-CC-02 归档执行报告](../archive/implementation/IP-CC-02-Business-API-Access-Rights/IP-CC-02-Execution-Report.md)
 - [IP-CC-02 原始测试及 UI 证据](../archive/implementation/IP-CC-02-Business-API-Access-Rights/evidence/INDEX.md)
-- [IP-CC-03 Security Integration 契约 Draft](../design/IP-CC-03-Security-Integration-v0.1-Draft.md)
+- [IP-CC-03 Security Integration v1.0 契约](../design/IP-CC-03-Security-Integration-v1.0.md)

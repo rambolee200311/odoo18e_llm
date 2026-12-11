@@ -1,9 +1,10 @@
-# IP-CC-03 — Security Integration v0.1 Draft
+# IP-CC-03 — Security Integration v1.0
 
 | 文档属性 | 内容 |
 |---|---|
-| 状态 | Draft — 提交评审；未授权实施 |
+| 状态 | Frozen v1.0 — 已批准实施 |
 | 日期 | 2026-12-11 |
+| 评审结论 | 架构原则通过；按补充要求修订后冻结并授权实施 |
 | SRS 基线 | [SRS-Agent-Access-Control v1.2（Frozen）](../SRS-Agent-Access-Control-v1.2.md) |
 | 技术设计 | [TDD-Agent-Access-Control v1.1](TDD-Agent-Access-Control-v1.1.md) |
 | 实施计划 | [Implementation-Plan-Agent-Access-Control v1.1](Implementation-Plan-Agent-Access-Control-v1.1.md) |
@@ -14,7 +15,7 @@
 
 将 CC-01/02 已交付的 Agent 全局 Object Access 与 Business API Access Rights 接入现有 Agent Runtime、ORM 查询、显式关联查询、View Generator、导出和撤权访问路径。Agent 授权与当前用户 Odoo ACL/Record Rules 独立执行，任何一层拒绝均按其适用路径拒绝；不以管理员身份绕过 Agent deny。
 
-本 CC 的 L1/L2 证明各技术入口的实际授权行为，不证明真实业务任务已完成，不判定业务结果正确性。完整真实用户任务以及 **TV-AGENT-ACCESS-CONTROL-01**、**TV-BUSINESS-API-ACCESS-01** 保留在 IP-CC-04；CC-03 不能据组件通过宣称两项 TV 或整个 Access Control 验收完成。
+本 CC 的 L1/L2 证明各技术入口的实际授权行为，不证明真实业务任务已完成，不判定业务结果正确性。完整真实用户任务以及 **TV-AGENT-ACCESS-CONTROL-01**、**TV-BUSINESS-API-ACCESS-01** 保留在 IP-CC-04；CC-03 不能据组件通过宣称两项 TV 或整个 Access Control 验收完成。跨 worker 撤权验证明确属于 CC-04 L4，不作为 CC-03 单进程 L1/L2 的关闭条件。
 
 ## 2. 冻结基线、依赖及边界
 
@@ -42,13 +43,22 @@
 | 临时数据集 | `result_set.py` 的 Header/Row 以 owner、Run、TTL、公司范围隔离；内部写入使用 sudo，用户展示由现有 ACL/Record Rules 和 Action owner group 约束。 | 保持现有资源隔离及 TTL；不得新增 source lineage 或每行逐次重验。已合法生成的快照不因源授权撤销而回溯删除。 |
 | Business API | `business_api_access.py::_check_api_access()` 每次校验注册/启用、参数、所有 Object binding 和当前用户 Model ACL；`_dispatch_function()` 在既有 Cursor Savepoint 内执行固定处理器；实际 Record Rules 由处理器的真实 ORM 调用触发。 | 保持 CC-02 服务和失败回滚语义；对 Runtime 组合、撤权和 stale Function 做必要回归，不改变 API 注册契约。 |
 
-### 3.1 Odoo 18 关联规则及原生 List RPC 核查
+### 3.1 Odoo 18 关联规则及原生 List RPC 实测结果
 
-Odoo `check_access()` 对空 Recordset 可验证 Model ACL；对具体记录额外检查 Record Rules。`search()` 为被搜索的根模型注入其规则。关系字段的真实 `read/web_read` 会在当前用户 Environment 中访问 comodel，但具体行为必须结合字段规格与 Registry 验证。
+在本地非生产 `odoo18e_llm` Docker Odoo 中，以 Odoo ORM 创建随机标记的隔离联系人、内部测试用户和全局 `res.partner` Record Rule；所有变更均在一个 Savepoint 内回滚。实际调用 Odoo 18 ORM/Web Model 方法，得到以下结果：
 
-当前 Odoo 18 `web/models/models.py::web_read()` 对 Many2one 会递归读取关联数据；在只请求 `display_name` 的路径中源码存在 `co_records.sudo()` 取显示名的分支。关系 Domain 则由 ORM expression 解析并可能通过 SQL JOIN。故本契约不声称这些场景天然满足目标 comodel Record Rules；L1/L2 必须覆盖实际 UI 字段规格、读取、域、排序、分组和可用聚合。若实测出现隐私越界，按第 8 节停止处理，不以静态 ACL 检查或普通 Odoo 默认行为判 PASS。
+| 调用 | 实测行为 | 含义 |
+|---|---|---|
+| `search([])` | 根模型 Record Rule 只返回允许的联系人 | 根模型规则生效。 |
+| `search_count([('parent_id.name', '=', 隐藏联系人标记)])` | 返回 0 | 本次 Odoo ORM 关系 Domain 未发现隐藏父记录；结论仅限此模型及规则用例。 |
+| `web_read()` / `web_search_read()` 请求 `parent_id.display_name` | 成功返回隐藏父联系人的关联 ID 和名称；命中 `odoo/addons/web/models/models.py::web_read()` 的 `co_records.sudo()` 显示名分支 | 原生 List 的 Many2one 显示字段会绕过目标记录的 Record Rule，当前实现不能直接满足 FR-05/06。 |
+| `read_group()` / `web_read_group()` 按 `parent_id` 分组 | 返回隐藏父联系人的 ID、名称、计数及分组 domain | 原生分组返回也会泄露受 Record Rule 隐藏的关联记录信息。 |
+| `parent_id.name` 关系排序 | Odoo ORM 抛出 `ValueError` | 本次查询形态不支持该排序路径；不代表所有模型/排序均不支持。 |
+| `export_data(['name', 'parent_id'])` | Odoo 抛出 `AccessError`，未返回导出数据 | 本测试的关系导出拒绝；其行为与 web_read 显示名分支不同。 |
 
-Odoo `addons/web/controllers/dataset.py::DataSet.call_kw()` 在 `auth='user'` 下以当前用户 Environment 调用 Model 方法。List 前端经 `web_search_read()`、`web_read_group()`、`web_read()` 读取数据；ORM service 将 action/config context 并入 RPC kwargs。`list_controller.js` 将同一 `props.context` 放入 `/web/export/csv`、`/web/export/xlsx` 请求；服务端 `ExportFormat.base()` 使用 `request.env` 调用 search/read/export_data。Agent Action 创建时的检查无法自动保护这些后续调用，需在真实 UI trace 中核验最小挂接点。
+以上为本契约编制前已执行的实测，不等于本 CC 修复验收。对应原始结果见 IP-CC-03 evidence 的 Source Behavior Probe。`odoo/addons/web/controllers/dataset.py::DataSet.call_kw()` 的公开参数只有 model/method/args/kwargs/path；Action ID 只在 `web/action/load` 或 `load_views` 阶段出现，不作为后续数据 RPC 的独立服务端参数。List 数据由 `web_search_read()`、`web_read_group()`、`web_read()` 处理；Export 由 `/web/export/csv`、`/web/export/xlsx` 调用 `ExportFormat.base()`。
+
+因此，CC-03 必须保护 Agent 原生 Action 的后续请求，并在返回响应前检查关联记录；只检查 Action 创建时或信任客户端布尔 Context 都不足。关系 domain 的本次实测未漏出，不得据此推断其他字段或模型自动安全；L1/L2 继续验证当前实际支持的 relation domain、groupby 和读路径。
 
 ## 4. 最小集成设计
 
@@ -61,15 +71,21 @@ Odoo `addons/web/controllers/dataset.py::DataSet.call_kw()` 在 `auth='user'` �
 
 ### 4.2 View、Action 与原生 List RPC
 
-**View Generator 公共服务：** `create_view()` 在 `_readable_model()` 内通过复用的 Object Access 服务检查业务模型，而不只在 Runtime Function dispatch 前检查。`create_recordset_view` 对目标模型及当前 Run Recordset 按当前用户重新查询并依同一服务授权。Action/View 和 owner group 所需的窄范围技术 sudo 继续仅用于资源登记/创建，不作用于业务查询。
+**View Generator 公共服务：** `create_view()` 在 `_readable_model()` 内通过复用的 Object Access 服务检查业务模型，而不只在 Runtime Function dispatch 前检查。`create_recordset_view` 对目标模型及当前 Run Recordset 按当前用户重新查询并依同一服务授权。Action/View 和 owner group 所需的窄范围技术 sudo 继续仅用于资源登记/创建，不作用于业务查询。Agent Window Action 在持久 context 中登记 Header/Action ID 作为定位提示；服务器仍以 Header `resource_refs`、owner、TTL、Action model/group 对照验证。
 
-**Agent Action 识别：** 当前 Action context 只有公司上下文，没有 Agent 来源标识；Odoo `call_kw` 数据请求本身也不带 action id。为满足冻结 TDD/Implementation Plan 的最小识别要求，建议在 Agent 生成的 Action context 传递 Header/Action 标识。服务器只接受能由现有 Header 的 owner、有效期及 resource_refs 证明归属当前用户的 Agent Action，并核对 Action `res_model` 与本次 RPC 模型一致。context 是关联线索，不是授权凭据；最终仍逐请求调用 `_check_model_operation()`。无效或不匹配的 Agent 标记不得回退为 Agent Action 读取。
+**Agent Action 识别与 Context 删除边界：** Agent 生成的持久 Window Action 保存 `wd_agent_header_id` 与 `wd_agent_action_id` 作为客户端定位线索；两者都不能单独授予访问。服务端必须以数据库中的 Window Action、Header owner、有效期、Header `resource_refs`、Action `res_model` 及用户可访问范围复核实际关系。若 Context 标识被删除，受限 RPC 从同源 Odoo action URL 的 HTTP Referer 提取 Action ID，再使用相同的持久化资源关系验证。Referer 也仅是定位线索，不是授权凭据。
 
-**受限 RPC 挂接：** 在实际 trace 证实的原生 List 读入口上增加范围限定的服务端复核：`web_search_read`、`web_read_group`、`web_read`（以及 UI 证实必需的等价只读入口）。校验后继续调用 Odoo 原实现，保留当前用户 ACL、Record Rules、分页、排序和视图行为。该机制只对服务器确认的 Agent Action 生效，不覆盖普通 Odoo 人工访问；它不是全局 ORM CRUD 拦截器，也不替代 Runtime 直接入口检查。
+如果请求同时没有 Agent Context 定位线索，也没有可识别的 Agent Action Referer，标准 Odoo `call_kw` 无法从其协议区分“用户直接进行的普通 Odoo RPC”与“刻意从 Agent 页面移除全部标识的 RPC”。此时该请求按普通 Odoo 原生访问处理，只受当前用户 ACL/Record Rules 限制；Agent Object 权限不限制合法的普通 Odoo 人工使用。此协议边界必须在测试和报告中说明，不伪称 Agent 能控制普通 Odoo RPC，也不得把 Referer/Context 当成唯一安全依据。
 
-**Export：** 对 Agent Action 发起的 `/web/export/csv`、`/web/export/xlsx` 数据请求，以相同 Header/Action 归属证明和当前授权复核后调用 Odoo 原生 ExportFormat。Action 的初始权限检查不等同于导出授权；普通 Odoo 导出继续只使用 Odoo 原生权限。Export Trace 记录识别结果、模型及字段元数据，不记录导出行内容。
+无效、过期、归属不一致或模型不匹配的 Agent 资源标识不得回退为 Agent Action 读取。Context 已删除但 Referer 仍指向已登记 Agent Action 时，仍须执行 Agent 权限检查；同一个 Action 在正常 UI 使用或字段 Context 被删时不得因客户端布尔值而改变服务端授权结果。
 
-若真实 Odoo UI trace 证明 `web_read`、导出或 Action 标识的调用方式不同，按实测调整此薄挂接点，不新增自定义 List Engine 或 HTTP 查询代理。
+**受限 RPC 挂接：** 在实际 Odoo 原生 List 使用的 `DataSet.call_kw` 上仅对 `web_search_read`、`web_read_group`、`web_read` 做 Agent Action 识别和服务端授权；先保留 Odoo 原生执行，再在响应返回前核验指定字段/分组中的关联记录。对 Many2one/One2many/Many2many 的返回标识逐层解析，使用既有 `_check_model_operation()` 对目标模型及实际记录检查 Agent Read 和当前用户 Record Rules；任何目标记录不可读时拒绝该 Agent RPC，避免将 Odoo 当前 `web_read` 的 `sudo()` 显示名或 `read_group` 分组值交给客户端。未识别为 Agent Action 的普通 Odoo 访问不增加 Agent 检查。该挂接仅限这三个原生只读 RPC，不成为全局 ORM CRUD 拦截器，也不替代 Runtime 工具入口。
+
+**Export：** Agent Action 的 `/web/export/csv`、`/web/export/xlsx` 按相同服务端 Action/Header 归属校验及 Agent 模型 Read 检查后调用 Odoo 原生 `ExportFormat`；继续依靠实际 ORM 导出访问执行用户 ACL/Record Rules。不得在拒绝时返回部分导出数据。普通 Odoo 导出继续只受 Odoo 原生权限约束。
+
+**Dataset Action：** `wd.agent.result.row` 继续只依据现有 owner/Run/TTL/ACL/Record Rules；不得从 Header 回查源业务模型授权或新增 lineage。
+
+若实际 UI/RPC 中 Context 删除后无法定位 Agent Action，或 referer 在当前部署被浏览器策略省略，记录实际证据并按照第 8 节最小处理；不得用静态 ACL 断言替代。
 
 ### 4.3 Dataset View、文件与撤权
 
@@ -98,8 +114,8 @@ Model Method/ORM Service 失败回滚继续复用 CC-02 的 `env.cr.savepoint()`
 2. **显式关系：** 覆盖 Many2one source projection、`result_field`、多段关系、目标字段/模型 ACL deny、实际目标 Record Rule filter/deny。Domain/order 及 Web List 关系字段分别测试根/目标规则。若 Odoo 原生路径不满足 SRS，报告具体漏出点，不用 LLM 回复代替证据。
 3. **Local snapshot：** 源提取前执行 Agent + Odoo 检查；快照生成后撤销源权限仍按方案 A 允许当前 owner/Run/TTL 使用，不引入来源重验；其他用户及过期/错误 Run 按现有隔离拒绝。
 4. **View Generator 公共边界：** Runtime dispatch、直接调用 `create_view()`、`create_recordset_view` 及最终 Recordset 查询分别测试；无 Agent Read 或用户原生 Read 均拒绝，不能利用一次性 View 创建检查绕过。
-5. **Action/View/Export：** 对伪造 Action ID、非 owner Header、过期 Header、resource_refs 不含该 Action、Action 模型不符、Agent grant revoke 后旧 Action、分页/搜索/分组/导出逐项验证。Agent deny 时服务器阻断；未标记的普通 Odoo 路径仍由 Odoo ACL/Record Rules 决定。
-6. **Odoo 关联规则：** 使用隔离测试模型及测试数据验证根模型规则、Many2one 递归读取/显示名、关系 domain、order、groupby 和当前可用聚合的实际输出。不得声称 comodel Record Rules 已由 SQL JOIN 自动应用。
+5. **Action/View/Export：** 对伪造 Action ID、非 owner Header、过期 Header、resource_refs 不含该 Action、Action 模型不符、Agent grant revoke 后旧 Action、分页/搜索/分组/导出逐项验证。删除 Action Context 标识但保留浏览器 Referer 时仍必须解析持久 Agent Action 并执行 Agent 检查；删除 Context 且请求不再含 Agent Action Referer 时明确按普通 Odoo RPC 边界验证，仅适用 Odoo ACL/Record Rules。Agent deny 时服务器阻断；未标记的普通 Odoo 路径不继承 Agent deny。
+6. **Odoo 关联规则：** 回归契约前的实测结果，并使用隔离测试模型及数据验证 Many2one 递归读取/显示名、关系 domain、order、groupby 和当前可用聚合的实际输出；特别确认目标记录的 Agent/Record Rule 检查发生在 RPC 响应写回之前。不得声称 comodel Record Rules 已由 SQL JOIN 自动应用。
 7. **Export：** Runtime `export_records` 与原生 List `/web/export/csv|xlsx` 分开测试；Agent 源模型 deny 时不创建或上传业务数据文件；Dataset 导出仍按 Result Row 的既有隔离与快照语义。
 8. **Business API 回归：** API disabled/旧工具列表、各绑定 Agent Object deny、当前用户 ACL deny 和实际 ORM Record Rules 行为符合 CC-02；仅按变更影响回归 Savepoint，确认无权 handler 不执行。
 9. **错误与日志：** 区分 Agent Object deny、用户 Model ACL/Record Rule 拒绝、API disabled、参数错误、Action 归属错误和技术执行错误；不记录完整业务数据/凭证；日志异常沿用现有非阻断回退。
@@ -110,18 +126,18 @@ Model Method/ORM Service 失败回滚继续复用 CC-02 的 `env.cr.savepoint()`
 在本地非生产 Odoo 18 测试库进行。不调用真实 LLM。按项目环境规范先停止同库常驻实例、执行升级/测试后恢复服务。保留模块版本、命令、非生产数据库属性、服务状态、完整原始日志及浏览器/RPC 证据。
 
 1. 使用管理员和普通测试用户分别核实 Agent Object 配置、Odoo ACL、Record Rules 与 allowed companies；对同一只读数据域执行 Agent/Odoo 四种授权组合，Agent deny 在管理员身份也拒绝。
-2. 通过真实 Odoo UI 打开 Agent 生成的直接模型 List Action，记录实际浏览器请求：初始 `web_search_read`、翻页、排序、搜索、分组（若该 List 实际支持）、Many2one 展示/读取及 CSV/XLSX Export。确认 Action 上下文/归属标识到达服务器，且服务端不会仅信任客户端布尔值。
+2. 通过真实 Odoo UI 打开 Agent 生成的直接模型 List Action，记录初始 `web_search_read`、翻页、排序、搜索、分组、Many2one 展示/读取及 CSV/XLSX Export。删除客户端 Context 中的 Agent 标识后仍在同一 Agent Action 页面发起读取；确认 Referer 定位到的服务器 Action/Header 资源关系仍触发 Agent 检查。再从普通原生 Odoo Action 访问同模型，确认不受 Agent Object deny 影响。
 3. 提交 Agent 授权变更后，用原已打开 Action/Thread 发起新页、筛选或导出请求，确认撤权生效；同时打开普通 Odoo 原生 List，确认人工访问仍只按 Odoo 原生权限控制。
 4. 对具有目标 comodel Record Rule 的隔离测试数据，逐项比对字段展示、关系条件及聚合请求的实际响应。若发现 `display_name`、JOIN 或 aggregate 漏出，标为技术未通过并按第 8 节停止，不用静态 ACL 断言判 PASS。
 5. 验证 Local Data Workspace Dataset Action 的 owner、Run、TTL、分页、搜索/排序/导出和跨用户隔离；源 Object grant 撤销后保持 FR-06 方案 A，不尝试逐行撤回快照。
 6. 验证 Runtime API Function 暴露/dispatch 在同一 Thread 新请求和 stale Function 调用时重新检查 API Enabled 及所有绑定权限。复用 CC-02 已通过的三种 adapter/Savepoint 证据，只回归本次受影响路径。
-7. 用独立 cursor 验证已提交 grant 变化。跨 worker/目标部署环境按冻结 IP-CC-04 L4 执行；若当前环境仅单进程，记录该边界，不宣称跨 worker PASS。
+7. 用独立 cursor 验证已提交 grant 变化。CC-03 只需证明单进程实例中后续请求读取已提交授权；跨 worker 验证明确属于 IP-CC-04 L4，不是 CC-03 的关闭条件。
 8. 对附件下载和现有 Agent 文件所有权执行必要回归；不更换附件存储及其权限模型。
 
 ## 8. 停止与评审条件
 
 - 如果 Odoo ORM 关系查询或原生 Web List RPC 未满足冻结 SRS 的 comodel Record Rules，先提交可复现证据、受影响访问路径和最小候选方案；不静默接受越权，也不将问题扩成通用 Domain DSL、ORM 拦截器或自定义 List Engine。
-- 如果 Action context/资源归属不能在真实请求中可靠关联 Agent Action，按 Implementation Plan stop condition 暂停该 RPC 子项并提交窄方案；不假定 Action 创建检查可保护后续读取。
+- Context 和 Referer 均为客户端提供的定位信息，不作为授权凭据。服务器必须验证持久 Action/Header/resource_refs/owner/TTL/model 关系。若删除 Context 标识后真实同源 Agent Action 请求不能由 Referer 定位，或当前部署不发送 Referer，则暂停该子项、提交实际证据及最小候选方案；不以创建 Action 时的检查代替后续读取授权。若请求同时不含任何 Agent 来源定位信息，则其属于标准 Odoo RPC 边界，按用户原生权限处理，不将合法人工访问强制转为 Agent 访问。
 - 若实现需要改变 Function Schema、普通 Odoo 人工语义、临时数据撤权语义或开放新 API/权限系统，停止相关改动并提交评审，不扩大范围。
 - 工程缺陷须可复现；在本 CC 授权范围内可最小修复并定向回归。模型选择、业务结果正确性和 PVT 失败不能自动转成架构变更。
 
@@ -129,7 +145,7 @@ Model Method/ORM Service 失败回滚继续复用 CC-02 的 `env.cr.savepoint()`
 
 交付 Runtime/ORM/View/RPC/Export 最小变更；访问路径追溯图；L1/L2 自动化和集成测试证据；真实 UI/RPC 记录；IHR、ATR、执行报告及完整原始日志；与 CC-01/02 历史记录交叉链接；所有未通过项和环境限制。
 
-只有本契约范围内 Object/API 路径、关联规则、Agent Action 分页/搜索/导出及撤权 L1/L2 均有真实证据且满足 SRS，CC-03 才可建议技术验收通过。未覆盖、多 worker 环境或任何实际 Record Rule 漏出不得标 PASS。IP-CC-04 的两项完整 TV/真实用户任务仍未执行，后续单独验收。
+只有本契约范围内 Object/API 路径、关联规则、Agent Action 分页/搜索/导出及单进程授权撤销 L1/L2 均有真实证据且满足 SRS，CC-03 才可建议技术验收通过。未覆盖或任何实际 Record Rule 漏出不得标 PASS。跨 worker 验证属于 IP-CC-04 L4，不阻断 CC-03 关闭；IP-CC-04 的两项完整 TV/真实用户任务仍未执行，后续单独验收。
 
 ## 10. SRS、TDD 与 Implementation Plan 追溯
 
@@ -194,6 +210,6 @@ Model Method/ORM Service 失败回滚继续复用 CC-02 的 `env.cr.savepoint()`
 | NP-32 不在契约未明确时归因模型能力 | 符合 | 按 ACL、Record Rule、Runtime、环境分层取证。 |
 | NP-33 先用好原生平台再造组件 | 符合 | 使用 Odoo ORM/RPC/Record Rules/List/Export，不替代原生能力。 |
 
-## 12. 冻结前状态
+## 12. 冻结与实施授权
 
-本文件为 v0.1 Draft，提交评审，不构成实施授权。评审后仍须以冻结 SRS/TDD/Implementation Plan 为范围；未获用户批准前，不修改产品代码、不执行 CC-03 测试、不进入 CC-04。
+IP-CC-03 Security Integration v1.0 已按架构评审意见完成 Context 删除边界、真实 Record Rule 行为、Workspace 方案 A 和跨 worker 验收阶段的修订。用户已批准冻结并授权 CC-03 实施。实现范围仍严格以本契约和冻结 SRS/TDD/Implementation Plan 为准；本 CC 不调用真实 LLM、不执行完整业务任务、不进入 CC-04。
