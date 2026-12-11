@@ -113,6 +113,54 @@ If earlier conversation items contain a leading [[WD_AGENT_THREAD_TITLE:...]] ma
 """
 
 
+class ResponsesIncompleteError(Exception):
+    """A terminal Responses API result that contains an incomplete response."""
+
+    def __init__(self, response, reason, request_elapsed_ms):
+        super().__init__(f"Responses API returned an incomplete response ({reason or 'reason unavailable'}).")
+        self.response = response
+        self.reason = reason
+        self.request_elapsed_ms = request_elapsed_ms
+
+
+def _response_visible_text(response):
+    """Extract visible assistant text from a final Response snapshot."""
+    text_parts = []
+    for item in getattr(response, "output", []) or []:
+        if getattr(item, "type", None) != "message":
+            continue
+        for content in getattr(item, "content", []) or []:
+            if getattr(content, "type", None) == "output_text":
+                text = getattr(content, "text", None)
+                if isinstance(text, str) and text:
+                    text_parts.append(text)
+    return "".join(text_parts)
+
+
+def _incomplete_user_message(reason, *, has_partial_text, has_attachments):
+    if reason == "max_output_tokens":
+        cause = "模型或平台标记本次响应达到可用输出上限（max_output_tokens）。"
+    elif reason == "max_messages":
+        cause = "本次响应达到 Conversation 的消息数量上限（max_messages）。"
+    elif reason == "content_filter":
+        cause = "本次响应因内容过滤而未完成（content_filter）。"
+    elif reason == "steered":
+        cause = "本次响应在安全输出边界处停止（steered）。"
+    else:
+        cause = f"OpenAI 将本次响应标记为未完成（{reason or '未提供原因'}）。"
+    preserved = []
+    if has_partial_text:
+        preserved.append("已保留当前可用的部分文本。")
+    if has_attachments:
+        preserved.append("已保留当前可下载的文件结果。")
+    if not preserved:
+        preserved.append("本次没有可展示的部分文本或文件结果。")
+    return (
+        f"任务尚未完成。{cause}{''.join(preserved)} "
+        "如需继续，请在此对话中发送“继续”；系统会将其作为新的用户消息提交到同一 Conversation。"
+    )
+
+
 class _ThreadTitleStreamFilter:
     """Strip one leading internal title marker while preserving streamed task text."""
 
@@ -416,6 +464,7 @@ class WdAgentRuntime(models.AbstractModel):
             })
             terminal_logged = True
             yield ("complete", {
+                "status": "completed",
                 "text": "".join(emitted_text),
                 "attachments": collected_attachments,
                 "response_id": response_id,
@@ -423,6 +472,60 @@ class WdAgentRuntime(models.AbstractModel):
                 "elapsed_seconds": elapsed_seconds,
                 "usage": usage_totals,
                 "action_url": action_url,
+            })
+            return
+        except ResponsesIncompleteError as exc:
+            incomplete_response = exc.response
+            incomplete_usage = response_usage(incomplete_response)
+            for key, response_key in (
+                ("input_tokens", "input_tokens"),
+                ("output_tokens", "output_tokens"),
+                ("cached_input_tokens", "cached_input_tokens"),
+            ):
+                usage_totals[key] += incomplete_usage.get(response_key) or 0
+            response_id = getattr(incomplete_response, "id", None) or response_id
+            incomplete_attachments = []
+            try:
+                incomplete_attachments = self._download_output_files(client, incomplete_response)
+            except Exception as download_exc:
+                log_runtime_event(_logger, {
+                    "event": "responses_incomplete_output_download_failed",
+                    "run_id": run_id, "thread_id": thread_id, "message_id": message_id,
+                    "response_id": response_id, "incomplete_reason": exc.reason,
+                    "exception_type": type(download_exc).__name__,
+                    "request_elapsed_ms": exc.request_elapsed_ms,
+                })
+            partial_text = "".join(emitted_text)
+            explanation = _incomplete_user_message(
+                exc.reason,
+                has_partial_text=bool(partial_text),
+                has_attachments=bool(incomplete_attachments),
+            )
+            elapsed_seconds = round(time.monotonic() - started_at, 3)
+            log_runtime_event(_logger, {
+                "event": "task_incomplete", "run_id": run_id,
+                "thread_id": thread_id, "message_id": message_id, "model": model,
+                "response_id": response_id, "response_status": "incomplete",
+                "incomplete_reason": exc.reason,
+                "responses_requests": usage_totals["responses_requests"],
+                "function_calls": usage_totals["function_calls"],
+                "usage": usage_totals,
+                "partial_output_characters": len(partial_text),
+                "preserved_attachments": len(incomplete_attachments),
+                "elapsed_ms": round(elapsed_seconds * 1000),
+            })
+            terminal_logged = True
+            finish_title_attempt()
+            yield ("incomplete", {
+                "status": "incomplete",
+                "text": "\n\n".join(part for part in (partial_text, explanation) if part),
+                "attachments": incomplete_attachments,
+                "response_id": response_id,
+                "model": model,
+                "elapsed_seconds": elapsed_seconds,
+                "usage": usage_totals,
+                "action_url": action_url,
+                "incomplete_reason": exc.reason,
             })
             return
         except Exception as exc:
@@ -486,8 +589,9 @@ class WdAgentRuntime(models.AbstractModel):
             "input": input_items,
             "tools": tool_list,
             "stream": True,
-            "max_output_tokens": 12000,
         }
+        if any(tool.get("type") == "code_interpreter" for tool in tools):
+            request_payload["include"] = ["code_interpreter_call.outputs"]
         request_log_context = {
             "run_id": run_id,
             "thread_id": thread_id,
@@ -510,6 +614,7 @@ class WdAgentRuntime(models.AbstractModel):
         code_interpreter_started = False
         response_logged = False
         failure_output = None
+        streamed_output_text = []
         try:
             stream = client.responses.create(**request_payload)
             for event in stream:
@@ -517,6 +622,7 @@ class WdAgentRuntime(models.AbstractModel):
                 if event_type == "response.output_text.delta":
                     delta = getattr(event, "delta", "")
                     if delta:
+                        streamed_output_text.append(delta)
                         visible_delta = title_filter.feed(delta) if title_filter else delta
                         if visible_delta:
                             on_text(visible_delta)
@@ -537,10 +643,34 @@ class WdAgentRuntime(models.AbstractModel):
                     })
                     if code_interpreter_started:
                         yield ("tool", {"name": "code_interpreter", "status": "completed"})
-                elif event_type in {"response.failed", "response.incomplete", "error"}:
+                elif event_type == "response.incomplete":
                     failure_output = getattr(event, "response", None)
                     incomplete = getattr(getattr(failure_output, "incomplete_details", None), "reason", None)
-                    raise UserError(f"模型响应未完成{': ' + incomplete if incomplete else ''}。")
+                    snapshot_text = _response_visible_text(failure_output)
+                    already_streamed = "".join(streamed_output_text)
+                    if snapshot_text and snapshot_text.startswith(already_streamed):
+                        missing_text = snapshot_text[len(already_streamed):]
+                        if missing_text:
+                            visible_delta = title_filter.feed(missing_text) if title_filter else missing_text
+                            if visible_delta:
+                                on_text(visible_delta)
+                                yield ("text", {"delta": visible_delta})
+                    elapsed_ms = round((time.monotonic() - request_started_at) * 1000)
+                    log_runtime_event(_logger, {
+                        "event": "responses_request_incomplete",
+                        **request_log_context,
+                        "response_id": getattr(failure_output, "id", None),
+                        "response_status": getattr(failure_output, "status", "incomplete"),
+                        "incomplete_reason": incomplete,
+                        "output": response_output(failure_output) if failure_output is not None else None,
+                        "usage": response_usage(failure_output),
+                        "request_elapsed_ms": elapsed_ms,
+                    })
+                    response_logged = True
+                    raise ResponsesIncompleteError(failure_output, incomplete, elapsed_ms)
+                elif event_type in {"response.failed", "error"}:
+                    failure_output = getattr(event, "response", None)
+                    raise UserError("模型响应未能完成。")
             if title_filter:
                 remainder = title_filter.finish()
                 if remainder:
@@ -1746,8 +1876,11 @@ class WdAgentRuntime(models.AbstractModel):
                 "document_id": document.id,
                 "code": document.code,
                 "kind": document.kind,
+                "visibility": document.visibility,
+                "owner_id": document.owner_id.id if document.visibility == "private" else None,
                 "version_id": version_id,
                 "version_no": version_no,
+                "associations_snapshotted": bool(version.associations_snapshotted),
                 "content_sha256": content_hash,
                 "block_segment_sha256": hashlib.sha256(segment.encode("utf-8")).hexdigest(),
                 "sources": item["sources"],
@@ -1809,13 +1942,25 @@ class WdAgentRuntime(models.AbstractModel):
             item.get("document_id") for item in warnings if item.get("document_id")
         }
         mappings_by_skill = {}
+        public_skills_by_private_skill = {}
         usable_skill_mapping_ids = set()
         for skill in available.filtered(lambda document: document.kind == "skill"):
             try:
-                related_mappings = skill.mapping_ids
+                version = skill.current_published_version_id
+                if version.associations_snapshotted:
+                    related_mappings = version.mapping_ids
+                    # The current user's Catalog rule hides inactive documents. Read only the
+                    # snapshotted public relation metadata elevated, then gate every injection
+                    # through the current-user `by_id` set below.
+                    referenced_skills = version.sudo().with_context(active_test=False).public_skill_ids
+                else:
+                    # Compatibility for Catalog versions published before relation snapshots existed.
+                    related_mappings = skill.mapping_ids
+                    referenced_skills = self.env["wd.agent.knowledge.document"]
                 usable_mappings = related_mappings.filtered(
                     lambda mapping: mapping.id in by_id
                     and mapping.kind == "mapping"
+                    and mapping.visibility == "public"
                     and mapping.active
                     and mapping.current_published_version_id
                 )
@@ -1825,7 +1970,12 @@ class WdAgentRuntime(models.AbstractModel):
                 ):
                     warnings.append({"type": "associated_mapping_unavailable", "skill_code": skill.code})
                 mappings_by_skill[skill.id] = usable_mappings
-                usable_skill_mapping_ids.update(usable_mappings.ids)
+                public_skills_by_private_skill[skill.id] = referenced_skills.filtered(
+                    lambda item: item.kind == "skill" and item.visibility == "public"
+                ) if skill.visibility == "private" else self.env["wd.agent.knowledge.document"]
+                # A private-only association must not suppress Auto discovery of a public Mapping.
+                if skill.visibility == "public":
+                    usable_skill_mapping_ids.update(usable_mappings.ids)
             except Exception as exc:
                 mappings_by_skill[skill.id] = False
                 warnings.append({
@@ -1922,7 +2072,24 @@ class WdAgentRuntime(models.AbstractModel):
                     if mapping and mapping.id not in related_ids:
                         add(mapping, "legacy_compatibility", reason)
 
-        # A chosen Skill loads only its explicit, readable Mapping associations.
+        # A selected Private Skill references Public Skills one level deep; public Skills do not recurse.
+        selected_skills = [item["document"] for item in candidates.values() if item["document"].kind == "skill"]
+        for skill in selected_skills:
+            referenced_skills = public_skills_by_private_skill.get(skill.id)
+            if referenced_skills is None:
+                warnings.append({"type": "skill_references_unavailable", "skill_code": skill.code})
+                continue
+            for referenced in referenced_skills:
+                if referenced.id not in by_id:
+                    warnings.append({
+                        "type": "referenced_public_skill_unavailable",
+                        "skill_code": skill.code,
+                        "referenced_skill_code": referenced.code,
+                    })
+                    continue
+                add(referenced, "skill_reference", f"referenced by {skill.code}")
+
+        # A selected Skill loads only its explicit, readable Mapping associations.
         selected_skills = [item["document"] for item in candidates.values() if item["document"].kind == "skill"]
         for skill in selected_skills:
             related_mappings = mappings_by_skill.get(skill.id)

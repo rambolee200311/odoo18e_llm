@@ -2,6 +2,7 @@ import difflib
 import hashlib
 import json
 import logging
+import uuid
 from pathlib import Path
 
 from odoo import api, fields, models
@@ -51,6 +52,22 @@ class WdAgentKnowledgeDocument(models.Model):
         index=True,
         copy=False,
     )
+    visibility = fields.Selection(
+        [("public", "Public"), ("private", "Private")],
+        required=True,
+        default="public",
+        index=True,
+        copy=False,
+    )
+    owner_id = fields.Many2one("res.users", string="Owner", index=True, copy=False, ondelete="restrict")
+    shared_user_ids = fields.Many2many(
+        "res.users",
+        "wd_agent_knowledge_document_shared_user_rel",
+        "document_id",
+        "user_id",
+        string="Shared With",
+        copy=False,
+    )
     active = fields.Boolean(default=True, index=True)
     scope = fields.Text()
     aliases = fields.Text(help="One alias per line.")
@@ -73,6 +90,15 @@ class WdAgentKnowledgeDocument(models.Model):
         domain=[("kind", "=", "mapping")],
         copy=True,
     )
+    public_skill_ids = fields.Many2many(
+        "wd.agent.knowledge.document",
+        "wd_agent_knowledge_private_public_skill_rel",
+        "private_skill_id",
+        "public_skill_id",
+        string="Referenced Public Skills",
+        domain=[("kind", "=", "skill"), ("visibility", "=", "public")],
+        copy=True,
+    )
 
     _sql_constraints = [
         ("knowledge_document_code_unique", "unique(code)", "Knowledge document codes must be unique."),
@@ -81,44 +107,105 @@ class WdAgentKnowledgeDocument(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not _is_knowledge_admin(self.env):
-            raise AccessError("Only BeeSmart Agent administrators can create knowledge documents.")
         for vals in vals_list:
             if vals.get("current_published_version_id"):
                 raise AccessError("A current knowledge version can only be selected by publishing or restoring a version.")
+            if not _is_knowledge_admin(self.env):
+                if vals.get("kind", "skill") != "skill":
+                    raise AccessError("Only administrators can create public Business Mappings.")
+                if vals.get("visibility", "private") != "private":
+                    raise AccessError("Ordinary users can only create Private Skills.")
+                if vals.get("owner_id") not in (None, False, self.env.uid):
+                    raise AccessError("A Private Skill owner must be the current user.")
+                if vals.get("code"):
+                    raise AccessError("Private Skill codes are assigned by the system.")
+                vals.update({
+                    "code": f"private.skill.{self.env.uid}.{uuid.uuid4().hex}",
+                    "kind": "skill",
+                    "visibility": "private",
+                    "owner_id": self.env.uid,
+                    "source_path": False,
+                })
         records = super().create(vals_list)
-        records._check_mapping_relations()
+        records._check_private_knowledge_relations()
         return records
 
     def write(self, vals):
-        if not _is_knowledge_admin(self.env):
-            raise AccessError("Only BeeSmart Agent administrators can update knowledge documents.")
         if "current_published_version_id" in vals:
             raise AccessError("A current knowledge version can only be selected by publishing or restoring a version.")
         if "code" in vals or "kind" in vals:
             raise UserError("A knowledge document code and kind are stable after creation.")
+        if not _is_knowledge_admin(self.env):
+            forbidden = {"visibility", "owner_id", "source_path"}
+            if forbidden.intersection(vals):
+                raise AccessError("Private Skill visibility, ownership and source metadata cannot be changed.")
+            for document in self:
+                if not document._is_private_owner():
+                    raise AccessError("Only the owner can maintain a Private Skill.")
+                if document.kind != "skill" or document.visibility != "private":
+                    raise AccessError("Only Private Skills can be maintained by ordinary users.")
         result = super().write(vals)
-        self._check_mapping_relations()
+        self._check_private_knowledge_relations()
         return result
 
     def unlink(self):
         if not _is_knowledge_admin(self.env):
-            raise AccessError("Only BeeSmart Agent administrators can delete knowledge documents.")
+            if any(not record._is_private_owner() or record.visibility != "private" for record in self):
+                raise AccessError("Only the owner can delete a Private Skill.")
         if any(record.version_ids for record in self):
             raise UserError("A knowledge document with version history cannot be deleted. Disable it instead.")
         return super().unlink()
 
-    @api.constrains("kind", "mapping_ids")
-    def _check_mapping_relations(self):
+    def _is_private_owner(self):
+        self.ensure_one()
+        return self.visibility == "private" and self.owner_id.id == self.env.uid
+
+    def _check_can_manage(self):
+        if _is_knowledge_admin(self.env):
+            return
+        if any(not record._is_private_owner() for record in self):
+            raise AccessError("Only administrators or the Private Skill owner can manage this knowledge document.")
+
+    def _check_admin(self):
+        # Kept as an internal compatibility name for existing catalog callers.
+        return self._check_can_manage()
+
+    @api.depends("name", "visibility", "owner_id", "owner_id.name")
+    def _compute_display_name(self):
         for document in self:
-            if document.kind != "skill" and document.mapping_ids:
+            name = document.name or document.code
+            if document.visibility == "private":
+                if document.owner_id.id == self.env.uid:
+                    document.display_name = f"{name} (Private)"
+                else:
+                    document.display_name = f"{name} (Shared by {document.owner_id.name or 'another user'})"
+            else:
+                document.display_name = name
+
+    @api.constrains("kind", "visibility", "owner_id", "shared_user_ids", "mapping_ids", "public_skill_ids")
+    def _check_private_knowledge_relations(self):
+        for document in self:
+            if document.visibility == "private":
+                if document.kind != "skill" or not document.owner_id or document.owner_id.share:
+                    raise ValidationError("A Private Skill requires an internal-user owner.")
+            elif document.owner_id or document.shared_user_ids or document.public_skill_ids:
+                raise ValidationError("Only Private Skills can have an owner, shared users or Public Skill references.")
+            if document.kind != "skill" and (document.mapping_ids or document.public_skill_ids):
                 raise ValidationError("Only a Business Skill can be linked to Business Mappings.")
             if document.mapping_ids.filtered(lambda item: item.kind != "mapping"):
                 raise ValidationError("A Business Skill can only be linked to Business Mappings.")
-
-    def _check_admin(self):
-        if not _is_knowledge_admin(self.env):
-            raise AccessError("Only BeeSmart Agent administrators can manage knowledge versions.")
+            if document.mapping_ids.filtered(lambda item: item.visibility != "public"):
+                raise ValidationError("Skills can only link to public Business Mappings.")
+            if document.kind != "skill" and document.visibility != "public":
+                raise ValidationError("Business Mappings must remain public.")
+            if document.public_skill_ids.filtered(
+                lambda item: item.kind != "skill" or item.visibility != "public"
+            ):
+                raise ValidationError("A Private Skill can only reference Public Skills.")
+            if document.shared_user_ids.filtered(
+                lambda user: user.share or not user.has_group("base.group_user") or user == document.owner_id
+            ):
+                raise ValidationError("Private Skills can only be shared with other internal users.")
 
     def _lock_for_version_change(self):
         self.ensure_one()
@@ -153,12 +240,15 @@ class WdAgentKnowledgeDocument(models.Model):
         self.ensure_one()
         self._check_admin()
         current = self.current_published_version_id
+        source_refs_json = "{}"
+        if current and _is_knowledge_admin(self.env):
+            source_refs_json = current.source_refs_json or "{}"
         draft = self.env["wd.agent.knowledge.version"].create({
             "document_id": self.id,
             "version_no": self._next_version_number(),
             "state": "draft",
             "markdown_body": current.markdown_body if current else "",
-            "source_refs_json": current.source_refs_json or "{}" if current else "{}",
+            "source_refs_json": source_refs_json,
             "change_summary": "",
             "based_on_version_id": current.id if current else False,
         })
@@ -365,6 +455,27 @@ class WdAgentKnowledgeVersion(models.Model):
         index=True,
         ondelete="restrict",
     )
+    document_visibility = fields.Selection(related="document_id.visibility", readonly=True)
+    document_owner_id = fields.Many2one(related="document_id.owner_id", readonly=True)
+    mapping_ids = fields.Many2many(
+        "wd.agent.knowledge.document",
+        "wd_agent_knowledge_version_mapping_rel",
+        "version_id",
+        "mapping_id",
+        string="Published Mapping Snapshot",
+        domain=[("kind", "=", "mapping"), ("visibility", "=", "public")],
+        copy=False,
+    )
+    public_skill_ids = fields.Many2many(
+        "wd.agent.knowledge.document",
+        "wd_agent_knowledge_version_public_skill_rel",
+        "version_id",
+        "public_skill_id",
+        string="Published Public Skill References",
+        domain=[("kind", "=", "skill"), ("visibility", "=", "public")],
+        copy=False,
+    )
+    associations_snapshotted = fields.Boolean(default=False, copy=False, index=True)
     version_no = fields.Integer(required=True, index=True, copy=False)
     state = fields.Selection(
         [("draft", "Draft"), ("published", "Published"), ("history", "History")],
@@ -376,7 +487,7 @@ class WdAgentKnowledgeVersion(models.Model):
     markdown_body = fields.Text(default="", copy=False)
     content_sha256 = fields.Char(required=True, index=True, copy=False)
     source_refs_json = fields.Text(default="{}", groups="base.group_system", copy=False)
-    change_summary = fields.Text(groups="base.group_system", copy=False)
+    change_summary = fields.Text(copy=False)
     based_on_version_id = fields.Many2one(
         "wd.agent.knowledge.version",
         string="Based On Version",
@@ -400,14 +511,15 @@ class WdAgentKnowledgeVersion(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not _is_knowledge_admin(self.env):
-            raise AccessError("Only BeeSmart Agent administrators can create knowledge versions.")
         for vals in vals_list:
             if vals.get("state", "draft") != "draft":
                 raise AccessError("Knowledge versions must be created as editable drafts.")
+            if vals.get("associations_snapshotted") or vals.get("mapping_ids") or vals.get("public_skill_ids"):
+                raise AccessError("Published knowledge associations are recorded by the version publish action.")
             document = self.env["wd.agent.knowledge.document"].browse(vals.get("document_id")).exists()
             if not document:
                 raise ValidationError("A knowledge version requires an existing document.")
+            document._check_can_manage()
             requested_number = vals.get("version_no")
             if requested_number is None:
                 requested_number = document._next_version_number()
@@ -423,16 +535,16 @@ class WdAgentKnowledgeVersion(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
-        if not _is_knowledge_admin(self.env):
-            raise AccessError("Only BeeSmart Agent administrators can update knowledge versions.")
         protected = {
             "document_id", "version_no", "state", "markdown_body", "content_sha256",
             "source_refs_json", "change_summary", "based_on_version_id", "published_at",
-            "published_by_id", "last_activated_at", "last_activated_by_id",
+            "published_by_id", "last_activated_at", "last_activated_by_id", "mapping_ids",
+            "public_skill_ids", "associations_snapshotted",
         }
         if "state" in vals:
             raise AccessError("Version state can only change through publish or restore actions.")
         for version in self:
+            version.document_id._check_can_manage()
             if version.state != "draft" and protected.intersection(vals):
                 raise UserError("Published and historical knowledge versions are immutable.")
         values = dict(vals)
@@ -456,8 +568,8 @@ class WdAgentKnowledgeVersion(models.Model):
         return json.dumps(value, ensure_ascii=False, sort_keys=True)
 
     def unlink(self):
-        if not _is_knowledge_admin(self.env):
-            raise AccessError("Only BeeSmart Agent administrators can discard knowledge drafts.")
+        for version in self:
+            version.document_id._check_can_manage()
         if any(version.state != "draft" for version in self):
             raise UserError("Published and historical knowledge versions cannot be deleted.")
         return super().unlink()
@@ -467,7 +579,7 @@ class WdAgentKnowledgeVersion(models.Model):
 
     def action_publish(self):
         self.ensure_one()
-        self.document_id._check_admin()
+        self.document_id._check_can_manage()
         document = self.document_id
         document._lock_for_version_change()
         self.invalidate_recordset([
@@ -483,6 +595,9 @@ class WdAgentKnowledgeVersion(models.Model):
         self._write_lifecycle_internal({
             "state": "published",
             "content_sha256": _content_hash(self.markdown_body),
+            "mapping_ids": [(6, 0, document.mapping_ids.ids)],
+            "public_skill_ids": [(6, 0, document.public_skill_ids.ids)],
+            "associations_snapshotted": True,
             "published_at": now,
             "published_by_id": self.env.uid,
             "last_activated_at": now,
@@ -493,7 +608,7 @@ class WdAgentKnowledgeVersion(models.Model):
 
     def action_restore(self):
         self.ensure_one()
-        self.document_id._check_admin()
+        self.document_id._check_can_manage()
         document = self.document_id
         document._lock_for_version_change()
         self.invalidate_recordset([
@@ -518,7 +633,7 @@ class WdAgentKnowledgeVersion(models.Model):
 
     def action_compare(self):
         self.ensure_one()
-        self.document_id._check_admin()
+        self.document_id._check_can_manage()
         other = self.based_on_version_id
         if not other or other.document_id != self.document_id:
             other = self.document_id.version_ids.filtered(lambda item: item != self)[:1]
@@ -595,5 +710,10 @@ class WdAgentKnowledgeCompare(models.TransientModel):
     @api.model_create_multi
     def create(self, vals_list):
         if not _is_knowledge_admin(self.env):
-            raise AccessError("Only BeeSmart Agent administrators can compare knowledge versions.")
+            for vals in vals_list:
+                versions = self.env["wd.agent.knowledge.version"].browse([
+                    vals.get("left_version_id"), vals.get("right_version_id"),
+                ]).exists()
+                if not versions or any(v.document_id.owner_id.id != self.env.uid for v in versions):
+                    raise AccessError("Only the Private Skill owner can compare its versions.")
         return super().create(vals_list)

@@ -81,13 +81,36 @@
                             <option value="all">All</option>
                         </select>
                         <div t-if="showsManualKnowledgeSelection" class="o_wd_agent_knowledge_choices">
-                            <label t-foreach="state.knowledgeDocuments" t-as="document" t-key="document.id"
-                                   class="o_wd_agent_knowledge_choice">
-                                <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
-                                       t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
-                                       t-att-disabled="state.busy"/>
-                                <span t-esc="document.name"/>
-                            </label>
+                            <section t-if="mySkills.length" class="o_wd_agent_knowledge_group">
+                                <strong class="o_wd_agent_knowledge_group_title">My Skills</strong>
+                                <label t-foreach="mySkills" t-as="document" t-key="document.id"
+                                       class="o_wd_agent_knowledge_choice">
+                                    <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
+                                           t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
+                                           t-att-disabled="state.busy"/>
+                                    <span t-esc="document.name"/>
+                                </label>
+                            </section>
+                            <section t-if="sharedSkills.length" class="o_wd_agent_knowledge_group">
+                                <strong class="o_wd_agent_knowledge_group_title">Shared Skills</strong>
+                                <label t-foreach="sharedSkills" t-as="document" t-key="document.id"
+                                       class="o_wd_agent_knowledge_choice">
+                                    <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
+                                           t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
+                                           t-att-disabled="state.busy"/>
+                                    <span t-esc="document.name"/>
+                                </label>
+                            </section>
+                            <section t-if="publicSkills.length" class="o_wd_agent_knowledge_group">
+                                <strong class="o_wd_agent_knowledge_group_title">Public Skills</strong>
+                                <label t-foreach="publicSkills" t-as="document" t-key="document.id"
+                                       class="o_wd_agent_knowledge_choice">
+                                    <input type="checkbox" t-att-checked="state.knowledgeSelectionIds.includes(document.id)"
+                                           t-on-change="(ev) => this.onKnowledgeSelectionChange(document.id, ev)"
+                                           t-att-disabled="state.busy"/>
+                                    <span t-esc="document.name"/>
+                                </label>
+                            </section>
                             <div t-if="!state.knowledgeDocuments.length" class="text-muted small">
                                 No active published Business Skill is available.
                             </div>

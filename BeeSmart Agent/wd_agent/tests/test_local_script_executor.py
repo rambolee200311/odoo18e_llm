@@ -2,6 +2,7 @@ import ast
 import json
 import os
 import uuid
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -122,6 +123,44 @@ finish_result()
         self.assertIn('string="Amount x 2"', list_view.arch_db)
         self.assertIn('string="Local Total"', list_view.arch_db)
         self.assertIn('default_order="float_02 desc, sequence asc, id asc"', list_view.arch_db)
+
+    def test_script_over_64k_is_passed_to_the_existing_worker_without_a_new_length_cap(self):
+        source, run_key = self._make_source_result(rows=[])
+        script = "#" + ("x" * (64 * 1024 + 1)) + "\npass\n"
+        received = []
+
+        def fake_worker(executor, worker_script, result_refs, state, worker_run_key):
+            received.append(worker_script)
+            frame = BytesIO()
+            executor._write_frame(frame, {
+                "type": "start", "script": worker_script, "result_refs": result_refs,
+            })
+            self.assertGreater(len(frame.getvalue()), 64 * 1024)
+            columns = [{
+                "key": "status", "label": "Status", "type": "char", "slot": "char_01",
+                "visible": True, "sortable": True, "searchable": True,
+            }]
+            header = executor.env["wd.agent.result.set"]._create_internal(
+                run_key=worker_run_key,
+                schema_json={"columns": columns, "order_by": []},
+            )
+            executor.env["wd.agent.result.set"]._create_rows_internal(
+                header.result_ref, [{"char_01": "accepted"}], run_key=worker_run_key,
+            )
+            state.update({
+                "output_header": header,
+                "columns": columns,
+                "row_count": 1,
+                "finished": True,
+            })
+
+        with patch.object(type(self.executor), "_run_worker", new=fake_worker):
+            result = self.executor.execute([source.result_ref], script, run_key=run_key)
+
+        self.assertGreater(len(script.encode("utf-8")), 64 * 1024)
+        self.assertEqual(received, [script])
+        self.assertEqual(result["row_count"], 1)
+        self.assertEqual(result["schema"][0]["key"], "status")
 
     def test_result_reference_scope_and_script_errors_do_not_leave_partial_output(self):
         source, run_key = self._make_source_result()

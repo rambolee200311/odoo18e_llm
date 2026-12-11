@@ -8,6 +8,7 @@ from odoo.tests.common import TransactionCase
 
 from ..controllers.main import _validate_knowledge_selection
 from ..models.agent_message import WdAgentMessage
+from ..models.agent_runtime import WdAgentRuntime
 
 
 class TestWdAgentRuntimeKnowledge(TransactionCase):
@@ -221,13 +222,12 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         selected_ids, diagnostics = _validate_knowledge_selection(
             user_env, [hidden.id, inactive.id, 999999999],
         )
-        self.assertEqual(selected_ids, [hidden.id, inactive.id])
+        self.assertEqual(selected_ids, [hidden.id])
         self.assertEqual(
             {item["type"] for item in diagnostics},
             {
                 "manual_selection_without_current_published_version",
-                "manual_selection_inactive_or_not_readable",
-                "manual_selection_not_found",
+                "manual_selection_unavailable",
             },
         )
         thread = self.env["wd.agent.thread"].with_user(self.regular_user).create({"name": "Knowledge ACL test"})
@@ -373,10 +373,157 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
 
         return message, request_payloads, logged_events, events
 
+    def test_incomplete_response_retains_partial_text_usage_and_reason_without_app_output_cap(self):
+        message = self._message("provider marker")
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.openai_api_key", "test-api-key")
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.model_id", "gpt-6-luna")
+        request_payloads = []
+        logged_events = []
+        response = SimpleNamespace(
+            id="resp-incomplete-test",
+            status="incomplete",
+            incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+            output=[SimpleNamespace(
+                type="message",
+                content=[SimpleNamespace(type="output_text", text="Partial answer completed from snapshot.")],
+            )],
+            usage=SimpleNamespace(
+                input_tokens=48,
+                output_tokens=1024,
+                input_tokens_details=SimpleNamespace(cached_tokens=9),
+            ),
+        )
+
+        class FakeResponses:
+            @staticmethod
+            def create(**payload):
+                request_payloads.append(payload)
+                return [
+                    SimpleNamespace(type="response.output_text.delta", delta="Partial answer"),
+                    SimpleNamespace(type="response.incomplete", response=response),
+                ]
+
+        client = SimpleNamespace(
+            conversations=SimpleNamespace(create=lambda: SimpleNamespace(id="conv-incomplete-test")),
+            responses=FakeResponses(),
+            files=SimpleNamespace(delete=lambda _file_id: None),
+        )
+        runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
+        partial_attachment = {
+            "name": "partial.xlsx", "mimetype": "application/octet-stream", "content": b"partial",
+        }
+        with patch.object(runtime_module, "log_runtime_event", side_effect=lambda _logger, event: logged_events.append(event) or True), \
+             patch("openai.OpenAI", return_value=client), \
+             patch.object(runtime_module.WdAgentRuntime, "_download_output_files", return_value=[partial_attachment]):
+            outcomes = list(self.runtime.run_turn(message.thread_id, message))
+
+        incomplete = next(data for kind, data in outcomes if kind == "incomplete")
+        self.assertNotIn("max_output_tokens", request_payloads[0])
+        self.assertEqual(incomplete["status"], "incomplete")
+        self.assertEqual(incomplete["response_id"], "resp-incomplete-test")
+        self.assertEqual(incomplete["incomplete_reason"], "max_output_tokens")
+        self.assertTrue(incomplete["text"].startswith("Partial answer completed from snapshot."))
+        self.assertIn("达到可用输出上限", incomplete["text"])
+        self.assertIn("发送“继续”", incomplete["text"])
+        self.assertEqual(incomplete["attachments"], [partial_attachment])
+        self.assertEqual(incomplete["usage"]["input_tokens"], 48)
+        self.assertEqual(incomplete["usage"]["output_tokens"], 1024)
+        self.assertEqual(incomplete["usage"]["cached_input_tokens"], 9)
+        self.assertEqual(incomplete["usage"]["responses_requests"], 1)
+        self.assertFalse(any(kind == "complete" for kind, _data in outcomes))
+
+        request_event = next(event for event in logged_events if event.get("event") == "responses_request_incomplete")
+        self.assertEqual(request_event["response_id"], "resp-incomplete-test")
+        self.assertEqual(request_event["response_status"], "incomplete")
+        self.assertEqual(request_event["incomplete_reason"], "max_output_tokens")
+        self.assertEqual(request_event["usage"]["output_tokens"], 1024)
+        self.assertTrue(request_event["output"])
+        self.assertFalse(any(event.get("event") == "responses_request_failed" for event in logged_events))
+        task_event = next(event for event in logged_events if event.get("event") == "task_incomplete")
+        self.assertEqual(task_event["incomplete_reason"], "max_output_tokens")
+        self.assertEqual(task_event["usage"]["cached_input_tokens"], 9)
+
+    def test_user_continue_message_after_incomplete_reuses_native_thread_conversation(self):
+        message = self._message("Write a long synthetic explanation")
+        thread = message.thread_id
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.openai_api_key", "test-api-key")
+        params.set_param("wd_agent.model_id", "gpt-6-luna")
+        requests = []
+        conversation_creations = []
+        incomplete_response = SimpleNamespace(
+            id="resp-before-continue",
+            status="incomplete",
+            incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+            output=[SimpleNamespace(
+                type="message",
+                content=[SimpleNamespace(type="output_text", text="Partial answer")],
+            )],
+            usage=SimpleNamespace(
+                input_tokens=10, output_tokens=40,
+                input_tokens_details=SimpleNamespace(cached_tokens=0),
+            ),
+        )
+        completed_response = SimpleNamespace(
+            id="resp-after-continue",
+            status="completed",
+            output=[SimpleNamespace(
+                type="message",
+                content=[SimpleNamespace(type="output_text", text="Completed continuation")],
+            )],
+            usage=SimpleNamespace(
+                input_tokens=14, output_tokens=7,
+                input_tokens_details=SimpleNamespace(cached_tokens=4),
+            ),
+        )
+
+        class FakeConversations:
+            @staticmethod
+            def create():
+                conversation_creations.append(True)
+                return SimpleNamespace(id="conv-incomplete-continue")
+
+        class FakeResponses:
+            @staticmethod
+            def create(**payload):
+                requests.append(payload)
+                if len(requests) == 1:
+                    return [
+                        SimpleNamespace(type="response.output_text.delta", delta="Partial answer"),
+                        SimpleNamespace(type="response.incomplete", response=incomplete_response),
+                    ]
+                return [
+                    SimpleNamespace(type="response.output_text.delta", delta="Completed continuation"),
+                    SimpleNamespace(type="response.completed", response=completed_response),
+                ]
+
+        client = SimpleNamespace(
+            conversations=FakeConversations(),
+            responses=FakeResponses(),
+            files=SimpleNamespace(delete=lambda _file_id: None),
+        )
+        with patch("openai.OpenAI", return_value=client), \
+             patch.object(WdAgentRuntime, "_download_output_files", return_value=[]):
+            first_events = list(self.runtime.run_turn(thread, message))
+            follow_up = self.env["wd.agent.message"].create({
+                "thread_id": thread.id, "role": "user", "body": "继续",
+            })
+            second_events = list(self.runtime.run_turn(thread, follow_up))
+
+        self.assertEqual(next(kind for kind, _data in first_events if kind == "incomplete"), "incomplete")
+        self.assertEqual(second_events[-1][0], "complete")
+        self.assertEqual(len(conversation_creations), 1)
+        self.assertEqual(requests[0]["conversation"], "conv-incomplete-continue")
+        self.assertEqual(requests[1]["conversation"], requests[0]["conversation"])
+        self.assertIn("继续", json.dumps(requests[1]["input"], ensure_ascii=False))
+        self.assertNotIn("max_output_tokens", requests[0])
+        self.assertNotIn("max_output_tokens", requests[1])
+
     def test_responses_request_uses_catalog_and_carries_stable_manifest_hash(self):
         message, requests, events, stream_events = self._run_fake_response()
         self.assertEqual(len(requests), 1)
         self.assertEqual(stream_events[-1][0], "complete")
+        self.assertNotIn("include", requests[0])
         manifest = json.loads(message.knowledge_manifest_json)
         self.assertEqual(manifest["run_id"], events[0]["run_id"])
         self.assertTrue(any(
@@ -445,3 +592,60 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         message.invalidate_recordset(["knowledge_manifest_json"])
         self.assertFalse(message.knowledge_manifest_json)
         self.assertTrue(any(item.get("event") == "task_completed" for item in events))
+
+    def test_code_interpreter_outputs_are_requested_and_captured_in_runtime_trace(self):
+        runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
+        logged_events = []
+        request_payloads = []
+        failed_ci_call = {
+            "type": "code_interpreter_call",
+            "id": "ci-test",
+            "container_id": "cntr-test",
+            "code": "open('/mnt/data/missing.xlsx')",
+            "status": "failed",
+            "outputs": [{
+                "type": "logs",
+                "logs": "Traceback (most recent call last):\nFileNotFoundError: missing.xlsx",
+            }],
+        }
+        response = SimpleNamespace(id="resp-ci-test", output=[failed_ci_call], usage=None)
+
+        class FakeResponses:
+            @staticmethod
+            def create(**payload):
+                request_payloads.append(payload)
+                return [
+                    SimpleNamespace(type="response.code_interpreter_call.in_progress"),
+                    SimpleNamespace(type="response.completed", response=response),
+                ]
+
+        fake_client = SimpleNamespace(responses=FakeResponses())
+        with patch.object(runtime_module, "log_runtime_event", side_effect=lambda _logger, event: logged_events.append(event) or True):
+            list(self.runtime._stream_response(
+                fake_client,
+                model="gpt-6-luna",
+                conversation_id="conv-test",
+                instructions="test instructions",
+                instructions_sha256="instructions-hash",
+                input_items=[{"type": "message", "role": "user", "content": "test"}],
+                tools=[{"type": "code_interpreter", "container": {"type": "auto"}}],
+                file_ids=["file-test"],
+                on_text=lambda _text: None,
+                run_id="run-test",
+                thread_id=1,
+                message_id=2,
+                request_seq=1,
+                knowledge_manifest_sha256="manifest-hash",
+                knowledge_block_sha256="block-hash",
+                manifest_evidence={},
+            ))
+
+        self.assertEqual(request_payloads[0]["include"], ["code_interpreter_call.outputs"])
+        self.assertEqual(request_payloads[0]["tools"][-1]["container"]["file_ids"], ["file-test"])
+        started = next(event for event in logged_events if event.get("event") == "responses_request_started")
+        completed = next(event for event in logged_events if event.get("event") == "responses_request_completed")
+        self.assertEqual(started["request"]["include"], ["code_interpreter_call.outputs"])
+        trace_output = completed["output"][0]
+        self.assertEqual(trace_output["code"], failed_ci_call["code"])
+        self.assertEqual(trace_output["status"], "failed")
+        self.assertEqual(trace_output["outputs"][0]["logs"], failed_ci_call["outputs"][0]["logs"])

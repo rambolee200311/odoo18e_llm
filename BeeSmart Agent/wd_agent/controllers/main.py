@@ -22,31 +22,31 @@ def _safe_name(filename):
 
 
 def _validate_knowledge_selection(env, document_ids):
-    """Retain only extant IDs and describe unavailable choices without reading hidden data."""
+    """Retain only documents visible under the current user's record rules."""
     documents = env["wd.agent.knowledge.document"]
-    existing_ids = documents.browse(document_ids).exists().ids
-    existing_set = set(existing_ids)
+    visible_ids = documents.search([("id", "in", document_ids)]).ids
+    visible_set = set(visible_ids)
     active_ids = set(documents.search([
-        ("id", "in", existing_ids), ("active", "=", True),
+        ("id", "in", visible_ids), ("active", "=", True),
     ]).ids)
     published_ids = set(documents.search([
-        ("id", "in", existing_ids),
+        ("id", "in", visible_ids),
         ("active", "=", True),
         ("current_published_version_id", "!=", False),
     ]).ids)
     warnings = []
     for document_id in document_ids:
-        if document_id not in existing_set:
-            warning_type = "manual_selection_not_found"
+        if document_id not in visible_set:
+            # Do not disclose whether an inaccessible ID exists.
+            warning_type = "manual_selection_unavailable"
         elif document_id not in active_ids:
-            # Current-user rules deliberately conceal inactive/unreadable documents.
-            warning_type = "manual_selection_inactive_or_not_readable"
+            warning_type = "manual_selection_inactive"
         elif document_id not in published_ids:
             warning_type = "manual_selection_without_current_published_version"
         else:
             continue
         warnings.append({"type": warning_type, "document_id": document_id})
-    return existing_ids, warnings
+    return visible_ids, warnings
 
 
 class WdAgentController(http.Controller):
@@ -147,12 +147,15 @@ class WdAgentController(http.Controller):
                     yield _event("accepted", {"message_id": message.id})
                     runtime = env["wd.agent.runtime"]
                     final = None
+                    incomplete = None
                     try:
                         for kind, data in runtime.run_turn(
                             thread, message, selection_diagnostics=selection_diagnostics,
                         ):
                             if kind == "complete":
                                 final = data
+                            elif kind == "incomplete":
+                                incomplete = data
                             else:
                                 yield _event(kind, data)
                     except Exception as exc:
@@ -167,29 +170,34 @@ class WdAgentController(http.Controller):
                         yield _event("error", {"message": assistant_message.body})
                         yield _event("done", {"status": "failed"})
                         return
-                    if final is None:
+                    if final is None and incomplete is None:
                         raise RuntimeError("Agent runtime returned no final result")
+                    outcome = final or incomplete
+                    usage_payload = {
+                        **(outcome.get("usage") or {}),
+                        "runtime_elapsed_seconds": outcome.get("elapsed_seconds"),
+                        "request_elapsed_seconds": round(time.monotonic() - request_started_at, 3),
+                    }
+                    if incomplete is not None:
+                        usage_payload.update({
+                            "response_status": "incomplete",
+                            "incomplete_reason": outcome.get("incomplete_reason"),
+                        })
                     assistant_message = env["wd.agent.message"].create(
                         {
                             "thread_id": thread.id,
                             "role": "assistant",
-                            "body": final["text"] or ("文件已生成并附在此消息中。" if final["attachments"] else "任务已完成。"),
-                            "provider_response_id": final.get("response_id"),
-                            "model_id": final.get("model"),
-                            "usage_json": json.dumps(
-                                {
-                                    **(final.get("usage") or {}),
-                                    "runtime_elapsed_seconds": final.get("elapsed_seconds"),
-                                    "request_elapsed_seconds": round(time.monotonic() - request_started_at, 3),
-                                },
-                                ensure_ascii=False,
-                                default=str,
+                            "body": outcome["text"] or (
+                                "文件已生成并附在此消息中。" if outcome["attachments"] else "任务已完成。"
                             ),
-                            "action_url": final.get("action_url"),
+                            "provider_response_id": outcome.get("response_id"),
+                            "model_id": outcome.get("model"),
+                            "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
+                            "action_url": outcome.get("action_url"),
                         }
                     )
                     created_attachments = []
-                    for file_data in final["attachments"]:
+                    for file_data in outcome["attachments"]:
                         attachment = env["ir.attachment"].create(
                             {
                                 "name": file_data["name"],
@@ -210,7 +218,7 @@ class WdAgentController(http.Controller):
                         "attachments": created_attachments,
                         "action_url": assistant_message.action_url,
                     })
-                    yield _event("done", {"status": "completed"})
+                    yield _event("done", {"status": outcome.get("status", "completed")})
                 except Exception as exc:
                     cr.rollback()
                     _logger.error("BeeSmart Agent request failed (%s)", type(exc).__name__)

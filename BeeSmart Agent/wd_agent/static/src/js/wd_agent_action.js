@@ -2,6 +2,7 @@
 
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { AttachmentList } from "@mail/core/common/attachment_list";
+import { user } from "@web/core/user";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { getAttachmentExtension, getOnlyofficePreviewUrl, isOnlyofficePreviewable } from "./attachment_preview_utils";
@@ -59,13 +60,29 @@ export class WdAgentAction extends Component {
             this.state.knowledgeDocuments = await this.orm.searchRead(
                 "wd.agent.knowledge.document",
                 [["active", "=", true], ["current_published_version_id", "!=", false], ["kind", "=", "skill"]],
-                ["code", "name", "kind"],
-                { order: "kind, code", limit: 200 }
+                ["display_name", "name", "kind", "visibility", "owner_id"],
+                { order: "kind, name, id", limit: 200 }
             );
         } catch {
             this.state.knowledgeDocuments = [];
             this.notification.add("无法载入可用的 Business Skill。", { type: "warning" });
         }
+    }
+
+    get mySkills() {
+        return this.state.knowledgeDocuments.filter(
+            (document) => document.visibility === "private" && document.owner_id?.[0] === user.userId
+        );
+    }
+
+    get sharedSkills() {
+        return this.state.knowledgeDocuments.filter(
+            (document) => document.visibility === "private" && document.owner_id?.[0] !== user.userId
+        );
+    }
+
+    get publicSkills() {
+        return this.state.knowledgeDocuments.filter((document) => document.visibility === "public");
     }
 
     _captureBusinessContext(action) {

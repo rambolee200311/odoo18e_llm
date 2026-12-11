@@ -26,7 +26,6 @@ from .view_generator_utils import SafeToolExecutionError
 
 _logger = logging.getLogger(__name__)
 _PAGE_SIZE = 500
-_MAX_SCRIPT_BYTES = 64 * 1024
 _MAX_FRAME_BYTES = 32 * 1024 * 1024
 _MAX_COLUMNS = 32
 _MAX_BATCH_SIZE = 500
@@ -61,8 +60,6 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
             raise SafeToolExecutionError("invalid_result_refs", "One or more current-task result references are required.")
         if not isinstance(script, str) or not script.strip():
             raise SafeToolExecutionError("invalid_script", "A non-empty Python script is required.")
-        if len(script.encode("utf-8")) > _MAX_SCRIPT_BYTES:
-            raise SafeToolExecutionError("script_too_large", "The Python script exceeds the prototype size limit.")
         if sys.platform == "darwin" and not shutil.which("sandbox-exec"):
             raise SafeToolExecutionError(
                 "script_sandbox_unavailable",
