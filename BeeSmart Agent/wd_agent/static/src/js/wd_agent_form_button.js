@@ -21,4 +21,8 @@ patch(FormController.prototype, {
             additionalContext: context,
         });
     },
+
+    get showWdAgentButton() {
+        return !["wd.agent.access", "wd.agent.api.access"].includes(this.props.resModel);
+    },
 });

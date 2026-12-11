@@ -13,6 +13,18 @@ from .view_generator_utils import SafeToolExecutionError
 
 _logger = logging.getLogger(__name__)
 
+_API_TYPE_LABELS = [
+    ("model_method", "Model Method"),
+    ("orm_service", "ORM Service"),
+    ("http_stub", "HTTP API (Stub)"),
+]
+_OPERATION_LABELS = {
+    "read": "Read",
+    "create": "Create",
+    "write": "Write",
+    "unlink": "Unlink",
+}
+
 
 class BusinessAPIError(AccessError):
     def __init__(self, error_type, message, details=None):
@@ -36,6 +48,19 @@ class WdAgentAPIAccess(models.Model):
     enabled = fields.Boolean(default=False, index=True)
     api_name = fields.Char(compute="_compute_registration_info", string="API Name", readonly=True)
     description = fields.Text(compute="_compute_registration_info", readonly=True)
+    api_type = fields.Selection(
+        selection=_API_TYPE_LABELS,
+        compute="_compute_registration_info",
+        string="API Type",
+        readonly=True,
+    )
+    model_name = fields.Char(compute="_compute_registration_info", string="Model", readonly=True)
+    method_name = fields.Char(compute="_compute_registration_info", string="Method", readonly=True)
+    required_object_access_rights = fields.Text(
+        compute="_compute_registration_info",
+        string="Required Object Access Rights",
+        readonly=True,
+    )
 
     _sql_constraints = [
         ("api_code_unique", "unique(api_code)", "A Business API Access record already exists for this API Code."),
@@ -73,6 +98,15 @@ class WdAgentAPIAccess(models.Model):
             descriptor = registrations.get(record.api_code) or {}
             record.api_name = descriptor.get("name", "")
             record.description = descriptor.get("description", "")
+            record.api_type = descriptor.get("api_type") or False
+            is_model_method = descriptor.get("api_type") == "model_method"
+            record.model_name = descriptor.get("model") if is_model_method else False
+            record.method_name = descriptor.get("method") if is_model_method else False
+            bindings = descriptor.get("permission_bindings", ())
+            record.required_object_access_rights = "\n".join(
+                f"{model_name}: {_OPERATION_LABELS.get(operation, operation)}"
+                for model_name, operation in bindings
+            ) or "None"
 
     @api.model
     def _descriptor(self, api_code):

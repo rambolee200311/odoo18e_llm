@@ -77,6 +77,42 @@ class TestBusinessAPIAccess(TransactionCase):
         with self.assertRaises(IntegrityError), self.env.cr.savepoint():
             self.api_model.create({"api_code": self.partner_code, "enabled": True})
 
+    def test_registered_api_details_are_readonly_and_derived_from_trusted_registry(self):
+        partner = self._api_row(self.partner_code)
+        self.assertEqual(partner.api_type, "model_method")
+        self.assertEqual(partner.model_name, "res.partner")
+        self.assertEqual(partner.method_name, "api_lookup_address")
+        self.assertEqual(
+            partner.required_object_access_rights,
+            "res.partner: Read\nres.country: Read",
+        )
+
+        service = self._api_row(self.service_code)
+        self.assertEqual(service.api_type, "orm_service")
+        self.assertFalse(service.model_name)
+        self.assertFalse(service.method_name)
+        self.assertEqual(service.required_object_access_rights, "wd.agent.api.test.state: Create")
+
+        http_api = self._api_row(self.http_code)
+        self.assertEqual(http_api.api_type, "http_stub")
+        self.assertFalse(http_api.model_name)
+        self.assertFalse(http_api.method_name)
+        self.assertEqual(http_api.required_object_access_rights, "None")
+
+        for field_name in (
+            "api_type", "model_name", "method_name", "required_object_access_rights",
+        ):
+            field = self.api_model._fields[field_name]
+            self.assertFalse(field.store, field_name)
+            self.assertTrue(field.readonly, field_name)
+
+        list_arch = self.env.ref("wd_agent.view_wd_agent_business_api_access_list").arch_db
+        form_arch = self.env.ref("wd_agent.view_wd_agent_business_api_access_form").arch_db
+        for field_name in ("api_type", "model_name", "method_name"):
+            self.assertIn(f'name="{field_name}"', list_arch)
+            self.assertIn(f'name="{field_name}"', form_arch)
+        self.assertIn('name="required_object_access_rights"', form_arch)
+
     def test_admin_only_configuration_acl(self):
         row = self._api_row(self.partner_code, False)
         partner = self._contact()

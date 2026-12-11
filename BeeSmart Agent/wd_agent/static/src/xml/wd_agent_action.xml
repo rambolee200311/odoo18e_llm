@@ -135,7 +135,7 @@
     <t t-name="wd_agent.FormViewExtension" t-inherit="web.FormView" t-inherit-mode="extension">
         <xpath expr="//Layout" position="inside">
             <t t-set-slot="control-panel-always-buttons">
-                <button type="button" class="btn btn-secondary" t-on-click="openWdAgent">Ask Agent</button>
+                <button t-if="showWdAgentButton" type="button" class="btn btn-secondary" t-on-click="openWdAgent">Ask Agent</button>
             </t>
         </xpath>
     </t>
