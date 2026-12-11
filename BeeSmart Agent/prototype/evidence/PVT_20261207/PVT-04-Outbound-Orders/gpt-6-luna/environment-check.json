@@ -1,0 +1,70 @@
+{
+  "status": "awaiting_user_authentication_before_submission",
+  "date": "2026-12-07",
+  "database": "odoo18e_llm",
+  "configured_odoo": {
+    "http_port": 8091,
+    "db_host": "127.0.0.1",
+    "db_port": 5555,
+    "db_name": "odoo18e_llm"
+  },
+  "database_orm_check": {
+    "method": "Odoo Shell ORM",
+    "model": "ir.module.module",
+    "domain": [
+      [
+        "name",
+        "=",
+        "wd_agent"
+      ]
+    ],
+    "count": 1,
+    "mode": "read_only",
+    "sql_used": false
+  },
+  "sandbox_initial_connection_error": "Operation not permitted",
+  "browser": {
+    "url": "http://127.0.0.1:8091/web/login",
+    "title": "Login | My Website",
+    "login_form_reached": true,
+    "authentication_takeover_requested": true,
+    "user_logged_in": false
+  },
+  "odoo_http": {
+    "port": 8091,
+    "listening": true,
+    "pid": 35231,
+    "started_from": "venv/bin/python odoo-bin -c odoo.conf",
+    "module_upgrade": false
+  },
+  "postgresql_launchd": {
+    "label": "system/postgresql-16",
+    "state": "running",
+    "pid": 567,
+    "normal_kickstart_exit_code": 0,
+    "forced_restart_attempt": "Operation not permitted"
+  },
+  "task_submission": {
+    "submitted": false,
+    "reason": "Waiting for user to complete authentication in the real Odoo browser."
+  },
+  "model": "gpt-6-luna (not invoked)",
+  "mapping_and_skill": "not loaded; no Agent Thread submitted",
+  "thread_id": null,
+  "run_id": null,
+  "responses_requests": 0,
+  "function_calls": 0,
+  "tokens": {
+    "input": 0,
+    "output": 0,
+    "cached_input": 0
+  },
+  "runtime_log": {
+    "path": "debug_logs/odoo_181.log",
+    "pre_submission_offset_bytes": 19534196,
+    "agent_runtime_events_for_pvt04": 0
+  },
+  "code_or_product_prompt_changed": false,
+  "new_database_created": false,
+  "browser_screenshot": "browser-login-required.png"
+}

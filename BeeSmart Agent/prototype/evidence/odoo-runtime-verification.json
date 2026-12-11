@@ -1,0 +1,108 @@
+{
+  "started_at_utc": "2026-12-04T04:05:00.983936+00:00",
+  "database": "odoo18e_llm",
+  "data_classification": "synthetic_only",
+  "model": "gpt-6-luna",
+  "turns": [
+    {
+      "actual_model": "gpt-6-luna",
+      "response_id": "resp_0675f886b9739231006b123c01a5848194963c28231ad176de",
+      "usage": {
+        "input_tokens": 8982,
+        "output_tokens": 1225
+      },
+      "attachment": "agent_threads_filled.xlsx",
+      "attachment_sha256": "da5088030d7b0fc603ea7b9473735163e7d02bbe8b9d1319a71e3fbaed0f9c13",
+      "evidence_path": "prototype/evidence/odoo-runtime-turn-1.xlsx",
+      "events": {
+        "text_deltas": 62,
+        "tool_events": 10
+      },
+      "checks": {
+        "title_preserved": true,
+        "headers_preserved": true,
+        "formula_preserved": true,
+        "expected_rows_match": true
+      }
+    },
+    {
+      "actual_model": "gpt-6-luna",
+      "response_id": "resp_0675f886b9739231006b123c28e8808194877ba71c904b8384",
+      "usage": {
+        "input_tokens": 15811,
+        "output_tokens": 978
+      },
+      "attachment": "agent_threads_followup_appended.xlsx",
+      "attachment_sha256": "33b96cdb094420c9b8fc419d9697b7dd2a7371004d587b9ef06a435627576673",
+      "evidence_path": "prototype/evidence/odoo-runtime-turn-2.xlsx",
+      "events": {
+        "text_deltas": 61,
+        "tool_events": 10
+      },
+      "checks": {
+        "title_preserved": true,
+        "headers_preserved": true,
+        "formula_preserved": true,
+        "expected_rows_match": true
+      }
+    }
+  ],
+  "cleanup": {
+    "conversation": "deleted",
+    "containers": [
+      {
+        "status": "deleted"
+      }
+    ],
+    "synthetic_orm_rows": "deleted via ORM",
+    "attachments": 3
+  },
+  "user_id": 8,
+  "tool_calls": [
+    {
+      "name": "discover_models",
+      "record_count": null,
+      "model": null
+    },
+    {
+      "name": "describe_model",
+      "record_count": null,
+      "model": "wd.agent.thread"
+    },
+    {
+      "name": "search_records",
+      "record_count": 2,
+      "model": "wd.agent.thread"
+    },
+    {
+      "name": "export_records",
+      "record_count": 2,
+      "model": null
+    },
+    {
+      "name": "discover_models",
+      "record_count": null,
+      "model": null
+    },
+    {
+      "name": "describe_model",
+      "record_count": null,
+      "model": "wd.agent.thread"
+    },
+    {
+      "name": "search_records",
+      "record_count": 1,
+      "model": "wd.agent.thread"
+    },
+    {
+      "name": "export_records",
+      "record_count": 1,
+      "model": null
+    }
+  ],
+  "overall": "passed",
+  "written_attachment_ids": [
+    17691,
+    17692
+  ]
+}

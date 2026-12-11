@@ -1,0 +1,62 @@
+{
+  "captured_before_round10": true,
+  "captured_at_epoch": 1796378567.579398,
+  "sha256": {
+    "agent_runtime.py": "4559ec9d1467779ca333d42dc8aa721d1c701c18751fc2425b857f9dc2dc7eb7",
+    "manifest.py": "33a423a49e2319926dc1de4701d172920b0a7b7759bcefde6c2dffbb2a686b40",
+    "contact_mapping.md": "3ca5e5c2d525061f75cf63f27a35a9a992b1262d4d57b9ab5c9ef5fa59b3557b",
+    "project_mapping.md": "712858fc26f9e3cc251cddd0d28a941e867bb674905ed689c956241522daf51f",
+    "product_mapping.md": "4d1ca255f1b0066a45153e077376a944975535ad192090ed1af465287b7fa0bd",
+    "inbound_mapping.md": "686417c1e7387b47509e9014c5e651b046e5bee8fb045aa9a9d03a5a8b87d5cf",
+    "outbound_mapping.md": "5b407ff426192b581721ac5de65ad5ec3384bbe19ad4aacee2bb844e3e6e4d41",
+    "stock_mapping.md": "8648780460f0ffa6c69204bfc4e56271df75a7450b74e35c520e37b62a205df7",
+    "inbound_skill.md": "32d564fcc4d808c1f24f4dd39045ab1158835c2afcd07446fe08936ad5e5ce05",
+    "outbound_skill.md": "e0cec667913f8d41031a22bb335ad9d8d79c4a9de52f9fd29cde428aa3c35566"
+  },
+  "round9_runtime_parameters": {
+    "configured_model": "gpt-6-luna",
+    "responses_max_output_tokens": 12000,
+    "openai_client_timeout_seconds": 180,
+    "openai_client_max_retries": 0,
+    "operator_prompt_added": false,
+    "retry_or_model_switch": false
+  },
+  "round9_context_loaded": {
+    "mapping_files": [
+      "contact.md",
+      "product.md",
+      "inbound_order.md",
+      "stock.md",
+      "outbound_order.md"
+    ],
+    "skill_files": [
+      "inbound_order/SKILL.md",
+      "outbound_order/SKILL.md"
+    ],
+    "verified_before_send": true
+  },
+  "round9_user_prompt": "查询 Hoymiles 客户未取消的正常出入库订单中出现过，或者当前存在正数库存的所有有效产品。\n产品不得重复。\n显示产品编码、产品名称、产品类别、计量单位、条形码、重量、体积及 HS Code，按产品编码升序排列。\n返回可直接打开的 List View 链接。",
+  "round9_summary": {
+    "status": "completed",
+    "started_at": "2026-12-04T09:47:51.428+00:00",
+    "completed_at": "2026-12-04T09:48:37.593+00:00",
+    "elapsed_ms": 46166,
+    "responses_requests": 6,
+    "function_calls": 16,
+    "usage": {
+      "input_tokens": 52038,
+      "output_tokens": 3047,
+      "cached_input_tokens": 41117,
+      "responses_requests": 6,
+      "function_calls": 16
+    },
+    "sample_business_rows_returned_to_model": 20,
+    "local_source_rows_searched": 124072,
+    "view_url": "http://localhost:8091/odoo/action-978",
+    "view_model": "product.product",
+    "view_record_count": 129,
+    "browser_opened": true,
+    "browser_pager": "1-80 / 129",
+    "business_correctness_independently_checked": false
+  }
+}

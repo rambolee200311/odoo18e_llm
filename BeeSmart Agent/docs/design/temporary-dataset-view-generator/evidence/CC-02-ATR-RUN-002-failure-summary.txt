@@ -1,0 +1,10 @@
+ATR-RUN-002 failure summary (sanitized)
+
+Database: odoo18e_llm; target: wd_agent; 16 TransactionCase tests started.
+Odoo result: 0 failed, 3 error(s) of 16 tests.
+
+1. Two new fixtures created res.partner records; this DB has an existing res_partner.autopost_bills NOT NULL/schema mismatch, so inserts failed before exercising projection logic.
+2. The run-scoping test expected a raw AccessError, while the tool correctly sanitized the unavailable reference into SafeToolExecutionError(type=result_unavailable).
+
+Repair: use the already existing readable partner for projection, use synthetic wd.agent.thread records for the >500 paging fixture, and assert the sanitized result_unavailable error. Product access or data behavior was not relaxed.
+Raw run log remains at /private/tmp/cc02-odoo.log for this desktop session. Later runs are recorded in ATR-CC-02.md.

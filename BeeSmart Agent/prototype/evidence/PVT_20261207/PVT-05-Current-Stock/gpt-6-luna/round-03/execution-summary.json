@@ -1,0 +1,110 @@
+{
+  "pvt": "PVT-05",
+  "round": 3,
+  "title": "当前库存查询",
+  "database": "odoo18e_llm",
+  "odoo": {
+    "old_pid": 35231,
+    "new_pid": 40621,
+    "port": 8091,
+    "database": "odoo18e_llm",
+    "module_upgrade": false,
+    "new_database_created": false
+  },
+  "model": "gpt-6-luna",
+  "thread_id": 50,
+  "message_id": 72,
+  "run_id": "9e88ba1cebee4366b39187ecd62ce36d",
+  "started_at_utc": "2026-12-07T08:10:25.343+00:00",
+  "finished_at_utc": "2026-12-07T08:11:21.724+00:00",
+  "elapsed_ms": 56384,
+  "responses_requests": 9,
+  "function_calls": 10,
+  "tool_counts": {
+    "describe_model": 4,
+    "search_records": 4,
+    "discover_models": 1,
+    "create_view": 1
+  },
+  "failed_function_calls": 0,
+  "tokens": {
+    "input": 94953,
+    "cached_input": 82712,
+    "output": 3072,
+    "input_plus_output": 98025
+  },
+  "responses_elapsed_ms": 53506,
+  "local_tool_elapsed_ms": 111,
+  "actual_mappings_loaded": [
+    "product.md",
+    "stock.md"
+  ],
+  "actual_skills_loaded": [
+    "stock/SKILL.md"
+  ],
+  "not_loaded": [
+    "project.md",
+    "project/SKILL.md"
+  ],
+  "first_request_context": {
+    "user_input_chars": 16566,
+    "business_mappings": [
+      "product.md",
+      "stock.md"
+    ],
+    "skills": [
+      "stock/SKILL.md"
+    ],
+    "model": "gpt-6-luna",
+    "max_output_tokens": 12000
+  },
+  "local_stock_query": {
+    "model": "stock.quant",
+    "domain": [
+      ["product_tmpl_id.name", "ilike", "Sunrise"],
+      ["quantity", ">", 0],
+      ["location_id.usage", "=", "internal"]
+    ],
+    "result_ref": "44ab75f4005f45169ca33e358603e09a",
+    "source_count_reported": 0,
+    "result_count_reported": 0
+  },
+  "view": {
+    "action_id": 993,
+    "view_id": 3444,
+    "url": "/odoo/action-993",
+    "model": "stock.quant",
+    "domain": [
+      ["product_tmpl_id.name", "ilike", "Sunrise"],
+      ["quantity", ">", 0],
+      ["location_id.usage", "=", "internal"]
+    ],
+    "fields": [
+      "warehouse_id",
+      "location_id",
+      "package_id",
+      "product_id",
+      "lot_id",
+      "expiration_date",
+      "quantity",
+      "product_uom_id"
+    ],
+    "order": "warehouse_id asc, location_id asc, package_id asc, product_id asc, id asc",
+    "record_count_reported_by_tool": 0,
+    "opened_in_real_browser": true,
+    "browser_url": "http://127.0.0.1:8091/odoo/action-993",
+    "browser_title": "[BeeSmart Agent Action] 2 Sunrise 当前正库存",
+    "column_headers": [
+      "Warehouse",
+      "Location",
+      "Package",
+      "Product",
+      "Lot/Serial Number",
+      "Expiration Date",
+      "Quantity",
+      "Unit of Measure"
+    ]
+  },
+  "business_record_values_checked": false,
+  "final_result": "原生 List View 链接可打开；Agent/工具报告没有匹配记录。业务结果未独立核对。"
+}

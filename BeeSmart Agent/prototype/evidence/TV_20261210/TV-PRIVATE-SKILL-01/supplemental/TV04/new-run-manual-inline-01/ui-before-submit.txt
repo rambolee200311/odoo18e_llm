@@ -1,0 +1,80 @@
+- banner:
+  - navigation:
+    - link "Home menu":
+      - /url: /odoo
+      - img "BeeSmart Agent"
+      - generic: BeeSmart Agent
+    - menu:
+      - menuitem "Agent Chat"
+      - menuitem "My Skills"
+    - menu:
+      - button "Messages 3":
+        - img "Messages": 
+        - generic: "3"
+      - button "Activities":
+        - img "Activities": 
+      - button "" [disabled]:
+        - generic: 
+      - button "User":
+        - img "User"
+        - text: 
+- complementary:
+  - strong: BeeSmart Agent
+  - button "New"
+  - button "New Agent Thread ×":
+    - generic: New Agent Thread
+    - generic "Archive": ×
+  - button "New Agent Thread ×":
+    - generic: New Agent Thread
+    - generic "Archive": ×
+  - button "生成出库订单CMR ×":
+    - generic: 生成出库订单CMR
+    - generic "Archive": ×
+  - button "出库订单OO202611092750的CMR ×":
+    - generic: 出库订单OO202611092750的CMR
+    - generic "Archive": ×
+  - button "New Agent Thread ×":
+    - generic: New Agent Thread
+    - generic "Archive": ×
+  - button "生成出库订单CMR ×":
+    - generic: 生成出库订单CMR
+    - generic "Archive": ×
+  - button "New Agent Thread ×":
+    - generic: New Agent Thread
+    - generic "Archive": ×
+  - button "Review Uploaded ERP Files ×":
+    - generic: Review Uploaded ERP Files
+    - generic "Archive": ×
+- main:
+  - strong: New Agent Thread
+  - button "Rename Thread":
+    - generic: 
+  - textbox "Describe a business task…": 请根据出库订单 OO202611092750 及其关联业务记录，使用我上传的 Excel 模板生成英文 CMR，并提供可直接下载的 Excel 文件。 业务内容要求： - 发货人名称使用出库订单所属 Company 的名称；发货地址使用该作业对应实际 Warehouse 的地址。不要把货主名称或货主地址当作发货人。 - 收货人使用订单实际收货方及送货地址信息。承运人/运输服务商与收货人是不同角色；不得把承运人填为收货人。 - 承运人及其他栏目只填写实际资料明确支持的内容。无法取得的信息留空，不得编造、猜测或用其他业务角色的资料代替。 - Instructions 栏只填写实际 Loading Reference，不加入其他说明。 - 如果存在 Loading Reference，在 Instructions 区域加入二维码；二维码编码值必须是该 Loading Reference 的原始字符串，并同时保留可供人工阅读的相同文本。不要添加前后空格或改变编码内容。 - 货物及包装信息使用订单和关联业务资料中实际可获得的数据；不要自行推导或编造业务数量、重量或其他信息。 模板与文件交付要求： - 以本轮上传的原始 Excel 模板为基础生成新文件，不覆盖或修改原始附件。 - 保留模板栏目编号、原有版式、合并单元格、边框、签名和盖章区域；签名及盖章区域保持空白。 - 保留 A4 单页打印设置。安排文本和二维码时避免截断、遮挡其他栏目或造成页面溢出。 - 生成后提供可直接下载的 Excel 文件。
+  - generic: Business Skills
+  - combobox "Business Skills":
+    - option "Auto"
+    - option "Manual" [selected]
+    - option "Auto + Manual"
+    - option "All"
+  - strong: My Skills
+  - checkbox "My CMR"
+  - generic: My CMR
+  - strong: Shared Skills
+  - checkbox "My CMR"
+  - generic: My CMR
+  - strong: Public Skills
+  - checkbox "Inbound Order Skill"
+  - generic: Inbound Order Skill
+  - checkbox "Outbound Order Skill" [checked]
+  - generic: Outbound Order Skill
+  - checkbox "Package Skill"
+  - generic: Package Skill
+  - checkbox "Project Skill"
+  - generic: Project Skill
+  - checkbox "Stock Skill" [checked]
+  - generic: Stock Skill
+  - generic: Attach files
+  - text: CMR_A4_Template.xlsx
+  - button "×"
+  - button "Send"
+- paragraph: Press esc to exit full screen

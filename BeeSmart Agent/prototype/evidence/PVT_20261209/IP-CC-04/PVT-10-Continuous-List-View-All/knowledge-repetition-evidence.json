@@ -1,0 +1,219 @@
+{
+  "title": "PVT-10 repeated Knowledge Block request evidence",
+  "thread_id": 23395,
+  "finding": "Each new Run first Responses request carries a user input that includes the same current Knowledge Block (same knowledge_block_sha256 and a visible business-knowledge marker). The input-token total rises across Runs while the native Thread history grows. The evidence supports repeated knowledge injection and growing context; it does not isolate repeated knowledge as the sole source of all token growth.",
+  "runs": [
+    {
+      "task": 1,
+      "message_id": 230,
+      "run_id": "cfc330a07b0a4c079f76ccd2c9a189ab",
+      "manifest_sha256": "e7612926cab81fb152b1a875a9341dc4450cccdb07cf9f4c8b2f26cfc9552c87",
+      "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+      "requests": [
+        {
+          "request_seq": 1,
+          "input_tokens": 30616,
+          "cached_input_tokens": 1174,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "user",
+              "body_characters": 63377,
+              "body_sha256": "c364e0fd8a5fa0f29ecf05bebcf7ff0d59704099e7f8f2a86caf16576de2aab9",
+              "contains_business_knowledge_marker": true
+            }
+          ],
+          "source_trace": "task-01/runtime-trace.json"
+        },
+        {
+          "request_seq": 2,
+          "input_tokens": 30849,
+          "cached_input_tokens": 30613,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "function_call_output",
+              "body_characters": 588,
+              "body_sha256": "dfa50be97eab48cbc25d3a8410e93e57baf201b5739158d38145b32e620b2f3c",
+              "contains_business_knowledge_marker": false
+            }
+          ],
+          "source_trace": "task-01/runtime-trace.json"
+        },
+        {
+          "request_seq": 3,
+          "input_tokens": 30968,
+          "cached_input_tokens": 30846,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "function_call_output",
+              "body_characters": 281,
+              "body_sha256": "b52d9aa0877db42e19f88e2fe75c787730c4d85b4b5878589e7ea41f1a20c6a9",
+              "contains_business_knowledge_marker": false
+            }
+          ],
+          "source_trace": "task-01/runtime-trace.json"
+        },
+        {
+          "request_seq": 4,
+          "input_tokens": 31125,
+          "cached_input_tokens": 30965,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "function_call_output",
+              "body_characters": 208,
+              "body_sha256": "834a8421c854951c65f9b3eaa1e2c0f4a3b76ec1a72cdf2b2a008b4e44259746",
+              "contains_business_knowledge_marker": false
+            }
+          ],
+          "source_trace": "task-01/runtime-trace.json"
+        }
+      ]
+    },
+    {
+      "task": 2,
+      "message_id": 232,
+      "run_id": "1285f3abd7de4ade887fb4a3b0c1dc71",
+      "manifest_sha256": "2a1bdac362395f12ed097bdb5fb46f7e6876d62a5a3b610a1245265679cd8c75",
+      "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+      "requests": [
+        {
+          "request_seq": 1,
+          "input_tokens": 60608,
+          "cached_input_tokens": 31122,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "user",
+              "body_characters": 63341,
+              "body_sha256": "305fab84345d3ecf1b6878a22512d4f44abb220d5de73e963519d1c070ff5856",
+              "contains_business_knowledge_marker": true
+            }
+          ],
+          "source_trace": "task-02/runtime-trace.json"
+        },
+        {
+          "request_seq": 2,
+          "input_tokens": 60776,
+          "cached_input_tokens": 60605,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "function_call_output",
+              "body_characters": 208,
+              "body_sha256": "4515f7d72d2e3583330278f1c5237bb2776ccb4a1655f2e6a6711c397f81ef17",
+              "contains_business_knowledge_marker": false
+            }
+          ],
+          "source_trace": "task-02/runtime-trace.json"
+        }
+      ]
+    },
+    {
+      "task": 3,
+      "message_id": 234,
+      "run_id": "f416914a456a4a0d80b50d1a383f5988",
+      "manifest_sha256": "84d0e7e2057528f4f9123d10658796cc42a5bb8bb70c08f4a0af9c8b30f21b8b",
+      "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+      "requests": [
+        {
+          "request_seq": 1,
+          "input_tokens": 90240,
+          "cached_input_tokens": 60773,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "user",
+              "body_characters": 63337,
+              "body_sha256": "172470efc11ebb09fabd5f1a9994ed1d2b9c05973450ef9b73bdce13c922e06d",
+              "contains_business_knowledge_marker": true
+            }
+          ],
+          "source_trace": "task-03/runtime-trace.json"
+        },
+        {
+          "request_seq": 2,
+          "input_tokens": 90371,
+          "cached_input_tokens": 90237,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "function_call_output",
+              "body_characters": 300,
+              "body_sha256": "9c734c675bec173e2e06e0c88f359a9714311941b3d739e119e3494b1f40c5b1",
+              "contains_business_knowledge_marker": false
+            }
+          ],
+          "source_trace": "task-03/runtime-trace.json"
+        },
+        {
+          "request_seq": 3,
+          "input_tokens": 90560,
+          "cached_input_tokens": 90368,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "function_call_output",
+              "body_characters": 239,
+              "body_sha256": "03bb410e7216557ad26c3ade887c4e48b2c1d49719c7fbf4e5d58696366907a0",
+              "contains_business_knowledge_marker": false
+            }
+          ],
+          "source_trace": "task-03/runtime-trace.json"
+        }
+      ]
+    },
+    {
+      "task": 4,
+      "message_id": 236,
+      "run_id": "671b8da71d4f46cb9a18fe2a6f6aaf42",
+      "manifest_sha256": "58ef9279188edf9bf034a0fe96cc01f0c6ac3418273aede58e2b679c03842d20",
+      "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+      "requests": [
+        {
+          "request_seq": 1,
+          "input_tokens": 120030,
+          "cached_input_tokens": 90557,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "user",
+              "body_characters": 63344,
+              "body_sha256": "58f0743741c7fcd24c7c92dec240c2a921cb4a320cff4f04a43c36e30863108b",
+              "contains_business_knowledge_marker": true
+            }
+          ],
+          "source_trace": "task-04/runtime-trace.json"
+        },
+        {
+          "request_seq": 2,
+          "input_tokens": 120208,
+          "cached_input_tokens": 120027,
+          "knowledge_block_sha256": "3856bef6c3c65515bb7584a7f95b2af2da08e8b442488302fd8f35ff2eb781a4",
+          "conversation_field": "[REDACTED]",
+          "input_items": [
+            {
+              "type": "function_call_output",
+              "body_characters": 249,
+              "body_sha256": "ced3d6007b704fb9c22ed802fa5a7388c3ee78a2a0d13e35096c9c79f8a44561",
+              "contains_business_knowledge_marker": false
+            }
+          ],
+          "source_trace": "task-04/runtime-trace.json"
+        }
+      ]
+    }
+  ]
+}

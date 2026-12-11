@@ -1,0 +1,82 @@
+{
+  "pvt": "PVT-05",
+  "title": "当前库存查询",
+  "database": "odoo18e_llm",
+  "model": "gpt-6-luna",
+  "thread_id": 48,
+  "user_message_id": 68,
+  "run_id": "66300d061bdf49928bca128f62321bbd",
+  "started_at_utc": "2026-12-07T07:15:27.667+00:00",
+  "finished_at_utc": "2026-12-07T07:16:41.989+00:00",
+  "elapsed_ms": 74323,
+  "responses_requests": 13,
+  "function_calls": 18,
+  "tool_counts": {
+    "describe_model": 6,
+    "search_records": 9,
+    "discover_models": 1,
+    "create_view": 2
+  },
+  "failed_function_calls": 1,
+  "tokens": {
+    "input": 63562,
+    "cached_input": 55527,
+    "output": 4706
+  },
+  "response_elapsed_ms": 71810,
+  "local_tool_elapsed_ms": 651,
+  "mappings_loaded": [
+    "product.md",
+    "stock.md"
+  ],
+  "applicable_business_skill_available": false,
+  "loaded_business_skills": [],
+  "create_view": {
+    "action_id": 990,
+    "view_id": 3441,
+    "url": "/odoo/action-990",
+    "model": "stock.quant",
+    "domain": [
+      [
+        "quantity",
+        ">",
+        0
+      ],
+      [
+        "location_id.usage",
+        "=",
+        "internal"
+      ],
+      [
+        "product_id.product_tmpl_id.categ_id",
+        "=",
+        22
+      ]
+    ],
+    "fields": [
+      "warehouse_id",
+      "location_id",
+      "package_id",
+      "product_id",
+      "lot_id",
+      "quantity",
+      "product_uom_id"
+    ],
+    "order": "warehouse_id asc, location_id asc, package_id asc, product_id asc, id asc"
+  },
+  "browser": {
+    "opened": true,
+    "url": "http://127.0.0.1:8091/odoo/action-990",
+    "title": "[BeeSmart Agent Action] 2 Sunrise 产品当前库存（数量大于 0）",
+    "column_headers": [
+      "Warehouse",
+      "Location",
+      "Package",
+      "Product",
+      "Lot/Serial Number",
+      "Quantity",
+      "Unit of Measure"
+    ]
+  },
+  "business_record_correctness_checked": false
+}

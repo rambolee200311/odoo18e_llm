@@ -1,0 +1,1031 @@
+{
+  "run_id": "5785bb7db82b402d8e9311298f33b2d6",
+  "thread_id": 23391,
+  "message_id": 224,
+  "model": "gpt-6-luna",
+  "status": "INCOMPLETE / INTERRUPTED; no task_completed or task_terminated event; no List View delivered",
+  "started_at_utc": "2026-12-09T06:57:15.758+00:00",
+  "last_runtime_event_utc": "2026-12-09T07:00:00.700+00:00",
+  "observed_elapsed_ms": 164942,
+  "odoo_server_reload_at_utc": "2026-12-09T06:59:59.605+00:00",
+  "elapsed_to_server_reload_ms": 163847,
+  "responses_started": 14,
+  "responses_completed": 13,
+  "function_calls": 15,
+  "function_calls_succeeded": 9,
+  "function_calls_failed": 6,
+  "token_totals_completed_responses_only": {
+    "input_tokens": 327896,
+    "output_tokens": 5440,
+    "cached_input_tokens": 299105,
+    "noncached_input_tokens": 28791
+  },
+  "completed_responses_elapsed_ms": 75499,
+  "function_call_elapsed_ms": 87009,
+  "successful_function_call_elapsed_ms": 27189,
+  "failed_function_call_elapsed_ms": 59820,
+  "manifest_sha256": "ad2987559cff5521a9867995ba814481e9d06c9d6bca574f15809f5850624c90",
+  "knowledge_block_sha256": "09554be51a0ef21254d68c091973b2d7a23f644a78f27924b3124386d1b68f2b",
+  "manifest_write_ok": true,
+  "tool_calls": [
+    {
+      "seq": 1,
+      "request_seq": 1,
+      "tool": "search_records",
+      "status": "succeeded",
+      "elapsed_ms": 68,
+      "exception_type": null,
+      "arguments": {
+        "model": "world.depot.inbound.order.products.pallet",
+        "domain": [
+          [
+            "inbound_order_product_id.inbound_order_id.project.owner.name",
+            "ilike",
+            "Hoymiles"
+          ],
+          [
+            "inbound_order_product_id.inbound_order_id.type",
+            "=",
+            "inbound"
+          ],
+          [
+            "inbound_order_product_id.inbound_order_id.state",
+            "!=",
+            "cancel"
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "fields": [
+          "product_id"
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "result_field": "product_id"
+      },
+      "result": {
+        "result_ref": "c4dede5bf766408e891fd85430d3cf49",
+        "model": "product.product",
+        "source_count": 839,
+        "result_count": 127
+      },
+      "exception": null
+    },
+    {
+      "seq": 2,
+      "request_seq": 1,
+      "tool": "search_records",
+      "status": "succeeded",
+      "elapsed_ms": 95,
+      "exception_type": null,
+      "arguments": {
+        "model": "world.depot.outbound.order.product",
+        "domain": [
+          [
+            "outbound_order_id.project.owner.name",
+            "ilike",
+            "Hoymiles"
+          ],
+          [
+            "outbound_order_id.type",
+            "=",
+            "outbound"
+          ],
+          [
+            "outbound_order_id.state",
+            "!=",
+            "cancel"
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "fields": [
+          "product_id"
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "result_field": "product_id"
+      },
+      "result": {
+        "result_ref": "0b52fda3a57a42adb16bfad22a195834",
+        "model": "product.product",
+        "source_count": 2951,
+        "result_count": 116
+      },
+      "exception": null
+    },
+    {
+      "seq": 3,
+      "request_seq": 1,
+      "tool": "search_records",
+      "status": "succeeded",
+      "elapsed_ms": 12747,
+      "exception_type": null,
+      "arguments": {
+        "model": "stock.quant",
+        "domain": [
+          [
+            "quantity",
+            ">",
+            0
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "fields": [
+          "product_id"
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "result_field": "product_id"
+      },
+      "result": {
+        "result_ref": "b5c7ac7cd074425790b8a7ad66e35b1e",
+        "model": "product.product",
+        "source_count": 251760,
+        "result_count": 1252
+      },
+      "exception": null
+    },
+    {
+      "seq": 4,
+      "request_seq": 2,
+      "tool": "create_view",
+      "status": "failed",
+      "elapsed_ms": 0,
+      "exception_type": "ValidationError",
+      "arguments": {
+        "name": "Hoymiles客户有效产品及正库存产品",
+        "view_type": "list",
+        "result_refs": [
+          "c4dede5bf766408e891fd85430d3cf49",
+          "0b52fda3a57a42adb16bfad22a195834",
+          "b5c7ac7cd074425790b8a7ad66e35b1e"
+        ],
+        "fields": [
+          "default_code",
+          "name",
+          "categ_id",
+          "uom_id",
+          "barcode",
+          "weight",
+          "volume",
+          "hs_code"
+        ],
+        "order_by": [
+          {
+            "column": "default_code",
+            "direction": "asc"
+          }
+        ]
+      },
+      "result": {
+        "error": {
+          "type": "view_creation_failed",
+          "message": "The requested view could not be created.",
+          "details": {}
+        }
+      },
+      "exception": "order_by is available only for a result_ref view."
+    },
+    {
+      "seq": 5,
+      "request_seq": 3,
+      "tool": "create_view",
+      "status": "failed",
+      "elapsed_ms": 0,
+      "exception_type": "ValidationError",
+      "arguments": {
+        "name": "Hoymiles客户有效产品及正库存产品",
+        "view_type": "list",
+        "result_refs": [
+          "c4dede5bf766408e891fd85430d3cf49",
+          "0b52fda3a57a42adb16bfad22a195834",
+          "b5c7ac7cd074425790b8a7ad66e35b1e"
+        ],
+        "fields": [
+          "default_code",
+          "name",
+          "categ_id",
+          "uom_id",
+          "barcode",
+          "weight",
+          "volume",
+          "hs_code"
+        ]
+      },
+      "result": {
+        "error": {
+          "type": "view_creation_failed",
+          "message": "The requested view could not be created.",
+          "details": {}
+        }
+      },
+      "exception": "Recordset views require name, view_type, model, domain, fields, and order."
+    },
+    {
+      "seq": 6,
+      "request_seq": 4,
+      "tool": "describe_model",
+      "status": "succeeded",
+      "elapsed_ms": 14,
+      "exception_type": null,
+      "arguments": {
+        "model": "product.product",
+        "fields": [
+          "default_code",
+          "name",
+          "categ_id",
+          "uom_id",
+          "barcode",
+          "weight",
+          "volume",
+          "hs_code",
+          "active"
+        ]
+      },
+      "result": {
+        "model": "product.product",
+        "fields": [
+          {
+            "name": "default_code",
+            "required": false,
+            "string": "Internal Reference",
+            "type": "char"
+          },
+          {
+            "name": "active",
+            "help": "If unchecked, it will allow you to hide the product without removing it.",
+            "required": false,
+            "string": "Active",
+            "type": "boolean"
+          },
+          {
+            "name": "barcode",
+            "help": "International Article Number used for product identification.",
+            "required": false,
+            "string": "Barcode",
+            "type": "char"
+          },
+          {
+            "name": "volume",
+            "required": false,
+            "string": "Volume",
+            "type": "float"
+          },
+          {
+            "name": "weight",
+            "required": false,
+            "string": "Weight",
+            "type": "float"
+          },
+          {
+            "name": "hs_code",
+            "required": false,
+            "string": "HS Code",
+            "type": "char"
+          },
+          {
+            "name": "name",
+            "required": true,
+            "string": "Name",
+            "type": "char"
+          },
+          {
+            "name": "categ_id",
+            "relation": "product.category",
+            "required": true,
+            "string": "Product Category",
+            "type": "many2one"
+          },
+          {
+            "name": "uom_id",
+            "help": "Default unit of measure used for all stock operations.",
+            "relation": "uom.uom",
+            "required": true,
+            "string": "Unit of Measure",
+            "type": "many2one"
+          }
+        ]
+      },
+      "exception": null
+    },
+    {
+      "seq": 7,
+      "request_seq": 5,
+      "tool": "execute_local_script",
+      "status": "failed",
+      "elapsed_ms": 129,
+      "exception_type": "SafeToolExecutionError",
+      "arguments": {
+        "result_refs": [
+          "c4dede5bf766408e891fd85430d3cf49",
+          "0b52fda3a57a42adb16bfad22a195834",
+          "b5c7ac7cd074425790b8a7ad66e35b1e"
+        ],
+        "script": "schemas = [dataset_schema(ref) for ref in result_refs]\nprint(schemas)\ncolumns = schemas[0].get('columns', schemas[0]) if isinstance(schemas[0], dict) else schemas[0]\nstart_result(columns)\nseen = set()\nfor ref in result_refs:\n    for row in dataset_rows(ref):\n        key = row.get('id') if isinstance(row, dict) else None\n        if key is None or key not in seen:\n            if key is not None:\n                seen.add(key)\n            write_rows([row])\nfinish_result()"
+      },
+      "result": {
+        "error": {
+          "type": "result_unavailable",
+          "message": "One or more result references are unavailable.",
+          "details": {}
+        }
+      },
+      "exception": "One or more result references are unavailable."
+    },
+    {
+      "seq": 8,
+      "request_seq": 6,
+      "tool": "create_view",
+      "status": "failed",
+      "elapsed_ms": 1,
+      "exception_type": "SafeToolExecutionError",
+      "arguments": {
+        "name": "Hoymiles客户订单产品",
+        "view_type": "list",
+        "result_ref": "c4dede5bf766408e891fd85430d3cf49",
+        "order_by": [
+          {
+            "column": "default_code",
+            "direction": "asc"
+          }
+        ]
+      },
+      "result": {
+        "error": {
+          "type": "result_unavailable",
+          "message": "The result reference is unavailable.",
+          "details": {}
+        }
+      },
+      "exception": "The result reference is unavailable."
+    },
+    {
+      "seq": 9,
+      "request_seq": 7,
+      "tool": "search_records",
+      "status": "succeeded",
+      "elapsed_ms": 24,
+      "exception_type": null,
+      "arguments": {
+        "model": "world.depot.inbound.order.products.pallet",
+        "domain": [
+          [
+            "inbound_order_product_id.inbound_order_id.project.owner.name",
+            "ilike",
+            "Hoymiles"
+          ],
+          [
+            "inbound_order_product_id.inbound_order_id.type",
+            "=",
+            "inbound"
+          ],
+          [
+            "inbound_order_product_id.inbound_order_id.state",
+            "!=",
+            "cancel"
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "fields": [
+          "product_id"
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "result_field": "product_id"
+      },
+      "result": {
+        "result_ref": "fa982a80c0614f18aba14bc0202d64a7",
+        "model": "product.product",
+        "source_count": 839,
+        "result_count": 127
+      },
+      "exception": null
+    },
+    {
+      "seq": 10,
+      "request_seq": 8,
+      "tool": "search_records",
+      "status": "succeeded",
+      "elapsed_ms": 57,
+      "exception_type": null,
+      "arguments": {
+        "model": "world.depot.outbound.order.product",
+        "domain": [
+          [
+            "outbound_order_id.project.owner.name",
+            "ilike",
+            "Hoymiles"
+          ],
+          [
+            "outbound_order_id.type",
+            "=",
+            "outbound"
+          ],
+          [
+            "outbound_order_id.state",
+            "!=",
+            "cancel"
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "fields": [
+          "product_id"
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "result_field": "product_id"
+      },
+      "result": {
+        "result_ref": "1fdd3cdead7f48a4b18c0e860f04cac5",
+        "model": "product.product",
+        "source_count": 2951,
+        "result_count": 116
+      },
+      "exception": null
+    },
+    {
+      "seq": 11,
+      "request_seq": 9,
+      "tool": "search_records",
+      "status": "succeeded",
+      "elapsed_ms": 12418,
+      "exception_type": null,
+      "arguments": {
+        "model": "stock.quant",
+        "domain": [
+          [
+            "quantity",
+            ">",
+            0
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "fields": [
+          "product_id"
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "result_field": "product_id"
+      },
+      "result": {
+        "result_ref": "4dd93f414efd496d9635039a7f44623d",
+        "model": "product.product",
+        "source_count": 251760,
+        "result_count": 1252
+      },
+      "exception": null
+    },
+    {
+      "seq": 12,
+      "request_seq": 10,
+      "tool": "execute_local_script",
+      "status": "failed",
+      "elapsed_ms": 115,
+      "exception_type": "SafeToolExecutionError",
+      "arguments": {
+        "result_refs": [
+          "fa982a80c0614f18aba14bc0202d64a7",
+          "1fdd3cdead7f48a4b18c0e860f04cac5",
+          "4dd93f414efd496d9635039a7f44623d"
+        ],
+        "script": "schemas = [dataset_schema(ref) for ref in result_refs]\ncolumns = schemas[0].get('columns', schemas[0]) if isinstance(schemas[0], dict) else schemas[0]\nstart_result(columns)\nseen = set()\nfor ref in result_refs:\n    for row in dataset_rows(ref):\n        key = row.get('id') if isinstance(row, dict) else None\n        if key is None or key not in seen:\n            if key is not None:\n                seen.add(key)\n            write_rows([row])\nfinish_result()"
+      },
+      "result": {
+        "error": {
+          "type": "result_unavailable",
+          "message": "One or more result references are unavailable.",
+          "details": {}
+        }
+      },
+      "exception": "One or more result references are unavailable."
+    },
+    {
+      "seq": 13,
+      "request_seq": 11,
+      "tool": "search_records",
+      "status": "succeeded",
+      "elapsed_ms": 430,
+      "exception_type": null,
+      "arguments": {
+        "model": "world.depot.inbound.order.products.pallet",
+        "domain": [
+          [
+            "inbound_order_product_id.inbound_order_id.project.owner.name",
+            "ilike",
+            "Hoymiles"
+          ],
+          [
+            "inbound_order_product_id.inbound_order_id.type",
+            "=",
+            "inbound"
+          ],
+          [
+            "inbound_order_product_id.inbound_order_id.state",
+            "!=",
+            "cancel"
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "columns": [
+          {
+            "key": "product_id",
+            "label": "Product ID",
+            "type": "integer",
+            "source": "product_id.id",
+            "visible": false
+          },
+          {
+            "key": "default_code",
+            "label": "产品编码",
+            "type": "char",
+            "source": "product_id.default_code"
+          },
+          {
+            "key": "name",
+            "label": "产品名称",
+            "type": "char",
+            "source": "product_id.name"
+          },
+          {
+            "key": "categ_id",
+            "label": "产品类别",
+            "type": "char",
+            "source": "product_id.categ_id.name"
+          },
+          {
+            "key": "uom_id",
+            "label": "计量单位",
+            "type": "char",
+            "source": "product_id.uom_id.name"
+          },
+          {
+            "key": "barcode",
+            "label": "条形码",
+            "type": "char",
+            "source": "product_id.barcode"
+          },
+          {
+            "key": "weight",
+            "label": "重量",
+            "type": "float",
+            "source": "product_id.weight"
+          },
+          {
+            "key": "volume",
+            "label": "体积",
+            "type": "float",
+            "source": "product_id.volume"
+          },
+          {
+            "key": "hs_code",
+            "label": "HS Code",
+            "type": "char",
+            "source": "product_id.hs_code"
+          }
+        ]
+      },
+      "result": {
+        "result_ref": "d99c9b9912db492da88267bcd5bc5434",
+        "model": "world.depot.inbound.order.products.pallet",
+        "schema": [
+          {
+            "key": "product_id",
+            "label": "Product ID",
+            "type": "integer",
+            "source": "product_id.id",
+            "visible": false,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "default_code",
+            "label": "产品编码",
+            "type": "char",
+            "source": "product_id.default_code",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "name",
+            "label": "产品名称",
+            "type": "char",
+            "source": "product_id.name",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "categ_id",
+            "label": "产品类别",
+            "type": "char",
+            "source": "product_id.categ_id.name",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "uom_id",
+            "label": "计量单位",
+            "type": "char",
+            "source": "product_id.uom_id.name",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "barcode",
+            "label": "条形码",
+            "type": "char",
+            "source": "product_id.barcode",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "weight",
+            "label": "重量",
+            "type": "float",
+            "source": "product_id.weight",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "volume",
+            "label": "体积",
+            "type": "float",
+            "source": "product_id.volume",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "hs_code",
+            "label": "HS Code",
+            "type": "char",
+            "source": "product_id.hs_code",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          }
+        ],
+        "source_count": 839,
+        "result_count": 839,
+        "batch_count": 2,
+        "elapsed_ms": 429
+      },
+      "exception": null
+    },
+    {
+      "seq": 14,
+      "request_seq": 12,
+      "tool": "search_records",
+      "status": "succeeded",
+      "elapsed_ms": 1336,
+      "exception_type": null,
+      "arguments": {
+        "model": "world.depot.outbound.order.product",
+        "domain": [
+          [
+            "outbound_order_id.project.owner.name",
+            "ilike",
+            "Hoymiles"
+          ],
+          [
+            "outbound_order_id.type",
+            "=",
+            "outbound"
+          ],
+          [
+            "outbound_order_id.state",
+            "!=",
+            "cancel"
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "columns": [
+          {
+            "key": "product_id",
+            "label": "Product ID",
+            "type": "integer",
+            "source": "product_id.id",
+            "visible": false
+          },
+          {
+            "key": "default_code",
+            "label": "产品编码",
+            "type": "char",
+            "source": "product_id.default_code"
+          },
+          {
+            "key": "name",
+            "label": "产品名称",
+            "type": "char",
+            "source": "product_id.name"
+          },
+          {
+            "key": "categ_id",
+            "label": "产品类别",
+            "type": "char",
+            "source": "product_id.categ_id.name"
+          },
+          {
+            "key": "uom_id",
+            "label": "计量单位",
+            "type": "char",
+            "source": "product_id.uom_id.name"
+          },
+          {
+            "key": "barcode",
+            "label": "条形码",
+            "type": "char",
+            "source": "product_id.barcode"
+          },
+          {
+            "key": "weight",
+            "label": "重量",
+            "type": "float",
+            "source": "product_id.weight"
+          },
+          {
+            "key": "volume",
+            "label": "体积",
+            "type": "float",
+            "source": "product_id.volume"
+          },
+          {
+            "key": "hs_code",
+            "label": "HS Code",
+            "type": "char",
+            "source": "product_id.hs_code"
+          }
+        ]
+      },
+      "result": {
+        "result_ref": "a2601b84a5434ec5a875e258e10e1a14",
+        "model": "world.depot.outbound.order.product",
+        "schema": [
+          {
+            "key": "product_id",
+            "label": "Product ID",
+            "type": "integer",
+            "source": "product_id.id",
+            "visible": false,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "default_code",
+            "label": "产品编码",
+            "type": "char",
+            "source": "product_id.default_code",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "name",
+            "label": "产品名称",
+            "type": "char",
+            "source": "product_id.name",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "categ_id",
+            "label": "产品类别",
+            "type": "char",
+            "source": "product_id.categ_id.name",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "uom_id",
+            "label": "计量单位",
+            "type": "char",
+            "source": "product_id.uom_id.name",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "barcode",
+            "label": "条形码",
+            "type": "char",
+            "source": "product_id.barcode",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "weight",
+            "label": "重量",
+            "type": "float",
+            "source": "product_id.weight",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "volume",
+            "label": "体积",
+            "type": "float",
+            "source": "product_id.volume",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          },
+          {
+            "key": "hs_code",
+            "label": "HS Code",
+            "type": "char",
+            "source": "product_id.hs_code",
+            "visible": true,
+            "sortable": true,
+            "searchable": true
+          }
+        ],
+        "source_count": 2951,
+        "result_count": 2951,
+        "batch_count": 6,
+        "elapsed_ms": 1335
+      },
+      "exception": null
+    },
+    {
+      "seq": 15,
+      "request_seq": 13,
+      "tool": "search_records",
+      "status": "failed",
+      "elapsed_ms": 59575,
+      "exception_type": "SafeToolExecutionError",
+      "arguments": {
+        "model": "stock.quant",
+        "domain": [
+          [
+            "quantity",
+            ">",
+            0
+          ],
+          [
+            "product_id",
+            "!=",
+            false
+          ],
+          [
+            "product_id.active",
+            "=",
+            true
+          ]
+        ],
+        "order": "id asc",
+        "result_mode": "local",
+        "columns": [
+          {
+            "key": "product_id",
+            "label": "Product ID",
+            "type": "integer",
+            "source": "product_id.id",
+            "visible": false
+          },
+          {
+            "key": "default_code",
+            "label": "产品编码",
+            "type": "char",
+            "source": "product_id.default_code"
+          },
+          {
+            "key": "name",
+            "label": "产品名称",
+            "type": "char",
+            "source": "product_id.name"
+          },
+          {
+            "key": "categ_id",
+            "label": "产品类别",
+            "type": "char",
+            "source": "product_id.categ_id.name"
+          },
+          {
+            "key": "uom_id",
+            "label": "计量单位",
+            "type": "char",
+            "source": "product_id.uom_id.name"
+          },
+          {
+            "key": "barcode",
+            "label": "条形码",
+            "type": "char",
+            "source": "product_id.barcode"
+          },
+          {
+            "key": "weight",
+            "label": "重量",
+            "type": "float",
+            "source": "product_id.weight"
+          },
+          {
+            "key": "volume",
+            "label": "体积",
+            "type": "float",
+            "source": "product_id.volume"
+          },
+          {
+            "key": "hs_code",
+            "label": "HS Code",
+            "type": "char",
+            "source": "product_id.hs_code"
+          }
+        ]
+      },
+      "result": {
+        "error": {
+          "type": "result_materialization_failed",
+          "message": "The local result could not be fully materialized; no partial result was retained.",
+          "details": {
+            "exception_type": "InterfaceError"
+          }
+        }
+      },
+      "exception": "The local result could not be fully materialized; no partial result was retained."
+    }
+  ]
+}

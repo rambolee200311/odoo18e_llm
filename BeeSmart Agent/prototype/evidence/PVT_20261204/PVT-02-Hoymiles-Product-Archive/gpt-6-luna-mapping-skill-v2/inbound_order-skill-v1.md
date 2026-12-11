@@ -1,0 +1,28 @@
+# 入库订单 Business Skill
+
+当任务涉及入库订单、入库产品明细或入库相关库存记录时使用本 Skill。
+
+## 业务模型与数据粒度
+
+- `world.depot.inbound.order` 是入库根订单。`project` 关联 `project.project`；项目的 `owner` 表示业务货主。订单的 `owner` 是关联到 `project.owner` 的字段。
+- 根订单的 `inbound_order_product_ids` 是父产品/托盘行（`world.depot.inbound.order.product`）。父行有 `pallets`，`product_id` 可为空。
+- 父行的 `inbound_order_product_pallet_ids` 是托盘产品子行（`world.depot.inbound.order.products.pallet`）。产品变体通过子行的 `product_id` 关联。父行 `product_id` 为空不代表订单没有产品，应继续查看子行。
+- `world.depot.inbound.order.product.serial.number` 是序列号粒度，不是订单产品行。
+- `stock.picking`、`stock.move`、`stock.move.line` 是不同阶段的仓库执行记录。`stock.picking.inbound_order_id` 关联根订单。自定义字段 `stock.move.inbound_order_product_pallet_id` 是 Integer ID，不是可继续点选的 Many2one 关系。
+
+## 查询方法
+
+1. 先使用 Business Mapping 已提供的模型和关系。仅在字段或关系目标仍不明确时调用一次 `describe_model`；只有 Mapping 和现有元数据都不足以定位模型时才调用 `discover_models`。
+2. 按客户范围从 `project.owner` 或已确认的订单关联字段筛选。不要把仓库、收货方或产品分类当作客户归属。
+3. 区分订单 `type`、订单 `state` 和作业 `status`。模型中的 `type` 包含 `inbound`、`service`、`transfer`；`state` 包含 `cancel`；`status` 表示作业进度。服务/调拨范围应按 `type` 排除，取消单按 `state` 排除。
+4. 查询源订单产品时，按“根订单 → 父行 → 托盘产品子行”追踪，并从子行读取 `product_id`。不要只用库存移动代替源订单明细：库存移动只会在仓库操作创建后出现；移动上的自定义订单行 ID 是 Integer，不能作为 ORM 关系继续遍历。
+5. 父行的存储字段 `quantity` 按“子行数量 × 父行托盘数”计算；`weight_total` 也会乘以父行托盘数。统计产品出现次数时保持同一粒度，不要把父行汇总量与子行展开量相加，也不要把序列号行当成产品行。
+
+## 产品集合、筛选与统计
+
+- 产品身份是 `product.product` 变体记录。按产品记录 ID 去重，不按名称、条码或订单行数量去重。
+- 若 ORM Domain 能表达关联范围，先筛订单再查产品明细。字段只取 `product_id` 和确认范围所必需的字段。如果 `product.product` 无法沿现有关系表达筛选，再查最窄的源明细模型，并使用其返回的 `product_id`。
+- `search_records` 单次最多返回 100 条，并提供匹配行数和 `is_truncated`。该数量是行数，不是去重后的产品数。不要为把大批订单行传给模型而反复分页；若需要超过 100 行且无法表达完整产品 Domain，应说明当前工具限制，不能把样本当作完整集合。
+- 当前工具没有开放任意 Python ORM 执行或 `read_group`。除非实际调用了相应工具，不要声称执行过服务端分组或去重统计。
+- 需要原生产品列表时，在 `product.product` 上调用 `create_view`，并提供能表达完整且有权限的产品集合的 Domain。该工具只返回链接，不回传业务行；Odoo 负责列表查询和分页。若现有关系无法表达完整集合，先说明限制，不要把视图描述成完整结果。
+- 基础入库订单模型没有通用的测试单标记。应通过当前模型元数据确认扩展字段；除非用户给出规则，不要仅凭参考号文本推断测试单。

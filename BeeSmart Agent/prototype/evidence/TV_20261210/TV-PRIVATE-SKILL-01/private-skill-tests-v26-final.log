@@ -1,0 +1,403 @@
+ Container bee-smart-ipcc03-l2-odoo-run-e5c2c34c8a9c Creating 
+ Container bee-smart-ipcc03-l2-odoo-run-e5c2c34c8a9c Created 
+Docker Odoo config ready for database=odoo18e_llm, db_host=host.docker.internal:5555
+Only runtime paths, bind address, log target and cron worker count are adapted.
+2026-12-10 08:27:06,750 7 INFO ? odoo: Odoo version 18.0+e-20250619 
+2026-12-10 08:27:06,750 7 INFO ? odoo: Using configuration file at /tmp/odoo-ipcc03-l2.conf 
+2026-12-10 08:27:06,750 7 INFO ? odoo: addons paths: ['/workspace/odoo/addons', '/workspace/addons', '/workspace/queue', '/workspace/odoo-llm', '/workspace/office_engine', '/workspace/bee_addons'] 
+2026-12-10 08:27:06,750 7 INFO ? odoo: database: odoo@host.docker.internal:5555 
+2026-12-10 08:27:06,805 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltopdf to print a pdf version of the reports. 
+2026-12-10 08:27:06,805 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltoimage to generate images from html. 
+2026-12-10 08:27:06,881 7 INFO ? odoo.service.server: HTTP service (werkzeug) running on 85b10dc430ad:8069 
+2026-12-10 08:27:06,891 7 INFO odoo18e_llm odoo.tests.common: Importing test framework 
+2026-12-10 08:27:06,915 7 INFO odoo18e_llm odoo.modules.loading: loading 1 modules... 
+2026-12-10 08:27:06,918 7 INFO odoo18e_llm odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-10 08:27:06,929 7 INFO odoo18e_llm odoo.modules.loading: updating modules list 
+2026-12-10 08:27:06,932 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on [] to user __system__ #1 via n/a 
+2026-12-10 08:27:08,886 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_upgrade on ['BeeSmart Agent Prototype'] to user __system__ #1 via n/a 
+2026-12-10 08:27:08,886 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on ['BeeSmart Agent Prototype'] to user __system__ #1 via n/a 
+2026-12-10 08:27:10,439 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_install on [] to user __system__ #1 via n/a 
+2026-12-10 08:27:10,506 7 INFO odoo18e_llm odoo.modules.loading: loading 192 modules... 
+2026-12-10 08:27:10,525 7 WARNING odoo18e_llm odoo.addons.attachment_indexation.models.ir_attachment: Attachment indexation of PDF documents is unavailable because the 'pdfminer' Python library cannot be found on the system. You may install it from https://pypi.org/project/pdfminer.six/ (e.g. `pip3 install pdfminer.six`) 
+2026-12-10 08:27:10,744 7 INFO odoo18e_llm odoo.addons.queue_job.post_load: Apply Request._get_session_and_dbname monkey patch to capture db from request with multiple databases 
+2026-12-10 08:27:10,826 7 INFO odoo18e_llm odoo.modules.loading: Loading module wd_agent (68/192) 
+2026-12-10 08:27:10,903 7 INFO odoo18e_llm odoo.modules.registry: module wd_agent: creating or updating database tables 
+2026-12-10 08:27:10,999 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-10 08:27:10,999 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-10 08:27:11,001 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-10 08:27:11,009 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/security/ir.model.access.csv 
+2026-12-10 08:27:11,156 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/security/wd_agent_rules.xml 
+2026-12-10 08:27:11,183 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/data/view_generator_cron.xml 
+2026-12-10 08:27:11,189 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/wd_agent_views.xml 
+2026-12-10 08:27:11,197 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/knowledge_catalog_views.xml 
+2026-12-10 08:27:11,232 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/res_config_settings_views.xml 
+2026-12-10 08:27:11,254 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: module wd_agent: no translation for language zh_CN 
+2026-12-10 08:27:11,290 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_all_selection_modes_respect_private_visibility_and_preserve_public_skill_discovery ... 
+2026-12-10 08:27:11,418 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_inactive_referenced_public_skill_is_not_loaded_and_warned ... 
+2026-12-10 08:27:11,473 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_manual_and_all_load_one_level_references_and_mapping_snapshots_once ... 
+2026-12-10 08:27:11,549 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: WD_AGENT_RUNTIME {"logged_at":"2026-12-10T08:27:11.548+00:00","event":"knowledge_manifest_resolved","run_id":"dba18114f7574db38283b8e6c8ef25ae","thread_id":30650,"message_id":808,"manifest_sha256":"eae60d70ef7fc3a8ec9d1b4672620160402bb68cde19f085801a47b93d2a252f","knowledge_block_sha256":"4e6eefef088a2c79774bf9f07b734c035096ff46921366a0e3ab3dbd2e211256","manifest":{"schema":"wd_agent_knowledge_manifest_v1","run_id":"dba18114f7574db38283b8e6c8ef25ae","thread_id":30650,"message_id":808,"resolved_at":"2026-12-10T08:27:11.546+00:00","selection_mode":"manual","resolution_status":"complete","documents":[{"document_id":1082,"code":"test.public.mapping.27d9cc1e0b6a457bb1a6f27f1bff87b5","kind":"mapping","visibility":"public","owner_id":null,"version_id":1141,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"0d26c900bc75025a67b03bc804a8d1468a564769a64e02e5ca3d76077ed4af9e","block_segment_sha256":"2ce499a6515787469acf3a9fd7a3d8445081c8f1e293e665fc2081c9bc3b6820","sources":[{"source":"skill_association","reason":"associated by private.skill.7.d50511f85cf84e8ca168a7ce15018380"}]},{"document_id":1083,"code":"test.public.mapping.d86393e2b79d4aa289c2d3c1c4869950","kind":"mapping","visibility":"public","owner_id":null,"version_id":1142,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"88eca1701559730683acd88d5a33a56fd6956f1c56da08d559088a851dda3c39","block_segment_sha256":"0a2d3082c9dac3e32bae94df03d00a1a5ffde4c4fbc5175b1a80780b1b254b79","sources":[{"source":"skill_association","reason":"associated by private.skill.7.d50511f85cf84e8ca168a7ce15018380"},{"source":"skill_association","reason":"associated by test.public.skill.c7642873f95b47eaa12cca95ca7fa6b8"},{"source":"skill_association","reason":"associated by test.public.skill.a827bda94ed54a6a95367b85c55652d1"}]},{"document_id":1086,"code":"private.skill.7.d50511f85cf84e8ca168a7ce15018380","kind":"skill","visibility":"private","owner_id":7,"version_id":1145,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"ab2bc932fbe0b5537c588965c8965764f89c6fcdacd20189a7e7ce03296cfbc8","block_segment_sha256":"c8b5aea28f3acd6ff60a8b13ee3e1494caee8b0f049bb11b9c03304fe22578b5","sources":[{"source":"manual","reason":"explicitly selected in the Composer"}]},{"document_id":1085,"code":"test.public.skill.a827bda94ed54a6a95367b85c55652d1","kind":"skill","visibility":"public","owner_id":null,"version_id":1144,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"4614df1aaf04611fe40d09c1f20ec76a35066f97139e375fafd98efd0c058966","block_segment_sha256":"3d633baa80003d45e5175994e0c90731ba72c258def3a29420a416e472090f92","sources":[{"source":"skill_reference","reason":"referenced by private.skill.7.d50511f85cf84e8ca168a7ce15018380"}]},{"document_id":1084,"code":"test.public.skill.c7642873f95b47eaa12cca95ca7fa6b8","kind":"skill","visibility":"public","owner_id":null,"version_id":1143,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"9a3ef2ff00bb5c21c66f0d5a80de443f0f05a017f94378474742d51d779dd471","block_segment_sha256":"8e16201d3747d576eaef5c86aaf631dbd3915e3f4ef3d89ee718cd3676530e1a","sources":[{"source":"skill_reference","reason":"referenced by private.skill.7.d50511f85cf84e8ca168a7ce15018380"}]}],"warnings":[],"knowledge_block_sha256":"4e6eefef088a2c79774bf9f07b734c035096ff46921366a0e3ab3dbd2e211256","manifest_sha256":"eae60d70ef7fc3a8ec9d1b4672620160402bb68cde19f085801a47b93d2a252f"},"message_manifest_write_ok":true,"message_manifest_write_exception":null} 
+2026-12-10 08:27:11,567 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_multiple_private_skills_share_one_public_reference_and_deduplicate_mapping ... 
+2026-12-10 08:27:11,646 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_private_knowledge_injection_is_revoked_on_next_run_without_deleting_history ... 
+2026-12-10 08:27:11,698 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_private_skill_constraints_reject_mapping_owner_and_reference_misuse ... 
+2026-12-10 08:27:11,703 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_private_skill_create_publish_share_and_record_rules ... 
+2026-12-10 08:27:11,765 7 INFO odoo18e_llm odoo.models.unlink: User #7 deleted wd.agent.knowledge.version records with IDs: [1154] 
+2026-12-10 08:27:11,810 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_public_skill_new_version_is_used_without_republishing_private_skill ... 
+2026-12-10 08:27:11,884 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: WD_AGENT_RUNTIME {"logged_at":"2026-12-10T08:27:11.883+00:00","event":"knowledge_manifest_resolved","run_id":"3acc388d02ab4f18b99296709dba2bc0","thread_id":30655,"message_id":813,"manifest_sha256":"a8aab68caf097e0586e6d70a0c4bda61b5452e4fe347656c59ecc18c875b4c9a","knowledge_block_sha256":"dd96be0f95db91e85e7a0cd2bcb56502d20c6a101747e42df67ce0fa070e9110","manifest":{"schema":"wd_agent_knowledge_manifest_v1","run_id":"3acc388d02ab4f18b99296709dba2bc0","thread_id":30655,"message_id":813,"resolved_at":"2026-12-10T08:27:11.882+00:00","selection_mode":"manual","resolution_status":"complete","documents":[{"document_id":1095,"code":"test.public.mapping.f0e2e25b8a85411f8a8aac7dcfdebb39","kind":"mapping","visibility":"public","owner_id":null,"version_id":1155,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"cba5c4f3a03a79a0bb677d0d048c968036945847dff1b992a6f943fd03fabc83","block_segment_sha256":"3ea00d0030a2c2f078430691271136dd9c4473ddc857c017f1f53a8345186820","sources":[{"source":"skill_association","reason":"associated by test.public.skill.c3305b843d284517a9870aecfebf12d6"}]},{"document_id":1098,"code":"private.skill.7.739f0a1af803481786bf53dce839998c","kind":"skill","visibility":"private","owner_id":7,"version_id":1158,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"aaecb569221e2e49869a9b3e5d61280a2098fb65b08bae1198e892e8f6f00aba","block_segment_sha256":"dac326d05533a7404e59d5ca4374881dd4b3a44dcc7c0883cbfc245a79a68110","sources":[{"source":"manual","reason":"explicitly selected in the Composer"}]},{"document_id":1097,"code":"test.public.skill.c3305b843d284517a9870aecfebf12d6","kind":"skill","visibility":"public","owner_id":null,"version_id":1157,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"53dd25a5043f9cf7f4cf4ba18114f167a093269dfbec2da87c9312c18742a4a0","block_segment_sha256":"334dfe091419a68ceb5f5e03b9db626ef05a11b1e0aef1b19204177e6d1f2996","sources":[{"source":"skill_reference","reason":"referenced by private.skill.7.739f0a1af803481786bf53dce839998c"}]}],"warnings":[],"knowledge_block_sha256":"dd96be0f95db91e85e7a0cd2bcb56502d20c6a101747e42df67ce0fa070e9110","manifest_sha256":"a8aab68caf097e0586e6d70a0c4bda61b5452e4fe347656c59ecc18c875b4c9a"},"message_manifest_write_ok":true,"message_manifest_write_exception":null} 
+2026-12-10 08:27:11,893 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: WD_AGENT_RUNTIME {"logged_at":"2026-12-10T08:27:11.892+00:00","event":"knowledge_manifest_resolved","run_id":"2283b192740a4c5a8584fc58b7aa8e9d","thread_id":30655,"message_id":813,"manifest_sha256":"0fd4bb1e64206c2792da759ec21ea2170c300dc9459988b39520ff528debda3e","knowledge_block_sha256":"cfffdea05803925bf58511579e6b1ba2c75175bc07c8f435cc1d3005d27f8696","manifest":{"schema":"wd_agent_knowledge_manifest_v1","run_id":"2283b192740a4c5a8584fc58b7aa8e9d","thread_id":30655,"message_id":813,"resolved_at":"2026-12-10T08:27:11.890+00:00","selection_mode":"manual","resolution_status":"complete","documents":[{"document_id":1096,"code":"test.public.mapping.3e9a55b94e664d09b174136289825333","kind":"mapping","visibility":"public","owner_id":null,"version_id":1156,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"2e0433e330f1ad4493b7e0c6136164911fb6d5673db0c7ea056588269261cf91","block_segment_sha256":"5fe82d05413f26ae01c7c2f3db32528da4593e968e645ce5b9a45c98b3fc1235","sources":[{"source":"skill_association","reason":"associated by test.public.skill.c3305b843d284517a9870aecfebf12d6"}]},{"document_id":1098,"code":"private.skill.7.739f0a1af803481786bf53dce839998c","kind":"skill","visibility":"private","owner_id":7,"version_id":1158,"version_no":1,"associations_snapshotted":"[REDACTED]","content_sha256":"aaecb569221e2e49869a9b3e5d61280a2098fb65b08bae1198e892e8f6f00aba","block_segment_sha256":"dac326d05533a7404e59d5ca4374881dd4b3a44dcc7c0883cbfc245a79a68110","sources":[{"source":"manual","reason":"explicitly selected in the Composer"}]},{"document_id":1097,"code":"test.public.skill.c3305b843d284517a9870aecfebf12d6","kind":"skill","visibility":"public","owner_id":null,"version_id":1159,"version_no":2,"associations_snapshotted":"[REDACTED]","content_sha256":"331417d31ebf4ad0ad1683434aea6f282b3686ae0750f436ac3458910a6e8414","block_segment_sha256":"39a6024f712ad7b914bde36793b6a005867b77fe035fbef61c6c445e41c06d3b","sources":[{"source":"skill_reference","reason":"referenced by private.skill.7.739f0a1af803481786bf53dce839998c"}]}],"warnings":[],"knowledge_block_sha256":"cfffdea05803925bf58511579e6b1ba2c75175bc07c8f435cc1d3005d27f8696","manifest_sha256":"0fd4bb1e64206c2792da759ec21ea2170c300dc9459988b39520ff528debda3e"},"message_manifest_write_ok":true,"message_manifest_write_exception":null} 
+2026-12-10 08:27:11,893 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_private_knowledge: Starting TestWdAgentPrivateKnowledge.test_same_name_private_skills_are_isolated_and_display_labels_are_distinct ... 
+2026-12-10 08:27:12,017 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed 
+2026-12-10 08:27:12,023 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_active_model_matches_catalog_model_hints ... 
+2026-12-10 08:27:12,053 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_auto_keeps_mapping_discovery_when_only_linked_skill_is_unavailable ... 
+2026-12-10 08:27:12,095 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_auto_no_match_stays_empty_and_legacy_order_route_remains_narrow ... 
+2026-12-10 08:27:12,114 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_auto_plus_manual_unions_and_all_uses_only_readable_published_documents ... 
+2026-12-10 08:27:12,149 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_auto_selects_catalog_metadata_and_loads_skill_mappings_once ... 
+2026-12-10 08:27:12,178 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_followup_message_reuses_the_thread_conversation_and_has_its_own_manifest ... 
+2026-12-10 08:27:12,447 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_manifest_hashes_match_the_exact_catalog_input_and_are_saved ... 
+2026-12-10 08:27:12,477 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_manifest_savepoint_failure_does_not_poison_transaction ... 
+2026-12-10 08:27:12,506 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: BeeSmart Agent Knowledge Manifest Message write failed (RuntimeError) 
+2026-12-10 08:27:12,507 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_manifest_write_and_logger_failures_do_not_block_first_responses_request ... 
+2026-12-10 08:27:12,540 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: BeeSmart Agent Knowledge Manifest Message write failed (RuntimeError) 
+2026-12-10 08:27:12,540 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_manual_selects_skills_and_ignores_legacy_mapping_ids ... 
+2026-12-10 08:27:12,568 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_responses_request_uses_catalog_and_carries_stable_manifest_hash ... 
+2026-12-10 08:27:12,603 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_same_run_function_call_continuation_reuses_exact_instructions ... 
+2026-12-10 08:27:12,644 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_specific_order_skill_prevents_generic_order_fallback ... 
+2026-12-10 08:27:12,684 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_runtime_knowledge: Starting TestWdAgentRuntimeKnowledge.test_unpublished_manual_selection_is_not_injected_for_regular_user ... 
+2026-12-10 08:27:12,755 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed 
+2026-12-10 08:27:12,763 7 INFO odoo18e_llm odoo.modules.loading: Module wd_agent loaded in 1.94s (incl. 1.48s test), 383 queries (+2150 test, +383 other) 
+2026-12-10 08:27:12,938 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffffa8fda770, file '/workspace/office_engine/office_engine_odoo/models/llm_thread.py', line 14, code <module>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/__init__.py", line 2, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/models/__init__.py", line 4, in <module>
+    from . import llm_thread
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/models/llm_thread.py", line 14, in <module>
+    _REJECT_MESSAGE = _(
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-10 08:27:13,242 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.inbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 4, in <module>
+    from . import inbound_order
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 10, in <module>
+    class InboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 202, in InboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-10 08:27:13,245 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.outbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 6, in <module>
+    from . import outbound_order
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 19, in <module>
+    class OutboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 235, in OutboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-10 08:27:13,249 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.my_api_user is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 20, in <module>
+    from . import my_api_user
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 10, in <module>
+    class DepotAPIUser(models.Model):
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 75, in DepotAPIUser
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-10 08:27:13,254 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.transfer_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 36, in <module>
+    from . import transfer_order
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 10, in <module>
+    class TransferOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 78, in TransferOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-10 08:27:13,312 7 INFO odoo18e_llm odoo.modules.loading: 192 modules loaded in 2.81s, 383 queries (+2533 extra) 
+2026-12-10 08:27:13,314 7 INFO odoo18e_llm odoo.modules.loading: loading 192 modules... 
+2026-12-10 08:27:13,315 7 INFO odoo18e_llm odoo.modules.loading: 192 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-10 08:27:13,316 7 INFO odoo18e_llm odoo.modules.loading: loading 192 modules... 
+2026-12-10 08:27:13,317 7 INFO odoo18e_llm odoo.modules.loading: 192 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-10 08:27:13,449 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,450 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,450 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,450 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,450 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,450 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,453 7 WARNING odoo18e_llm odoo.fields: pickup.container.line.container_type: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,463 7 WARNING odoo18e_llm odoo.fields: Field stock.location.is_bonded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,464 7 WARNING odoo18e_llm odoo.fields: Field stock.picking.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,464 7 WARNING odoo18e_llm odoo.fields: Field stock.package.destination.pallet_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,467 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field statement.period.state: unknown parameter 'track_visibility', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.quantity: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.weight_total: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_inbound_handling: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_scanning: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.owner: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pick_type: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,468 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.adr: unknown parameter 'stock', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,469 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,469 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.info.is_loaded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,469 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.product.lot_id with unknown comodel_name 'stock.production.lot' 
+2026-12-10 08:27:13,469 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,469 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.line.product: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,469 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,470 7 WARNING odoo18e_llm odoo.fields: Field sunrise.stock.report.line.lifecycle_start_datetime: unknown parameter 'oldname', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,471 7 WARNING odoo18e_llm odoo.fields: Field portbase.webhook.log.process_status: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,471 7 WARNING odoo18e_llm odoo.fields: Field statement.period.handover_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,471 7 WARNING odoo18e_llm odoo.fields: Field statement.period.clearance_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,472 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.ata: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,472 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_a: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,472 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_id: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,536 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,537 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,537 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,537 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,537 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,537 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,539 7 WARNING odoo18e_llm odoo.fields: pickup.container.line.container_type: selection attribute will be ignored as the field is related 
+2026-12-10 08:27:13,550 7 WARNING odoo18e_llm odoo.fields: Field stock.location.is_bonded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,551 7 WARNING odoo18e_llm odoo.fields: Field stock.picking.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,551 7 WARNING odoo18e_llm odoo.fields: Field stock.package.destination.pallet_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field statement.period.state: unknown parameter 'track_visibility', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.quantity: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.weight_total: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_inbound_handling: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_scanning: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,553 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.owner: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pick_type: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.adr: unknown parameter 'stock', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.info.is_loaded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.line.product: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,554 7 WARNING odoo18e_llm odoo.fields: Field sunrise.stock.report.line.lifecycle_start_datetime: unknown parameter 'oldname', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,555 7 WARNING odoo18e_llm odoo.fields: Field portbase.webhook.log.process_status: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,555 7 WARNING odoo18e_llm odoo.fields: Field statement.period.handover_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,555 7 WARNING odoo18e_llm odoo.fields: Field statement.period.clearance_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,556 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.ata: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,556 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_a: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,556 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_id: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-10 08:27:13,720 7 INFO odoo18e_llm odoo.modules.registry: verifying fields for every extended model 
+2026-12-10 08:27:13,773 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-10 08:27:13,773 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-10 08:27:13,774 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-10 08:27:14,176 7 INFO odoo18e_llm odoo.modules.loading: Modules loaded. 
+2026-12-10 08:27:14,371 7 INFO odoo18e_llm odoo.modules.registry: Registry changed, signaling through the database 
+2026-12-10 08:27:14,371 7 INFO odoo18e_llm odoo.modules.registry: Registry loaded in 7.490s 
+2026-12-10 08:27:14,371 7 INFO odoo18e_llm odoo.service.server: Starting post tests 
+2026-12-10 08:27:14,372 7 INFO odoo18e_llm odoo.service.server: 0 post-tests in 0.00s, 0 queries 
+2026-12-10 08:27:14,372 7 INFO odoo18e_llm odoo.tests.stats: wd_agent: 27 tests 1.48s 2150 queries 
+2026-12-10 08:27:14,372 7 INFO odoo18e_llm odoo.tests.result: 0 failed, 0 error(s) of 23 tests when loading database 'odoo18e_llm' 
+2026-12-10 08:27:14,372 7 INFO odoo18e_llm odoo.service.server: Initiating shutdown 
+2026-12-10 08:27:14,372 7 INFO odoo18e_llm odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown. 
+2026-12-10 08:27:14,448 7 INFO odoo18e_llm odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 2 connections  

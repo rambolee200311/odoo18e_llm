@@ -1,0 +1,124 @@
+{
+  "date_local": "2026-12-08 Asia/Shanghai",
+  "database": "odoo18e_llm",
+  "model": "gpt-6-luna",
+  "thread_id": 5585,
+  "message_id": 92,
+  "run_id": "6671bcb335f24f51a4da5dbfe2c667a9",
+  "responses_requests": 4,
+  "function_calls": 3,
+  "function_call_failures": 1,
+  "elapsed_ms": 22519,
+  "api_elapsed_ms": 21529,
+  "tool_elapsed_ms": 103,
+  "usage": {
+    "input_tokens": 75538,
+    "output_tokens": 1687,
+    "cached_input_tokens": 55574,
+    "responses_requests": 4,
+    "function_calls": 3
+  },
+  "loaded_mappings": [
+    "mappings/contact.md",
+    "mappings/inbound_order.md",
+    "mappings/product.md",
+    "mappings/stock.md"
+  ],
+  "loaded_skills": [
+    "skills/inbound_order/SKILL.md",
+    "skills/stock/SKILL.md"
+  ],
+  "runtime_code_path": "BeeSmart Agent/wd_agent/models/agent_runtime.py",
+  "runtime_code_sha256": "ab2e47ad322e6642795e21e4bd90d6f3e1157909c614eff438208bc1e889638e",
+  "module_version": "18.0.1.0.6",
+  "search_result": {
+    "result_ref": "2d2daf2bb82e4979898573b595c7535a",
+    "model": "world.depot.inbound.order.products.pallet",
+    "source_count": 51,
+    "result_count": 51,
+    "batch_count": 1,
+    "elapsed_ms": 76
+  },
+  "view": {
+    "url": "/odoo/action-1059",
+    "absolute_url": "http://127.0.0.1:8091/odoo/action-1059",
+    "action_id": 1059,
+    "view_id": 3512,
+    "search_view_id": 3513,
+    "model": "wd.agent.result.row",
+    "fields": [
+      "order_no",
+      "customer_reference",
+      "order_date",
+      "pallet_no",
+      "pallets",
+      "product_code",
+      "product_name",
+      "quantity_per_pallet",
+      "uom",
+      "quantity_subtotal"
+    ],
+    "order_by": [
+      {
+        "column": "order_date",
+        "direction": "asc"
+      },
+      {
+        "column": "order_no",
+        "direction": "asc"
+      },
+      {
+        "column": "pallet_no",
+        "direction": "asc"
+      },
+      {
+        "column": "product_code",
+        "direction": "asc"
+      }
+    ],
+    "record_count": 51
+  },
+  "browser": {
+    "opened_from_agent_link": true,
+    "tab_id": "21",
+    "url": "http://127.0.0.1:8091/odoo/action-1059",
+    "title": "[BeeSmart Agent Action] 2 Hoymiles 2026年9月已确认正常入库产品明细",
+    "visible_columns": [
+      "入库订单号",
+      "客户参考号",
+      "订单日期",
+      "托盘号",
+      "托盘数量",
+      "产品编码",
+      "产品名称",
+      "单托产品订单数量",
+      "计量单位",
+      "数量小计"
+    ],
+    "pager": "1-51 / 51",
+    "native_searchbox_present": true,
+    "business_rows_inspected": false
+  },
+  "runtime_log_source": "/private/tmp/cc02-server-final.log",
+  "runtime_log_start_offset": 154723,
+  "diagnostic_event_count": 13,
+  "retry_count": 0,
+  "agent_tool_error_recovery": 1,
+  "code_prompt_mapping_skill_modified": false,
+  "user_submission_local": "2026-12-08T09:10:01.453+08:00",
+  "runtime_started_local": "2026-12-08T09:10:02.262+08:00",
+  "runtime_completed_local": "2026-12-08T09:10:24.779+08:00",
+  "ui_elapsed_ms": 23326,
+  "active_server_pid": 53064,
+  "diagnostic_event_types": {
+    "task_started": 1,
+    "responses_request_started": 4,
+    "responses_request_completed": 4,
+    "function_call_failed": 1,
+    "function_call_completed": 2,
+    "task_completed": 1
+  },
+  "task_resubmissions": 0,
+  "manual_retries": 0,
+  "agent_tool_error_recoveries": 1
+}

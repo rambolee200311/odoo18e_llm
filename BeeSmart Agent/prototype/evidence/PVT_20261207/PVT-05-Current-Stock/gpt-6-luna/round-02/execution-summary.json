@@ -1,0 +1,91 @@
+{
+  "pvt": "PVT-05",
+  "round": 2,
+  "title": "当前库存查询",
+  "database": "odoo18e_llm",
+  "model": "gpt-6-luna",
+  "thread_id": 49,
+  "message_id": 70,
+  "run_id": "fee67692a75f4549bbceff058784f28b",
+  "started_at_utc": "2026-12-07T07:53:18.741Z",
+  "finished_at_utc": "2026-12-07T07:54:52.902Z",
+  "elapsed_ms": 93325,
+  "responses_requests": 15,
+  "function_calls": 19,
+  "tool_counts": {
+    "describe_model": 7,
+    "search_records": 5,
+    "discover_models": 2,
+    "create_view": 5
+  },
+  "failed_function_calls": 3,
+  "tokens": {
+    "input": 106175,
+    "cached_input": 94294,
+    "output": 4281,
+    "input_plus_output": 110456
+  },
+  "responses_elapsed_ms": 90129,
+  "local_tool_elapsed_ms": 332,
+  "actual_mappings_loaded": [
+    "product.md",
+    "stock.md"
+  ],
+  "actual_skills_loaded": [],
+  "first_request_context": {
+    "user_input_chars": 2445,
+    "business_mappings_section_present": true,
+    "business_skills_section_present": false,
+    "project_mapping_present": false
+  },
+  "local_stock_search": {
+    "model": "stock.quant",
+    "domain": [
+      ["product_id.product_tmpl_id.categ_id", "child_of", 22],
+      ["quantity", ">", 0],
+      ["location_id.usage", "=", "internal"]
+    ],
+    "result_ref": "0c552286272b45199a80d7be48ad2b18"
+  },
+  "views": [
+    {
+      "action_id": 991,
+      "url": "/odoo/action-991",
+      "created": true,
+      "final_user_delivery": false
+    },
+    {
+      "action_id": 992,
+      "view_id": 3443,
+      "url": "/odoo/action-992",
+      "model": "stock.quant",
+      "fields": [
+        "warehouse_id",
+        "location_id",
+        "package_id",
+        "product_id",
+        "lot_id",
+        "expiration_date",
+        "quantity",
+        "product_uom_id"
+      ],
+      "order": "warehouse_id asc, location_id asc, package_id asc, product_id asc, id asc",
+      "record_count_reported_by_tool": 674,
+      "opened_in_real_browser": true,
+      "browser_url": "http://127.0.0.1:8091/odoo/action-992",
+      "browser_title": "[BeeSmart Agent Action] 2 Sunrise 当前实际库存",
+      "column_headers": [
+        "Warehouse",
+        "Location",
+        "Package",
+        "Product",
+        "Lot/Serial Number",
+        "Expiration Date",
+        "Quantity",
+        "Unit of Measure"
+      ]
+    }
+  ],
+  "business_record_values_checked": false,
+  "final_result": "可打开的原生 List View 已交付；包含保质期，但产品编码/名称未拆分，排序未按产品编码字段。业务记录正确性未核对。"
+}

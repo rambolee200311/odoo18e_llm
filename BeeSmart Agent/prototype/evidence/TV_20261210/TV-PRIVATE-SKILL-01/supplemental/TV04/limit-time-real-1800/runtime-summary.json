@@ -1,0 +1,839 @@
+{
+  "run_id": "742fcb92b83a41e885c823583d609922",
+  "thread_id": 30677,
+  "message_id": 836,
+  "model": "gpt-6-luna",
+  "start_utc": "2026-12-10T09:53:01.204+00:00",
+  "terminal_event": "task_completed",
+  "elapsed_ms": 87695,
+  "usage": {
+    "input_tokens": 170553,
+    "output_tokens": 2968,
+    "cached_input_tokens": 144203,
+    "responses_requests": 9,
+    "function_calls": 15
+  },
+  "response_request_count": 9,
+  "response_completed_count": 9,
+  "function_call_count": 15,
+  "function_call_failed_count": 1,
+  "hosted_code_interpreter_calls": 7,
+  "responses": [
+    {
+      "request_seq": 1,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "unknown"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 7690,
+      "usage": {
+        "input_tokens": 15626,
+        "output_tokens": 257,
+        "cached_input_tokens": 0
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a76814cac819084488a79f2f4fd70",
+      "output": [
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "message",
+          "text_characters": 48
+        },
+        {
+          "type": "function_call",
+          "name": "describe_model",
+          "arguments": "{\"model\":\"world.depot.outbound.order\",\"fields\":[\"billno\",\"company_id\",\"warehouse\",\"unload_company\",\"delivery_company\",\"delivery_partner_id\",\"load_ref\",\"delivery_street\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_phone\",\"delivery_mobile\",\"outbound_order_product_ids\",\"outbound_order_pack_ids\",\"project\",\"reference\"]}"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "request_seq": 2,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "function_call_output"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 6810,
+      "usage": {
+        "input_tokens": 16447,
+        "output_tokens": 211,
+        "cached_input_tokens": 15609
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a768854b0819095b932fff042947e",
+      "output": [
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "function_call",
+          "name": "search_records",
+          "arguments": "{\"model\":\"world.depot.outbound.order\",\"domain\":[[\"billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"billno\",\"project\",\"warehouse\",\"unload_company\",\"delivery_company\",\"delivery_partner_id\",\"load_ref\",\"delivery_street\",\"delivery_city\",\"delivery_zip\",\"delivery_country_id\",\"delivery_phone\",\"delivery_mobile\",\"reference\",\"outbound_order_product_ids\",\"outbound_order_pack_ids\"],\"order\":\"billno asc\",\"limit\":5}"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "request_seq": 3,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "function_call_output"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 20212,
+      "usage": {
+        "input_tokens": 22494,
+        "output_tokens": 540,
+        "cached_input_tokens": 16444
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a768f3e80819095fd68274b5aca98",
+      "output": [
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "code_interpreter_call",
+          "status": "completed",
+          "code_characters": 34
+        },
+        {
+          "type": "code_interpreter_call",
+          "status": "completed",
+          "code_characters": 61
+        },
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "code_interpreter_call",
+          "status": "completed",
+          "code_characters": 41
+        },
+        {
+          "type": "code_interpreter_call",
+          "status": "completed",
+          "code_characters": 44
+        },
+        {
+          "type": "code_interpreter_call",
+          "status": "completed",
+          "code_characters": 61
+        },
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "code_interpreter_call",
+          "status": "completed",
+          "code_characters": 71
+        },
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "function_call",
+          "name": "describe_model",
+          "arguments": "{\"model\":\"world.depot.outbound.order.product\",\"fields\":[\"outbound_order_id\",\"product_id\",\"quantity\",\"pallets\",\"name\",\"product_uom_id\",\"weight\"]}"
+        },
+        {
+          "type": "function_call",
+          "name": "describe_model",
+          "arguments": "{\"model\":\"world.depot.outbound.order.pack.info\",\"fields\":[\"outbound_order_id\",\"count\",\"pack_product_ids\",\"name\",\"total_quantity\",\"pack_type_id\"]}"
+        },
+        {
+          "type": "function_call",
+          "name": "describe_model",
+          "arguments": "{\"model\":\"world.depot.outbound.order.pack.product\",\"fields\":[\"pack_info_id\",\"product_id\",\"quantity\",\"name\",\"pallets\",\"product_uom_id\"]}"
+        },
+        {
+          "type": "function_call",
+          "name": "describe_model",
+          "arguments": "{\"model\":\"stock.warehouse\",\"fields\":[\"name\",\"partner_id\",\"company_id\",\"view_location_id\",\"code\"]}"
+        },
+        {
+          "type": "function_call",
+          "name": "describe_model",
+          "arguments": "{\"model\":\"project.project\",\"fields\":[\"name\",\"owner\",\"partner_id\",\"company_id\"]}"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "request_seq": 4,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "function_call_output",
+        "function_call_output",
+        "function_call_output",
+        "function_call_output",
+        "function_call_output"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 10688,
+      "usage": {
+        "input_tokens": 18291,
+        "output_tokens": 186,
+        "cached_input_tokens": 16903
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a76a3a1d4819098f2e174a04693f8",
+      "output": [
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "function_call",
+          "name": "search_records",
+          "arguments": "{\"model\":\"world.depot.outbound.order.product\",\"domain\":[[\"outbound_order_id.billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"product_id\",\"quantity\",\"pallets\",\"weight\"],\"order\":\"id asc\",\"limit\":100}"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "request_seq": 5,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "function_call_output"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 5170,
+      "usage": {
+        "input_tokens": 18713,
+        "output_tokens": 65,
+        "cached_input_tokens": 18288
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a76ae43bc8190b6f81e59dcdaa7b9",
+      "output": [
+        {
+          "type": "function_call",
+          "name": "search_records",
+          "arguments": "{\"model\":\"world.depot.outbound.order.pack.info\",\"domain\":[[\"outbound_order_id.billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"count\",\"total_quantity\",\"pack_product_ids\"],\"order\":\"id asc\",\"limit\":100}"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "request_seq": 6,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "function_call_output"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 10540,
+      "usage": {
+        "input_tokens": 19003,
+        "output_tokens": 455,
+        "cached_input_tokens": 18710
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a76b413e88190a534aa0933156b8f",
+      "output": [
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "code_interpreter_call",
+          "status": "completed",
+          "code_characters": 103
+        },
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "function_call",
+          "name": "search_records",
+          "arguments": "{\"model\":\"world.depot.outbound.order\",\"domain\":[[\"billno\",\"=\",\"OO202611092750\"]],\"fields\":[\"billno\",\"project.company_id\",\"project.company_id.name\",\"warehouse.name\",\"warehouse.company_id\",\"warehouse.partner_id\",\"warehouse.partner_id.name\",\"warehouse.partner_id.street\",\"warehouse.partner_id.street2\",\"warehouse.partner_id.city\",\"warehouse.partner_id.zip\",\"warehouse.partner_id.country_id\",\"warehouse.partner_id.phone\",\"project.owner\",\"project.owner.name\",\"project.owner.street\"],\"order\":\"billno asc\",\"limit\":2}"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "request_seq": 7,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "function_call_output"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 6007,
+      "usage": {
+        "input_tokens": 19367,
+        "output_tokens": 203,
+        "cached_input_tokens": 18857
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a76be3d2c8190add00d26bd273a29",
+      "output": [
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "function_call",
+          "name": "search_records",
+          "arguments": "{\"model\":\"stock.warehouse\",\"domain\":[[\"id\",\"=\",4]],\"fields\":[\"name\",\"company_id\",\"partner_id\"],\"order\":\"id asc\",\"limit\":2}"
+        },
+        {
+          "type": "function_call",
+          "name": "search_records",
+          "arguments": "{\"model\":\"project.project\",\"domain\":[[\"id\",\"=\",1]],\"fields\":[\"name\",\"company_id\",\"owner\"],\"order\":\"id asc\",\"limit\":2}"
+        },
+        {
+          "type": "function_call",
+          "name": "describe_model",
+          "arguments": "{\"model\":\"res.partner\",\"fields\":[\"name\",\"street\",\"street2\",\"city\",\"zip\",\"country_id\",\"phone\",\"email\",\"parent_id\",\"commercial_partner_id\"]}"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "request_seq": 8,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "function_call_output",
+        "function_call_output",
+        "function_call_output"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 6029,
+      "usage": {
+        "input_tokens": 20031,
+        "output_tokens": 162,
+        "cached_input_tokens": 19364
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a76c426108190bc81153581ec753c",
+      "output": [
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "function_call",
+          "name": "search_records",
+          "arguments": "{\"model\":\"res.partner\",\"domain\":[[\"id\",\"in\",[13,624,1646]]],\"fields\":[\"name\",\"street\",\"street2\",\"city\",\"zip\",\"country_id\",\"phone\",\"email\",\"parent_id\"],\"order\":\"id asc\",\"limit\":10}"
+        },
+        {
+          "type": "function_call",
+          "name": "search_records",
+          "arguments": "{\"model\":\"res.company\",\"domain\":[[\"id\",\"=\",1]],\"fields\":[\"name\",\"partner_id\"],\"order\":\"id asc\",\"limit\":2}"
+        }
+      ],
+      "terminal": true
+    },
+    {
+      "request_seq": 9,
+      "model": "gpt-6-luna",
+      "instructions_sha256": "a920daa8719663a201db6afc3a33844b0adf5d5f0f3b839d3fc7f46b183334a3",
+      "manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+      "instructions_characters": 30629,
+      "input_item_types": [
+        "function_call_output",
+        "function_call_output"
+      ],
+      "input_file_item_count": 0,
+      "elapsed_ms": 10780,
+      "usage": {
+        "input_tokens": 20581,
+        "output_tokens": 889,
+        "cached_input_tokens": 20028
+      },
+      "response_id": "resp_0b68c088e305c6ce006b1a76ca37b88190a9d8e4a14b95696c",
+      "output": [
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "reasoning"
+        },
+        {
+          "type": "message",
+          "text_characters": 373
+        }
+      ],
+      "terminal": true
+    }
+  ],
+  "functions": [
+    {
+      "function_call_seq": 1,
+      "request_seq": 1,
+      "name": "describe_model",
+      "status": "completed",
+      "elapsed_ms": 14,
+      "arguments": {
+        "model": "world.depot.outbound.order",
+        "fields": [
+          "billno",
+          "company_id",
+          "warehouse",
+          "unload_company",
+          "delivery_company",
+          "delivery_partner_id",
+          "load_ref",
+          "delivery_street",
+          "delivery_city",
+          "delivery_zip",
+          "delivery_country_id",
+          "delivery_phone",
+          "delivery_mobile",
+          "outbound_order_product_ids",
+          "outbound_order_pack_ids",
+          "project",
+          "reference"
+        ]
+      },
+      "result_summary": {
+        "model": "world.depot.outbound.order",
+        "field_count": 16
+      }
+    },
+    {
+      "function_call_seq": 2,
+      "request_seq": 2,
+      "name": "search_records",
+      "status": "completed",
+      "elapsed_ms": 101,
+      "arguments": {
+        "model": "world.depot.outbound.order",
+        "domain": [
+          [
+            "billno",
+            "=",
+            "OO202611092750"
+          ]
+        ],
+        "fields": [
+          "billno",
+          "project",
+          "warehouse",
+          "unload_company",
+          "delivery_company",
+          "delivery_partner_id",
+          "load_ref",
+          "delivery_street",
+          "delivery_city",
+          "delivery_zip",
+          "delivery_country_id",
+          "delivery_phone",
+          "delivery_mobile",
+          "reference",
+          "outbound_order_product_ids",
+          "outbound_order_pack_ids"
+        ],
+        "order": "billno asc",
+        "limit": 5
+      },
+      "result_summary": {
+        "model": "world.depot.outbound.order",
+        "count": 1,
+        "offset": 0,
+        "returned": 1,
+        "is_truncated": false,
+        "record_count": 1
+      }
+    },
+    {
+      "function_call_seq": 3,
+      "request_seq": 3,
+      "name": "describe_model",
+      "status": "completed",
+      "elapsed_ms": 10,
+      "arguments": {
+        "model": "world.depot.outbound.order.product",
+        "fields": [
+          "outbound_order_id",
+          "product_id",
+          "quantity",
+          "pallets",
+          "name",
+          "product_uom_id",
+          "weight"
+        ]
+      },
+      "result_summary": {
+        "model": "world.depot.outbound.order.product",
+        "field_count": 5
+      }
+    },
+    {
+      "function_call_seq": 4,
+      "request_seq": 3,
+      "name": "describe_model",
+      "status": "completed",
+      "elapsed_ms": 3,
+      "arguments": {
+        "model": "world.depot.outbound.order.pack.info",
+        "fields": [
+          "outbound_order_id",
+          "count",
+          "pack_product_ids",
+          "name",
+          "total_quantity",
+          "pack_type_id"
+        ]
+      },
+      "result_summary": {
+        "model": "world.depot.outbound.order.pack.info",
+        "field_count": 4
+      }
+    },
+    {
+      "function_call_seq": 5,
+      "request_seq": 3,
+      "name": "describe_model",
+      "status": "completed",
+      "elapsed_ms": 2,
+      "arguments": {
+        "model": "world.depot.outbound.order.pack.product",
+        "fields": [
+          "pack_info_id",
+          "product_id",
+          "quantity",
+          "name",
+          "pallets",
+          "product_uom_id"
+        ]
+      },
+      "result_summary": {
+        "model": "world.depot.outbound.order.pack.product",
+        "field_count": 3
+      }
+    },
+    {
+      "function_call_seq": 6,
+      "request_seq": 3,
+      "name": "describe_model",
+      "status": "completed",
+      "elapsed_ms": 3,
+      "arguments": {
+        "model": "stock.warehouse",
+        "fields": [
+          "name",
+          "partner_id",
+          "company_id",
+          "view_location_id",
+          "code"
+        ]
+      },
+      "result_summary": {
+        "model": "stock.warehouse",
+        "field_count": 5
+      }
+    },
+    {
+      "function_call_seq": 7,
+      "request_seq": 3,
+      "name": "describe_model",
+      "status": "completed",
+      "elapsed_ms": 9,
+      "arguments": {
+        "model": "project.project",
+        "fields": [
+          "name",
+          "owner",
+          "partner_id",
+          "company_id"
+        ]
+      },
+      "result_summary": {
+        "model": "project.project",
+        "field_count": 4
+      }
+    },
+    {
+      "function_call_seq": 8,
+      "request_seq": 4,
+      "name": "search_records",
+      "status": "completed",
+      "elapsed_ms": 42,
+      "arguments": {
+        "model": "world.depot.outbound.order.product",
+        "domain": [
+          [
+            "outbound_order_id.billno",
+            "=",
+            "OO202611092750"
+          ]
+        ],
+        "fields": [
+          "product_id",
+          "quantity",
+          "pallets",
+          "weight"
+        ],
+        "order": "id asc",
+        "limit": 100
+      },
+      "result_summary": {
+        "model": "world.depot.outbound.order.product",
+        "count": 3,
+        "offset": 0,
+        "returned": 3,
+        "is_truncated": false,
+        "record_count": 3
+      }
+    },
+    {
+      "function_call_seq": 9,
+      "request_seq": 5,
+      "name": "search_records",
+      "status": "completed",
+      "elapsed_ms": 24,
+      "arguments": {
+        "model": "world.depot.outbound.order.pack.info",
+        "domain": [
+          [
+            "outbound_order_id.billno",
+            "=",
+            "OO202611092750"
+          ]
+        ],
+        "fields": [
+          "count",
+          "total_quantity",
+          "pack_product_ids"
+        ],
+        "order": "id asc",
+        "limit": 100
+      },
+      "result_summary": {
+        "model": "world.depot.outbound.order.pack.info",
+        "count": 1,
+        "offset": 0,
+        "returned": 1,
+        "is_truncated": false,
+        "record_count": 1
+      }
+    },
+    {
+      "function_call_seq": 10,
+      "request_seq": 6,
+      "name": "search_records",
+      "status": "failed",
+      "elapsed_ms": 6,
+      "arguments": {
+        "model": "world.depot.outbound.order",
+        "domain": [
+          [
+            "billno",
+            "=",
+            "OO202611092750"
+          ]
+        ],
+        "fields": [
+          "billno",
+          "project.company_id",
+          "project.company_id.name",
+          "warehouse.name",
+          "warehouse.company_id",
+          "warehouse.partner_id",
+          "warehouse.partner_id.name",
+          "warehouse.partner_id.street",
+          "warehouse.partner_id.street2",
+          "warehouse.partner_id.city",
+          "warehouse.partner_id.zip",
+          "warehouse.partner_id.country_id",
+          "warehouse.partner_id.phone",
+          "project.owner",
+          "project.owner.name",
+          "project.owner.street"
+        ],
+        "order": "billno asc",
+        "limit": 2
+      },
+      "error": {
+        "type": "tool_failed",
+        "message": "The tool could not complete the request.",
+        "details": {
+          "exception_type": "ValueError"
+        }
+      }
+    },
+    {
+      "function_call_seq": 11,
+      "request_seq": 7,
+      "name": "search_records",
+      "status": "completed",
+      "elapsed_ms": 19,
+      "arguments": {
+        "model": "stock.warehouse",
+        "domain": [
+          [
+            "id",
+            "=",
+            4
+          ]
+        ],
+        "fields": [
+          "name",
+          "company_id",
+          "partner_id"
+        ],
+        "order": "id asc",
+        "limit": 2
+      },
+      "result_summary": {
+        "model": "stock.warehouse",
+        "count": 1,
+        "offset": 0,
+        "returned": 1,
+        "is_truncated": false,
+        "record_count": 1
+      }
+    },
+    {
+      "function_call_seq": 12,
+      "request_seq": 7,
+      "name": "search_records",
+      "status": "completed",
+      "elapsed_ms": 15,
+      "arguments": {
+        "model": "project.project",
+        "domain": [
+          [
+            "id",
+            "=",
+            1
+          ]
+        ],
+        "fields": [
+          "name",
+          "company_id",
+          "owner"
+        ],
+        "order": "id asc",
+        "limit": 2
+      },
+      "result_summary": {
+        "model": "project.project",
+        "count": 1,
+        "offset": 0,
+        "returned": 1,
+        "is_truncated": false,
+        "record_count": 1
+      }
+    },
+    {
+      "function_call_seq": 13,
+      "request_seq": 7,
+      "name": "describe_model",
+      "status": "completed",
+      "elapsed_ms": 10,
+      "arguments": {
+        "model": "res.partner",
+        "fields": [
+          "name",
+          "street",
+          "street2",
+          "city",
+          "zip",
+          "country_id",
+          "phone",
+          "email",
+          "parent_id",
+          "commercial_partner_id"
+        ]
+      },
+      "result_summary": {
+        "model": "res.partner",
+        "field_count": 10
+      }
+    },
+    {
+      "function_call_seq": 14,
+      "request_seq": 8,
+      "name": "search_records",
+      "status": "completed",
+      "elapsed_ms": 13,
+      "arguments": {
+        "model": "res.partner",
+        "domain": [
+          [
+            "id",
+            "in",
+            [
+              13,
+              624,
+              1646
+            ]
+          ]
+        ],
+        "fields": [
+          "name",
+          "street",
+          "street2",
+          "city",
+          "zip",
+          "country_id",
+          "phone",
+          "email",
+          "parent_id"
+        ],
+        "order": "id asc",
+        "limit": 10
+      },
+      "result_summary": {
+        "model": "res.partner",
+        "count": 3,
+        "offset": 0,
+        "returned": 3,
+        "is_truncated": false,
+        "record_count": 3
+      }
+    },
+    {
+      "function_call_seq": 15,
+      "request_seq": 8,
+      "name": "search_records",
+      "status": "completed",
+      "elapsed_ms": 5,
+      "arguments": {
+        "model": "res.company",
+        "domain": [
+          [
+            "id",
+            "=",
+            1
+          ]
+        ],
+        "fields": [
+          "name",
+          "partner_id"
+        ],
+        "order": "id asc",
+        "limit": 2
+      },
+      "result_summary": {
+        "model": "res.company",
+        "count": 1,
+        "offset": 0,
+        "returned": 1,
+        "is_truncated": false,
+        "record_count": 1
+      }
+    }
+  ],
+  "knowledge_manifest_sha256": "61d308115befe6122bc6a2733180d6a27982746e8a1d8d4c34aecde03950150e",
+  "knowledge_block_sha256": "ac03b2baa6da395f6e446c5640fd79fcf0b0501fa85f90b6dfc4e1517a5b07c8",
+  "message_manifest_write_ok": true
+}

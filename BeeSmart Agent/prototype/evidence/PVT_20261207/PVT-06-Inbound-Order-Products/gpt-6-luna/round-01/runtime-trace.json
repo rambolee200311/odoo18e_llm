@@ -1,0 +1,539 @@
+{
+  "experiment": "PVT-06 inbound order product details",
+  "date_local": "2026-12-07 Asia/Shanghai",
+  "database": "odoo18e_llm",
+  "thread_id": 53,
+  "message_id": 78,
+  "run_id": "e40b4e9e6b014030a63edb2d1cbbc17b",
+  "model": "gpt-6-luna",
+  "user_task": "查询 Hoymiles 客户 2026 年 11 月份已确认的正常入库订单的产品明细，以订单日期为准。\n显示入库订单号、客户参考号、订单日期、托盘号、产品编码、产品名称、产品实际订单数量及计量单位。\n按订单日期、订单号、托盘号及产品编码升序排列。\n返回可直接打开的 List View 链接。",
+  "requests": [
+    {
+      "request_seq": 1,
+      "model": "gpt-6-luna",
+      "input": [
+        {
+          "role": "user",
+          "content": "查询 Hoymiles 客户 2026 年 11 月份已确认的正常入库订单的产品明细，以订单日期为准。\r\n显示入库订单号、客户参考号、订单日期、托盘号、产品编码、产品名称、产品实际订单数量及计量单位。\r\n按订单日期、订单号、托盘号及产品编码升序排列。\r\n返回可直接打开的 List View 链接。\n\nCurrent saved ERP page context (metadata only): {}\n\nRelevant BeeSmart business mappings for this request (semantic context):\n## Model Mapping\n\n- `res.partner` 是公司、个人、供应商、客户及地址共用的联系人模型；身份和业务角色由具体关联表达。\n\n## Relation Mapping\n\n- `res.partner.parent_id` → 上级联系人/公司；`child_ids` → 子联系人/地址；`commercial_partner_id` → 商业实体联系人。\n- `project.project.owner` 与标准 `project.project.partner_id` 均指向 `res.partner`，但角色独立。\n- `world.depot.inbound.order.owner` 是经 `project` 关联到 `project.project.owner` 的 related 关系。\n- `world.depot.outbound.order.unload_company`、`delivery_company`、`delivery_partner_id` 分别表示收货/卸货方、配送公司、送货地址联系人。\n- `stock.quant.owner_id` 与 `stock.move.line.owner_id` 指向 `res.partner`，表达库存或作业行的货主。\n- `res.partner.source_project_id` → `project.project`，表示地址来源项目。\n\n## Business Description\n\n- 粒度是单条联系人记录；公司、子联系人、送货地址和商业实体可为不同记录，不因名称相近而自动合并或汇总。\n- 业务归属按任务语义选择明确关系：项目 Owner、项目标准客户、库存 Owner、收货方和配送方不是同一角色。\n- 联系人当前地址与出库单上保存的地址快照可能对应不同时间；历史单据地址应依据单据数据，当前地址应依据联系人记录。\n- 按联系人计数与按商业实体计数口径不同；是否纳入子地址或子联系人由当前任务决定。\n\n\n## Model Mapping\n\n- `product.template` 表示产品模板；`product.product` 表示产品变体。产品目录本身不表示客户归属。\n- `world.depot.product.template` 是本地产品导入记录，`state` 描述导入处理状态，不是标准产品模型。\n\n## Relation Mapping\n\n- `product.product.product_tmpl_id` → `product.template`；一个模板可对应多个产品变体。\n- `product.template.categ_id` → `product.category`；模板及变体关联计量单位 `uom.uom`。\n- `world.depot.product.template.product_id` → `product.template`，表示导入记录链接到的标准产品模板。\n- 入库、出库产品行及托盘/包装内容行可通过 `product_id` 关联 `product.product`。\n- `stock.quant`、`stock.move`、`stock.move.line` 的 `product_id` → `product.product`；库存或订单上下文可继续关联所属业务对象。\n\n## Business Description\n\n- 模板粒度适合描述共享产品信息；变体粒度代表具体产品记录。按模板汇总变体会改变记录数和统计粒度。\n- 分类是产品目录分类，不等同于客户、项目或货主归属。客户与产品的业务关联应从任务指定的关系中动态发现，例如订单行或库存。\n- 导入模板行、标准模板、产品变体、订单产品行和库存记录是不同对象，不应混合计数。\n- 产品数量应保留其所在业务行、库存单位及关联关系；字段含义与当前模型关系按需从 Odoo Registry 动态确认。\n\n\n## Model Mapping\n\n- `world.depot.inbound.order` 是入库业务根订单。\n- `world.depot.inbound.order.product` 是订单父产品/托盘行；`world.depot.inbound.order.products.pallet` 是其托盘产品子行；`world.depot.inbound.order.product.serial.number` 是序列号行。\n- `stock.picking`、`stock.move`、`stock.move.line` 表示仓库作业及移动记录，不是订单产品行。\n\n## Relation Mapping\n\n- 根订单 `project` → `project.project`；订单 `inbound_order_product_ids` → 父产品行，反向字段为父行 `inbound_order_id`。\n- 父产品行 `inbound_order_product_pallet_ids` → 托盘产品子行，反向字段为子行 `inbound_order_product_id`；父产品行 `product_serial_number_ids` → 序列号行。\n- 父行或托盘子行 `product_id` → `product.product`；父行的 `product_id` 可为空，产品身份可能只在子行。\n- 根订单 `stock_picking_id` → `stock.picking`；扩展 `stock.picking.inbound_order_id` → 入库根订单。Picking 再关联 moves、move lines、库位、产品、批次和包装。\n- 订单 `owner` 是项目 Owner 的 related 关系；订单自己的 `warehouse`、`pick_type` 与项目配置是不同关联。\n\n## Business Description\n\n- 数据粒度依次包括根订单、父产品/托盘行、托盘产品子行、序列号和仓库移动行。保持订单粒度时，子行应汇总回对应根订单。\n- 源码计算父行 `quantity = Σ(托盘子行.quantity × 父行.pallets)`；父行 `weight_total = Σ(子行.weight × 子行.quantity × 父行.pallets)`。不要再把父行汇总值与子行展开量重复相加。\n- 父行产品为空不代表订单无产品，托盘子行仍可能包含产品和每托数量。托盘数与产品件数是不同口径。\n- 订单日期、计划到货日期、Picking 验证时间和库存当前状态是不同事实；日期、状态或订单类型范围由任务决定。\n\n\n## Model Mapping\n\n- `stock.quant` 是按产品、库位、批次、包装和货主等维度保存的当前库存快照。\n- `stock.move` 表示库存移动；`stock.move.line` 表示更细的作业明细；`stock.picking` 组织仓库操作。\n- `stock.location`、`stock.warehouse`、`stock.lot`、`stock.quant.package` 分别表示库位、仓库、批次/序列和 Odoo 包装容器。\n\n## Relation Mapping\n\n- `stock.quant.product_id` → `product.product`；`location_id` → `stock.location`；`lot_id` → `stock.lot`；`package_id` → `stock.quant.package`；`owner_id` → `res.partner`。\n- `stock.move.picking_id` → `stock.picking`；`product_id` → `product.product`；`move_line_ids` → 移动明细；move 与 move line 均关联源/目标 `stock.location`。\n- `stock.move.line` 关联 `move_id`、`picking_id`、`product_id`、`lot_id`、源/目标库位、来源/结果包装、`owner_id` 和 `product_uom_id`。\n- `stock.location` 的 `quant_ids` → `stock.quant`，并可经库位层级关联仓库；`stock.warehouse` 关联其库位和 Picking 类型。\n- 本地 `stock.picking.inbound_order_id`、`outbound_order_id` → 对应业务根订单；本地 `stock.quant.package.inbound_order_id` → 入库订单。\n- 本地 `stock.move.inbound_order_product_pallet_id`、`outbound_order_product_id`、`transfer_order_line_id` 是 Integer ID 值，不是 ORM 关系字段。\n\n## Business Description\n\n- 当前库存应按 `stock.quant` 快照理解；期间库存流量应从对应 moves 或 move lines、日期及执行状态理解，不能用当前快照倒推历史流量。\n- 在同一产品默认计量单位下，Quant `available_quantity = quantity - reserved_quantity`；保留量、现存量和可用量是不同指标。统计范围是否包含特定库位类型由任务确定。\n- Quant 数量按产品默认计量单位表达；Move line 数量依其操作计量单位。跨单位汇总前须确认换算口径。\n- Odoo 包装容器、业务托盘行、订单托盘数和库存 Quant 是不同对象与粒度；库存 `owner_id` 也不自动等于项目 Owner 或订单收货方。\n\n\nRelevant BeeSmart business skills for this request (semantic context):\n# 入库订单 Business Skill\n\n## 1. 适用范围\n\n当用户任务涉及以下业务时，使用本 Skill：\n\n- 入库订单查询；\n- 入库托盘及产品明细查询；\n- 客户入库产品集合查询；\n- 入库数量、托盘数量及重量统计；\n- 入库计划、到货及实际入库信息查询；\n- 入库相关仓库作业及库存移动查询；\n- 入库费用明细查询及统计；\n- 入库业务单据及附件查询；\n- 入库业务状态及外部系统同步状态查询。\n\n本 Skill 提供入库业务模型、字段语义、数据关系、业务口径及工具使用方法。\n\n根据用户实际任务选择相关知识，不将本 Skill 中的示例条件作为默认业务筛选条件。\n\n## 2. 业务模型与数据关系\n\n### 2.1 入库根订单\n\n主模型：`world.depot.inbound.order`\n\n每条记录代表一个入库业务订单。\n\n| 字段 | 关联模型 | 业务含义 |\n|---|---|---|\n| `project` | `project.project` | 所属业务项目 |\n| `owner` | `res.partner` | 项目货主 |\n| `warehouse` | `stock.warehouse` | 作业仓库 |\n| `project_category_id` | `product.category` | 项目产品类别 |\n| `pick_type` | `stock.picking.type` | 入库作业类型 |\n| `inbound_order_product_ids` | `world.depot.inbound.order.product` | 入库托盘组明细 |\n| `stock_picking_id` | `stock.picking` | 关联入库作业单 |\n| `inbound_order_doc_ids` | `world.depot.inbound.order.docs` | 入库业务文件 |\n| `inbound_order_charge_ids` | `world.depot.inbound.order.charge` | 入库费用明细 |\n\n根订单的 `owner` 关联至 `project.owner`，表示订单所属业务货主。\n\n### 2.2 入库托盘组\n\n模型：`world.depot.inbound.order.product`\n\n每条记录代表一组具有相同产品组成的入库托盘，而不一定代表一个物理托盘或一种产品。\n\n| 字段 | 业务含义 |\n|---|---|\n| `inbound_order_id` | 所属入库根订单 |\n| `project` | 所属业务项目 |\n| `project_name` | 项目名称 |\n| `project_category_id` | 项目产品类别 |\n| `pallet_type` | 托盘类型描述 |\n| `pallet_no` | 托盘编号 |\n| `pallets` | 该组托盘数量 |\n| `product_id` | 父行产品字段，允许为空 |\n| `product_description` | 根据托盘产品子行生成的产品描述 |\n| `quantity` | 该托盘组的产品数量合计 |\n| `weight_total` | 该托盘组的净重合计 |\n| `inbound_order_product_pallet_ids` | 托盘产品子行 |\n| `product_serial_number_ids` | 产品序列号记录 |\n| `is_inbound_handling` | 是否计入入库操作 |\n| `is_scanning` | 是否涉及扫描作业 |\n\n父行的 `product_id` 可能为空。\n\n父行没有 `product_id` 不代表该托盘组没有产品，应继续读取托盘产品子行。\n\n`pallet_no` 是订单托盘组上的编号字段，不应自动等同于仓库实际库存 Package 的编号。\n\n### 2.3 托盘产品明细\n\n模型：`world.depot.inbound.order.products.pallet`\n\n每条记录表示托盘组中单个托盘的一条产品组成明细。\n\n| 字段 | 业务含义 |\n|---|---|\n| `inbound_order_product_id` | 所属入库托盘组 |\n| `project` | 所属项目 |\n| `project_name` | 项目名称 |\n| `project_category_id` | 项目产品类别 |\n| `product_id` | 产品变体，关联 `product.product` |\n| `quantity` | 单个托盘上的该产品数量 |\n| `weight` | 产品单位净重，kg |\n| `weight_subtotal` | 单个托盘上的该产品净重小计 |\n| `adr` | 是否为危险品 |\n| `un_number` | 危险品 UN 编号 |\n| `is_serial_tracked` | 是否按序列号跟踪 |\n| `remark` | 产品明细备注 |\n\n产品身份及产品数量应从托盘产品子行获取。\n\n完整业务关系：\n\n```text\nworld.depot.inbound.order\n    └── inbound_order_product_ids\n        world.depot.inbound.order.product\n            └── inbound_order_product_pallet_ids\n                world.depot.inbound.order.products.pallet\n                    └── product_id\n                        product.product\n```\n\n反向关系：\n\n- 托盘组 → `inbound_order_id` → 根订单；\n- 托盘产品子行 → `inbound_order_product_id` → 托盘组；\n- 托盘产品子行 → `inbound_order_product_id.inbound_order_id` → 根订单；\n- 托盘产品子行 → `product_id` → 产品变体。\n\n### 2.4 产品序列号\n\n模型：`world.depot.inbound.order.product.serial.number`\n\n| 字段 | 业务含义 |\n|---|---|\n| `inbound_order_product_id` | 所属入库托盘组 |\n| `serial_number` | 产品序列号 |\n| `quantity` | 序列号记录对应数量，默认1 |\n\n序列号记录关联托盘组，而不是托盘产品子行。\n\n序列号记录与订单产品明细属于不同业务粒度。\n\n混托情况下，不能仅凭所属托盘组确定某个序列号对应的具体产品。\n\n不要将序列号记录作为源订单产品明细，也不要将序列号数量与订单产品数量直接相加。\n\n### 2.5 仓库执行记录\n\n相关模型：\n\n- `stock.picking`\n- `stock.move`\n- `stock.move.line`\n- `stock.quant.package`\n- `stock.lot`\n\n主要关系：\n\n- 根订单通过 `stock_picking_id` 关联入库作业单；\n- `stock.picking.inbound_order_id` 关联入库根订单；\n- `stock.move.picking_id` 关联仓库作业单；\n- `stock.move.line.move_id` 关联库存移动；\n- `stock.move.line.result_package_id` 表示目标 Package；\n- `stock.move.line.lot_id` 关联批次或序列号。\n\n自定义字段 `stock.move.inbound_order_product_pallet_id` 是 Integer ID，不是 Many2one 关系，不能作为 ORM 关系继续遍历。\n\n现有入库作业创建逻辑按产品汇总生成 Stock Move，再根据物理托盘及产品组成生成 Move Line。\n\n因此，Stock Move、Move Line、Package 与源订单托盘组不一定一一对应。\n\n查询源订单及订单产品时，不应仅使用库存移动记录代替订单数据。\n\n## 3. 入库根订单核心字段\n\n### 3.1 订单基本信息\n\n| 业务含义 | 技术字段 | 说明 |\n|---|---|---|\n| 入库订单号 | `billno` | 系统生成的订单编号，模型 `_rec_name` |\n| 客户/货主 | `owner` | 项目 Owner |\n| 项目 | `project` | 关联 `project.project` |\n| 项目名称 | `project_name` | 项目名称关联字段 |\n| 项目产品类别 | `project_category_id` | 关联项目产品类别 |\n| 客户参考号 | `reference` | 货主提供的订单参考号 |\n| 仓库 | `warehouse` | 作业仓库 |\n| 入库作业类型 | `pick_type` | Picking Type |\n| 订单类型 | `type` | 业务订单类型 |\n| 订单状态 | `state` | 订单确认状态 |\n| 作业状态 | `status` | 仓库作业进度 |\n| 保税仓标记 | `is_bonded` | Bonded Warehouse |\n| 危险品标记 | `is_adr` | ADR |\n| 逐件扫描序列号 | `is_scan_sn` | 是否逐件扫描 SN |\n| 备注 | `remark` | Remark |\n| 其他备注 | `remark1` | Remark 1 |\n\n`billno` 是实际存储的订单编号，可直接用于展示、查询和排序。\n\n不要使用非存储字段 `display_name` 代替 `billno` 进行 SQL 排序。\n\n`reference` 是客户参考号，不是系统入库订单号。\n\n现有源码对同一项目内未取消订单的 `reference` 实施唯一性检查，但不能将 `reference` 视为跨项目全局唯一编号。\n\n### 3.2 日期及时间\n\n| 业务含义 | 技术字段 | 说明 |\n|---|---|---|\n| 订单日期 | `date` | Order Date |\n| 到货日期/计划入库日期 | `a_date` | Arrival Date，计划入库作业日期 |\n| 实际入库日期 | `i_date` | Inbound Date |\n| 实际入库时间 | `i_datetime` | Inbound Datetime |\n| 订单确认人 | `confirm_user_id` | Confirmed By |\n| 订单确认时间 | `confirm_time_server` | 服务器记录的确认时间 |\n| 用户时区确认时间 | `confirm_time_user_tz` | 用户时区的确认时间 |\n\n不同日期字段代表不同业务事实。\n\n- 以订单日期为准时，使用 `date`。\n- 查询 Arrival Date 时，使用根订单的 `a_date`。\n- 查询实际入库日期时，使用 `i_date`。\n- 查询实际入库时间时，使用 `i_datetime`。\n- 查询订单确认时间时，使用相应确认时间字段。\n\n`a_date` 的业务语义是计划到货或计划入库作业日期，不能将其直接认定为货物实际到达时间。\n\n当前源码没有明确提供独立的实际到货时间字段。如果用户明确要求实际到货时间，应根据当前模型扩展及业务记录确定数据来源。\n\n现有日期更新方法会将关联 Picking 的 `date_done` 写入 `i_datetime`，但该方法没有同时写入 `i_date`。不要假定两个字段始终同步或都有值。\n\n当根订单已有用户要求的日期字段时，直接使用根订单字段，不需要为了展示日期而查询关联 Picking。\n\n### 3.3 运输及单据信息\n\n| 业务含义 | 技术字段 | 说明 |\n|---|---|---|\n| 提单号 | `bl_no` | Bill of Lading |\n| 集装箱号 | `cntr_no` | Container No |\n| 发票号 | `invoice_no` | Invoice No |\n| 入库作业单 | `stock_picking_id` | 关联 Stock Picking |\n| 入库文件 | `inbound_order_doc_ids` | 入库文件明细 |\n\n集装箱号、提单号、客户参考号和入库订单号是不同的业务标识。\n\n不能未经确认将其中任何一个字段作为其他字段的替代值。\n\n### 3.4 数量及重量\n\n| 业务含义 | 技术字段 | 说明 |\n|---|---|---|\n| 入库操作托盘数 | `pallets` | 根据参与入库操作的托盘组汇总 |\n| 扫描数量 | `scanning_quantity` | Scanning Quantity |\n| 净重合计 | `weight_total` | 根据参与入库操作的托盘组汇总 |\n| 手工录入净重 | `weight_total_input` | Total Net Weight Input |\n\n根订单的 `pallets` 和 `weight_total` 在现有计算逻辑中仅汇总 `is_inbound_handling=True` 的托盘组。\n\n因此，根订单的托盘数不一定等于全部源订单托盘组的托盘数。\n\n应根据用户要求区分：\n\n- 全部订单托盘数量；\n- 参与入库操作的托盘数量；\n- 实际仓库 Package 数量；\n- 产品数量；\n- 净重及手工录入重量。\n\n不要自动推断 `scanning_quantity` 等于订单产品总数量。\n\n## 4. 业务语义与筛选规则\n\n### 4.1 客户与货主归属\n\n入库订单的业务客户由所属项目的 Owner 决定。\n\n根订单可通过以下关系筛选客户：\n\n- `project.owner.name`\n- `owner.name`\n\n托盘组可使用：\n\n- `inbound_order_id.project.owner.name`\n\n托盘产品子行可使用：\n\n- `inbound_order_product_id.inbound_order_id.project.owner.name`\n\n当用户提供客户名称时，可以直接使用上述关系路径进行 ORM Domain 查询，无需先查询联系人 ID 或项目 ID，除非任务需要进一步确定客户身份。\n\n以下信息不能代替业务货主：\n\n- 项目的 `partner_id`；\n- 产品类别；\n- 作业仓库；\n- 收货方；\n- 产品名称或产品编码中的客户标识。\n\n不要自动推断 `stock.quant.owner_id` 与订单项目 Owner 相同。\n\n### 4.2 订单类型\n\n字段：`type`\n\n| 值 | 业务含义 |\n|---|---|\n| `inbound` | 正常入库订单 |\n| `service` | 服务订单 |\n| `transfer` | 转移订单 |\n\n用户要求正常入库订单时，使用：\n\n`('type', '=', 'inbound')`\n\n根据用户实际要求确定是否包含服务订单和转移订单。\n\n### 4.3 订单状态\n\n字段：`state`\n\n| 值 | 业务含义 |\n|---|---|\n| `new` | 新建 |\n| `confirm` | 已确认 |\n| `cancel` | 已取消 |\n\n用户要求已确认订单时，使用：\n\n`('state', '=', 'confirm')`\n\n用户要求未取消订单时，使用：\n\n`('state', '!=', 'cancel')`\n\n已确认与未取消不是相同的业务范围。\n\n### 4.4 仓库作业状态\n\n字段：`status`\n\n| 值 | 业务含义 |\n|---|---|\n| `planning` | 计划阶段 |\n| `arrive` | 已到货 |\n| `inbound` | 入库阶段 |\n\n订单状态 `state` 与仓库作业状态 `status` 是不同的业务维度。\n\n已确认订单不代表货物已经到达仓库，也不代表已经完成入库。\n\n当用户要求实际完成的仓库入库作业时，应根据任务使用相应的作业状态、实际入库日期或已完成的 Picking 数据。\n\n### 4.5 日期范围\n\n根据用户指定的业务日期字段构建查询范围。\n\n自然月查询优先采用：\n\n- 大于等于该月第一天；\n- 小于下个月第一天。\n\n订单日期、计划到货日期、实际入库日期及订单确认时间必须分别处理。\n\n对于 Datetime 字段，应考虑用户要求的业务时区。\n\n### 4.6 排序\n\n订单编号使用 `billno` 排序。\n\n订单日期及订单号升序排列：\n\n`date asc, billno asc`\n\n根据用户要求选择其他排序字段及方向。\n\n不要使用非存储字段进行 SQL 排序。\n\n### 4.7 保税业务\n\n`is_bonded=True` 表示订单具有保税仓标记。\n\n该字段不能单独证明货物当前海关状态、海关放行状态或 T1 关闭状态。\n\n涉及海关业务时，应使用实际海关业务模型及相关 Business Skill。\n\n### 4.8 测试订单\n\n基础入库订单模型没有通用的测试订单标记。\n\n当用户明确要求排除测试订单时，应根据现有业务规则或模型扩展字段确定筛选条件。\n\n没有明确依据时，不要仅凭订单参考号、名称或备注文本推断测试订单。\n\n## 5. 产品、托盘及数量口径\n\n### 5.1 源订单产品\n\n查询入库订单产品时，应使用三级业务模型：\n\n1. 入库根订单；\n2. 入库托盘组；\n3. 托盘产品子行。\n\n实际产品身份从托盘产品子行的 `product_id` 获取。\n\n不能因为父行 `product_id` 为空而排除该托盘组或订单。\n\n### 5.2 单托产品数量与实际订单数量\n\n托盘产品子行的 `quantity` 表示单个托盘上的产品数量。\n\n父行的 `pallets` 表示具有相同产品组成的托盘数量。\n\n某一产品子行对应的订单产品数量：\n\n`子行.quantity × 父行.pallets`\n\n例如：\n\n某托盘组包含10个相同托盘，每个托盘包含产品 A 20件、产品 B 5件。\n\n则：\n\n- 产品 A 订单数量为200件；\n- 产品 B 订单数量为50件；\n- 托盘组产品总数量为250件；\n- 托盘数量为10托。\n\n不能将子行的单托数量直接作为订单产品总数量。\n\n### 5.3 托盘组产品总数量\n\n父行 `quantity` 是存储的计算字段。\n\n计算公式：\n\n`SUM(子行.quantity × 父行.pallets)`\n\n父行可能包含多种产品，因此父行 `quantity` 不能直接归属于某一个产品。\n\n统计某一产品的入库订单数量时，应按产品子行分别计算，再按产品及用户指定维度汇总。\n\n不要将父行汇总量与子行展开量相加。\n\n### 5.4 产品净重\n\n子行的 `weight` 来源于 `product_id.weight`，表示单位产品净重。\n\n子行 `weight_subtotal` 的计算公式：\n\n`quantity × weight`\n\n该值表示单个托盘上的该产品净重。\n\n该产品在整个托盘组中的净重：\n\n`quantity × weight × 父行.pallets`\n\n父行 `weight_total` 的计算公式：\n\n`SUM(子行.quantity × 子行.weight × 父行.pallets)`\n\n根订单 `weight_total` 仅汇总参与入库操作的托盘组净重。\n\n### 5.5 托盘数量统计\n\n统计全部订单托盘数量时，应在父托盘组粒度汇总 `pallets`。\n\n统计参与入库操作的托盘数量时，应使用 `is_inbound_handling=True` 的托盘组。\n\n混托情况下，一个托盘组可能包含多条产品子行。\n\n不能在产品子行展开后直接累加重复出现的父行托盘数，否则会重复计算托盘数量。\n\n按产品统计涉及的托盘数与统计物理托盘总数是不同的业务指标。\n\n### 5.6 产品集合\n\n产品身份以 `product.product` 变体记录为准。\n\n当任务要求查询出现过的产品或客户产品集合时，按产品记录 ID 去重。\n\n不要按产品名称、条形码或订单行数量去重。\n\n当任务要求查询订单产品明细时，应保留产品明细粒度，不进行产品集合去重。\n\n### 5.7 产品档案信息\n\n通过托盘产品子行的 `product_id` 关联产品档案。\n\n常用产品字段：\n\n| 业务含义 | 技术字段 |\n|---|---|\n| 产品编码 | `default_code` |\n| 产品名称 | `name` |\n| 产品类别 | `categ_id` |\n| 计量单位 | `uom_id` |\n| 条形码 | `barcode` |\n| 单位重量 | `weight` |\n| 体积 | `volume` |\n| HS Code | `hs_code` |\n\n产品计量单位及其他档案信息应来自实际关联产品。\n\n扩展字段以当前模型元数据为准。\n\n## 6. 入库仓库作业与实际库存\n\n### 6.1 入库作业创建\n\n现有入库作业创建逻辑从源订单托盘组及托盘产品子行获取产品需求。\n\n按照产品 ID 汇总：\n\n`SUM(子行.quantity × 父行.pallets)`\n\n同一产品可以来自多个托盘组，创建 Stock Move 时会合并产品需求数量。\n\n因此，Stock Move 数量不能用于推断源订单产品明细行数。\n\n### 6.2 物理托盘与 Package\n\n现有作业创建逻辑根据父行 `pallets` 展开物理托盘，并生成相应 Package。\n\nPackage 编号由客户参考号、集装箱号及顺序号组成。\n\n是否将 Package 关联到入库 Move Line 的 `result_package_id`，取决于项目的 `charge_of_pallet` 配置。\n\n不能假定所有客户的入库记录都具有有效的 Package 关联。\n\n不能将订单托盘组数量、已创建 Package 数量及当前在库 Package 数量直接等同。\n\n### 6.3 库存移动数量\n\n应区分：\n\n- 源订单产品数量；\n- Stock Move 计划需求数量；\n- Move Line 作业数量；\n- 已完成入库数量；\n- 当前库存数量。\n\n用户要求订单数量时，使用源订单产品数据。\n\n用户要求实际完成入库数量时，使用实际仓库执行记录，并确定相应完成状态。\n\n用户要求当前库存时，使用库存模型及对应库存 Business Skill。\n\n不要使用源订单数量代替当前库存。\n\n### 6.4 批次及序列号\n\n产品批次及序列号跟踪方式由产品档案的 `tracking` 字段决定。\n\n实际仓库执行记录通过 Move Line 的 `lot_id` 关联批次或序列号。\n\n订单上的序列号明细与仓库实际扫描记录可能属于不同业务阶段。\n\n根据用户要求选择相应数据来源。\n\n## 7. 入库汇总及派生模型\n\n### 7.1 入库订单汇总模型\n\n模型：`world.depot.inbound.order.summary`\n\n该模型是根据源入库订单、托盘组及托盘产品明细生成的派生汇总表。\n\n主要字段：\n\n| 字段 | 业务含义 |\n|---|---|\n| `order_id` | 入库根订单 |\n| `project` | 项目 |\n| `project_name` | 项目名称 |\n| `type` | 订单类型 |\n| `state` | 订单状态 |\n| `a_date` | 到货/计划入库日期 |\n| `i_date` | 实际入库日期 |\n| `i_datetime` | 实际入库时间 |\n| `reference` | 客户参考号 |\n| `bl_no` | 提单号 |\n| `cntr_no` | 集装箱号 |\n| `pallet_id` | 源订单托盘组 |\n| `pallets` | 汇总表中的托盘数 |\n| `mixed` | 是否包含多条托盘产品明细 |\n| `product_id` | 产品变体 |\n| `product_name` | 产品名称 |\n| `default_code` | 产品编码 |\n| `barcode` | 条形码 |\n| `quantity` | 单托产品数量 |\n| `qty_subtotal` | 产品数量小计 |\n| `stock_picking_id` | 关联入库作业单 |\n\n### 7.2 汇总模型的特殊规则\n\n现有汇总表具有以下特征：\n\n- 通过 `rebuild_summary` 按需重建；\n- 重建时删除原有汇总记录；\n- 重建范围排除已取消订单，但不限定为已确认订单；\n- 无托盘或无产品的订单可能产生占位记录；\n- 缺少产品关联的子行可能被跳过；\n- 同一托盘组的托盘数量仅记录在第一条展开产品行，其余行记录为0；\n- `qty_subtotal` 按 `(pallets or 1) × quantity` 生成；\n- 部分订单字段通过 Related Field 读取，其他字段为重建时保存的数据。\n\n因此，汇总表不是实时、完整的源业务记录。\n\n不能仅凭汇总表存在就认定其数据已经刷新。\n\n按产品筛选汇总表后直接累加 `pallets`，可能遗漏其他产品行所承载的托盘数量。\n\n当任务要求当前准确的源订单数据时，优先使用源订单三级模型。\n\n只有任务明确适用汇总表，且其数据范围和刷新状态满足要求时，才使用该模型。\n\n### 7.3 入库订单产品展开模型\n\n模型：`world.depot.inbound.order.product.details`\n\n该模型用于展示单个入库订单的展开产品明细。\n\n主要字段包括：\n\n- `inbound_order_id`\n- `bl_no`\n- `cntr_no`\n- `pallet_id`\n- `pallets`\n- `mixed`\n- `product_id`\n- `product_name`\n- `default_code`\n- `barcode`\n- `quantity`\n- `qty_subtotal`\n\n该模型由 `view_inbound_order_product_details` 按需生成，生成前会删除对应订单的旧展开记录。\n\n它不是持续维护的源订单产品明细表。\n\n不要将其直接作为跨订单、跨月份产品统计的权威数据来源。\n\n不要为了普通查询而主动调用会删除或重建业务派生记录的方法。\n\n## 8. 入库费用\n\n### 8.1 根订单费用字段\n\n| 业务含义 | 技术字段 |\n|---|---|\n| 港至仓运输费 | `inbound_trucking_charge` |\n| 港口附加费用 | `inbound_terminal_surcharge` |\n| 港口附加费用备注 | `inbound_terminal_surcharge_remark` |\n| 入库操作费 | `inbound_handling_charge` |\n| 系统及文件管理费 | `inbound_system_file_charge` |\n| 危险品申报费 | `inbound_DGD_charge` |\n| 扫描费用 | `inbound_scanning_charge` |\n\n这些字段表示根订单保存的费用数据。\n\n不要自动推断其与费用明细模型完全一致。\n\n### 8.2 托盘组费用字段\n\n模型：`world.depot.inbound.order.product`\n\n| 字段 | 业务含义 |\n|---|---|\n| `is_inbound_handling` | 是否涉及入库操作 |\n| `inbound_handling_price` | 入库操作单价 |\n| `inbound_handling_unit` | 计费单位，pallet 或 piece |\n| `inbound_handling_charge` | 入库操作费用 |\n| `is_scanning` | 是否涉及扫描 |\n| `inbound_scanning_price` | 扫描单价 |\n| `inbound_scanning_charge` | 扫描费用 |\n\n托盘组费用、根订单费用及独立费用明细可能属于不同计费结构。\n\n不能未经确认直接相加。\n\n### 8.3 独立费用明细\n\n模型：`world.depot.inbound.order.charge`\n\n每条记录代表一项入库订单费用。\n\n| 字段 | 业务含义 |\n|---|---|\n| `inbound_order_id` | 所属入库订单 |\n| `charge_item_id` | 费用项目 |\n| `quantity` | 计费数量 |\n| `charge_unit_name` | 费用项目关联的计费单位名称 |\n| `charge_unit_id` | 订单选择的计费单位 |\n| `unit_price` | 费用单价 |\n| `amount` | 费用金额 |\n| `currency_id` | 币种 |\n| `description` | 费用说明 |\n\n关联模型：\n\n- `world.depot.charge.item`\n- `world.depot.charge.unit`\n- `res.currency`\n\n费用金额 `amount` 是存储计算字段。\n\n计算公式：\n\n`amount = quantity × unit_price`\n\n### 8.4 费用查询与统计\n\n查询独立费用明细时，优先使用 `world.depot.inbound.order.charge`。\n\n通过 `inbound_order_id` 关联根订单，并按客户、项目、日期、类型及状态进行筛选。\n\n费用统计应区分：\n\n- 费用项目；\n- 计费数量；\n- 计费单位；\n- 单价；\n- 金额；\n- 币种。\n\n不同币种金额不能未经换算直接合计。\n\n不能将根订单费用、托盘组费用和独立费用明细默认视为三套独立费用进行累加。\n\n订单费用记录也不能直接等同于已经确认的应收账款、应付账款或已开票金额。\n\n## 9. 入库业务文件\n\n模型：`world.depot.inbound.order.docs`\n\n| 字段 | 业务含义 |\n|---|---|\n| `inbound_order_id` | 所属入库订单 |\n| `doc_type` | 文件类型 |\n| `description` | 文件说明 |\n| `filename` | 文件名称 |\n| `file` | 文件内容 |\n\n文件类型：\n\n| 值 | 业务含义 |\n|---|---|\n| `origin` | 原始业务文件 |\n| `cmr` | CMR 文件 |\n| `sn_details` | 序列号明细文件 |\n| `other` | 其他文件 |\n\n原始业务文件可能同时生成关联根订单的 `ir.attachment` 记录。\n\n文件明细与附件可能表示同一份业务文件，不应直接累加为独立文件数量。\n\n普通文件列表查询优先读取文件名称、类型、说明及关联订单。\n\n只有任务明确需要文件内容时，才读取 Binary 字段或附件内容。\n\n## 10. 外部系统同步状态\n\n现有入库订单包含 Hoymiles 专用状态同步扩展。\n\n### 10.1 订单确认状态同步\n\n| 字段 | 业务含义 |\n|---|---|\n| `set_status_to_confirmed` | 订单确认状态同步标记 |\n| `set_status_to_confirmed_time` | 同步处理记录时间 |\n| `status_to_confirmed_error_msg` | 同步错误信息 |\n\n该同步使用订单确认时间及订单业务标识向外部系统发送确认状态。\n\n### 10.2 入库结果同步\n\n| 字段 | 业务含义 |\n|---|---|\n| `set_inbound_result_sync` | 入库结果同步标记 |\n| `set_inbound_result_sync_time` | 同步处理记录时间 |\n| `inbound_result_sync_error_msg` | 同步错误信息 |\n\n现有入库结果同步从关联 Picking 及 Stock Move 获取入库结果数据。\n\n同步时间字段可能在失败处理时更新，不能仅凭同步时间存在认定同步成功。\n\n### 10.3 同步状态使用规则\n\n应区分：\n\n- 本地订单确认状态；\n- 本地仓库作业状态；\n- 外部系统确认状态同步标记；\n- 外部系统入库结果同步标记。\n\n外部同步成功不代表当前库存仍然存在。\n\n同步标记为 False 也不一定代表本地业务没有完成。\n\n这些字段属于客户专用扩展，不应自动作为所有客户的通用业务状态。\n\n查询同步情况时，只读取相关状态、时间及错误信息，不主动触发外部 API 同步。\n\n## 11. 查询策略与工具使用\n\n### 11.1 优先使用已知业务知识\n\n优先使用 Business Mapping 和本 Skill 已提供的模型、字段、关系及业务语义。\n\n当现有知识足以完成任务时，直接组织工具参数并执行任务。\n\n只有存在必要的字段、关系或模型信息缺失时，才调用 `describe_model` 或 `discover_models`。\n\n不要重复探索已经明确的模型及字段，不要反复猜测技术字段名称。\n\n### 11.2 单模型查询\n\n当用户要求的筛选条件、展示字段和排序能够通过同一个业务模型表达时，直接调用 `create_view`。\n\n提供：\n\n- 目标 Model；\n- Domain；\n- Fields；\n- Order；\n- 与用户任务对应的视图名称。\n\n不需要预先读取业务记录样本，不需要建立本地 `result_ref`，也不需要将业务数据传给大模型。\n\n例如，查询入库订单基本信息时，可直接使用根订单的：\n\n`billno, owner, project, reference, date, a_date, i_date, state`\n\n根据用户实际要求选择字段。\n\n由 Odoo ORM 执行查询，由 Odoo 原生 List View 负责数据展示及分页。\n\n### 11.3 关联模型查询\n\n当任务涉及托盘组时，优先使用：\n\n`world.depot.inbound.order.product`\n\n当任务涉及实际订单产品明细时，优先使用：\n\n`world.depot.inbound.order.products.pallet`\n\n通过 ORM 关系路径筛选所属根订单。\n\n当任务要求展示产品总数量时，应使用子行数量与父行托盘数的计算口径。\n\n不能因为原生 List View 可以展示子行 `quantity`，就将其作为已经计算完成的订单产品总数量。\n\n当用户要求的展示字段或计算结果无法由当前模型直接提供时，根据现有工具能力选择可行的交付方式。\n\n不得虚构字段或声称已经完成不支持的计算。\n\n### 11.4 本地产品集合处理\n\n当目标产品模型无法通过现有 ORM Domain 表达业务范围时，使用 `search_records` 的本地结果模式。\n\n例如：\n\n- 源模型：`world.depot.inbound.order.products.pallet`；\n- Domain：根据用户任务筛选所属入库订单；\n- `result_mode=\"local\"`；\n- `result_field=\"product_id\"`。\n\n完整查询结果保留在 Odoo 本地。\n\n工具返回本次执行有效的 `result_ref`、目标模型及数量，不返回完整业务记录或 ID 列表。\n\n### 11.5 多来源集合合并\n\n当任务需要合并入库、出库、库存等多个来源的产品集合时：\n\n1. 分别确定每个来源的业务范围。\n2. 在各来源模型中执行本地查询。\n3. 将各来源结果投影至相同的目标模型。\n4. 将多个 `result_refs` 交给 `create_view`。\n5. 由 Runtime 在 Odoo 本地合并、按记录 ID 去重，并应用目标模型 Domain。\n\n不得遗漏任何来源的客户归属及其他必要业务条件。\n\n### 11.6 样本与完整数据\n\n`search_records` 的 sample 模式用于必要的样本读取，最多向模型返回100条记录。\n\n该限制是模型样本传输上限，不是 Odoo 本地查询上限。\n\n需要完整集合时，使用 local 模式。\n\n不要通过反复分页将完整业务数据集传给大模型。\n\n### 11.7 统计与计算\n\n根据用户要求确定：\n\n- 业务数据来源；\n- 数据粒度；\n- 客户及项目范围；\n- 日期范围；\n- 产品及托盘数量口径；\n- 重量及费用口径；\n- 分组及汇总维度。\n\n使用现有工具实际支持的查询、集合处理及计算能力。\n\n产品集合去重不等于产品数量汇总。\n\n托盘产品子行的数量不等于订单产品总数量。\n\n不要声称已经执行未经实际工具调用完成的计算、分组、汇总或统计。\n\n## 12. 原生 List View 交付\n\n根据用户要求选择目标模型、筛选条件、展示字段和排序。\n\n单模型查询优先直接使用 `create_view`。\n\n需要本地集合处理时，使用有效的 `result_refs`。\n\n成功创建符合任务要求的 List View 后，直接向用户返回对应链接。\n\n不要为了探索字段或尝试排序而创建无必要的试验视图。\n\n如果工具明确返回字段或排序错误，应根据错误信息修正参数，不要重复提交相同的无效参数。\n\n最终交付链接应对应实际选择的业务结果，而不是中间试验视图。\n\n如果部分要求无法完成，应简洁说明未完成的内容及实际限制。\n\n业务结果由用户查看和确认，不需要额外执行与用户任务无关的业务正确性核对。\n\n# Stock Business Skill\n\n## 1. 适用范围与字段属性\n\n用户查询当前库存、仓库、库位、托盘、批次/序列号、货主或库存产品时，按用户要求选择记录粒度和模型。本文以当前 Odoo Registry 与仓库源码为依据；不同安装模块或字段权限可能改变可用字段，工具调用前仍需以当前用户可读元数据为准。\n\n下表属性记号：`S`=Registry 中存储字段；`Q`=ORM 可用于 Domain 搜索（存储字段或带搜索方法）；`O`=可用作 ORM 排序字段；`I`=有数据库索引。`R` 表示非存储 related 字段；`C` 表示 computed 字段。One2many/Many2many 即使可用于关系 Domain，也不是 SQL 排序列。直接 Many2one 排序遵循关联模型的 `_order`，不表示可以按任意关联属性排序。\n\n## 2. 六个核心模型字段\n\n### 2.1 `stock.quant`：库存快照\n\n每条记录是一个产品变体在库位、批次、Package、货主等维度上的库存 Quant。\n\n| 字段 | 类型 / 关系 | Registry 属性 | 业务含义 |\n|---|---|---|---|\n| `product_id` | Many2one → `product.product` | S/Q/O/I | Quant 对应的产品变体/SKU；必填。 |\n| `product_tmpl_id` | Many2one → `product.template` | R/Q/O | 经 `product_id.product_tmpl_id` 到模板；不是 Quant 的产品粒度。 |\n| `product_uom_id` | Many2one → `uom.uom` | R/Q/O | 产品默认计量单位。 |\n| `product_categ_id` | Many2one → `product.category` | R/Q/O | 经产品模板取得的产品类别。 |\n| `location_id` | Many2one → `stock.location` | S/Q/O/I | Quant 实际归属库位；必填。 |\n| `warehouse_id` | Many2one → `stock.warehouse` | R/Q/O | 经 `location_id.warehouse_id` 得到；库位不能归属仓库时可为空。 |\n| `lot_id` | Many2one → `stock.lot` | S/Q/O/I | 批次或序列号维度，可为空。 |\n| `package_id` | Many2one → `stock.quant.package` | S/Q/O/I | 当前系统中的托盘维度，可为空。 |\n| `owner_id` | Many2one → `res.partner` | S/Q/O/I（部分索引） | Quant 的库存货主联系人；不自动等于项目档案货主。 |\n| `company_id` | Many2one → `res.company` | R/Q/O | 经库位得到的公司。 |\n| `quantity` | Float | S/Q/O | 现存数量，使用产品默认计量单位。 |\n| `reserved_quantity` | Float | S/Q/O | 已预留数量，同样使用产品默认计量单位。 |\n| `available_quantity` | Float | C；不可 Q/O | 计算值 `quantity - reserved_quantity`。当前 Registry 中非存储且无搜索方法，不能把它作为 Domain 或排序字段。 |\n| `in_date` | Datetime | S/Q/O | Odoo Quant 的 Incoming Date；不能与订单计划到货日、业务实际入库日或托盘生命周期起点混为一谈。 |\n| `tracking` | Selection | R/Q/O | 经产品得到的跟踪方式：`none`、`lot` 或 `serial`。 |\n| `on_hand` | Boolean | C/Q，不可 O | 非存储字段，有 Odoo 搜索方法；它不是可任意排序的持久字段。 |\n| `inventory_date` | Date | S/Q/O | 盘点计划日期，存储计算字段。 |\n| `last_count_date` | Date | C；不可 Q/O | 当前 Registry 中为非存储计算字段且无搜索方法。 |\n\n### 2.2 `stock.quant.package`：托盘\n\n在 BeeSmart 当前系统中，**Odoo Package 就是业务托盘**。每条记录代表一个托盘容器；托盘所含产品、批次、数量及当前位置由关联 Quant 表达，一个托盘可以有多个 Quant。\n\n| 字段 | 类型 / 关系 | Registry 属性 | 业务含义 |\n|---|---|---|---|\n| `name` | Char | S/Q/O/I（trigram） | Odoo Package Reference；在本系统作为系统托盘编号/显示编号。其生成方式随入库流程而异，源码未定义统一格式或全局唯一约束。 |\n| `barcode` | Char | S/Q/O/I（唯一约束） | 托盘扫描条码，与 `name`、原托盘号是不同标识。当前扩展在创建时若未提供条码会生成 8 位大写十六进制字符串，并以 SQL 约束保证条码唯一。 |\n| `original_pallet_no` | Char | S/Q/O/I | 入库来源托盘编号字段。已知填充路径会从订单托盘行的 `pallet_no` 复制；未知托盘结构路径可能把系统生成的编号同时写入此字段，因此不能一概解释为供应商原始标签。 |\n| `billno` | Char | S/Q/O | 来源入库单号副本；入库建包流程从入库订单复制。 |\n| `reference` | Char | S/Q/O | 来源订单的货主参考号副本；不等同系统订单号。 |\n| `cntr_no` | Char | S/Q/O | 来源订单的集装箱号副本。 |\n| `inbound_order_id` | Many2one → `world.depot.inbound.order` | S/Q/O/I | 来源入库订单链接，可沿订单取得项目、项目货主和类别；旧包或其他创建路径可能未填。 |\n| `actual_inbound_pallet_id` | Many2one → `world.depot.inbound.order.actual.pallet` | S/Q/O/I | 实际入库托盘绑定记录链接；该记录自身再关联 Package。 |\n| `quant_ids` | One2many → `stock.quant` | S/Q，不可 O | 托盘内非零现存或预留数量的 Quant 集合。 |\n| `package_type_id` | Many2one → `stock.package.type` | S/Q/O/I | Odoo 包装类型配置。 |\n| `package_use` | Selection | S/Q/O | Odoo 容器使用方式：`disposable` 或 `reusable`；这是可复用性设置，不改变本系统“Package 即托盘”的业务称呼。 |\n| `location_id` | Many2one → `stock.location` | S/Q/O/I，存储计算 | 计算时取第一个正数 Quant 的位置；若托盘库存分散在多个库位，该字段不是完整位置列表，具体位置以各 Quant 的 `location_id` 为准。 |\n| `company_id` | Many2one → `res.company` | S/Q/O/I，存储计算 | 根据包内 Quant 公司信息计算。 |\n| `owner_id` | Many2one → `res.partner` | C/Q，不可 O | 由包内 Quant 计算；仅当 Quant 货主一致时才得到统一货主，并有自定义搜索方法。 |\n| `shipping_weight` | Float | S/Q/O | Package 运送重量，不等同产品净重合计。 |\n| `pack_date` | Date | S/Q/O | Odoo Package Pack Date，不等同收货/入库日期。 |\n| `valid_sscc` | Boolean | C；不可 Q/O | 计算 Package 名称是否符合 SSCC 编码格式。 |\n| `lifecycle_state` | Selection | S/Q/O/I | 自定义值 `active`、`consumed`、`closed`；生命周期状态，详见第 4 节。 |\n| `lifecycle_start_datetime` | Datetime | S/Q/O/I | 自定义托盘生命周期开始时间，详见第 4 节。 |\n| `consumed_datetime` | Datetime | S/Q/O/I | 自定义托盘被耗尽/离开内部库存的时间，详见第 4 节。 |\n\n### 2.3 `stock.location`：库位\n\n| 字段 | 类型 / 关系 | Registry 属性 | 业务含义 |\n|---|---|---|---|\n| `name` | Char | S/Q/O | 当前层级库位名称。 |\n| `complete_name` | Char | S/Q/O，存储递归计算 | 含父级路径的完整库位名。 |\n| `usage` | Selection | S/Q/O/I | `supplier`、`view`、`internal`、`customer`、`inventory`、`production`、`transit`。决定位置的仓储语义。 |\n| `location_id` | Many2one → `stock.location` | S/Q/O/I | 父库位。 |\n| `child_ids` | One2many → `stock.location` | S/Q，不可 O | 子库位。 |\n| `parent_path` | Char | S/Q/O/I | Odoo 父级路径结构，支持层级查找。 |\n| `company_id` | Many2one → `res.company` | S/Q/O/I | 所属公司；可按配置留空共享。 |\n| `quant_ids` | One2many → `stock.quant` | S/Q，不可 O | 该库位上的 Quant 集合。 |\n| `warehouse_view_ids` | One2many → `stock.warehouse` | S/Q，不可 O | 以此位置作为仓库视图位置的仓库。 |\n| `warehouse_id` | Many2one → `stock.warehouse` | S/Q/O，存储计算 | 由库位层级计算的所属仓库。 |\n| `active` | Boolean | S/Q/O | 库位启用状态；Odoo 默认 `active_test` 可能隐藏归档记录。 |\n| `is_bonded` | Boolean | S/Q/O | BeeSmart 扩展的 Bonded Warehouse 标记，默认 False。Quant 没有独立保税标志；按保税位置查询时经 `quant.location_id.is_bonded` 关联。 |\n| `location_type` | Many2one → `stock.location.type` | S/Q/O | BeeSmart 附加库位类型；类型表仅定义 `code`、`name`、`description`，具体分类值来自配置记录，源码没有固定枚举含义。 |\n\n`usage='view'` 是用于层级汇总的虚拟节点，不能直接存货。统计子库位时不要把父级汇总节点与子库位 Quant 重复相加。\n\n### 2.4 `stock.lot`：批次 / 序列号\n\n| 字段 | 类型 / 关系 | Registry 属性 | 业务含义 |\n|---|---|---|---|\n| `name` | Char | S/Q/O/I（trigram） | 批次号或序列号标识。具体生成格式随产品跟踪和入库流程而异。 |\n| `ref` | Char | S/Q/O | 批次/序列号内部参考号。 |\n| `product_id` | Many2one → `product.product` | S/Q/O/I | 批次/序列号所属产品变体；必填。 |\n| `product_uom_id` | Many2one → `uom.uom` | R/Q/O | 产品默认单位。 |\n| `quant_ids` | One2many → `stock.quant` | S/Q，不可 O | 该批次/序列号的库存明细。 |\n| `product_qty` | Float | C/Q，不可 O | 跨相关 Quant 计算的在手数量，带搜索方法；不保留库位、托盘等 Quant 粒度。 |\n| `location_id` | Many2one → `stock.location` | S/Q/O，存储计算 | 单一位置摘要；批次若分布于多个库位可能为空，精确位置查 Quant。 |\n| `company_id` | Many2one → `res.company` | S/Q/O/I，存储计算 | 批次公司。 |\n| `bill_of_lading` | Char | S/Q/O | BeeSmart 扩展提单号。Picking 完成处理会尝试从 Picking 头复制；仅在 Lot 的提单号和 Container Number 都为空时执行，且 Picking 有值才写入。 |\n| `cntrno` | Char | S/Q/O | BeeSmart 扩展集装箱号；填充规则同上。 |\n| `expiration_date` | Datetime | S/Q/O，存储计算 | 启用产品有效期时，批次/序列号的到期时间；产品有效期启用且 Lot 尚无值时由产品模板保质期计算。 |\n| `use_date` | Datetime | S/Q/O，存储计算 | Best Before，商品开始劣化但尚未到危险期限的时间。 |\n| `removal_date` | Datetime | S/Q/O，存储计算 | 建议从库存移出的时间；Odoo FEFO 可按此字段执行移除策略。 |\n| `alert_date` | Datetime | S/Q/O，存储计算 | 有效期提醒日期。后三个日期按产品模板的相应提前天数由 `expiration_date` 计算/更新。 |\n\n这些有效期字段由已安装的 `product_expiry` 扩展提供。它们描述 Lot，不是托盘生命周期或库存货龄。\n\n### 2.5 `product.product`：产品变体\n\n| 字段 | 类型 / 关系 | Registry 属性 | 业务含义 |\n|---|---|---|---|\n| `name` | Char | R/Q/O | 变体显示名，related 到模板名称。 |\n| `default_code` | Char | S/Q/O/I | 产品内部编码/SKU。 |\n| `code` | Char | C；不可 Q/O | 计算的 Reference 字段，不是库存主查询的默认编码字段。 |\n| `barcode` | Char | S/Q/O/I（非空索引） | 产品识别条码。 |\n| `active` | Boolean | S/Q/O | 变体启用状态。 |\n| `product_tmpl_id` | Many2one → `product.template` | S/Q/O/I | 所属模板；必填。 |\n| `categ_id` | Many2one → `product.category` | R/Q/O | 模板产品类别。 |\n| `uom_id` | Many2one → `uom.uom` | R/Q/O | 默认单位。 |\n| `tracking` | Selection | R/Q/O | `none`、`lot`、`serial` 跟踪方式。 |\n| `is_storable` | Boolean | R/Q/O | 模板是否为可库存产品。 |\n| `weight` / `volume` | Float | S/Q/O | 产品变体重量、体积。 |\n\n### 2.6 `product.template`：产品模板\n\n| 字段 | 类型 / 关系 | Registry 属性 | 业务含义 |\n|---|---|---|---|\n| `name` | Char | S/Q/O/I（trigram） | 模板名称。 |\n| `active` | Boolean | S/Q/O | 模板启用状态。 |\n| `categ_id` | Many2one → `product.category` | S/Q/O | 模板产品类别。 |\n| `default_code` | Char | S/Q/O，存储计算 | 模板内部参考；具体库存 SKU 仍应使用变体的 `default_code`。 |\n| `barcode` | Char | C/Q，不可 O | 由变体条码计算/搜索的模板条码；非存储。 |\n| `uom_id` | Many2one → `uom.uom` | S/Q/O | 默认库存单位。 |\n| `tracking` | Selection | S/Q/O，存储计算 | 模板跟踪方式：无、批次或序列号。 |\n| `is_storable` | Boolean | S/Q/O，存储计算 | 是否为可库存商品。 |\n| `product_variant_ids` | One2many → `product.product` | S/Q，不可 O | 模板下的所有变体。 |\n| `product_variant_id` | Many2one → `product.product` | C；不可 Q/O | 计算得到的首个变体，不代表模板下唯一变体。 |\n| `product_variant_count` | Integer | C；不可 Q/O | 变体数量计算值。 |\n| `weight` / `volume` | Float | S/Q/O，存储计算 | 模板重量和体积；变体也有自身字段。 |\n\n## 3. BeeSmart 项目、货主、产品与库存关系\n\n- BeeSmart 项目档案的 `project.project.owner` 是 `res.partner` 联系人。入库、出库和调拨业务单的 `owner` 来源于该项目 Owner；业务查询所说的“项目货主/客户联系人”应沿项目 Owner 关系取得。\n- 项目 `category` 关联 `product.category`。入库订单的 `project_category_id` 关联 `project.category`；入库托盘产品行选择 `product.product`，源码用产品 `categ_id` 与项目类别形成选择 Domain。类别是产品分类/订单选品条件，不足以证明某产品只属于一个项目。\n- `stock.quant.product_id` 关联 `product.product` 变体；Quant 本身没有 `project_id`。不能仅凭产品类别、产品编码或 `stock.quant.owner_id` 推断项目归属。\n- 入库订单 `project` 为必填 Many2one，关联 `stock_picking_id`；Picking 通过 `inbound_order_id` 回链入库订单。出库订单 `project` 为必填，分别有 `picking_PICK`、`picking_Out`；Picking 通过 `outbound_order_id` 回链。当前 Registry 也有 `stock.picking.project_id`。因此按项目追溯库存作业应优先用现有 Project/Order/Picking 关系，而不是猜测。\n- `stock.quant.package.inbound_order_id` 和 `actual_inbound_pallet_id` 可为部分托盘提供入库来源、项目及货主路径；如果这些来源关系为空，不能仅由 Quant 的产品或货主补造项目关系。\n- `stock.quant.owner_id` 是独立 `res.partner` 库存货主。它与 `project.project.owner` 可能相同，但模型没有自动 related 关系，只有记录数据/业务规则明确建立时才可视为一致。\n\n## 4. 托盘编号、生命周期、入库日期与货龄\n\n### 4.1 托盘及编号\n\n- 当前系统中 `stock.quant.package` 是实体托盘；`stock.quant.package.name` 是 Odoo Package Reference，也是库存界面及仓库流程使用的系统托盘编号。入库建包源码会按订单参考号、容器号、托盘序号等生成名称；未知托盘结构流程会按订单参考/单号及 Package 生成托盘编号。格式取决于项目的 Package Generation Mode 和具体入库路径，没有一个适用于所有历史数据的统一生成格式。\n- 订单模型 `world.depot.inbound.order.product.pallet_no` 是订单托盘行上的业务编号；`pallets` 是该订单行表示的托盘数量。它与实际库存 Package 是不同模型/粒度。\n- `world.depot.inbound.order.actual.pallet` 是实际入库托盘绑定记录，字段包括 `inbound_order_id`、`package_id`、`pallet_no`、`state`、产品行和序列号行。源码约束每个实际托盘 Package 只能绑定一条实际托盘记录；`pallet_no` 在同一入库订单内唯一。\n- Package 上的 `original_pallet_no` 在已知结构建包流程中从订单托盘行复制；未知结构创建流程会把生成的托盘编号写入该字段。因此它是来源/原始业务托盘号栏位，具体内容须看创建路径，不保证是供应商标签。\n- `barcode` 是扫描用系统条码，`name` 是托盘业务显示编号，`original_pallet_no` 是来源编号字段；不要将三者互换。\n- Package 的 `billno`、`reference`、`cntr_no` 是创建时从来源入库订单复制的单号、货主参考号、集装箱号副本，不代表当前 Quant 的项目或货主字段。\n\n### 4.2 生命周期与货龄\n\n- 托盘生命周期字段在 `stock.quant.package` 上，不在 `stock.quant` 上。`lifecycle_state` 的 Registry 选项是 `active`、`consumed`、`closed`。\n- 当前 Picking 完成钩子处理入库/出库作业：若托盘在内部库位仍有正数 Quant，设为 `active`；首次完成入库且起始时间为空时，将 `lifecycle_start_datetime` 设为 Picking `date_done`（无值时退到当前时间）；若之前为 active 且内部正数 Quant 已清空，则设为 `consumed` 并记录 `consumed_datetime`。`closed` 会跳过该钩子更新；源码未定义可通用于所有任务的 closed 业务原因，不要自行解释。\n- `lifecycle_start_datetime` 只在尚为空时写入，通用钩子不会在重新变为 active 时重置。因此对可复用 Package，不能未经核实就把它当作当前这一轮周转的起始时间。一个历史回填 cron 明确按单一项目名称筛选，旧数据的字段覆盖不保证所有项目一致。\n- `stock.quant.package` 没有 `age_days` 字段。现有库存历史报表会从 Stock Move Line 重建托盘在库区间，并按报表截止日或耗尽日减首次入库日、首尾日均计入（`+1`）计算报表货龄。这是报表口径，不是通用持久字段；用户未指定“截止日”“实际入库日期口径”时，不应自行声称某个货龄值是系统标准。\n\n### 4.3 入库日期不可互换\n\n| 字段 | 来源及含义 |\n|---|---|\n| `world.depot.inbound.order.date` | 订单日期。 |\n| `a_date` | 计划到货/入库作业日期，不是实际到货日期。 |\n| `i_date` | 入库单实际操作日期；Picking 完成处理在 `date_done` 有值时写入。 |\n| `i_datetime` | 入库单实际时间字段；定时更新逻辑按 `scheduled_date` 选取关联的首张非取消 Picking，并在其 `date_done` 有值时写入。该逻辑没有同时写 `i_date`；源码中两字段分别赋值，不应假定始终同步。 |\n| `actual_inbound_date` / `actual_inbound_datetime` | 自定义业务日期/时间。已确认订单在项目 `stock_report_date_mode='business'` 时可通过确认向导录入；日期由输入 Datetime 按用户时区转换得到。 |\n| `stock.quant.in_date` | Odoo Quant 自身的 Incoming Date，不是订单的 `a_date`、手工业务日期或托盘生命周期字段。 |\n| `stock.quant.package.lifecycle_start_datetime` | 托盘生命周期开始字段；由托盘库存/完成 Picking 流程维护，来源口径与订单业务日期不同。 |\n\n项目的 `stock_report_date_mode` 选择 `validation`（Picking Validation Time）或 `business`（Order Business Date）；日期报表应先查项目配置并遵循具体报表路径，不能把所有日期列合并为一个“入库日期”。\n\n## 5. 批次、保质期、保税与库位类型\n\n- `stock.lot.name` 是批次/序列号标识，`product_id` 是对应变体，`quant_ids` 才包含该 Lot 的位置和托盘库存粒度。`product_qty` 是 Lot 级数量摘要；`location_id` 仅为单位置摘要，分布在多位置时可能为空。\n- BeeSmart 的 `stock.lot.bill_of_lading`、`cntrno` 分别是提单号、集装箱号。Picking 完成时的扩展代码尝试从 Picking 头复制；Lot 两字段都为空才进入写入逻辑。产品批次创建流程各异，不能假定每个 Lot 都有这两项。\n- `expiration_date`、`use_date`、`removal_date`、`alert_date` 由已安装 `product_expiry` 提供。有效期启用且到期时间缺失时，`expiration_date` 可按产品模板保质期生成；其余日期依据模板上的提前天数计算。过期日、最佳使用日、移出日和提醒日含义不同。\n- 保税标记位于 `stock.location.is_bonded`，不是 `stock.quant` 字段。库存查询经 `quant.location_id.is_bonded` 判断库位标记；该标记说明库位配置，不能自动证明每个货品的海关监管状态。\n- `stock.location.location_type` 关联 `stock.location.type` 配置。源码只定义 `code`、`name`、`description`，具体类型名称及业务定义来自当前配置数据，不应猜测。\n\n## 6. Agent 查询与 View Generator 边界\n\n- Business Mapping 已明确目标模型时直接使用；只为当前任务缺少的字段/关联调用 `describe_model`。\n- 当前库存和托盘库存明细优先以 `stock.quant` 为主模型，保留产品、库位、Lot、Package、Owner 和数量粒度。只有用户要产品集合时才按变体去重；不要默认合并 Quant。\n- `search_records(result_mode=\"local\")` 在 Odoo 本地按当前用户权限查询完整 ORM 结果并返回 `result_ref`，不会把完整数据行/ID 列表发送给模型。可用 `create_view(result_refs=...)` 在本地合并同模型结果；`result_field` 会投影到关联模型并改变结果粒度，仅在用户目标确实是该关联模型时采用。\n- View Generator 的 `fields` 经目标模型 `fields_get(allfields=...)` 校验，并逐个写成 `<field name=\"...\"><...>` List View 节点。因此列表列必须是目标模型 Registry 中的直接字段名。Many2one 字段可作为列显示关联记录的 display name；不能把 `product_id.default_code`、`location_id.complete_name` 等任意点分路径当作独立列。目标模型若有直接 related 字段（例如 Quant 的 `warehouse_id`）则可单独展示；否则只能改变视图目标模型/记录粒度或说明限制。\n- Domain 由当前用户下的 Odoo ORM `search()` 执行，关系 Domain 可使用 ORM 支持的字段路径，并受 Odoo 可读字段、权限和记录规则约束。\n- Order 会先由 Generator 正规化，再通过 `model.search(domain, limit=1, order=...)` 实际交给 Odoo ORM 校验，并写入 List View 的 `default_order`。Generator 的正则允许点号不代表任意 `many2one.field` 排序都有效；Odoo ORM 对直接 Many2one 按关联模型 `_order` 排序，非存储 related 只有在 ORM 能经关系链映射到 SQL 字段时才可排序。非存储计算字段（如当前 `available_quantity`、`on_hand`、`product_qty`）不可因此推断为可排序。排序字段也不会自动成为可见列；需使用本模型可排序字段并保留明确方向。\n- 创建视图后由 Odoo List View 负责分页、排序和展示。当前工具不提供通用的本地分组/聚合结果引擎；不要假定 `result_ref` 会自动生成跨模型库存统计。\n\n## 7. 源码依据\n\n- Odoo 核心及 Registry：`odoo/addons/stock/models/stock_quant.py`、`stock_location.py`、`stock_lot.py`、`odoo/addons/product/models/product_product.py`、`product_template.py`、`odoo/addons/product_expiry/models/production_lot.py`。\n- BeeSmart 关系及配置：`addons/wd_project_profile/models/project_project.py`、`addons/worlddepot/models/inbound_order.py`、`outbound_order.py`、`transfer_order.py`、`my_stock.py`、`inbound_order_create_piking.py`、`addons/stock_barcode_lite/models/stock_quant_package.py`、`inbound_unknown_pallet.py`、`inbound_order.py`、`stock_picking_inherit.py`、`stock_move_line_history_summary.py`、`addons/worlddepot/models/my_location.py`、`location_type.py`。\n- Agent 工具：`BeeSmart Agent/wd_agent/models/agent_runtime.py`、`models/view_generator.py`、`models/view_generator_utils.py`。\n"
+        }
+      ],
+      "instructions_sha256": "6f98b46f87aafa80e1ea953f7f53fef2d246ad8f6105bdfe64da738f0b1844ed",
+      "instructions_chars": 1587,
+      "tool_names": [
+        "discover_models",
+        "describe_model",
+        "search_records",
+        "create_view"
+      ],
+      "max_output_tokens": 12000,
+      "stream": true,
+      "response_id": "resp_06b64f89b948959a006b166f2c1a408197b8af2d93661fde91",
+      "output": [
+        {
+          "type": "function_call",
+          "call_id": "call_E64X9TUuJXaZXmI18kds2dWo",
+          "name": "describe_model",
+          "arguments": {
+            "model": "world.depot.inbound.order.products.pallet",
+            "fields": [
+              "inbound_order_product_id",
+              "product_id",
+              "quantity",
+              "product_uom_id",
+              "uom_id"
+            ]
+          },
+          "status": "completed"
+        },
+        {
+          "type": "function_call",
+          "call_id": "call_9AGoxMVbCtaoV4pHo9azJzkq",
+          "name": "describe_model",
+          "arguments": {
+            "model": "world.depot.inbound.order.product",
+            "fields": [
+              "inbound_order_id",
+              "pallet_no",
+              "pallets",
+              "inbound_order_product_pallet_ids"
+            ]
+          },
+          "status": "completed"
+        },
+        {
+          "type": "function_call",
+          "call_id": "call_UGKKjQhJEWWvUUiSSCOeKqjP",
+          "name": "describe_model",
+          "arguments": {
+            "model": "world.depot.inbound.order",
+            "fields": [
+              "billno",
+              "reference",
+              "date",
+              "state",
+              "type",
+              "owner",
+              "project"
+            ]
+          },
+          "status": "completed"
+        },
+        {
+          "type": "function_call",
+          "call_id": "call_xdLwK3GFucEHrh9zoSBWBAVb",
+          "name": "describe_model",
+          "arguments": {
+            "model": "world.depot.inbound.order.product.details",
+            "fields": [
+              "inbound_order_id",
+              "bl_no",
+              "cntr_no",
+              "pallet_id",
+              "pallets",
+              "product_id",
+              "product_name",
+              "default_code",
+              "quantity",
+              "qty_subtotal"
+            ]
+          },
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 17011,
+        "output_tokens": 478,
+        "cached_input_tokens": 0
+      },
+      "request_elapsed_ms": 6470
+    },
+    {
+      "request_seq": 2,
+      "model": "gpt-6-luna",
+      "input": [
+        {
+          "type": "function_call_output",
+          "call_id": "call_E64X9TUuJXaZXmI18kds2dWo",
+          "output": "{\"model\": \"world.depot.inbound.order.products.pallet\", \"fields\": [{\"name\": \"inbound_order_product_id\", \"relation\": \"world.depot.inbound.order.product\", \"required\": true, \"string\": \"Inbound Order Pallet\", \"type\": \"many2one\"}, {\"name\": \"product_id\", \"relation\": \"product.product\", \"required\": false, \"string\": \"Product\", \"type\": \"many2one\"}, {\"name\": \"quantity\", \"required\": false, \"string\": \"Quantity\", \"type\": \"float\"}]}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "call_9AGoxMVbCtaoV4pHo9azJzkq",
+          "output": "{\"model\": \"world.depot.inbound.order.product\", \"fields\": [{\"name\": \"inbound_order_id\", \"relation\": \"world.depot.inbound.order\", \"required\": true, \"string\": \"Inbound Order\", \"type\": \"many2one\"}, {\"name\": \"pallet_no\", \"help\": \"Pallet number for tracking\", \"required\": false, \"string\": \"Pallet No\", \"type\": \"char\"}, {\"name\": \"pallets\", \"required\": true, \"string\": \"Pallets\", \"type\": \"float\"}, {\"name\": \"inbound_order_product_pallet_ids\", \"help\": \"List of inbound order products of pallet\", \"relation\": \"world.depot.inbound.order.products.pallet\", \"required\": false, \"string\": \"Products of Pallet\", \"type\": \"one2many\"}]}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "call_UGKKjQhJEWWvUUiSSCOeKqjP",
+          "output": "{\"model\": \"world.depot.inbound.order\", \"fields\": [{\"name\": \"type\", \"required\": true, \"selection\": [[\"inbound\", \"Inbound\"], [\"service\", \"Service\"], [\"transfer\", \"Transfer\"]], \"string\": \"Order Type\", \"type\": \"selection\"}, {\"name\": \"billno\", \"required\": false, \"string\": \"Bill No\", \"type\": \"char\"}, {\"name\": \"date\", \"help\": \"Planned date\", \"required\": true, \"string\": \"Order Date\", \"type\": \"date\"}, {\"name\": \"project\", \"relation\": \"project.project\", \"required\": true, \"string\": \"Project\", \"type\": \"many2one\"}, {\"name\": \"owner\", \"relation\": \"res.partner\", \"required\": false, \"string\": \"Owner\", \"type\": \"many2one\"}, {\"name\": \"reference\", \"help\": \"Reference for the Order No of Owner\", \"required\": true, \"string\": \"Reference\", \"type\": \"char\"}, {\"name\": \"state\", \"required\": false, \"selection\": [[\"new\", \"New\"], [\"confirm\", \"Confirmed\"], [\"cancel\", \"Cancelled\"]], \"string\": \"State\", \"type\": \"selection\"}]}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "call_xdLwK3GFucEHrh9zoSBWBAVb",
+          "output": "{\"model\": \"world.depot.inbound.order.product.details\", \"fields\": [{\"name\": \"inbound_order_id\", \"relation\": \"world.depot.inbound.order\", \"required\": true, \"string\": \"Inbound Order\", \"type\": \"many2one\"}, {\"name\": \"bl_no\", \"required\": false, \"string\": \"Bill of Lading\", \"type\": \"char\"}, {\"name\": \"cntr_no\", \"required\": false, \"string\": \"Container No\", \"type\": \"char\"}, {\"name\": \"pallet_id\", \"relation\": \"world.depot.inbound.order.product\", \"required\": false, \"string\": \"Pallet\", \"type\": \"many2one\"}, {\"name\": \"pallets\", \"required\": false, \"string\": \"Pallets\", \"type\": \"float\"}, {\"name\": \"product_id\", \"relation\": \"product.product\", \"required\": false, \"string\": \"Product\", \"type\": \"many2one\"}, {\"name\": \"product_name\", \"required\": false, \"string\": \"Product Name\", \"type\": \"char\"}, {\"name\": \"default_code\", \"required\": false, \"string\": \"Internal Reference\", \"type\": \"char\"}, {\"name\": \"quantity\", \"required\": false, \"string\": \"Pcs/Pallet\", \"type\": \"float\"}, {\"name\": \"qty_subtotal\", \"required\": false, \"string\": \"Quantity\", \"type\": \"float\"}]}"
+        }
+      ],
+      "instructions_sha256": "6f98b46f87aafa80e1ea953f7f53fef2d246ad8f6105bdfe64da738f0b1844ed",
+      "instructions_chars": 1587,
+      "tool_names": [
+        "discover_models",
+        "describe_model",
+        "search_records",
+        "create_view"
+      ],
+      "max_output_tokens": 12000,
+      "stream": true,
+      "response_id": "resp_06b64f89b948959a006b166f323bac81978ec686d892a8b27f",
+      "output": [
+        {
+          "type": "function_call",
+          "call_id": "call_2syMQQtguCb3ddaWvyEwFW1C",
+          "name": "describe_model",
+          "arguments": {
+            "model": "world.depot.inbound.order.product.details",
+            "fields": [
+              "billno",
+              "reference",
+              "date",
+              "state",
+              "type",
+              "pallet_no",
+              "uom_id",
+              "product_uom_id",
+              "inbound_order_product_id",
+              "owner"
+            ]
+          },
+          "status": "completed"
+        }
+      ],
+      "usage": {
+        "input_tokens": 18399,
+        "output_tokens": 438,
+        "cached_input_tokens": 17008
+      },
+      "request_elapsed_ms": 6183
+    },
+    {
+      "request_seq": 3,
+      "model": "gpt-6-luna",
+      "input": [
+        {
+          "type": "function_call_output",
+          "call_id": "call_2syMQQtguCb3ddaWvyEwFW1C",
+          "output": "{\"model\": \"world.depot.inbound.order.product.details\", \"fields\": []}"
+        }
+      ],
+      "instructions_sha256": "6f98b46f87aafa80e1ea953f7f53fef2d246ad8f6105bdfe64da738f0b1844ed",
+      "instructions_chars": 1587,
+      "tool_names": [
+        "discover_models",
+        "describe_model",
+        "search_records",
+        "create_view"
+      ],
+      "max_output_tokens": 12000,
+      "stream": true,
+      "response_id": "resp_06b64f89b948959a006b166f3860cc8197b2d36af2e9125e1c",
+      "output": [
+        {
+          "type": "message",
+          "role": "assistant",
+          "status": "completed",
+          "text": "目前无法生成符合全部要求的 List View 链接。源订单产品子行的 `quantity` 是**单托数量**，实际订单数量需按 `quantity × 托盘组.pallets` 计算；原生 List View 无法在此视图中完成该计算。订单日期、订单号、客户参考号和产品计量单位也不都是子行上的直接字段。\n\n虽然系统有展开明细模型，但它是按需生成、可能留有旧数据的派生表，不适合作为这次跨订单查询的可靠数据来源。因此我没有用它创建可能不准确的视图。\n\n若能接受显示单托数量，或能提供一个可实时计算订单数量并带齐所需字段的报表模型，我可以继续生成链接。"
+        }
+      ],
+      "usage": {
+        "input_tokens": 18866,
+        "output_tokens": 897,
+        "cached_input_tokens": 18396
+      },
+      "request_elapsed_ms": 8518
+    }
+  ],
+  "function_calls": [
+    {
+      "function_call_seq": 1,
+      "request_seq": 1,
+      "call_id": "call_E64X9TUuJXaZXmI18kds2dWo",
+      "tool_name": "describe_model",
+      "arguments": {
+        "model": "world.depot.inbound.order.products.pallet",
+        "fields": [
+          "inbound_order_product_id",
+          "product_id",
+          "quantity",
+          "product_uom_id",
+          "uom_id"
+        ]
+      },
+      "result": {
+        "model": "world.depot.inbound.order.products.pallet",
+        "fields": [
+          {
+            "name": "inbound_order_product_id",
+            "relation": "world.depot.inbound.order.product",
+            "required": true,
+            "string": "Inbound Order Pallet",
+            "type": "many2one"
+          },
+          {
+            "name": "product_id",
+            "relation": "product.product",
+            "required": false,
+            "string": "Product",
+            "type": "many2one"
+          },
+          {
+            "name": "quantity",
+            "required": false,
+            "string": "Quantity",
+            "type": "float"
+          }
+        ]
+      },
+      "tool_elapsed_ms": 4
+    },
+    {
+      "function_call_seq": 2,
+      "request_seq": 1,
+      "call_id": "call_9AGoxMVbCtaoV4pHo9azJzkq",
+      "tool_name": "describe_model",
+      "arguments": {
+        "model": "world.depot.inbound.order.product",
+        "fields": [
+          "inbound_order_id",
+          "pallet_no",
+          "pallets",
+          "inbound_order_product_pallet_ids"
+        ]
+      },
+      "result": {
+        "model": "world.depot.inbound.order.product",
+        "fields": [
+          {
+            "name": "inbound_order_id",
+            "relation": "world.depot.inbound.order",
+            "required": true,
+            "string": "Inbound Order",
+            "type": "many2one"
+          },
+          {
+            "name": "pallet_no",
+            "help": "Pallet number for tracking",
+            "required": false,
+            "string": "Pallet No",
+            "type": "char"
+          },
+          {
+            "name": "pallets",
+            "required": true,
+            "string": "Pallets",
+            "type": "float"
+          },
+          {
+            "name": "inbound_order_product_pallet_ids",
+            "help": "List of inbound order products of pallet",
+            "relation": "world.depot.inbound.order.products.pallet",
+            "required": false,
+            "string": "Products of Pallet",
+            "type": "one2many"
+          }
+        ]
+      },
+      "tool_elapsed_ms": 3
+    },
+    {
+      "function_call_seq": 3,
+      "request_seq": 1,
+      "call_id": "call_UGKKjQhJEWWvUUiSSCOeKqjP",
+      "tool_name": "describe_model",
+      "arguments": {
+        "model": "world.depot.inbound.order",
+        "fields": [
+          "billno",
+          "reference",
+          "date",
+          "state",
+          "type",
+          "owner",
+          "project"
+        ]
+      },
+      "result": {
+        "model": "world.depot.inbound.order",
+        "fields": [
+          {
+            "name": "type",
+            "required": true,
+            "selection": [
+              [
+                "inbound",
+                "Inbound"
+              ],
+              [
+                "service",
+                "Service"
+              ],
+              [
+                "transfer",
+                "Transfer"
+              ]
+            ],
+            "string": "Order Type",
+            "type": "selection"
+          },
+          {
+            "name": "billno",
+            "required": false,
+            "string": "Bill No",
+            "type": "char"
+          },
+          {
+            "name": "date",
+            "help": "Planned date",
+            "required": true,
+            "string": "Order Date",
+            "type": "date"
+          },
+          {
+            "name": "project",
+            "relation": "project.project",
+            "required": true,
+            "string": "Project",
+            "type": "many2one"
+          },
+          {
+            "name": "owner",
+            "relation": "res.partner",
+            "required": false,
+            "string": "Owner",
+            "type": "many2one"
+          },
+          {
+            "name": "reference",
+            "help": "Reference for the Order No of Owner",
+            "required": true,
+            "string": "Reference",
+            "type": "char"
+          },
+          {
+            "name": "state",
+            "required": false,
+            "selection": [
+              [
+                "new",
+                "New"
+              ],
+              [
+                "confirm",
+                "Confirmed"
+              ],
+              [
+                "cancel",
+                "Cancelled"
+              ]
+            ],
+            "string": "State",
+            "type": "selection"
+          }
+        ]
+      },
+      "tool_elapsed_ms": 8
+    },
+    {
+      "function_call_seq": 4,
+      "request_seq": 1,
+      "call_id": "call_xdLwK3GFucEHrh9zoSBWBAVb",
+      "tool_name": "describe_model",
+      "arguments": {
+        "model": "world.depot.inbound.order.product.details",
+        "fields": [
+          "inbound_order_id",
+          "bl_no",
+          "cntr_no",
+          "pallet_id",
+          "pallets",
+          "product_id",
+          "product_name",
+          "default_code",
+          "quantity",
+          "qty_subtotal"
+        ]
+      },
+      "result": {
+        "model": "world.depot.inbound.order.product.details",
+        "fields": [
+          {
+            "name": "inbound_order_id",
+            "relation": "world.depot.inbound.order",
+            "required": true,
+            "string": "Inbound Order",
+            "type": "many2one"
+          },
+          {
+            "name": "bl_no",
+            "required": false,
+            "string": "Bill of Lading",
+            "type": "char"
+          },
+          {
+            "name": "cntr_no",
+            "required": false,
+            "string": "Container No",
+            "type": "char"
+          },
+          {
+            "name": "pallet_id",
+            "relation": "world.depot.inbound.order.product",
+            "required": false,
+            "string": "Pallet",
+            "type": "many2one"
+          },
+          {
+            "name": "pallets",
+            "required": false,
+            "string": "Pallets",
+            "type": "float"
+          },
+          {
+            "name": "product_id",
+            "relation": "product.product",
+            "required": false,
+            "string": "Product",
+            "type": "many2one"
+          },
+          {
+            "name": "product_name",
+            "required": false,
+            "string": "Product Name",
+            "type": "char"
+          },
+          {
+            "name": "default_code",
+            "required": false,
+            "string": "Internal Reference",
+            "type": "char"
+          },
+          {
+            "name": "quantity",
+            "required": false,
+            "string": "Pcs/Pallet",
+            "type": "float"
+          },
+          {
+            "name": "qty_subtotal",
+            "required": false,
+            "string": "Quantity",
+            "type": "float"
+          }
+        ]
+      },
+      "tool_elapsed_ms": 2
+    },
+    {
+      "function_call_seq": 5,
+      "request_seq": 2,
+      "call_id": "call_2syMQQtguCb3ddaWvyEwFW1C",
+      "tool_name": "describe_model",
+      "arguments": {
+        "model": "world.depot.inbound.order.product.details",
+        "fields": [
+          "billno",
+          "reference",
+          "date",
+          "state",
+          "type",
+          "pallet_no",
+          "uom_id",
+          "product_uom_id",
+          "inbound_order_product_id",
+          "owner"
+        ]
+      },
+      "result": {
+        "model": "world.depot.inbound.order.product.details",
+        "fields": []
+      },
+      "tool_elapsed_ms": 0
+    }
+  ],
+  "task_completed": {
+    "logged_at": "2026-12-07T08:33:04.828+00:00",
+    "model": "gpt-6-luna",
+    "responses_requests": 3,
+    "function_calls": 5,
+    "usage": {
+      "input_tokens": 54276,
+      "output_tokens": 1813,
+      "cached_input_tokens": 35404,
+      "responses_requests": 3,
+      "function_calls": 5
+    },
+    "elapsed_ms": 22951
+  },
+  "notes": [
+    "Conversation identifier is redacted by Runtime logging.",
+    "Encrypted reasoning payloads are omitted; request inputs, visible Function Calling arguments/results and user-visible final text are retained.",
+    "No business order/product detail rows were queried or included."
+  ]
+}

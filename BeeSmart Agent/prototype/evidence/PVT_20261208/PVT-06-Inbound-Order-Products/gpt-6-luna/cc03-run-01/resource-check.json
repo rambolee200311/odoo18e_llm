@@ -1,0 +1,59 @@
+{
+  "run_id": "6671bcb335f24f51a4da5dbfe2c667a9",
+  "database": "odoo18e_llm",
+  "read_only": true,
+  "business_row_values_read": false,
+  "result_set": {
+    "header_id": 145,
+    "result_ref": "2d2daf2bb82e4979898573b595c7535a",
+    "owner_id": 2,
+    "run_key_matches_runtime": true,
+    "company_ids": [
+      1
+    ],
+    "row_count_header": 51,
+    "created_at_utc": "2026-12-08T01:10:16",
+    "expires_at_utc": "2027-01-07T01:10:16",
+    "ttl_days": 30
+  },
+  "rows": {
+    "count_for_header": 51,
+    "count_with_header_owner": 51,
+    "row_values_read": false
+  },
+  "action": {
+    "id": 1059,
+    "res_model": "wd.agent.result.row",
+    "view_mode": "list",
+    "list_view_id": 3512,
+    "search_view_id": 3513,
+    "groups_id": [
+      143
+    ],
+    "allowed_company_ids": [
+      1
+    ]
+  },
+  "owner_group": {
+    "id": 143,
+    "user_ids": [
+      2
+    ]
+  },
+  "model_access": {
+    "result_row_model": "wd.agent.result.row",
+    "effective_acl_group_id": 1,
+    "read": true,
+    "write": false,
+    "create": false,
+    "unlink": false
+  },
+  "record_rule": {
+    "name": "Agent result rows: owner only",
+    "domain_force": "[('owner_id', '=', user.id)]",
+    "group_ids": [
+      1
+    ]
+  },
+  "checks_performed": "Read-only ORM header/action/view/ACL/rule metadata and row counts; no order/product row values or business correctness checked."
+}

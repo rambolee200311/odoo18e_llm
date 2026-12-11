@@ -1,0 +1,98 @@
+{
+  "date_local": "2026-12-07 Asia/Shanghai",
+  "database": "odoo18e_llm",
+  "odoo_config": "/Users/lijianqiang/Documents/odoo18e_llm/odoo.conf",
+  "service_pid_during_run": 41199,
+  "port": 8091,
+  "addons_path_runtime": "/Users/lijianqiang/Documents/odoo18e_llm/BeeSmart Agent/wd_agent/models/agent_runtime.py",
+  "model": "gpt-6-luna",
+  "thread_id": 51,
+  "message_id": 74,
+  "run_id": "b4f876b806aa412286cbc063932afc8e",
+  "responses_requests": 4,
+  "function_calls": 3,
+  "function_calls_success": 3,
+  "function_calls_failed": 0,
+  "elapsed_ms": 23634,
+  "api_elapsed_ms": 19942,
+  "tool_elapsed_ms": 73,
+  "usage": {
+    "input_tokens": 99136,
+    "output_tokens": 1183,
+    "cached_input_tokens": 73388,
+    "responses_requests": 4,
+    "function_calls": 3
+  },
+  "first_request_input_chars": 49658,
+  "loaded_mapping_files": [
+    "contact.md",
+    "inbound_order.md",
+    "outbound_order.md",
+    "product.md",
+    "project.md",
+    "stock.md"
+  ],
+  "loaded_skill_files": [
+    "inbound_order/SKILL.md",
+    "outbound_order/SKILL.md",
+    "project/SKILL.md",
+    "stock/SKILL.md"
+  ],
+  "view": {
+    "url": "/odoo/action-994",
+    "action_id": 994,
+    "view_id": 3445,
+    "model": "stock.quant",
+    "fields": [
+      "warehouse_id",
+      "location_id",
+      "package_id",
+      "product_id",
+      "lot_id",
+      "expiration_date",
+      "quantity",
+      "product_uom_id"
+    ],
+    "order": "warehouse_id asc, location_id asc, package_id asc, product_id asc, id asc"
+  },
+  "browser": {
+    "opened_from_agent_link": true,
+    "url": "http://127.0.0.1:8091/odoo/action-994",
+    "title": "[BeeSmart Agent Action] 2 Sunrise 当前正库存",
+    "visible_columns": [
+      "Warehouse",
+      "Location",
+      "Package",
+      "Product",
+      "Lot/Serial Number",
+      "Expiration Date",
+      "Quantity",
+      "Unit of Measure"
+    ],
+    "records_inspected": false
+  },
+  "user_business_verdict": "用户判定本轮筛选结果对应 0 条记录且业务范围肯定错误；未自行核对记录。",
+  "temporary_selector_restored": true,
+  "user_task": "查询 Sunrise 产品当前仓库内数量大于 0 的实际库存。\n显示仓库、库位、托盘号、产品编码、产品名称、批次号、保质期、库存数量及计量单位。\n按仓库、库位、托盘号及产品编码升序排列。\n返回可直接打开的 List View 链接。",
+  "service_pid_after_restore": 41473,
+  "runtime_source_sha256_after_restore": "faa6856588bbba235e7eafe92d095fb61ad64604b407da61dab7095a618574c9",
+  "user_requested_followup_query": {
+    "separate_from_agent_run": true,
+    "model": "product.product",
+    "domain": [
+      [
+        "categ_id.name",
+        "ilike",
+        "sunrise"
+      ],
+      [
+        "qty_available",
+        ">",
+        0
+      ]
+    ],
+    "thread_user_id": 2,
+    "count": 82,
+    "record_values_inspected": false
+  }
+}

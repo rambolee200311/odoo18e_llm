@@ -1,0 +1,102 @@
+{
+  "pvt": "PVT-04",
+  "round": 2,
+  "database": "odoo18e_llm",
+  "model": "gpt-6-luna",
+  "thread_id": 47,
+  "user_message_id": 66,
+  "run_id": "e3a1911dc46f4192b8dd2746f9cb49c9",
+  "started_at_utc": "2026-12-07T07:05:35.194+00:00",
+  "finished_at_utc": "2026-12-07T07:05:48.233+00:00",
+  "elapsed_ms": 13039,
+  "responses_requests": 2,
+  "function_calls": 1,
+  "tool_calls": {
+    "create_view": 1,
+    "describe_model": 0,
+    "search_records": 0,
+    "discover_models": 0
+  },
+  "tokens": {
+    "input": 8260,
+    "cached_input": 3886,
+    "output": 435
+  },
+  "response_elapsed_ms": 11429,
+  "local_tool_elapsed_ms": 29,
+  "skill_sha256": "8497628954bc38c79759bd243c73a459c6d2dec5c6859873ac47a00839ad9b52",
+  "first_request_loaded_mappings": [
+    "contact",
+    "project",
+    "outbound_order"
+  ],
+  "first_request_loaded_skill": "outbound_order/SKILL.md",
+  "create_view": {
+    "name": "Hoymiles 2026年8月已确认正常出库订单",
+    "view_type": "list",
+    "model": "world.depot.outbound.order",
+    "domain": [
+      [
+        "project.owner.name",
+        "ilike",
+        "Hoymiles"
+      ],
+      [
+        "date",
+        ">=",
+        "2026-08-01"
+      ],
+      [
+        "date",
+        "<",
+        "2026-09-01"
+      ],
+      [
+        "state",
+        "=",
+        "confirm"
+      ],
+      [
+        "type",
+        "=",
+        "outbound"
+      ]
+    ],
+    "fields": [
+      "billno",
+      "owner",
+      "project",
+      "reference",
+      "date",
+      "unload_company",
+      "delivery_partner_id",
+      "delivery_city",
+      "delivery_country_id",
+      "state"
+    ],
+    "requested_order": "date asc, billno asc",
+    "effective_order": "date asc, billno asc, id asc",
+    "url": "/odoo/action-989",
+    "action_id": 989,
+    "view_id": 3440,
+    "elapsed_ms": 29
+  },
+  "browser": {
+    "opened": true,
+    "url": "http://127.0.0.1:8091/odoo/action-989",
+    "title": "[BeeSmart Agent Action] 2 Hoymiles 2026年8月已确认正常出库订单",
+    "column_headers": [
+      "BillNo",
+      "Owner",
+      "Project",
+      "Reference",
+      "Order Date",
+      "Unload Company/Recipient",
+      "Delivery Address",
+      "Delivery City",
+      "Delivery Country",
+      "State"
+    ]
+  },
+  "business_record_correctness_checked": false
+}

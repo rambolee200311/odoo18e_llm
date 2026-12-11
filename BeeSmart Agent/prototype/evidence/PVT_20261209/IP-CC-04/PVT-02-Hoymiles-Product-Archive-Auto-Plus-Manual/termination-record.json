@@ -1,0 +1,37 @@
+{
+  "run_id": "0d6d6b9ce8ee41d981f5cf02b330e8c2",
+  "thread_id": 23393,
+  "message_id": 227,
+  "user_authorized_termination": true,
+  "termination_action": "docker compose -f 'BeeSmart Agent/dev-env/ipcc03-l2/compose.yaml' restart odoo",
+  "container": "bee-smart-ipcc03-l2-odoo-1",
+  "docker_lifecycle_events_utc": {
+    "kill": "2026-12-09T03:21:54.676914Z",
+    "stop": "2026-12-09T03:21:55.702329Z",
+    "die": "2026-12-09T03:21:55.703820Z",
+    "start": "2026-12-09T03:21:55.772558Z"
+  },
+  "runtime_last_event": {
+    "event": "responses_request_started",
+    "request_seq": 14,
+    "logged_at": "2026-12-09T03:08:49.612+00:00"
+  },
+  "runtime_task_termination_event_logged": false,
+  "task_started_at_utc": "2026-12-09T03:06:41.935Z",
+  "task_wall_elapsed_ms": 913769,
+  "pending_response_elapsed_ms": 786092,
+  "responses_started": 14,
+  "responses_completed": 13,
+  "responses_failed_logged": 0,
+  "function_calls": 25,
+  "function_calls_completed": 16,
+  "function_calls_failed": 9,
+  "final_response": null,
+  "list_view_link": null,
+  "post_restart": {
+    "container_running": true,
+    "odoo_http": "http://127.0.0.1:8070/web/login",
+    "http_status": 200
+  },
+  "notes": "No per-Run stop control was exposed in Agent UI. The container's sole Odoo Python process was restarted to terminate the pending Responses stream. Docker logs retain 56 original Runtime events and no synthetic terminal event was added."
+}
