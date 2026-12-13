@@ -34,6 +34,20 @@
 
 上述版本对应关系根据各文件内的版本、日期及配套文档元数据整理。较新版本作为该文档的后续版本，旧版保留用于历史追溯。
 
+
+## Agent Security 授权路径分离（2026-12-12）
+
+用户批准 Object Access 与 Business API Access 独立授权，并要求 API 自身负责 caller/operation/output scope（含契约化 sudo），Agent API Enabled 不影响普通 Odoo 业务路径。新版本基线如下；旧版本与验收证据保留原样：
+
+- [授权路径分离变更决策记录](../design/Agent-Security-Authorization-Path-Separation-Change-Proposal-v1.0-Draft.md)
+- [ERP Agent Security Policy v1.4](../design/ERP-Agent-Security-Policy-v1.4.md)
+- [SRS Agent Access Control v1.3](../SRS-Agent-Access-Control-v1.3.md)
+- [TDD Agent Access Control v1.2](../design/TDD-Agent-Access-Control-v1.2.md)
+- [Implementation Plan v1.2](../design/Implementation-Plan-Agent-Access-Control-v1.2.md)
+- [IP-CC-04 Security TV v1.1](../design/IP-CC-04-Agent-Access-Control-Final-Integration-and-Security-TV-v1.1.md)
+
+V1.0 Security TV 契约及 TV01–TV08 归档报告均保持历史事实；TV01–TV08 不重复验证。
+
 ## 其他归档文件
 
 | 文件 | 说明 |
@@ -78,3 +92,33 @@
 - [访问路径追溯图](implementation/IP-CC-03-Security-Integration/Access-Path-Trace.md)
 - [全部原始日志、截图及清理核查](implementation/IP-CC-03-Security-Integration/evidence/INDEX.md)
 - 已保留最终 L1/L2 测试、CC-01/02 既有 21 项授权回归、原生 Export Record Rule 探针、初次探针失败、全量回归 4 failed/17 errors 等历史证据。
+
+## IP-CC-04 TV-AGENT-ACCESS-CONTROL-01 — 阶段性关闭
+
+用户于 2026-12-12 确认该 TV 阶段性验收通过并正式关闭。TV01–TV07 的真实 UI/Runtime 场景 PASS，TV08 复用的本地底层拒绝探针 PASS。此归档仅关闭 TV-AGENT-ACCESS-CONTROL-01；同一 IP-CC-04 中的 Business API、PVT、CMR、跨 worker L4 和历史失败分类继续进行，CC-04 保持 OPEN。
+
+- [阶段性关闭记录](implementation/IP-CC-04-Agent-Access-Control/tasks/TV-AGENT-ACCESS-CONTROL-01/Acceptance-Closure.md)
+- [归档索引](implementation/IP-CC-04-Agent-Access-Control/tasks/TV-AGENT-ACCESS-CONTROL-01/INDEX.md)
+- [TV01–TV07 真实 UI/Runtime 执行报告](implementation/IP-CC-04-Agent-Access-Control/tasks/TV-AGENT-ACCESS-CONTROL-01/Security-TV-UI-acceptance-2026-12-12.md)
+
+## IP-CC-04 TV-BUSINESS-API-ACCESS-01 — 授权路径分离验收归档
+
+授权路径分离的自动化与真实 UI/Function/LLM 验收通过。以下是原始报告、历史 Dispatcher 探针和底层证据的归档副本；相同材料继续留在活动 CC-04 执行目录供总体验收引用。该归档关闭此 TV 验收项，不关闭 IP-CC-04。
+
+- [授权路径分离实施及定向自动化测试报告](implementation/IP-CC-04-Agent-Access-Control/tasks/TV-BUSINESS-API-ACCESS-01/authorization-path-separation-report.md)
+- [真实 UI / Function / GPT-6 Luna 验收报告](implementation/IP-CC-04-Agent-Access-Control/tasks/TV-BUSINESS-API-ACCESS-01/real-ui-function-llm-acceptance-2026-12-12.md)
+- [历史 Dispatcher 授权探针（仅作历史证据）](implementation/IP-CC-04-Agent-Access-Control/tasks/TV-BUSINESS-API-ACCESS-01/dispatcher-report.md)
+- [定向自动化测试原始日志](implementation/IP-CC-04-Agent-Access-Control/tasks/TV-BUSINESS-API-ACCESS-01/evidence/wd-agent-api-v1.0.34-targeted-tests.log)
+- [真实 UI Function 调用脱敏 Trace](implementation/IP-CC-04-Agent-Access-Control/tasks/TV-BUSINESS-API-ACCESS-01/evidence/ui-function-run-2026-12-12.jsonl)
+
+## IP-CC-04 Agent Access Control — 正式阶段关闭（2026-12-13）
+
+用户于 2026-12-13 批准最终验收报告并正式关闭 CC-04。验收状态为 Security PASS、Technical Delivery PASS（批准范围内）、Business Acceptance DEFERRED。PVT/CMR 未完成回归、Action 1208 输出异常和历史测试失败完整保留，移交后续产品综合验收。
+
+- [阶段关闭记录](implementation/IP-CC-04-Agent-Access-Control/Acceptance-Closure-2026-12-13.md)
+- [最终验收报告](implementation/IP-CC-04-Agent-Access-Control/Final-Acceptance-Report-2026-12-13.md)
+- [IHR](implementation/IP-CC-04-Agent-Access-Control/IHR.md)、[ATR](implementation/IP-CC-04-Agent-Access-Control/ATR.md)、[最终执行报告](implementation/IP-CC-04-Agent-Access-Control/Execution-Report.md)
+- [AWS 8091 双 Worker L4 执行报告](implementation/IP-CC-04-Agent-Access-Control/tasks/L4-AWS-8091-Cross-Worker-Revocation-2026-12-13/Execution-Report.md)及[脱敏 Runtime Trace](implementation/IP-CC-04-Agent-Access-Control/tasks/L4-AWS-8091-Cross-Worker-Revocation-2026-12-13/evidence/runtime-trace.jsonl)
+- [历史回归失败分类](implementation/IP-CC-04-Agent-Access-Control/history-failure-classification.md)
+- PVT 与 My CMR 的真实执行报告、Action 1208 核查报告及权限前置核查均保存在同一归档目录下，作为后续综合回归输入；它们的历史结果没有被改写。
+- 已关闭的 TV01–TV08 与 Business API 授权路径分离报告仍分别见上文对应归档项。

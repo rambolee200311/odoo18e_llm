@@ -6,6 +6,7 @@ class WdAgentAPITestState(models.Model):
     _description = "Isolated Business API Savepoint Test State"
 
     value = fields.Char(required=True)
+    owner_id = fields.Many2one("res.users", index=True, ondelete="cascade")
 
     @api.model
     def api_test_create_and_fail(self, value, fail):

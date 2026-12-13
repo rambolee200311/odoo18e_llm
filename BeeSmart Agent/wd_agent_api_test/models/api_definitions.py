@@ -15,7 +15,6 @@ register_business_api(
         "required": ["name"],
         "additionalProperties": False,
     },
-    permission_bindings=(("res.partner", "read"), ("res.country", "read")),
     effects=("read",),
     transaction_boundary="odoo_savepoint",
 )
@@ -40,7 +39,6 @@ register_business_api(
         "required": ["value", "fail"],
         "additionalProperties": False,
     },
-    permission_bindings=(("wd.agent.api.test.state", "create"),),
     effects=("create_test_fixture",),
     transaction_boundary="odoo_savepoint",
     handler=_test_orm_service,
@@ -61,7 +59,6 @@ register_business_api(
         "required": ["value", "fail"],
         "additionalProperties": False,
     },
-    permission_bindings=(("wd.agent.api.test.state", "create"),),
     effects=("create_test_fixture",),
     transaction_boundary="odoo_savepoint",
 )
@@ -83,9 +80,49 @@ register_business_api(
     api_type="http_stub",
     provider_module="wd_agent_api_test",
     parameters={"type": "object", "properties": {}, "required": [], "additionalProperties": False},
-    permission_bindings=(),
     effects=("fixed_local_stub",),
     transaction_boundary="odoo_savepoint_external_effect_not_rollbackable",
     handler=_test_http_stub,
     external_scope_check=_fixed_test_scope,
+)
+
+
+def _test_controlled_sudo(env, arguments):
+    """Test-only API: authorize a caller and own-record scope before sudo I/O."""
+    from odoo.addons.wd_agent.models.business_api_access import BusinessAPIError
+
+    if not env.user.has_group("base.group_user"):
+        raise BusinessAPIError("business_api_caller_denied", "The caller is not allowed to use this API.")
+    state = env["wd.agent.api.test.state"].sudo().browse(arguments["record_id"]).exists()
+    if not state or state.owner_id.id != env.user.id:
+        raise BusinessAPIError("business_api_scope_denied", "The requested test record is outside this caller's scope.")
+    if arguments["operation"] == "read":
+        return {"value": state.value}
+    if arguments["operation"] == "write":
+        if not isinstance(arguments.get("value"), str):
+            raise BusinessAPIError("business_api_invalid_operation", "A string value is required for this operation.")
+        state.write({"value": arguments["value"]})
+        return {"id": state.id, "written": True}
+    raise BusinessAPIError("business_api_invalid_operation", "The requested operation is not allowed.")
+
+
+register_business_api(
+    api_code="test.fixture.controlled_sudo",
+    name="Controlled Sudo Scope Test Fixture",
+    description="Test-only API that uses sudo after explicit caller and record-owner authorization.",
+    api_type="orm_service",
+    provider_module="wd_agent_api_test",
+    parameters={
+        "type": "object",
+        "properties": {
+            "record_id": {"type": "integer"},
+            "operation": {"type": "string", "enum": ["read", "write"]},
+            "value": {"type": "string"},
+        },
+        "required": ["record_id", "operation"],
+        "additionalProperties": False,
+    },
+    effects=("read_owned_test_fixture", "write_owned_test_fixture"),
+    transaction_boundary="odoo_savepoint",
+    handler=_test_controlled_sudo,
 )

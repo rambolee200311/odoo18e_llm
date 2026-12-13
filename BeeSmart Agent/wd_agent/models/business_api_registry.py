@@ -1,7 +1,7 @@
 """Small in-process registry for APIs provided by trusted installed addons.
 
 Database records can enable a registered API, but cannot define its executor,
-schema, permissions, method, URL, or credentials.
+schema, caller policy, method, URL, or credentials.
 """
 
 import copy
@@ -20,7 +20,7 @@ def function_name_for_api(api_code):
 
 
 def register_business_api(*, api_code, name, description, api_type, provider_module,
-                          parameters, permission_bindings, effects, transaction_boundary,
+                          parameters, effects, transaction_boundary,
                           model=None, method=None, handler=None, external_scope_check=None):
     """Register one static server-side API definition from addon source."""
     if not isinstance(api_code, str) or not _API_CODE_RE.fullmatch(api_code):
@@ -44,16 +44,6 @@ def register_business_api(*, api_code, name, description, api_type, provider_mod
     required = parameters.get("required", [])
     if not isinstance(required, list) or any(key not in parameters["properties"] for key in required):
         raise ValidationError("Business API required parameters must be declared properties.")
-    if not isinstance(permission_bindings, (list, tuple)):
-        raise ValidationError("Business API Object permission bindings must be a list.")
-    normalized_bindings = []
-    for binding in permission_bindings:
-        if (not isinstance(binding, (list, tuple)) or len(binding) != 2
-                or not all(isinstance(value, str) and value for value in binding)):
-            raise ValidationError("Each Business API Object binding must contain a model and operation.")
-        if binding[1] not in {"read", "create", "write", "unlink"}:
-            raise ValidationError("A Business API Object binding operation is invalid.")
-        normalized_bindings.append(tuple(binding))
     if api_type == "model_method":
         if (not isinstance(model, str) or not model or not isinstance(method, str)
                 or not method or method.startswith("_") or handler is not None):
@@ -73,7 +63,6 @@ def register_business_api(*, api_code, name, description, api_type, provider_mod
         "api_type": api_type,
         "provider_module": provider_module,
         "parameters": copy.deepcopy(parameters),
-        "permission_bindings": tuple(normalized_bindings),
         "effects": tuple(effects),
         "transaction_boundary": transaction_boundary,
         "model": model,
@@ -84,7 +73,7 @@ def register_business_api(*, api_code, name, description, api_type, provider_mod
     existing = _REGISTRY.get(api_code)
     if existing:
         stable_keys = ("function_name", "name", "description", "api_type", "provider_module",
-                       "parameters", "permission_bindings", "effects", "transaction_boundary", "model", "method")
+                       "parameters", "effects", "transaction_boundary", "model", "method")
         if any(existing.get(key) != descriptor.get(key) for key in stable_keys):
             raise ValidationError(f"Business API Code '{api_code}' is already registered differently.")
         return copy.copy(existing)

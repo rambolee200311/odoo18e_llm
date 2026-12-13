@@ -26,6 +26,8 @@ class TestBusinessAPIAccess(TransactionCase):
         cls.model_method_function = "business_api__test_fixture_model_method"
         cls.http_code = "test.fixture.http_stub"
         cls.http_function = "business_api__test_fixture_http_stub"
+        cls.sudo_code = "test.fixture.controlled_sudo"
+        cls.sudo_function = "business_api__test_fixture_controlled_sudo"
 
     def _api_row(self, code, enabled=False):
         row = self.api_model.search([("api_code", "=", code)], limit=1)
@@ -48,8 +50,6 @@ class TestBusinessAPIAccess(TransactionCase):
         return row
 
     def _allow_partner_api(self):
-        self._grant("res.partner", "read", True)
-        self._grant("res.country", "read", True)
         self._api_row(self.partner_code, True)
 
     def _dispatch(self, function, arguments, *, user=None):
@@ -82,36 +82,34 @@ class TestBusinessAPIAccess(TransactionCase):
         self.assertEqual(partner.api_type, "model_method")
         self.assertEqual(partner.model_name, "res.partner")
         self.assertEqual(partner.method_name, "api_lookup_address")
-        self.assertEqual(
-            partner.required_object_access_rights,
-            "res.partner: Read\nres.country: Read",
-        )
 
         service = self._api_row(self.service_code)
         self.assertEqual(service.api_type, "orm_service")
         self.assertFalse(service.model_name)
         self.assertFalse(service.method_name)
-        self.assertEqual(service.required_object_access_rights, "wd.agent.api.test.state: Create")
 
         http_api = self._api_row(self.http_code)
         self.assertEqual(http_api.api_type, "http_stub")
         self.assertFalse(http_api.model_name)
         self.assertFalse(http_api.method_name)
-        self.assertEqual(http_api.required_object_access_rights, "None")
 
-        for field_name in (
-            "api_type", "model_name", "method_name", "required_object_access_rights",
-        ):
+        self.assertNotIn("required_object_access_rights", self.api_model._fields)
+        for field_name in ("api_type", "model_name", "method_name"):
             field = self.api_model._fields[field_name]
             self.assertFalse(field.store, field_name)
             self.assertTrue(field.readonly, field_name)
+
+        from odoo.addons.wd_agent.models.business_api_registry import registered_business_apis
+        self.assertTrue(registered_business_apis())
+        self.assertTrue(all("permission_bindings" not in item for item in registered_business_apis()))
 
         list_arch = self.env.ref("wd_agent.view_wd_agent_business_api_access_list").arch_db
         form_arch = self.env.ref("wd_agent.view_wd_agent_business_api_access_form").arch_db
         for field_name in ("api_type", "model_name", "method_name"):
             self.assertIn(f'name="{field_name}"', list_arch)
             self.assertIn(f'name="{field_name}"', form_arch)
-        self.assertIn('name="required_object_access_rights"', form_arch)
+        self.assertNotIn('name="required_object_access_rights"', form_arch)
+        self.assertNotIn("Required Object Access Rights", form_arch)
 
     def test_admin_only_configuration_acl(self):
         row = self._api_row(self.partner_code, False)
@@ -174,25 +172,17 @@ class TestBusinessAPIAccess(TransactionCase):
             self.assertEqual(extra.exception.error_type, "unexpected_parameters")
             handler.assert_not_called()
 
-    def test_agent_partner_or_country_denial_is_before_method_execution(self):
+    def test_business_api_is_independent_of_agent_object_crud_grants(self):
         self._api_row(self.partner_code, True)
-        self._grant("res.partner", "read", True)
-        self._grant("res.country", "read", False)
-        model_class = type(self.env["res.partner"])
-        with patch.object(model_class, "api_lookup_address", autospec=True) as handler:
-            with self.assertRaises(BusinessAPIError) as denied:
-                self._dispatch(self.partner_function, {"name": "x"})
-            self.assertEqual(denied.exception.error_type, "object_agent_denied")
-            handler.assert_not_called()
-        self._grant("res.country", "read", True)
         self._grant("res.partner", "read", False)
-        with patch.object(model_class, "api_lookup_address", autospec=True) as handler:
-            with self.assertRaises(BusinessAPIError) as denied:
-                self._dispatch(self.partner_function, {"name": "x"})
-            self.assertEqual(denied.exception.error_type, "object_agent_denied")
-            handler.assert_not_called()
+        self._grant("res.country", "read", False)
+        partner = self._contact(name=f"CC02-No-Object-Grant-{uuid4().hex}")
+        result = self._dispatch(self.partner_function, {"name": partner.name})
+        self.assertEqual(result["street"], partner.street)
+        with self.assertRaisesRegex(AccessError, "Agent Object Access denies read"):
+            self.env["wd.agent.access"]._check_model_operation("res.partner", "read")
 
-    def test_current_user_acl_denial_is_before_method_execution(self):
+    def test_current_user_acl_denial_is_enforced_by_handler_orm(self):
         self._allow_partner_api()
         partner = self._contact()
         user = self.env["res.users"].sudo().create({
@@ -203,12 +193,9 @@ class TestBusinessAPIAccess(TransactionCase):
         })
         with self.assertRaises(AccessError):
             self.env["res.partner"].with_user(user).check_access("read")
-        model_class = type(self.env["res.partner"])
-        with patch.object(model_class, "api_lookup_address", autospec=True) as handler:
-            with self.assertRaises(BusinessAPIError) as denied:
-                self._dispatch(self.partner_function, {"name": partner.name}, user=user)
-            self.assertEqual(denied.exception.error_type, "odoo_model_access_denied")
-            handler.assert_not_called()
+        with self.assertRaises(BusinessAPIError) as denied:
+            self._dispatch(self.partner_function, {"name": partner.name}, user=user)
+        self.assertEqual(denied.exception.error_type, "business_api_record_access_denied")
 
     def test_record_rule_filters_actual_partner_query_without_prequery(self):
         self._allow_partner_api()
@@ -266,17 +253,30 @@ class TestBusinessAPIAccess(TransactionCase):
             self.assertEqual(result["country_name"], False)
             self.assertEqual(result["country_code"], False)
 
-    def test_missing_contact_returns_empty_object_and_method_is_gated_for_direct_rpc(self):
+    def test_api_disabled_only_blocks_agent_api_entry_not_ordinary_odoo_methods(self):
         self._allow_partner_api()
         no_match = self._dispatch(self.partner_function, {"name": f"missing-{uuid4().hex}"})
         self.assertEqual(no_match, {})
         self._api_row(self.partner_code, False)
+
+        partner = self._contact()
+        ordinary = self.env["res.users"].sudo().create({
+            "name": "CC02 Ordinary Odoo Business Path",
+            "login": f"cc02-ordinary-path-{uuid4().hex}",
+            "partner_id": partner.id,
+            "groups_id": [Command.set([self.env.ref("base.group_user").id])],
+        })
+        ordinary_rows = self.env["res.partner"].with_user(ordinary).search_read(
+            [("id", "=", partner.id)], ["name"],
+        )
+        self.assertEqual(ordinary_rows[0]["name"], partner.name)
+
+        # This method is the API-specific entry; its direct RPC gate remains enabled.
         with self.assertRaises(BusinessAPIError) as denied:
             self.env["res.partner"].api_lookup_address("direct RPC attempt")
         self.assertEqual(denied.exception.error_type, "business_api_disabled")
 
     def test_orm_service_and_http_stub_are_fixed_and_savepoint_rolls_back(self):
-        self._grant("wd.agent.api.test.state", "create", True)
         self._api_row(self.service_code, True)
         service_before = self.env["wd.agent.api.test.state"].sudo().search_count([])
         with self.assertRaises(SafeToolExecutionError) as failed:
@@ -318,3 +318,66 @@ class TestBusinessAPIAccess(TransactionCase):
         contact = self._contact(name=name)
         result = self._dispatch(stale_tool["name"], {"name": name})
         self.assertEqual(result["street"], contact.street or False)
+
+    def test_controlled_sudo_api_authorizes_caller_records_and_read_write_scope(self):
+        self._api_row(self.sudo_code, True)
+        user_partner = self._contact()
+        user = self.env["res.users"].sudo().create({
+            "name": "CC02 Controlled Sudo Owner",
+            "login": f"cc02-sudo-owner-{uuid4().hex}",
+            "partner_id": user_partner.id,
+            "groups_id": [Command.set([self.env.ref("base.group_user").id])],
+        })
+        other_partner = self._contact()
+        other_user = self.env["res.users"].sudo().create({
+            "name": "CC02 Controlled Sudo Other",
+            "login": f"cc02-sudo-other-{uuid4().hex}",
+            "partner_id": other_partner.id,
+            "groups_id": [Command.set([self.env.ref("base.group_user").id])],
+        })
+        owned = self.env["wd.agent.api.test.state"].sudo().create({
+            "value": "private-owned-value", "owner_id": user.id,
+        })
+        other = self.env["wd.agent.api.test.state"].sudo().create({
+            "value": "private-other-value", "owner_id": other_user.id,
+        })
+        with self.assertRaises(AccessError):
+            self.env["wd.agent.api.test.state"].with_user(user).browse(owned.id).read(["value"])
+
+        self.assertEqual(
+            self._dispatch(self.sudo_function, {
+                "record_id": owned.id, "operation": "read",
+            }, user=user),
+            {"value": "private-owned-value"},
+        )
+        self.assertEqual(
+            self._dispatch(self.sudo_function, {
+                "record_id": owned.id, "operation": "write", "value": "updated-owned-value",
+            }, user=user),
+            {"id": owned.id, "written": True},
+        )
+        self.assertEqual(owned.value, "updated-owned-value")
+        with self.assertRaises(BusinessAPIError) as out_of_scope:
+            self._dispatch(self.sudo_function, {
+                "record_id": other.id, "operation": "read",
+            }, user=user)
+        self.assertEqual(out_of_scope.exception.error_type, "business_api_scope_denied")
+        with self.assertRaises(BusinessAPIError) as write_out_of_scope:
+            self._dispatch(self.sudo_function, {
+                "record_id": other.id, "operation": "write", "value": "unauthorized-change",
+            }, user=user)
+        self.assertEqual(write_out_of_scope.exception.error_type, "business_api_scope_denied")
+        self.assertEqual(other.value, "private-other-value")
+
+        no_business_user_partner = self._contact()
+        no_business_user = self.env["res.users"].sudo().create({
+            "name": "CC02 Controlled Sudo Unauthenticated",
+            "login": f"cc02-sudo-no-group-{uuid4().hex}",
+            "partner_id": no_business_user_partner.id,
+            "groups_id": [Command.set([])],
+        })
+        with self.assertRaises(BusinessAPIError) as caller_denied:
+            self._dispatch(self.sudo_function, {
+                "record_id": owned.id, "operation": "read",
+            }, user=no_business_user)
+        self.assertEqual(caller_denied.exception.error_type, "business_api_caller_denied")

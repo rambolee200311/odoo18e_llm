@@ -1,0 +1,31 @@
+IP-CC-04 AWS test instance diagnostic (2026-12-11)
+===================================================
+
+Target: non-production Odoo test port 8091 on 3.79.7.8
+Other Odoo listener: port 8069
+Both processes use /www/wwwroot/odoo18ce/venv
+
+Restored test instance:
+- wd_agent module directory: original 18.0.1.0.18
+- workers: 0
+- process: PID 222188 at diagnostic time
+- HTTP /web/login: 500
+
+Relevant startup traceback:
+  CRITICAL odoo.modules.module: Couldn't load module onlyoffice_odoo
+  File "/home/ubuntu/beesmart-cc03/addons/onlyoffice_odoo/utils/jwt_utils.py", line 7, in <module>
+    import jwt
+ModuleNotFoundError: No module named 'jwt'
+
+Other listener check:
+- port 8069 HTTP /web/login: 200 at the same check.
+- HTTP 200 was a reachability check only, not a full functional regression.
+
+Shared Python environment state recorded after an earlier `pip install openai==2.54.0`:
+- openai 2.54.0
+- anyio 4.16.0
+- pydantic 2.14.4
+- httpx 0.29.0
+- idna 2.10
+
+The package installation affected the common virtual environment. A subsequent request to restore pinned package versions was rejected by automatic approval review because it could affect the Odoo service on port 8069. No workaround was attempted. The environment therefore requires explicit user direction before further shared-venv changes.

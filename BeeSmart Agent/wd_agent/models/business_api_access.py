@@ -4,7 +4,6 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
-from .agent_access import AgentObjectAccessError
 from .business_api_registry import (
     registered_api_for_function,
     registered_business_apis,
@@ -18,12 +17,6 @@ _API_TYPE_LABELS = [
     ("orm_service", "ORM Service"),
     ("http_stub", "HTTP API (Stub)"),
 ]
-_OPERATION_LABELS = {
-    "read": "Read",
-    "create": "Create",
-    "write": "Write",
-    "unlink": "Unlink",
-}
 
 
 class BusinessAPIError(AccessError):
@@ -56,12 +49,6 @@ class WdAgentAPIAccess(models.Model):
     )
     model_name = fields.Char(compute="_compute_registration_info", string="Model", readonly=True)
     method_name = fields.Char(compute="_compute_registration_info", string="Method", readonly=True)
-    required_object_access_rights = fields.Text(
-        compute="_compute_registration_info",
-        string="Required Object Access Rights",
-        readonly=True,
-    )
-
     _sql_constraints = [
         ("api_code_unique", "unique(api_code)", "A Business API Access record already exists for this API Code."),
     ]
@@ -102,11 +89,6 @@ class WdAgentAPIAccess(models.Model):
             is_model_method = descriptor.get("api_type") == "model_method"
             record.model_name = descriptor.get("model") if is_model_method else False
             record.method_name = descriptor.get("method") if is_model_method else False
-            bindings = descriptor.get("permission_bindings", ())
-            record.required_object_access_rights = "\n".join(
-                f"{model_name}: {_OPERATION_LABELS.get(operation, operation)}"
-                for model_name, operation in bindings
-            ) or "None"
 
     @api.model
     def _descriptor(self, api_code):
@@ -148,7 +130,7 @@ class WdAgentAPIAccess(models.Model):
 
     @api.model
     def _check_api_access(self, api_code, arguments):
-        """Recheck static registration, enablement, schema and pre-handler rights."""
+        """Recheck static registration, enablement, adapter and schema."""
         descriptor = self._descriptor(api_code)
         if descriptor["api_type"] == "model_method":
             if descriptor["model"] not in self.env.registry.models:
@@ -172,21 +154,6 @@ class WdAgentAPIAccess(models.Model):
                 {"api_code": api_code},
             )
         clean_arguments = self._validate_arguments(descriptor["parameters"], arguments)
-        for model_name, operation in descriptor["permission_bindings"]:
-            try:
-                self.env["wd.agent.access"]._check_model_operation(model_name, operation)
-            except AgentObjectAccessError as exc:
-                raise BusinessAPIError(
-                    exc.error_type,
-                    str(exc),
-                    {"model": exc.model_name, "operation": exc.operation},
-                ) from None
-            except AccessError:
-                raise BusinessAPIError(
-                    "odoo_model_access_denied",
-                    f"Current Odoo user access denies {operation} on {model_name}.",
-                    {"model": model_name, "operation": operation},
-                ) from None
         return descriptor, clean_arguments
 
     @api.model

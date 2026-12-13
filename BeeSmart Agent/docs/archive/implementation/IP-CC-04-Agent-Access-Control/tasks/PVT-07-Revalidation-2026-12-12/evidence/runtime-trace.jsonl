@@ -1,0 +1,8 @@
+{"event":"task_started","run_id":"2517d2f140904b688376bfa4331d5e1b","thread_id":34295,"message_id":1153,"model":"gpt-6-luna"}
+{"event":"knowledge_manifest_resolved","run_id":"2517d2f140904b688376bfa4331d5e1b","selection_mode":"auto","documents":["mapping.contact","mapping.outbound_order","mapping.product","skill.outbound_order"],"resolution_status":"complete"}
+{"event":"function_call_completed","seq":1,"tool":"describe_model","model":"world.depot.outbound.order.product","metadata_only":true}
+{"event":"function_call_completed","seq":2,"tool":"describe_model","model":"world.depot.outbound.order","metadata_only":true}
+{"event":"function_call_completed","seq":3,"tool":"describe_model","model":"product.product","metadata_only":true}
+{"event":"function_call_completed","seq":4,"tool":"search_records","model":"world.depot.outbound.order.product","result":"local dataset created","elapsed_ms":76}
+{"event":"function_call_completed","seq":5,"tool":"create_dataset_view","action_id":1325,"model":"wd.agent.result.row","row_count":0,"view_type":"list","fields":["order_number","customer_reference","order_date","recipient","delivery_country","product_code","product_name","quantity","unit"]}
+{"event":"task_completed","run_id":"2517d2f140904b688376bfa4331d5e1b","responses_requests":4,"function_calls":5,"usage":{"input_tokens":33065,"cached_input_tokens":23612,"output_tokens":1486},"elapsed_ms":22293}
