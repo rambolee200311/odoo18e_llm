@@ -10,26 +10,26 @@
 | 基线关系 | 本整合基线已获批准；2026-12-08 原 SRS 保留为历史基线，不覆盖 |
 | 差异分析 | [BeeSmart Agent SRS/TDD Gap Analysis](BeeSmart-Agent-SRS-TDD-Gap-Analysis.md) |
 | 技术设计 | [BeeSmart Agent TDD v1.0](BeeSmart-Agent-TDD-v1.0.md) |
-| 当前实现 | `wd_agent 18.0.1.0.39`；详细证据与限制见本 SRS §9 及 Gap Analysis |
+| 当前实现 | 本次部署验证候选 `wd_agent 18.0.1.0.40`；详细证据与限制见本 SRS §9、Gap Analysis 和 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md) |
 
 ## 1. 目的与产品定义
 
 BeeSmart Agent 是**嵌入 Odoo ERP 的企业级智能业务执行与扩展平台**。用户在 Thread 中描述任务，Agent 通过 Responses API 与 Function Calling 自主理解并选择已授权的 Odoo ORM/Recordset、Local Data Workspace、隔离 Python Worker、Hosted Code Interpreter 或可信固定 Business API；结果可交付为对话答复、原生 Odoo List/View Action 或 Odoo Message 附件。Odoo 继续负责权限、事务、正式业务数据和受控执行边界，用户保有最终业务判断权。
 
-产品范围由八项产品能力构成。Create Private Skill from Thread 属于 Knowledge Management 生命周期，不单独作为第九项；用户交互及 Office 文件处理归为一项交付能力。此分类是产品责任视图，不表示底层模块互斥：Agent Runtime 指运行编排服务，交互与 Office 指其面向用户的入口和文件交付。
+产品范围由八项产品能力构成。Create Private Skill from Thread 属于 Knowledge Management 生命周期，不单独作为第九项；用户交互及 Office 文件处理归为一项交付能力。产品架构以五项核心责任域组织：Knowledge Management、Security Management、Data Access、Intelligent Execution、Business API。它们描述产品责任，不表示底层模块互斥或新增独立运行组件。
 
-| 八项产品能力 | 产品职责 | 与五项架构核心能力的关系 |
+| 八项产品能力 | 产品职责 | 主要产品架构责任域 |
 |---|---|---|
-| Agent Runtime | Thread、Responses Conversation、Function 编排、状态和运行记录。 | 组合所有核心能力；Function 契约贯穿调用过程。 |
-| Knowledge Management（含 Create Private Skill from Thread） | Mapping/Skill 目录、选择、版本、引用、Manifest、从 Thread 生成并复用 Private Skill。 | 主要落实 Mapping + Skill；其它能力只按当前可读版本消费知识。 |
-| Security Management | Object/API 授权路径、身份、公司和资源访问边界。 | 是横贯 ORM、Workspace、Worker、API 和交付的受控执行边界，不增加第六项核心能力。 |
-| Data Access | 以当前用户 Odoo 权限发现、读取、投影和交付业务对象。 | 主要落实 ORM Data Access。 |
-| Intelligent Execution | 按任务组合查询、Workspace、隔离 Python 和 Provider 文件工具。 | 主要组合 Local Data Workspace 与 Python Executor，并使用 ORM Data Access 和 Result Delivery。 |
-| Business API | 通过可信注册、固定绑定、独立 API Enabled 和 API 自身授权契约扩展业务操作。 | 作为受控扩展执行路径；不构成通用 ORM 执行器或新的核心能力。 |
-| Analytics、Usage 与 Budget | 记录实际用量和成本、汇总运营指标、执行已批准的预算提交规则。 | 横向观察和管理 Runtime 运行；不改变五项数据处理核心能力。 |
-| 用户交互及 Office 文件处理 | Odoo UI、附件上传/下载/预览与文件任务交付。 | 主要使用 Result Delivery 与 Odoo 原生附件/UI；不建设独立 Office 引擎。 |
+| Agent Runtime | Thread、Responses Conversation、Function 编排、状态和运行记录。 | Intelligent Execution；并组合 Knowledge Management、Security Management、Data Access 和 Business API。 |
+| Knowledge Management（含 Create Private Skill from Thread） | Mapping/Skill 目录、选择、版本、引用、Manifest、从 Thread 生成并复用 Private Skill。 | Knowledge Management。 |
+| Security Management | Object/API 授权路径、身份、公司和资源访问边界。 | Security Management；横贯直接数据读取、业务 API、Workspace、Worker 和交付。 |
+| Data Access | 通过 Odoo ORM 按授权发现和读取业务数据，描述结构，并将结果以投影、Recordset、Workspace 引用或原生视图提供给任务。 | Data Access；读取同时受 Agent Object Read 与当前用户 Odoo ACL/Record Rules 限制。 |
+| Intelligent Execution | 按任务组合查询、Workspace、隔离 Python 和 Provider 文件工具。 | Intelligent Execution；协调 Knowledge、Data Access 和受控执行路径。 |
+| Business API | 通过可信注册、固定绑定、独立 API Enabled 和 API 自身授权契约扩展业务操作。 | Business API；不构成通用 ORM 执行器。 |
+| Analytics、Usage 与 Budget | 记录实际用量和成本、汇总运营指标、执行已批准的预算提交规则。 | 横向产品能力；复用 Intelligent Execution 产生的 Usage 及 Security、Data Access 和 Odoo 原生视图。 |
+| 用户交互及 Office 文件处理 | Odoo UI、附件上传/下载和文件交付；ONLYOFFICE 提供已集成的只读预览。 | 横跨 Intelligent Execution 与结果交付机制；ONLYOFFICE 预览不得编辑或回写附件。 |
 
-架构治理文件定义的五项核心能力是 Mapping + Skill、ORM Data Access、Local Data Workspace、Python Executor、Result Delivery。八项产品能力是面向用户和运营的功能领域，组合并管理这五项基础能力；Security、Function 契约和 Odoo 受控边界横贯其间，不是新增核心引擎。业务知识、模型输出和任务历史均不得授予额外 Odoo 权限。
+Data Access 的产品职责是按授权发现和读取业务数据；正式业务数据写入必须通过明确开放的 Business API，不因此开放通用 ORM CRUD。Odoo ORM、Responses/Conversation、Function Calling、Local Data Workspace、Python Worker、Hosted Code Interpreter、Odoo Action/Attachment 和 ONLYOFFICE 是按需组合的技术执行机制，不是与五项产品架构责任域平级的分类。业务知识、模型输出和任务历史均不得授予额外 Odoo 权限。
 
 本文件汇总已经批准的产品要求和现有证据。每条要求分别标识要求是否进入当前基线及其实现/验收状态。技术上存在能力不等于真实业务结果已被用户接受；CC 关闭不改变其报告中的失败、未验证或 deferred 事项。历史文件与验收记录保持不变。
 
@@ -55,7 +55,7 @@ BeeSmart Agent 是**嵌入 Odoo ERP 的企业级智能业务执行与扩展平�
 - Business Mapping、Public/Private Skill、Knowledge Catalog、版本、选择模式、Manifest 与 Thread 顶部 Create Skill 流程。
 - Agent Object Access 与 Business API Access 分离的授权管理与运行路径。
 - Durable Usage Ledger、USD Local Spend estimate、Analytics、月度 Budget、预算调整与 Odoo 站内提醒。
-- Odoo 附件的访问控制、下载和已验收的 ONLYOFFICE 只读预览。
+- Odoo 附件的访问控制、下载和已验收的 ONLYOFFICE 只读预览；不包含 ONLYOFFICE 编辑、保存回写或 Office 文件转换服务的产品承诺。
 
 ### 3.2 明确不纳入
 
@@ -249,4 +249,4 @@ BeeSmart Agent 是**嵌入 Odoo ERP 的企业级智能业务执行与扩展平�
 
 | 版本 | 日期 | 说明 |
 |---|---|---|
-| v1.0 Frozen | 2026-12-14 | 用户批准冻结。纳入产品定位、八项产品能力与五项核心能力关系、用户业务决策权，以及 Private Skill 所有权/共享/引用/版本/撤销规则；保留原冻结基线与历史状态。 |
+| v1.0 Frozen；部署验证术语修订 | 2026-12-14 | 按发布验证指令统一五项产品架构责任域，明确 Data Access 读取职责、Business API 写入边界和 ONLYOFFICE 只读预览；其余已批准需求、NP 核对和历史状态保持。 |

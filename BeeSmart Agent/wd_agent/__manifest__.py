@@ -1,10 +1,11 @@
 {
-    "name": "BeeSmart Agent Prototype",
-    "version": "18.0.1.0.39",
-    "summary": "Odoo-native Agent prototype using OpenAI Responses API",
+    "name": "BeeSmart Agent",
+    "version": "18.0.1.0.40",
+    "summary": "Odoo-native intelligent business execution and extension platform",
     "license": "LGPL-3",
     "depends": ["base", "web", "onlyoffice_odoo"],
     "external_dependencies": {"python": ["openai"]},
+    "post_init_hook": "post_init_hook",
     "data": [
         "security/ir.model.access.csv",
         "security/wd_agent_rules.xml",

@@ -8,7 +8,7 @@
 | 状态 | 已冻结为 BeeSmart Agent v1.0 技术基线 |
 | 对应需求 | [BeeSmart Agent SRS v1.0](BeeSmart-Agent-SRS-v1.0.md) |
 | 差异追溯 | [SRS/TDD Gap Analysis](BeeSmart-Agent-SRS-TDD-Gap-Analysis.md) |
-| 当前实现基线 | Odoo 18、`wd_agent 18.0.1.0.39`；源码 `BeeSmart Agent/wd_agent` |
+| 当前实现基线 | 本次部署验证候选 Odoo 18、`wd_agent 18.0.1.0.40`；源码 `BeeSmart Agent/wd_agent` |
 | 早期技术基线 | [TDD v1.0 Frozen](../BeeSmart-Agent-TDD-v1.0.md)，保持历史不变 |
 
 ## 1. 目的、适用边界与架构结论
@@ -43,20 +43,20 @@ flowchart LR
 
 工具并非所有任务都调用。`search_records` 可直接以 sample 模式返回短结果，也可按 Recordset 或 Local Data Workspace 引用路线工作；单纯读取可以直接交付原生模型视图；需计算时模型才可选择 Worker；文件任务可使用 Hosted CI。运行链不设固定的工具序列或成功门禁。
 
-架构治理文件定义五项基础能力：Mapping + Skill、ORM Data Access、Local Data Workspace、Python Executor、Result Delivery。产品八项能力与实现映射如下；Function 契约、Odoo 受控边界及安全治理横贯其间，不新增核心组件。
+产品架构按五项核心责任域组织：Knowledge Management、Security Management、Data Access、Intelligent Execution、Business API。下表说明八项产品能力与责任域的关系；Odoo ORM、Responses/Conversation、Function Calling、Local Data Workspace、Python Worker、Hosted Code Interpreter、Odoo Action/Attachment 和 ONLYOFFICE 属于技术执行机制，不与五项产品架构责任域平级，也不新增运行组件。
 
-| 产品能力 | 主要技术落点 | 与五项核心能力关系 |
+| 产品能力 | 主要技术落点 | 主要产品架构责任域 |
 |---|---|---|
-| Agent Runtime | Thread/Message、`wd.agent.runtime`、Responses Conversation、Function 契约 | 编排其余能力；Function 契约和受控执行边界横贯。 |
-| Knowledge Management（含 Create Private Skill） | Knowledge Document/Version、Resolver、Manifest、Catalog UI/`create_skill` | 实现 Mapping + Skill；不承担授权或业务结果判定。 |
-| Security Management | Object Access、Business API Access、Odoo ACL/Record Rules/公司上下文 | 横向保护 ORM、Workspace、API、Worker 和交付；不是独立数据处理核心能力。 |
-| Data Access | 当前用户 ORM、Recordset、模型/字段发现 | 实现 ORM Data Access。 |
-| Intelligent Execution | Result Set/Row、Local Data Workspace、隔离 Worker、Hosted CI | 组合 Workspace 与 Python Executor，必要时使用 ORM 和 Result Delivery。 |
-| Business API | 可信 Registry、API Enabled、Dispatcher、固定 adapter | 受控业务扩展路径，不是通用 ORM 或任意方法执行器。 |
-| Analytics、Usage 与 Budget | Usage Ledger、Pricing/Cost Snapshot、Analytics、Budget | 横向记录和管理运行，不改变五项数据处理能力。 |
-| 用户交互及 Office 文件处理 | Odoo OWL/UI、SSE、附件、Provider Files/Hosted CI、ONLYOFFICE 只读预览 | 主要用 Result Delivery 和 Odoo 原生交付组件，不新增 Office 引擎。 |
+| Agent Runtime | Thread/Message、`wd.agent.runtime`、Responses Conversation、Function 契约 | Intelligent Execution；组合其余责任域。 |
+| Knowledge Management（含 Create Private Skill） | Knowledge Document/Version、Resolver、Manifest、Catalog UI/`create_skill` | Knowledge Management；知识内容不授予数据权限。 |
+| Security Management | Object Access、Business API Access、Odoo ACL/Record Rules/公司上下文 | Security Management；横向约束直接读取及 API。 |
+| Data Access | 当前用户 ORM、Recordset、模型/字段发现、结果投影和引用 | Data Access；职责是按授权发现和读取业务数据。 |
+| Intelligent Execution | Responses/Function 路由、Result Set/Row、Local Data Workspace、隔离 Worker、Hosted CI | Intelligent Execution；按任务协调工具和返回路径。 |
+| Business API | 可信 Registry、API Enabled、Dispatcher、固定 adapter | Business API；只执行明确注册的扩展，不提供通用 ORM/任意方法调用。 |
+| Analytics、Usage 与 Budget | Usage Ledger、Pricing/Cost Snapshot、Analytics、Budget | 横向产品能力，复用 Odoo 原生 ORM 和 UI。 |
+| 用户交互及 Office 文件处理 | Odoo OWL/UI、SSE、附件、Provider Files/Hosted CI、ONLYOFFICE 只读预览 | 产品交互与结果交付；ONLYOFFICE 只读预览，不编辑/回写附件。 |
 
-该表是产品责任分类，不表示底层模块互斥：Agent Runtime 指运行编排服务；用户交互及 Office 文件处理指面向用户的入口和文件交付。
+Data Access 的读取路径受 Agent Object Read 与当前用户 Odoo ACL/Record Rules 交集约束。正式业务数据新增、修改、删除和状态变更走已批准的 Business API；该边界不开放通用 ORM CRUD。ONLYOFFICE 集成范围为 Odoo 私有附件的只读预览，源附件不通过该路径编辑或保存回写。
 
 ## 3. Odoo 模块与数据模型
 
@@ -277,7 +277,7 @@ CPST Thread B 原始模板 Message 附件与本地模板哈希一致，Runtime �
 | Odoo/PostgreSQL + Filestore | Thread/Attachment/Knowledge/Workspace/Usage/Cost/Budget 持久化。 | Usage Ledger 独立 DB Cursor；普通请求的业务记录使用任务 Cursor。 |
 | 浏览器 JS/OWL/Odoo View | Agent Thread UI、附件卡、Create Skill、Analytics Dashboard 和 native views。 | 静态 Hoot/Node/UI 证据逐项看 CC 报告；没有声称整个 Hoot/full Odoo suite 全绿。 |
 
-API Key/model、Linux Worker 配置和 Odoo/OnlyOffice 地址属于受管理员控制配置；文档与日志不存密钥。服务环境具体可用性需按目标实例配置检查。本次文档 consolidation 不做部署验证。
+API Key/model、Linux Worker 配置和 Odoo/OnlyOffice 地址属于受管理员控制配置；文档与日志不存密钥。服务环境具体可用性需按目标实例配置检查。原 SRS/TDD consolidation 回合未做部署验证；后续部署验证候选 `.40` 的结果见 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md)。
 
 ## 10. 异常语义和已知限制
 
@@ -371,3 +371,4 @@ API Key/model、Linux Worker 配置和 Odoo/OnlyOffice 地址属于受管理员�
 | 版本 | 日期 | 说明 |
 |---|---|---|
 | v1.0 Frozen | 2026-12-14 | 用户批准冻结。包含八项产品能力与五项核心能力映射、知识所有权/共享/版本/撤销契约、顶层 instructions、Incomplete Response、Workspace 快照授权生命周期、limit_time_real 适用范围和模型能力边界；保留历史基线、NP 核对和未批准差距。 |
+| v1.0 Frozen；部署验证术语修订 | 2026-12-14 | 同步 SRS 与架构索引的五项产品架构责任域；明确 Data Access 读取职责及 ONLYOFFICE 只读预览边界。 |

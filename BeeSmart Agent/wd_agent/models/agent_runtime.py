@@ -244,7 +244,7 @@ class _ThreadTitleStreamFilter:
 
 class WdAgentRuntime(models.AbstractModel):
     _name = "wd.agent.runtime"
-    _description = "BeeSmart Agent prototype runtime"
+    _description = "BeeSmart Agent Runtime"
 
     @api.model
     def run_turn(self, thread, message, *, selection_diagnostics=None, operation=None):
@@ -311,7 +311,7 @@ class WdAgentRuntime(models.AbstractModel):
                 "model": model, "reason": "unsupported_model", "exception_type": "ValidationError",
                 "elapsed_ms": round((time.monotonic() - started_at) * 1000),
             })
-            raise ValidationError("原型仅允许使用 GPT-6 Luna 或 GPT-6 Sol。")
+            raise ValidationError("当前实现仅允许使用 GPT-6 Luna 或 GPT-6 Sol。")
 
         usage_ledger.update_run_metadata(run_id, configured_model=model, event="provider_configured")
 

@@ -4,16 +4,16 @@
 |---|---|
 | 状态 | 已冻结，与 SRS/TDD v1.0 一同作为产品级需求/设计差异记录归档 |
 | 审查日期 | 2026-12-14 |
-| 源码基线 | `BeeSmart Agent/wd_agent`，manifest `18.0.1.0.39` |
+| 源码基线 | `BeeSmart Agent/wd_agent`，manifest `18.0.1.0.40` (部署验证候选) |
 | 冻结基线 | [SRS v1.0](BeeSmart-Agent-SRS-v1.0.md)、[TDD v1.0](BeeSmart-Agent-TDD-v1.0.md) |
 
 ## 1. 结论摘要
 
-2026-12-08 冻结的 SRS/TDD v1.0 以 `wd_agent 18.0.1.0.8` 和当时的 Local Data Workspace、Python Worker、Knowledge Management 计划为基线。之后，用户批准并完成了 Agent Object Access 与 Business API Access 授权路径分离、Knowledge Catalog Runtime 选择及 Manifest、Thread 顶部 Create Skill 完整草稿流程、Durable Usage Ledger、Pricing & Spend、Analytics 与 Budgets。当前源码为 `18.0.1.0.39`。因此既有冻结文件仍是有效历史基线，但不足以描述当前产品。
+2026-12-08 冻结的 SRS/TDD v1.0 以 `wd_agent 18.0.1.0.8` 和当时的 Local Data Workspace、Python Worker、Knowledge Management 计划为基线。之后，用户批准并完成了 Agent Object Access 与 Business API Access 授权路径分离、Knowledge Catalog Runtime 选择及 Manifest、Thread 顶部 Create Skill 完整草稿流程、Durable Usage Ledger、Pricing & Spend、Analytics 与 Budgets。整合基线初稿基于 `18.0.1.0.39`；本轮部署验证候选为 `18.0.1.0.40`。原始冻结版仍为历史基线，整合版经本轮定向术语修订后描述当前获批产品。
 
 本次整理把**已批准决策**、**当前实现**和**验收证据**分开记录，不把通过一个 CC 等同于所有产品能力验收完成。主要未结事项是：Thread B 在正确加载已发布 Skill 的情况下仍未保留源 Excel 模板布局；PVT-08 Action 1208 交付失败；CC-04 范围内 PVT/CMR 补充回归保持 deferred；AUBM 的 Hosted CI 价目、管理员独立 UI 和历史全量失败分类已转入产品发布验收。上述事实没有被重写为通过，也没有据此新增架构或运行时门禁。
 
-本轮定向修订统一产品定位为“嵌入 Odoo ERP 的企业级智能业务执行与扩展平台”，按八项产品能力映射到既有五项架构核心能力，并补明用户业务决策权与不可豁免的安全/权限/技术边界。Private Skill 的所有权、共享、引用层级、版本解析、撤销共享及其与业务数据授权的关系，以及 Responses `instructions`、Incomplete Response、Local Data Workspace 快照生命周期、`limit_time_real=1800` 的环境适用范围和当前模型配置边界，均依照批准文档及源码分别表述。此轮只修正文档；未改变代码、配置、测试或历史验收状态。
+本轮定向修订统一产品定位为“嵌入 Odoo ERP 的企业级智能业务执行与扩展平台”，按八项产品能力映射到既有五项架构核心能力，并补明用户业务决策权与不可豁免的安全/权限/技术边界。Private Skill 的所有权、共享、引用层级、版本解析、撤销共享及其与业务数据授权的关系，以及 Responses `instructions`、Incomplete Response、Local Data Workspace 快照生命周期、`limit_time_real=1800` 的环境适用范围和当前模型配置边界，均依照批准文档及源码分别表述。该次 SRS/TDD 整合仅修正文档；本次独立部署验证修复了新装静态知识初始化，并记录于本 Gap Analysis 的增补条目。历史验收状态未改写。
 
 ## 2. 审查范围与方法
 
@@ -27,7 +27,7 @@
 - PVT 总体分析、具体 PVT 报告、TV、Office 附件预览、PVT/TV/HVR 归档和历史运行记录；
 - 当前 manifest、Controller、Runtime、Knowledge Catalog、访问控制、Business API 注册/Dispatcher、结果集、Worker、View Generator、Usage/Pricing/Budget/Analytics 模型、ACL/Record Rules、OWL 和定向测试源码。
 
-这是文档和源码审查。没有修改产品代码，没有调用真实模型，没有执行浏览器产品任务或验收，也没有重跑历史测试。
+原 SRS/TDD 整合回合是文档和源码审查，未改代码、未调用真实模型、未运行浏览器验收或重跑历史测试。随后单独进行的部署验证修复了首次安装目录初始化，并记录于 §4.2。
 
 ## 3. 文件和决策沿革
 
@@ -58,11 +58,17 @@
 | Pricing / Spend | USD、Europe/Amsterdam 业务日期、每周/模型变化时人工核价、历史价格不可覆盖、逐 Response 精度、`rate_missing` 可补算不阻断。 | `pricing.py` 价格/快照/成本行/CI session；CC-AUBM-02 ATR-RUN-008 9/9 接受。 | 已实现；Hosted CI 价格缺失及补算仍待产品发布验收。 |
 | Analytics / Budgets | OWL 工作台 + 原生 List/Form/Graph/Pivot；普通用户本人、`base.group_system` 管理全部；按批准策略阻止新任务，提醒及调整可追溯。 | `analytics.py`、`budget.py`、dashboard assets、views/ACL/Record Rules；CC-AUBM-03 ATR-RUN-015 18/18 与真实 HVR 被用户接受。 | 在 CC 范围关闭并接受限制；管理员独立 UI 未验证，转产品发布验收。 |
 
+### 4.2 部署验证修订（18.0.1.0.40 候选）
+
+本次部署验证发现并修复首次安装缺少静态 Knowledge 初始化的问题：新增 Odoo 原生 `post_init_hook(env)`，复用现有 `_migrate_static_knowledge()`，不增加知识导入引擎。隔离 Odoo Enterprise 18 新装后核实 6 个 Mapping 与 5 个 Skill 均有已发布版本；从 `.39` 升级到 `.40` 后原有 11 个目录文档保留。数据库与 Filestore 配对备份恢复后，ORM 读取的私有附件字节与源文件 SHA-256 一致。详细环境、命令结果、测试计数差异和限制见 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md)。
+
+部署 Profile 为 Odoo Enterprise `18.0+e-20250619`、Python 3.11.18、Ubuntu 24.04.5 aarch64、PostgreSQL 16.14；优先目标 Odoo 18 CE 尚未在本轮验证。该候选不等于最终 RC 或正式版本。
+
 ### 4.1 本轮定向修订结论
 
 | 定向事项 | 批准依据和当前源码 | 冻结 SRS/TDD 中的规则/状态 |
 |---|---|---|
-| 产品定位与能力关系 | ERP Agent Architecture Design Philosophy v1.2 的五项基础能力是 Mapping + Skill、ORM Data Access、Local Data Workspace、Python Executor、Result Delivery；产品范围中 Create Private Skill 属于 Knowledge Management。 | SRS/TDD 按八项产品能力描述，并区分五项执行核心、Security/Function 受控边界及 Usage/Analytics 横向运营；未新增核心组件。 |
+| 产品定位与能力关系 | BeeSmart Agent 产品层按 Knowledge Management、Security Management、Data Access、Intelligent Execution、Business API 五项责任域描述；Create Private Skill 属于 Knowledge Management。四份治理文件保留其原有架构原则与技术基础能力术语。 | SRS/TDD 和架构索引统一使用五项产品责任域；Mapping/Skill、ORM、Workspace、Python Worker、Result Delivery 作为技术执行机制说明，不修改四份治理文件或新增组件。 |
 | 用户最终业务决策权 | 架构设计思想规定“用户负责决策”；Security Policy、API 契约、Odoo 权限和已批准产品规则定义硬约束。 | SRS 明确可由用户确认的业务假设/风险，及不可通过确认绕过的安全、权限、业务 API、数据完整性和技术边界；这是责任边界，不新增风险确认界面/流程或运行门禁，也不把一次技术交付视作业务接受。 |
 | Private Skill 生命周期 | CPST SRS v0.3、TDD v0.2 与 `knowledge_catalog.py`/`wd_agent_rules.xml`/`agent_runtime.py`。 | SRS FR-KM-01…12、TDD §3.2.1 明确 owner、共享只读、公共知识引用层级、发布版本关系快照、当前可读版本解析、Manifest 和撤销共享。移除共享不会改写旧 Message/Manifest 或撤回先前发给 Provider 的请求上下文；知识引用从不授予业务数据权限。 |
 | 原生 Conversation 与 Knowledge 注入 | `agent_runtime.py` 创建/复用 Thread `openai_conversation_id`；把 Runtime 指令和当前 Run 的 Knowledge Block 组装进 Responses 顶层 `instructions`，Function continuation 复用同一 Conversation。 | TDD §4.2 说明 provider 原生历史与每 Run instructions 的区别、输入和工具结果承载位置；现有 Runtime，不新增生成引擎。 |
@@ -161,3 +167,4 @@ SRS/TDD v1.0 已冻结，本 Gap Analysis 与其一同作为差异及证据索�
 | 版本 | 日期 | 说明 |
 |---|---|---|
 | v1.0 Frozen | 2026-12-14 | 用户批准与 SRS/TDD v1.0 一同冻结。记录产品定位和八项/五项架构映射、用户决策权、Private Skill 生命周期，以及 Conversation/instructions、Incomplete Response、Workspace 快照、1800 秒配置适用性和模型边界；保留 NP 核对及全部历史验收状态。 |
+| v1.0 Frozen；部署验证候选修订 | 2026-12-14 | 五项产品架构责任域与架构索引统一；记录原生 post-init 静态知识初始化、隔离新装/升级/备份恢复结果及精确本地依赖 Profile。Odoo CE 与生产兼容性仍待验证。 |

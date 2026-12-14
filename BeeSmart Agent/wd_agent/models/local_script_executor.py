@@ -68,7 +68,7 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
         if sys.platform not in {"darwin", "linux"}:
             raise SafeToolExecutionError(
                 "script_sandbox_unavailable",
-                "The local Python worker is supported only by the existing macOS prototype and the Linux Podman adapter.",
+                "The local Python worker is available through the macOS sandbox profile or the Linux Podman adapter.",
             )
 
         run_key = run_key.strip()
@@ -890,7 +890,7 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
 
     @api.model
     def _sandbox_profile(self, worker_path, python_executable):
-        """Prototype-only macOS profile; no cross-platform backend is implied."""
+        """macOS sandbox profile; this does not imply a cross-platform backend."""
         candidate_roots = [
             sysconfig.get_path("stdlib"),
             sysconfig.get_path("platstdlib"),
