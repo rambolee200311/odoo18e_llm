@@ -8,6 +8,8 @@ from odoo import api, http
 from odoo.http import Response, request
 from odoo.modules.registry import Registry
 
+from ..models.budget import BudgetSubmissionBlocked
+
 _logger = logging.getLogger(__name__)
 
 
@@ -140,6 +142,12 @@ class WdAgentController(http.Controller):
                     if thread.company_id not in env.user.company_ids:
                         yield _event("error", {"message": "Thread company is not available to this user."})
                         return
+                    try:
+                        env["wd.agent.budget"]._assert_submission_allowed(thread.company_id.id)
+                    except BudgetSubmissionBlocked as exc:
+                        yield _event("error", {"message": str(exc)})
+                        yield _event("done", {"status": "blocked"})
+                        return
 
                     selection_diagnostics = []
                     if knowledge_mode in {"manual", "auto_plus_manual"}:
@@ -191,6 +199,11 @@ class WdAgentController(http.Controller):
                                 incomplete = data
                             else:
                                 yield _event(kind, data)
+                    except BudgetSubmissionBlocked as exc:
+                        cr.rollback()
+                        yield _event("error", {"message": str(exc)})
+                        yield _event("done", {"status": "blocked"})
+                        return
                     except Exception as exc:
                         assistant_message = env["wd.agent.message"].create(
                             {
@@ -288,6 +301,12 @@ class WdAgentController(http.Controller):
                         yield _event("error", {"message": "Thread company is not available to this user."})
                         yield _event("done", {"status": "failed"})
                         return
+                    try:
+                        env["wd.agent.budget"]._assert_submission_allowed(thread.company_id.id)
+                    except BudgetSubmissionBlocked as exc:
+                        yield _event("error", {"message": str(exc)})
+                        yield _event("done", {"status": "blocked"})
+                        return
 
                     message = env["wd.agent.message"].create({
                         "thread_id": thread.id,
@@ -310,6 +329,17 @@ class WdAgentController(http.Controller):
                                 incomplete = data
                             else:
                                 yield _event(kind, data)
+                    except BudgetSubmissionBlocked as exc:
+                        assistant_message = env["wd.agent.message"].create({
+                            "thread_id": thread.id,
+                            "role": "assistant",
+                            "body": str(exc),
+                        })
+                        cr.commit()
+                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
+                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("done", {"status": "blocked"})
+                        return
                     except Exception as exc:
                         assistant_message = env["wd.agent.message"].create({
                             "thread_id": thread.id,

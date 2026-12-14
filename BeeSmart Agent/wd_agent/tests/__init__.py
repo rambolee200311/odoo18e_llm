@@ -8,6 +8,7 @@ from . import test_private_knowledge
 from . import test_create_skill
 from . import test_usage_ledger
 from . import test_pricing_spend
+from . import test_aubm
 from . import test_runtime_knowledge
 from . import test_thread_naming
 from . import test_agent_access

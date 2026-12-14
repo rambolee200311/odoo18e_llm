@@ -92,6 +92,7 @@ class WdAgentUsageRun(models.Model):
     hosted_ci_session_count_known = fields.Boolean(default=False)
     hosted_ci_session_count_complete = fields.Boolean(default=False)
     knowledge_manifest_sha256 = fields.Char(index=True, copy=False)
+    response_ids = fields.One2many("wd.agent.usage.response", "run_record_id", readonly=True)
     last_known_event = fields.Char(copy=False)
     last_known_event_at = fields.Datetime(copy=False)
     cost_status = fields.Selection(
@@ -356,7 +357,7 @@ class WdAgentUsageLedger(models.AbstractModel):
                 "last_known_event": event or f"responses_request_{response_status}",
                 "last_known_event_at": fields.Datetime.now(),
             })
-            self._refresh_run_aggregates(env, run)
+            self._refresh_run_aggregates(env, run, alert_response=response)
             return True
 
         return self._write_independently("finish_response", run_id, write)
@@ -420,7 +421,7 @@ class WdAgentUsageLedger(models.AbstractModel):
         return number if number is None or number >= 0 else None
 
     @api.model
-    def _refresh_run_aggregates(self, env, run):
+    def _refresh_run_aggregates(self, env, run, alert_response=None):
         responses = env["wd.agent.usage.response"].search(
             [("run_record_id", "=", run.id)], order="request_seq, id",
         )
@@ -537,6 +538,12 @@ class WdAgentUsageLedger(models.AbstractModel):
             lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
             run.run_id,
         )
+        if alert_response:
+            self._nonblocking_cost_operation(
+                env, "evaluate_monthly_budget_alerts",
+                lambda: env["wd.agent.budget"]._evaluate_alerts_for_response(alert_response),
+                run.run_id,
+            )
 
     @api.model
     def _nonblocking_cost_operation(self, env, operation, callback, run_id):

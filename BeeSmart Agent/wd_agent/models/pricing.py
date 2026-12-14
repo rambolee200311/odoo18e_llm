@@ -194,7 +194,8 @@ class WdAgentUsageCostSnapshot(models.Model):
     generation = fields.Integer(required=True, index=True)
     trigger = fields.Selection(
         [("pending", "Request Started"), ("response_finalized", "Response Finalized"),
-         ("missing_rate_recalculation", "Missing Rate Recalculation")],
+         ("missing_rate_recalculation", "Missing Rate Recalculation"),
+         ("calculation_correction", "Calculation Correction")],
         required=True,
     )
     created_at = fields.Datetime(required=True, default=fields.Datetime.now, index=True)
@@ -356,7 +357,9 @@ class WdAgentUsageCostService(models.AbstractModel):
                     response, "missing_rate_recalculation", signature, lines_data, subtotal, status,
                 )
                 recalculated += 1
-                env["wd.agent.usage.ledger"]._refresh_run_aggregates(env, response.run_record_id)
+                env["wd.agent.usage.ledger"]._refresh_run_aggregates(
+                    env, response.run_record_id, alert_response=response,
+                )
             return recalculated
 
         return self.env["wd.agent.usage.ledger"]._write_independently(
@@ -443,35 +446,46 @@ class WdAgentUsageCostService(models.AbstractModel):
 
         input_known = response.input_tokens_known
         cached_known = response.cached_input_tokens_known
-        if input_known and cached_known and response.cached_input_tokens <= response.input_tokens:
-            uncached = response.input_tokens - response.cached_input_tokens
-            lines.append(self._priced_line(
-                response, "input_uncached", uncached, True, "tokens", model_key, usage_date,
-            ))
-            lines.append(self._priced_line(
-                response, "input_cached", response.cached_input_tokens, True, "tokens",
-                model_key, usage_date,
-            ))
+        cache_write_known = response.cache_write_input_tokens_known
+        if input_known and cached_known and cache_write_known:
+            cached = response.cached_input_tokens
+            cache_write = response.cache_write_input_tokens
+            if cached + cache_write <= response.input_tokens:
+                uncached = response.input_tokens - cached - cache_write
+                lines.append(self._priced_line(
+                    response, "input_uncached", uncached, True, "tokens", model_key, usage_date,
+                ))
+                lines.append(self._priced_line(
+                    response, "input_cached", cached, True, "tokens", model_key, usage_date,
+                ))
+                lines.append(self._priced_line(
+                    response, "cache_write", cache_write, True, "tokens", model_key, usage_date,
+                ))
+            else:
+                # The provider's input breakdown is inconsistent; do not price it twice.
+                lines.extend([
+                    self._pending_line("input_uncached", "Uncached Input Tokens"),
+                    self._pending_line("input_cached", "Cached Input Tokens"),
+                    self._pending_line("cache_write", "Cache Write Input Tokens"),
+                ])
         else:
-            # Without both values, an uncached quantity cannot safely be derived.
+            # Input includes both cache reads and writes. Without both breakdown values,
+            # the ordinary-input remainder cannot be derived without risking double billing.
             lines.append(self._pending_line("input_uncached", "Uncached Input Tokens"))
-            if cached_known and input_known:
-                lines.append(self._pending_line("input_cached", "Cached Input Tokens"))
-            elif cached_known:
+            if cached_known:
                 lines.append(self._priced_line(
                     response, "input_cached", response.cached_input_tokens, True, "tokens",
                     model_key, usage_date,
                 ))
             else:
                 lines.append(self._pending_line("input_cached", "Cached Input Tokens"))
-
-        if response.cache_write_input_tokens_known:
-            lines.append(self._priced_line(
-                response, "cache_write", response.cache_write_input_tokens, True, "tokens",
-                model_key, usage_date,
-            ))
-        else:
-            lines.append(self._pending_line("cache_write", "Cache Write Input Tokens"))
+            if cache_write_known:
+                lines.append(self._priced_line(
+                    response, "cache_write", response.cache_write_input_tokens, True, "tokens",
+                    model_key, usage_date,
+                ))
+            else:
+                lines.append(self._pending_line("cache_write", "Cache Write Input Tokens"))
 
         if response.output_tokens_known:
             lines.append(self._priced_line(

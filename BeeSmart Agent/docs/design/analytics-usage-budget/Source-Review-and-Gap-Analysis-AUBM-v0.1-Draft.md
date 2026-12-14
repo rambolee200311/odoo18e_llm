@@ -144,11 +144,11 @@ Response request_seq / Response ID / function sequence / CI output
 | REVIEW | 后续 Provider Admin Key/CSV 对账途径、预算提醒渠道、预算不足的新任务策略、CC-03 跨用户运营数据管理员范围及留存期限 | 由用户决定，未批准前不实现对应假设。 |
 | DEFER | 客户收费、开票、财务过账、provider 成本自动摊派到每个 Odoo user/Thread/Task、预算超额时自动中断 Runtime、单次任务硬额度、外部 BI/计费引擎 | 明确不纳入 AUBM。 |
 
-## 7. 架构决策建议与待确认项
+## 7. 初始架构建议及后续批准结果
 
 采用的首期最小设计基线：逐 Task 与逐 Response 分层留存；写入使用独立 Odoo 数据库 Cursor/事务，不提交主业务 Cursor；Thread/Message 仅保留逻辑 ID，避免关联对象事务可见性和删除级联；新台账事实由系统维护，禁止普通用户改写；既有日志继续用作诊断，不新建日志平台；价格以有效区间和不可变历史版本维护，每周核对官网价格，新增或切换模型时校验价格；每个 Response 按实际返回模型匹配有效价格。本地 Usage × 有效价格作为用户/任务成本估算，已知分项形成部分小计，缺价保留 rate_missing 并允许后补；Provider 公司级对账不作为首期依赖，预算新任务策略仍待用户决策。用户已批准 PD-AUBM-02/03/04/05 与 PD-AUBM-09，详见 [决策记录](../../implementation/CC-AUBM-02/Decision-Record.md)。
 
-PD-AUBM-02/03/04/05 已由用户于 2026-12-14 批准，具体口径见 [决策记录](../../implementation/CC-AUBM-02/Decision-Record.md)：本地逐 Response Usage × 有效价格、USD 和未舍入精确聚合、Europe/Amsterdam/UTC，以及现有系统管理员人工维护。PD-AUBM-09 的历史 Usage 不回填策略也已批准。其余待决事项见 [SRS §11](SRS-AUBM-v0.1-Draft.md#11-待决产品决策)，包括 Provider 对账、预算提醒/超限策略、CC-03 跨用户运营数据范围及数据留存。
+PD-AUBM-02/03/04/05 与 PD-AUBM-09 已批准，具体价格及消费口径见 [CC-AUBM-02 决策记录](../../implementation/CC-AUBM-02/Decision-Record.md)。PD-AUBM-01/08/10/11 随后于 2026-12-14 批准，CC-AUBM-03 现按批准的月预算新任务策略、80%/100% 站内提醒、`base.group_system` 跨用户管理与长期留存实施；决策细节见 [CC-AUBM-03 决策记录](../../implementation/CC-AUBM-03/Decision-Record.md)。Provider 对账 PD-AUBM-06/07 仍明确不属于本项目范围。此处源码差距仍代表本报告最初静态审查时的发现，后续实现状态见 CC-AUBM-03 IHR/ATR。
 
 ## 8. 审查边界
 
@@ -160,3 +160,4 @@ PD-AUBM-02/03/04/05 已由用户于 2026-12-14 批准，具体口径见 [决策�
 |---|---|---|---|
 | v0.1 | 2026-12-14 | 吸收设计评审：Thread/Message 生命周期风险、部分费用统计、首期范围、价格核验和新增 Analytics 指标。 | Frozen |
 | v0.1.1 | 2026-12-14 | 补记 PD-AUBM-02/03/04/05 和 PD-AUBM-09 已批准；列明仍待用户决策的事项。 | Frozen |
+| v0.1.2 | 2026-12-14 | 补记 CC-AUBM-03 的 PD-AUBM-01/08/10/11 已批准，指向正式决策记录并注明源码审查的历史时点。 | Frozen for implementation |

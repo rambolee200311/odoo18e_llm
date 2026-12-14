@@ -251,6 +251,7 @@ export class WdAgentAction extends Component {
         this.state.liveText = "";
         this.state.toolEvents = [];
         const sentText = this.state.text.trim();
+        const sentFiles = [...this.state.files];
         this.state.text = "";
         this.state.files = [];
         try {
@@ -258,7 +259,11 @@ export class WdAgentAction extends Component {
                 method: "POST", body: form, credentials: "same-origin",
             });
             if (!response.ok || !response.body) throw new Error("send_failed");
-            await this._readSse(response.body);
+            const resultStatus = await this._readSse(response.body);
+            if (resultStatus === "blocked") {
+                this.state.text = sentText;
+                this.state.files = sentFiles;
+            }
             await this._loadThreads();
             await this.selectThread(this.state.activeThreadId);
         } catch {
@@ -294,6 +299,8 @@ export class WdAgentAction extends Component {
                 // The stream may fail after the controller has committed the Draft and
                 // emitted skill_draft. That event is sent only after the database commit.
             }
+
+            if (streamStatus === "blocked") return;
 
             const draftAction = this.state.pendingSkillAction;
             const outcome = getCreateSkillOutcome(streamStatus, draftAction);

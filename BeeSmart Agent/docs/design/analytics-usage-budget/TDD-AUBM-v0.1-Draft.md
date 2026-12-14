@@ -5,14 +5,14 @@
 | 文档编号 | TDD-AUBM |
 | 版本 | v0.1 |
 | 日期 | 2026-12-14 |
-| 状态 | Frozen v0.1 技术基线；PD-AUBM-02/03/04/05 已于 2026-12-14 批准；其他产品决策仍待确认 |
+| 状态 | Frozen v0.1 技术基线（v0.1.2 实施澄清）；PD-AUBM-01/02/03/04/05/08/09/10/11 均于 2026-12-14 批准 |
 | 输入 | [源码审查与差距分析](Source-Review-and-Gap-Analysis-AUBM-v0.1-Draft.md)、[SRS-AUBM](SRS-AUBM-v0.1-Draft.md) |
 
 ## 1. 技术目标与边界
 
 使用现有 wd_agent Runtime、Odoo ORM/ACL/Record Rules、Odoo Graph/Pivot/List，实现可追溯的使用量、本地费用估算和用户月预算。OpenAI Usage/Costs reporting 为上线后的可选公司级核对增强。跨越任务事务保存 Usage，是新增持久化模型的关键技术理由。
 
-不改造 Runtime 执行结构；不建设计费引擎、BI/图表平台、预算审批平台或独立队列；不以单任务额度、未批准的预算策略或诊断写入结果控制任务。费用按已知分项累加并另列完整度；未知值不归零。
+不改造 Runtime 执行结构；不建设计费引擎、BI/图表平台、预算审批平台或独立队列。唯一获批的运行策略是在创建新任务后、首次 Responses 请求前检查用户当月预算：未设置预算不限制；已知消费达到/超过预算则拒绝这次新提交；运行中的任务继续执行；未知费用不影响判断。不得新增单任务额度、耗时或调用次数限制。费用按已知分项累加并另列完整度；未知值不归零。
 
 ### 1.1 架构治理依据
 
@@ -43,9 +43,9 @@ Names below are proposals; final technical names are confirmed during approved i
 | wd.agent.usage.ci.session | One unique provider/container-reference SHA-256 with first observed Response and Run | SQL uniqueness key prevents charging one reused container more than once across Runs; the first persisted Response owns its single session charge. |
 | wd.agent.usage.tool (optional) | Known Function and CI facts: kind, name/type, count, elapsed, CI container/session reference and known duration/tier | Store no full arguments/results or file contents. If aggregate counts suffice, omit this model; decide in CC-01 against SRS needs. |
 | wd.agent.provider.cost.bucket (future optional) | If Provider reconciliation is approved later: aggregate bucket, source, line item, model, project/key/API source/user where supplied, amount/currency/quantity/unit, import ID and source hash | Not part of first-release CC-01/02/03. If later approved, admin/import service only; idempotent source key; no fabricated end-user/task association. |
-| wd.agent.budget | User, month key, approved amount/currency, budget basis, company/timezone | One budget per agreed user/company/month uniqueness key. |
-| wd.agent.budget.adjustment | Budget, signed delta/new limit, reason, actor, timestamp, source | Append-only; never rewrite adjustment history. |
-| wd.agent.budget.alert | Budget, threshold/rule version, crossing event, channel, status/time | Only if alert policy is approved; notifications do not control Runtime execution. |
+| wd.agent.budget | User, month key, immutable initial USD limit, company and timestamps | Unique user/company/Amsterdam month. Current limit = initial limit + append-only signed adjustments; exact Decimal strings are authoritative. No budget means no submission restriction. |
+| wd.agent.budget.adjustment | Budget, signed delta, required reason, actor, timestamp | Append-only. Admin additions change remaining amount; new task resumes only when exact remaining amount > 0. |
+| wd.agent.budget.alert | Budget, threshold 80/100, fired timestamp, delivery status | Unique budget/threshold; one in-app reminder per threshold and month. Historical repricing of a closed month does not send a live alert. |
 
 Usage Run stores the numeric Odoo user/company IDs and logical Thread/Message IDs. Only user/company identities are relational fields; Thread/Message are not foreign keys and have no cascade behavior. A drill-down resolves a Thread or Message only if it still exists and the requesting user is allowed to access it. Each Response relates to the Run. Provider Response ID is indexed for trace lookup, not an authorization capability. Knowledge linkage stores only the existing Manifest ID/hash and version references; no knowledge body or transcript is copied.
 
@@ -78,7 +78,7 @@ For each Response, select the rate by the model actually returned by the Provide
 
 Calculate each line with decimal arithmetic from the captured integer Usage quantity and the price revision's rate/unit divisor. Preserve the applied rate, quantity, unit, source, revision, exact decimal amount and an unrounded numeric USD projection. The exact decimal string is authoritative; amount projections are for Odoo display/query compatibility. Sum exact decimal Response lines into snapshots and Run known subtotals; currency display formatting is the only place that rounds to USD's display precision. Never round an individual Response to cents before summing.
 
-When both Input and Cached Input counts are known, calculate uncached Input as `Input Tokens - Cached Input Tokens`, then price uncached and cached quantities as separate lines. Cached Input must never be added on top of the full Input quantity. If either count is missing, do not assume all Input was uncached; retain any independently calculable line and mark the rest pending. A cached count greater than total Input is treated as unavailable Usage for that split, not a negative billable quantity. Cache-write and Output are separate priced lines only when returned Usage and an applicable rate exist. Reasoning tokens are not charged as a second copy of Output unless an approved schedule defines an independent billable metric.
+For Responses Usage that reports cache-write tokens, treat both cached reads and cache writes as components of total Input. Calculate uncached Input as `Input Tokens - Cached Input Tokens - Cache Write Input Tokens` only when all three counts are known and their component sum does not exceed total Input. Price the uncached, cached-read and cache-write quantities as separate lines; never price any component again on top of the full Input quantity. If a breakdown is missing, keep the uncached remainder pending and retain only independently known components; if known components exceed total Input, mark the inconsistent input split pending rather than billing a negative or duplicated amount. Cache-write and Output are separate priced lines only when returned Usage and an applicable rate exist. Reasoning tokens are not charged as a second copy of Output unless an approved schedule defines an independent billable metric.
 
 If cached tokens are included in total input, split the total into cached and uncached portions for pricing; do not charge the cached portion again on top of the full input total. Follow the selected model's published/contract price definitions rather than assuming every token category has a separate rate.
 
@@ -118,6 +118,8 @@ All dashboard reads use server-side ORM/read_group under ACL/Record Rules. Hidin
 
 - Ordinary user: read only Usage Runs they initiated and their own budget; no write access to Usage, Response or Provider ledger.
 - Admin: cross-user analytics, price and budget maintenance under the approved group; changes record actor and timestamp. Provider import is a future optional capability.
+- Cross-user Usage/Spend, budget and adjustment access reuses `base.group_system`; ordinary users are fixed to their own data. No new permission group.
+- Long-term retention applies to Usage, cost snapshots, price revisions, budgets, adjustments and alert records; no new automatic deletion mechanism.
 - Existing Odoo ACL/Record Rules remain the authorization mechanism; no replacement authorization model or Runtime permission gate.
 - If the later Provider import/API extension is approved, its secret is held only in an approved secret/config mechanism; never return it to browser or LLM, and redact logs.
 - Persist only Provider identifiers and aggregate operational facts needed for reconciliation. Exclude prompts, full outputs, full Function args/results, customer data, file bytes and Knowledge Manifest body.
@@ -134,7 +136,7 @@ All dashboard reads use server-side ORM/read_group under ACL/Record Rules. Hidin
 | Main Odoo request rolls back | Independently committed Usage remains; logical Message ID may have no committed Message. |
 | Duplicate Provider import | Idempotency key/source hash prevents duplicate bucket amounts. |
 | Effective price missing | Usage remains visible; cost state is rate_missing. |
-| Budget alert fails | Log/mark alert failure; never interrupt Runtime. |
+| Budget alert fails | Log/mark alert failure; never interrupt Runtime. The approved new-task check only applies to a fresh submission before Responses starts. |
 
 Do not add a synthetic task-success or Usage-completeness validator. pending_verification is a truthful operational data status, not a task-success gate.
 
@@ -166,12 +168,16 @@ Do not add a synthetic task-success or Usage-completeness validator. pending_ver
 - Graph/Pivot/List/OWL filters, date boundary/timezone display, empty vs unavailable vs pending.
 - Every Response contributes exactly one selected cost generation even when it has several preserved history snapshots; L1/L2 aggregate assertions compare against the authoritative exact decimal total.
 - `rate_missing` recalculation keeps the original Response business month for Analytics and budget consumption while retaining the recalculation timestamp as audit evidence.
+- The budget check uses only a configured current-month budget and exact known local consumption; absent budgets and unknown/missing rates do not deny. Known consumption `>=` limit denies a fresh submission only; running Tasks continue; admin top-up restores submission when remaining is `> 0`.
+- 80%/100% in-app alerts are idempotent per user/month/threshold; recalculation of a closed month cannot emit a live alert.
+- `base.group_system` manages cross-user operations; ordinary-user RPC, List, Pivot, Graph, exports and OWL calls remain scoped to own data. No new group.
+- Append-only budget adjustments and long-term retention are covered; no automated deletion job is added.
 - A real Hosted CI HVR records observed Usage and container references, bills each unique reference once across Responses/Runs, preserves known token costs, and explicitly marks missing rate/reference costs pending. No CI call count is substituted for a session.
 - One full HVR in the approved local Docker environment: end-to-end Usage capture, partial/complete price estimate, dashboard drill-down, budget adjustment/notification and approved budget-submission policy. Provider reconciliation is not a release or HVR prerequisite. Separate Security, Technical Delivery, Usage/Cost Accuracy and Business Acceptance. No pre-set cost/performance pass threshold absent decision.
 
 ## 11. Risks and open decisions
 
-PD-AUBM-02/03/04/05 are approved and recorded in [SRS §11](SRS-AUBM-v0.1-Draft.md#11-待决产品决策). Remaining decisions include PD-AUBM-01 budget gate, PD-AUBM-06/07 Provider reconciliation/Project, PD-AUBM-08 reminders, PD-AUBM-10 cross-user admin group and PD-AUBM-11 retention. They do not block CC-02. Do not introduce a new-task budget deny/approval gate; the current CC does not implement budget gates or alerts.
+PD-AUBM-01/02/03/04/05/08/09/10/11 are approved and recorded in [SRS §11](SRS-AUBM-v0.1-Draft.md#11-产品决策记录). PD-AUBM-06/07 Provider reconciliation/Project remain outside this CC by user direction. The one approved new-task budget rule is a monthly economic policy, not a per-task resource limit, approval workflow or in-flight cancellation mechanism.
 
 ## 12. Negative Architecture Principles review (NP-01–NP-33)
 
@@ -195,7 +201,7 @@ Reviewed against [ERP Agent Negative Architecture Principles v1.3](../../archive
 | NP-14 | Conforms: no intermediate orchestration layer. |
 | NP-15 | Conforms: no business-result validator; only cost arithmetic and record semantics. |
 | NP-16 | Conforms: technical Usage and business acceptance stay separate. |
-| NP-17 | Conforms: no execution restrictions in current task. |
+| NP-17 | Conforms within approved scope: no Worker/compute-method restriction; the only new-task rule is the explicitly approved monthly budget policy, with no in-flight cancellation or per-task cap. |
 | NP-18 | Conforms: AUBM writes only operational records. |
 | NP-19 | Conforms: native Odoo list/form/graph/pivot handle presentation. |
 | NP-20 | Conforms: passive ledger around existing Runtime route. |
@@ -218,4 +224,5 @@ Reviewed against [ERP Agent Negative Architecture Principles v1.3](../../archive
 | Version | Date | Change | Status |
 |---|---|---|---|
 | v0.1 | 2026-12-14 | Initial proposal refined after review: logical Thread/Message references, partial cost snapshots, price review/versioning and optional Provider reconciliation. | Frozen |
-| v0.1.1 | 2026-12-14 | Recorded approved USD/precision, Amsterdam/UTC, local partial consumption and administrator price-maintenance decisions; clarified CI container de-duplication and exact calculation snapshots. | Frozen |
+| v0.1.1 | 2026-12-14 | Recorded approved USD/precision, Amsterdam/UTC, local partial consumption and administrator price-maintenance decisions; clarified CI container de-duplication and exact calculation snapshots. | Superseded by v0.1.2 |
+| v0.1.2 | 2026-12-14 | CC-AUBM-03 integration review makes Cache Write Input an explicit subset in the Input decomposition and defines pending treatment when its breakdown is missing or inconsistent. | Frozen implementation clarification; see CC-AUBM-03 IHR/ATR |

@@ -251,6 +251,7 @@ class WdAgentRuntime(models.AbstractModel):
         """逐轮运行 OpenAI Responses 工具调用并流式返回展示事件。"""
         if operation not in (None, "create_skill"):
             raise ValidationError("Unsupported Agent operation.")
+        self.env["wd.agent.budget"]._assert_submission_allowed(thread.company_id.id)
         create_skill = operation == "create_skill"
         run_id = uuid.uuid4().hex
         started_at = time.monotonic()

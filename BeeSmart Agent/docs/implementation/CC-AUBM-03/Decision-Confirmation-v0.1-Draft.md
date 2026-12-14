@@ -2,7 +2,7 @@
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | 等待用户确认；确认前不开始 CC-AUBM-03 产品实现 |
+| 状态 | 已批准；请求原文保留。最终决策见 [Decision Record](Decision-Record.md) |
 | 日期 | 2026-12-14 |
 | 依据 | [SRS §11](../../design/analytics-usage-budget/SRS-AUBM-v0.1-Draft.md#11-待决产品决策)、[CC-AUBM-03](../../design/analytics-usage-budget/CC-AUBM-03-Analytics-Budgets-Final-HVR-v0.1-Draft.md#4-不在范围及待决项) |
 | 已关闭前置 | CC-AUBM-01、CC-AUBM-02 已关闭；PD-AUBM-02/03/04/05/09 已批准 |

@@ -262,6 +262,39 @@ class TestWdAgentPricing(TransactionCase):
         )
         self.assertEqual(precise["subtotal"], "0.03")
 
+    def test_cache_write_tokens_are_split_from_input_and_priced_once(self):
+        model = self._key()
+        self._create_price(model=model, metric="input_uncached", rate="2", divisor="1000000")
+        self._create_price(model=model, metric="input_cached", rate="1", divisor="1000000")
+        self._create_price(model=model, metric="cache_write", rate="4", divisor="1000000")
+        run_id = self._new_run()
+        self._finish_response(
+            run_id, 1, requested_model=model,
+            input_tokens=100, cached_tokens=20, cache_write_tokens=30,
+        )
+        result = self._read_run_and_lines(run_id)
+        lines = {line["metric"]: line for line in result["responses"][0]["lines"]}
+        self.assertEqual(lines["input_uncached"]["amount"], "0.0001")
+        self.assertEqual(lines["input_cached"]["amount"], "0.00002")
+        self.assertEqual(lines["cache_write"]["amount"], "0.00012")
+        self.assertEqual(result["subtotal"], "0.00024")
+
+    def test_unknown_cache_write_does_not_price_full_input_as_uncached(self):
+        model = self._key()
+        self._create_price(model=model, metric="input_uncached", rate="2", divisor="1000000")
+        self._create_price(model=model, metric="input_cached", rate="1", divisor="1000000")
+        run_id = self._new_run()
+        self._finish_response(
+            run_id, 1, requested_model=model,
+            input_tokens=100, cached_tokens=20, cache_write_tokens=None,
+        )
+        result = self._read_run_and_lines(run_id)
+        lines = {line["metric"]: line for line in result["responses"][0]["lines"]}
+        self.assertEqual(lines["input_uncached"]["status"], "pending_usage")
+        self.assertEqual(lines["input_cached"]["amount"], "0.00002")
+        self.assertEqual(lines["cache_write"]["status"], "pending_usage")
+        self.assertEqual(result["subtotal"], "0.00002")
+
     def test_known_partial_cost_is_retained_then_missing_rate_recalculation_appends(self):
         model = self._key()
         self._create_price(model=model, metric="input_uncached", rate="0.5", divisor="1")

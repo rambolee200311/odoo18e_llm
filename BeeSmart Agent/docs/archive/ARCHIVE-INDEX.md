@@ -50,6 +50,16 @@ V1.0 Security TV 契约及 TV01–TV08 归档报告均保持历史事实；TV01�
 
 ## 其他归档文件
 
+## Analytics, Usage & Budget Management（AUBM）— CC-AUBM-01/02/03 关闭归档
+
+用户于 2026-12-14 批准关闭 CC-AUBM-03 并接受记录的历史费用/提醒偏差及 Hosted CI `rate_missing`。AUBM 功能建设结束；以下材料保留设计基线、实施状态、原始失败和修复证据。Hosted CI 价格维护/历史补算、管理员 UI、ATR-RUN-012 全量回归 3 Fail / 9 Error 分类，以及历史 PVT/TV/HVR 产品级评审转入 BeeSmart Agent v1.0 产品发布验收。
+
+- [AUBM 产品决策与批准记录](../implementation/CC-AUBM-03/Decision-Record.md)
+- [CC-AUBM-03 IHR](../implementation/CC-AUBM-03/IHR-CC-AUBM-03.md)、[ATR](../implementation/CC-AUBM-03/ATR-CC-AUBM-03.md)、[HVR](../implementation/CC-AUBM-03/HVR-CC-AUBM-03.md)、[最终验收报告](../implementation/CC-AUBM-03/Final-Acceptance-Report.md)
+- [真实模型任务及调用链路报告](../implementation/CC-AUBM-03/HVR-Real-Model-Task-01.md)
+- [CC-AUBM-03 原始测试日志、HVR 持久化抽取及合成 Hosted CI 输入](../implementation/CC-AUBM-03/evidence/)
+- [AUBM SRS](../design/analytics-usage-budget/SRS-AUBM-v0.1-Draft.md)、[TDD](../design/analytics-usage-budget/TDD-AUBM-v0.1-Draft.md)、[Implementation Plan](../design/analytics-usage-budget/Implementation-Plan-AUBM-v0.1-Draft.md)及[冻结 CC-AUBM-03](../design/analytics-usage-budget/CC-AUBM-03-Analytics-Budgets-Final-HVR-v0.1-Draft.md)
+
 | 文件 | 说明 |
 |---|---|
 | [Odoo Docker 开发环境配置说明 V1.0](Odoo-Docker-开发环境配置说明-v1.0.md) | Docker Odoo 开发环境配置文档副本。 |
