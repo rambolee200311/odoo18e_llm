@@ -45,6 +45,7 @@ _THREAD_TITLE_INSTRUCTION = (
     "Choose a short title that describes the user's task. Keep the normal task response and tool use "
     "unchanged after that marker. Emit the marker only once in this Run and never repeat it in a later Run."
 )
+_CREATE_SKILL_INSTRUCTION = """This request was initiated by the user's Create Skill button. Create a reusable Private Skill draft from this Thread's conversation, tool results, supplied historical Knowledge context, and any mounted source attachments. Return only one JSON object with exactly these fields: name (string), description (string), markdown_content (string), public_skill_codes (array of strings), mapping_codes (array of strings). The description must be present and explain the Skill's scope. The Markdown must describe reusable knowledge, not merely repeat a one-time task result. Use only exact codes from the candidate lists below for references; return an empty array when no candidate is relevant. Do not return database IDs, Markdown fences, or explanatory text outside the JSON object. Do not call business data tools for this operation."""
 _SQL_STATEMENT_RE = re.compile(
     r"(?is)(?:\A\s*|\b(?:sql(?:\s+statement)?|statement|query)\s*[:=]\s*)"
     r"(?:select|insert|update|delete|with)\b.*"
@@ -226,8 +227,11 @@ class WdAgentRuntime(models.AbstractModel):
     _description = "BeeSmart Agent prototype runtime"
 
     @api.model
-    def run_turn(self, thread, message, *, selection_diagnostics=None):
+    def run_turn(self, thread, message, *, selection_diagnostics=None, operation=None):
         """逐轮运行 OpenAI Responses 工具调用并流式返回展示事件。"""
+        if operation not in (None, "create_skill"):
+            raise ValidationError("Unsupported Agent operation.")
+        create_skill = operation == "create_skill"
         run_id = uuid.uuid4().hex
         started_at = time.monotonic()
         thread_id = thread.id
@@ -302,7 +306,11 @@ class WdAgentRuntime(models.AbstractModel):
         uploaded_ids = []
         dataset_ids = []
         response_id = None
-        title_eligible = thread.title_state == "pending" and thread.name == _DEFAULT_THREAD_NAME
+        title_eligible = (
+            not create_skill
+            and thread.title_state == "pending"
+            and thread.name == _DEFAULT_THREAD_NAME
+        )
         title_attempt_started = False
         title_attempt_finalized = False
         generated_title = None
@@ -350,29 +358,49 @@ class WdAgentRuntime(models.AbstractModel):
         local_results = {}
         action_url = None
         try:
-            for attachment in self._input_attachments(thread, message):
+            input_attachments = (
+                self._thread_user_attachments(thread)
+                if create_skill else self._input_attachments(thread, message)
+            )
+            for attachment in input_attachments:
                 file_id = self._upload_attachment(client, attachment)
                 uploaded_ids.append(file_id)
                 dataset_ids.append(file_id)
 
+            create_skill_candidates = []
+            resolved_documents = None
+            resolution_warnings = None
+            if create_skill:
+                resolved_documents, resolution_warnings = self._thread_manifest_knowledge(thread)
+                create_skill_candidates = self._skill_reference_candidates()
             user_input, knowledge_manifest, manifest_evidence, knowledge_block = self._prepare_user_input_with_manifest(
                 message, dataset_ids, run_id=run_id,
                 selection_diagnostics=selection_diagnostics,
+                resolved_documents=resolved_documents,
+                resolution_warnings=resolution_warnings,
             )
             instructions = _INSTRUCTIONS
             if knowledge_block:
                 instructions = f"{_INSTRUCTIONS}\n\n{knowledge_block}"
+            if create_skill:
+                instructions = (
+                    f"{instructions}\n\n{_CREATE_SKILL_INSTRUCTION}\n\n"
+                    "Current readable Public Skill and Business Mapping candidates (JSON):\n"
+                    + json.dumps(create_skill_candidates, ensure_ascii=False, separators=(",", ":"))
+                )
             if title_eligible:
                 instructions = f"{instructions}\n\n{_THREAD_TITLE_INSTRUCTION}"
             instructions_sha256 = hashlib.sha256(instructions.encode("utf-8")).hexdigest()
             pending_input = user_input
             tools = self._tool_definitions(include_ci=bool(dataset_ids))
+            if create_skill:
+                tools = [tool for tool in tools if tool.get("type") == "code_interpreter"]
             while True:
                 usage_totals["responses_requests"] += 1
                 responses_requests = usage_totals["responses_requests"]
                 if title_eligible:
                     title_attempt_started = True
-                title_filter = _ThreadTitleStreamFilter(
+                title_filter = None if create_skill else _ThreadTitleStreamFilter(
                     True, capture_title if title_eligible else lambda _value: None,
                 )
                 response = yield from self._stream_response(
@@ -393,6 +421,7 @@ class WdAgentRuntime(models.AbstractModel):
                     knowledge_block_sha256=knowledge_manifest["knowledge_block_sha256"],
                     manifest_evidence=manifest_evidence,
                     title_filter=title_filter,
+                    stream_text=not create_skill,
                 )
                 response_id = getattr(response, "id", None) or response_id
                 request_usage = response_usage(response)
@@ -584,7 +613,7 @@ class WdAgentRuntime(models.AbstractModel):
         self, client, *, model, conversation_id, instructions, instructions_sha256,
         input_items, tools, file_ids, on_text,
         run_id, thread_id, message_id, request_seq, knowledge_manifest_sha256,
-        knowledge_block_sha256, manifest_evidence, title_filter=None,
+        knowledge_block_sha256, manifest_evidence, title_filter=None, stream_text=True,
     ):
         """读取 Responses SSE 事件，并返回已完成的 Response 对象。"""
         tool_list = [tool for tool in tools if tool.get("type") != "code_interpreter"]
@@ -637,7 +666,8 @@ class WdAgentRuntime(models.AbstractModel):
                         visible_delta = title_filter.feed(delta) if title_filter else delta
                         if visible_delta:
                             on_text(visible_delta)
-                            yield ("text", {"delta": visible_delta})
+                            if stream_text:
+                                yield ("text", {"delta": visible_delta})
                 elif event_type == "response.code_interpreter_call.in_progress" and not code_interpreter_started:
                     code_interpreter_started = True
                     yield ("tool", {"name": "code_interpreter", "status": "running"})
@@ -665,7 +695,8 @@ class WdAgentRuntime(models.AbstractModel):
                             visible_delta = title_filter.feed(missing_text) if title_filter else missing_text
                             if visible_delta:
                                 on_text(visible_delta)
-                                yield ("text", {"delta": visible_delta})
+                                if stream_text:
+                                    yield ("text", {"delta": visible_delta})
                     elapsed_ms = round((time.monotonic() - request_started_at) * 1000)
                     log_runtime_event(_logger, {
                         "event": "responses_request_incomplete",
@@ -1856,6 +1887,98 @@ class WdAgentRuntime(models.AbstractModel):
         return attachments
 
     @api.model
+    def _thread_user_attachments(self, thread):
+        """返回该 Thread 中当前用户仍可读取的用户上传附件。"""
+        attachments = []
+        for message in thread.message_ids.sorted("id"):
+            if message.role != "user":
+                continue
+            for attachment in message.attachment_ids:
+                if attachment not in attachments:
+                    attachments.append(attachment)
+        return attachments
+
+    @api.model
+    def _thread_manifest_knowledge(self, thread):
+        """Rebuild previously used Knowledge Blocks from readable Thread manifests."""
+        references = {}
+        warnings = []
+        for message in thread.message_ids.sorted("id"):
+            if message.role != "user" or not message.knowledge_manifest_json:
+                continue
+            try:
+                manifest = json.loads(message.knowledge_manifest_json)
+            except (TypeError, ValueError):
+                warnings.append({"type": "thread_manifest_invalid_json", "message_id": message.id})
+                continue
+            if not isinstance(manifest, dict) or not isinstance(manifest.get("documents"), list):
+                warnings.append({"type": "thread_manifest_invalid_shape", "message_id": message.id})
+                continue
+            for item in manifest["documents"]:
+                if not isinstance(item, dict):
+                    continue
+                document_id = item.get("document_id")
+                version_id = item.get("version_id")
+                if type(document_id) is not int or document_id <= 0:
+                    continue
+                if type(version_id) is not int or version_id <= 0:
+                    continue
+                references.setdefault((document_id, version_id), message.id)
+
+        if not references:
+            return [], warnings
+
+        documents = self.env["wd.agent.knowledge.document"].search([
+            ("id", "in", list({document_id for document_id, _version_id in references})),
+            ("active", "=", True),
+        ])
+        documents_by_id = {document.id: document for document in documents}
+        versions = self.env["wd.agent.knowledge.version"].search([
+            ("id", "in", list({version_id for _document_id, version_id in references})),
+        ])
+        versions_by_id = {version.id: version for version in versions}
+
+        resolved = []
+        for (document_id, version_id), source_message_id in references.items():
+            document = documents_by_id.get(document_id)
+            version = versions_by_id.get(version_id)
+            if not document or not version or version.document_id.id != document_id:
+                warnings.append({
+                    "type": "thread_manifest_knowledge_unavailable",
+                    "document_id": document_id,
+                    "version_id": version_id,
+                    "source_message_id": source_message_id,
+                })
+                continue
+            resolved.append({
+                "document": document,
+                "version": version,
+                "sources": [{
+                    "source": "thread_manifest",
+                    "reason": f"previously used by message {source_message_id}",
+                }],
+            })
+        return resolved, warnings
+
+    @api.model
+    def _skill_reference_candidates(self):
+        """Return only current-user-readable, active, published Public Skill/Mapping metadata."""
+        documents = self.env["wd.agent.knowledge.document"].search([
+            ("active", "=", True),
+            ("visibility", "=", "public"),
+            ("kind", "in", ["skill", "mapping"]),
+            ("current_published_version_id", "!=", False),
+        ], order="kind, code, id")
+        return [{
+            "code": document.code,
+            "kind": document.kind,
+            "name": document.name,
+            "description": document.scope or "",
+            "aliases": document.aliases or "",
+            "model_hints": document.model_hints or "",
+        } for document in documents]
+
+    @api.model
     def _upload_attachment(self, client, attachment):
         import base64
         from io import BytesIO
@@ -1878,6 +2001,7 @@ class WdAgentRuntime(models.AbstractModel):
     @api.model
     def _prepare_user_input_with_manifest(
         self, message, file_ids, *, run_id=None, selection_diagnostics=None,
+        resolved_documents=None, resolution_warnings=None,
     ):
         """Resolve this Message's Catalog knowledge and record its Run manifest before Responses."""
         run_id = run_id or uuid.uuid4().hex
@@ -1885,21 +2009,25 @@ class WdAgentRuntime(models.AbstractModel):
         message_id = getattr(message, "id", None)
         warnings = []
         resolution_error = None
-        try:
-            documents, warnings = self._resolve_knowledge_documents(
-                message, selection_diagnostics=selection_diagnostics,
-            )
-        except Exception as exc:
-            documents = []
-            resolution_error = exc
-            warnings = [{"type": "resolver_failed", "exception_type": type(exc).__name__}]
+        if resolved_documents is not None:
+            documents = resolved_documents
+            warnings = list(resolution_warnings or [])
+        else:
+            try:
+                documents, warnings = self._resolve_knowledge_documents(
+                    message, selection_diagnostics=selection_diagnostics,
+                )
+            except Exception as exc:
+                documents = []
+                resolution_error = exc
+                warnings = [{"type": "resolver_failed", "exception_type": type(exc).__name__}]
 
         block_segments = []
         manifest_documents = []
         for item in documents:
             document = item["document"]
             try:
-                version = document.current_published_version_id
+                version = item.get("version") or document.current_published_version_id
                 body = version.markdown_body or ""
                 content_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
                 version_no = version.version_no

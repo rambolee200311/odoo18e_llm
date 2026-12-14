@@ -1,0 +1,130 @@
+- banner:
+  - navigation:
+    - link "Home menu":
+      - /url: /odoo
+      - generic: 
+    - menu:
+      - button "Messages 3":
+        - img "Messages": 
+        - generic: "3"
+      - button "Activities":
+        - img "Activities": 
+      - text: 
+      - button "Toggle menu":
+        - img "Menu"
+      - text: 
+- complementary:
+  - strong: BeeSmart Agent
+  - button "New"
+  - button "填写出库订单CMR模板 ×":
+    - generic: 填写出库订单CMR模板
+    - generic "Archive": ×
+  - button "New Agent Thread ×":
+    - generic: New Agent Thread
+    - generic "Archive": ×
+  - button "Count visible contacts ×":
+    - generic: Count visible contacts
+    - generic "Archive": ×
+- main:
+  - strong: 填写出库订单CMR模板
+  - button "Rename Thread":
+    - generic: 
+  - article:
+    - generic: You
+    - generic: "Knowledge: auto"
+    - generic: 请使用出库订单 OO202611092750 的业务数据填充上传的 CMR Excel 模板，保持原有模板布局，返回可下载的 Excel 文件。
+    - menu
+    - menu "CMR_A4_Template.xlsx":
+      - menuitem "Preview"
+      - generic: CMR_A4_Template.xlsx
+      - generic: xlsx
+      - generic "Open in ONLYOFFICE":
+        - button:
+      - button "Download":
+        - img "Download": 
+  - article:
+    - generic: BeeSmart Agent
+    - generic: 已按出库订单 **OO202611092750** 填写 CMR 模板，并保留原有工作表与布局。 [下载填写后的 Excel 文件](sandbox:/mnt/data/CMR_OO202611092750.xlsx) **填写口径说明：**发货人暂按订单 Owner 填写；订单产品、数量、收货地址、仓库地点及相关参考号已填入。CMR 编号、承运人、实际提货日期、包装件数与方式、毛重和体积等订单中无法确认的信息留空，未用订单日期或零值代替。
+    - menu
+    - menu "CMR_OO202611092750.xlsx":
+      - menuitem "Preview"
+      - generic: CMR_OO202611092750.xlsx
+      - generic: xlsx
+      - generic "Open in ONLYOFFICE":
+        - button:
+      - button "Download":
+        - img "Download": 
+  - article:
+    - generic: You
+    - generic: "Knowledge: auto"
+    - generic: 请修改刚才生成的 CMR。Sender 填写实际发货仓库所属公司的名称及仓库完整地址，不要填写货主地址。Consignee 使用出库订单中的实际收货名称及收货地址。其他内容保持不变。
+  - article:
+    - generic: BeeSmart Agent
+    - generic: 已修改 Sender：公司名称使用仓库所属公司 **World Depot B.V.**，地址使用出库仓库 **SPN-Malledijk 3h** 的地址。Consignee 及其他内容保持不变。 [下载修改后的 CMR Excel 文件](sandbox:/mnt/data/CMR_OO202611092750.xlsx)
+    - menu
+    - menu "CMR_OO202611092750.xlsx":
+      - menuitem "Preview"
+      - generic: CMR_OO202611092750.xlsx
+      - generic: xlsx
+      - generic "Open in ONLYOFFICE":
+        - button:
+      - button "Download":
+        - img "Download": 
+  - article:
+    - generic: You
+    - generic: "Knowledge: auto"
+    - generic: 请继续修改 CMR 的货物明细，显示产品编码、产品名称、出库数量及可获得的毛重信息。总毛重根据实际数量和产品单位毛重计算。没有可靠数据的字段留空，不要自行估算。
+  - article:
+    - generic: BeeSmart Agent
+    - generic: 已更新 CMR 货物明细：产品编码保留在 “Marks and numbers” 栏，产品名称和出库数量填入货物描述栏。 ERP 中这三项产品的单位毛重均为 **0.0**，没有可依赖的毛重数据；因此毛重栏及总毛重未填写，未作估算。其他内容保持不变。 [下载更新后的 CMR Excel 文件](sandbox:/mnt/data/CMR_OO202611092750.xlsx)
+    - menu
+    - menu "CMR_OO202611092750.xlsx":
+      - menuitem "Preview"
+      - generic: CMR_OO202611092750.xlsx
+      - generic: xlsx
+      - generic "Open in ONLYOFFICE":
+        - button:
+      - button "Download":
+        - img "Download": 
+  - article:
+    - generic: You
+    - generic: "Knowledge: auto"
+    - generic: CMR 的 Instructions 区域只填写当前出库订单的 Loading Reference，不添加其他说明。生成二维码，内容必须为 Loading Reference 原始值，不加任何前缀或其他文字。将二维码放在 Instructions 区域的合适位置。
+  - article:
+    - generic: BeeSmart Agent
+    - generic: "已更新 Instructions 区域：文字仅为 Loading Reference 原始值 `SPK-1105105-1`，并在区域右侧放置二维码；二维码内容也仅为该原始值。其他内容保持不变。 [下载更新后的 CMR Excel 文件](sandbox:/mnt/data/CMR_OO202611092750.xlsx)"
+    - menu
+    - menu "CMR_OO202611092750.xlsx":
+      - menuitem "Preview"
+      - generic: CMR_OO202611092750.xlsx
+      - generic: xlsx
+      - generic "Open in ONLYOFFICE":
+        - button:
+      - button "Download":
+        - img "Download": 
+  - article:
+    - generic: You
+    - generic: "Knowledge: auto"
+    - generic: 保留前面所有已确认的修改，保持原始模板布局，打印设置为 A4 单页，文字和二维码不得超出对应区域。没有业务数据的字段保持空白。最终文件命名为 CMR_出库订单号.xlsx，返回可下载的 Excel 文件。
+  - article:
+    - generic: BeeSmart Agent
+    - generic: 已保留前面确认的修改，并将打印设置为 **A4 纵向单页**。已检查单页导出结果；二维码及文字均限制在对应区域，缺少业务数据的字段保持空白。 [下载最终 Excel 文件：CMR_OO202611092750.xlsx](sandbox:/mnt/data/CMR_OO202611092750.xlsx)
+    - menu
+    - menu "CMR_OO202611092750.xlsx":
+      - menuitem "Preview"
+      - generic: CMR_OO202611092750.xlsx
+      - generic: xlsx
+      - generic "Open in ONLYOFFICE":
+        - button:
+      - button "Download":
+        - img "Download": 
+  - textbox "Describe a business task…"
+  - generic: Business Skills
+  - combobox "Business Skills":
+    - option "Auto" [selected]
+    - option "Manual"
+    - option "Auto + Manual"
+    - option "All"
+  - generic: Attach files
+  - button "Send"
+- paragraph: Press esc to exit full screen

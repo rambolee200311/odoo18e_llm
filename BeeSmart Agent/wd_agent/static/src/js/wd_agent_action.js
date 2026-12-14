@@ -6,6 +6,7 @@ import { user } from "@web/core/user";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { getAttachmentExtension, getOnlyofficePreviewUrl, isOnlyofficePreviewable } from "./attachment_preview_utils";
+import { getCreateSkillOutcome, openPersistedSkillDraft } from "./create_skill_ui_utils";
 
 class WdAgentAttachmentList extends AttachmentList {
     static props = ["attachments", "unlinkAttachment", "imagesHeight", "messageSearch?", "onlyofficeFormats"];
@@ -31,9 +32,11 @@ export class WdAgentAction extends Component {
     setup() {
         this.orm = useService("orm");
         this.notification = useService("notification");
+        this.action = useService("action");
         this.state = useState({
             threads: [], messages: [], activeThreadId: null, text: "", files: [],
-            loading: true, busy: false, liveText: "", toolEvents: [],
+            loading: true, busy: false, operation: null, liveText: "", toolEvents: [],
+            pendingSkillAction: null,
             knowledgeMode: "auto", knowledgeDocuments: [], knowledgeSelectionIds: [],
             editingThreadName: false, threadNameDraft: "",
             onlyofficeFormats: [],
@@ -244,6 +247,7 @@ export class WdAgentAction extends Component {
         for (const file of this.state.files) form.append("files", file, file.name);
 
         this.state.busy = true;
+        this.state.operation = "send";
         this.state.liveText = "";
         this.state.toolEvents = [];
         const sentText = this.state.text.trim();
@@ -262,6 +266,74 @@ export class WdAgentAction extends Component {
             if (sentText) this.state.text = sentText;
         } finally {
             this.state.busy = false;
+            this.state.operation = null;
+        }
+    }
+
+    async createSkill() {
+        if (this.state.busy || !this.state.activeThreadId) return;
+        const form = new FormData();
+        form.append("csrf_token", odoo.csrf_token);
+        form.append("thread_id", String(this.state.activeThreadId));
+        form.append("operation", "create_skill");
+
+        this.state.busy = true;
+        this.state.operation = "create_skill";
+        this.state.liveText = "";
+        this.state.toolEvents = [];
+        this.state.pendingSkillAction = null;
+        try {
+            let streamStatus = null;
+            try {
+                const response = await fetch("/wd_agent/send", {
+                    method: "POST", body: form, credentials: "same-origin",
+                });
+                if (!response.ok || !response.body) throw new Error("create_skill_failed");
+                streamStatus = await this._readSse(response.body);
+            } catch {
+                // The stream may fail after the controller has committed the Draft and
+                // emitted skill_draft. That event is sent only after the database commit.
+            }
+
+            const draftAction = this.state.pendingSkillAction;
+            const outcome = getCreateSkillOutcome(streamStatus, draftAction);
+            if (outcome === "failed" || outcome === "incomplete") {
+                // The SSE error event already contains the backend's specific message.
+                return;
+            }
+            if (outcome === "missing_draft") {
+                this.notification.add(
+                    "服务端报告 Create Skill 已完成，但没有收到草稿保存确认。请检查 My Skills。",
+                    { type: "warning" }
+                );
+                return;
+            }
+            if (outcome === "unconfirmed") {
+                this.notification.add(
+                    "未收到 Create Skill 最终状态；请先检查 Thread 和 My Skills，再决定是否重试。",
+                    { type: "warning" }
+                );
+                return;
+            }
+
+            try {
+                await this._loadThreads();
+                await this.selectThread(this.state.activeThreadId);
+            } catch {
+                this.notification.add(
+                    "Private Skill 草稿已创建，但会话未能刷新。",
+                    { type: "warning" }
+                );
+            }
+            await openPersistedSkillDraft(
+                draftAction,
+                (action) => this.action.doAction(action),
+                (message, type) => this.notification.add(message, { type })
+            );
+        } finally {
+            this.state.busy = false;
+            this.state.operation = null;
+            this.state.pendingSkillAction = null;
         }
     }
 
@@ -269,6 +341,7 @@ export class WdAgentAction extends Component {
         const reader = body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
+        let terminalStatus = null;
         while (true) {
             const { value, done } = await reader.read();
             if (done) break;
@@ -283,9 +356,13 @@ export class WdAgentAction extends Component {
                 const data = JSON.parse(dataLine);
                 if (eventName === "text") this.state.liveText += data.delta || "";
                 if (eventName === "tool") this.state.toolEvents.push(data);
+                if (eventName === "skill_draft") this.state.pendingSkillAction = data.action || null;
+                if (eventName === "warning") this.notification.add(data.message || "Create Skill 提示。", { type: "warning" });
                 if (eventName === "error") this.notification.add(data.message || "Agent 请求失败。", { type: "danger" });
+                if (eventName === "done") terminalStatus = data.status || null;
             }
         }
+        return terminalStatus;
     }
 
     async archiveThread(threadId) {

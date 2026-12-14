@@ -49,6 +49,34 @@ def _validate_knowledge_selection(env, document_ids):
     return visible_ids, warnings
 
 
+def _decode_generated_skill_draft(text):
+    """Decode the data contract returned by the dedicated Create Skill operation."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("The model returned no Skill Draft data.")
+    generated = json.loads(text)
+    if not isinstance(generated, dict):
+        raise ValueError("The model response is not a Skill Draft object.")
+    expected_fields = {
+        "name", "description", "markdown_content", "public_skill_codes", "mapping_codes",
+    }
+    if set(generated) != expected_fields:
+        raise ValueError("The model response does not match the Skill Draft data contract.")
+    for key in ("name", "description", "markdown_content"):
+        if not isinstance(generated.get(key), str) or not generated[key].strip():
+            raise ValueError(f"The Skill Draft is missing {key}.")
+    for key in ("public_skill_codes", "mapping_codes"):
+        values = generated.get(key)
+        if not isinstance(values, list) or any(not isinstance(value, str) or not value.strip() for value in values):
+            raise ValueError(f"The Skill Draft field {key} must be a list of Catalog codes.")
+    return {
+        "name": generated["name"].strip(),
+        "description": generated["description"].strip(),
+        "markdown_content": generated["markdown_content"],
+        "public_skill_codes": list(dict.fromkeys(code.strip() for code in generated["public_skill_codes"])),
+        "mapping_codes": list(dict.fromkeys(code.strip() for code in generated["mapping_codes"])),
+    }
+
+
 class WdAgentController(http.Controller):
     @http.route("/wd_agent/send", type="http", auth="user", methods=["POST"], csrf=True)
     def send(self, **post):
@@ -57,6 +85,11 @@ class WdAgentController(http.Controller):
             thread_id = int(post.get("thread_id", ""))
         except (TypeError, ValueError):
             return Response("Invalid thread id", status=400)
+        operation = post.get("operation") or "send"
+        if operation == "create_skill":
+            return self._create_skill_response(thread_id)
+        if operation != "send":
+            return Response("Invalid operation", status=400)
         body = (post.get("message") or "").strip()
         knowledge_mode = post.get("knowledge_mode") or "auto"
         if knowledge_mode not in {"auto", "manual", "auto_plus_manual", "all"}:
@@ -223,6 +256,167 @@ class WdAgentController(http.Controller):
                     cr.rollback()
                     _logger.error("BeeSmart Agent request failed (%s)", type(exc).__name__)
                     yield _event("error", {"message": f"请求未完成（{type(exc).__name__}）。"})
+
+        return Response(
+            stream(),
+            direct_passthrough=True,
+            headers={
+                "Content-Type": "text/event-stream; charset=utf-8",
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
+        )
+
+    def _create_skill_response(self, thread_id):
+        """Run the dedicated Thread-header operation through the existing Responses/SSE path."""
+        dbname = request.cr.dbname
+        uid = request.env.uid
+        context = dict(request.env.context)
+
+        def stream():
+            request_started_at = time.monotonic()
+            with Registry(dbname).cursor() as cr:
+                env = api.Environment(cr, uid, context)
+                try:
+                    thread = env["wd.agent.thread"].browse(thread_id).exists()
+                    if not thread:
+                        yield _event("error", {"message": "Thread not found or not accessible."})
+                        yield _event("done", {"status": "failed"})
+                        return
+                    thread.check_access("write")
+                    if thread.company_id not in env.user.company_ids:
+                        yield _event("error", {"message": "Thread company is not available to this user."})
+                        yield _event("done", {"status": "failed"})
+                        return
+
+                    message = env["wd.agent.message"].create({
+                        "thread_id": thread.id,
+                        "role": "user",
+                        "body": "Create a reusable Private Skill from this Thread.",
+                        "knowledge_mode": "auto",
+                        "context_snapshot": "{}",
+                    })
+                    cr.commit()
+                    yield _event("accepted", {"message_id": message.id, "operation": "create_skill"})
+
+                    final = None
+                    incomplete = None
+                    try:
+                        runtime = env["wd.agent.runtime"]
+                        for kind, data in runtime.run_turn(thread, message, operation="create_skill"):
+                            if kind == "complete":
+                                final = data
+                            elif kind == "incomplete":
+                                incomplete = data
+                            else:
+                                yield _event(kind, data)
+                    except Exception as exc:
+                        assistant_message = env["wd.agent.message"].create({
+                            "thread_id": thread.id,
+                            "role": "assistant",
+                            "body": f"Create Skill 未完成（{type(exc).__name__}）。",
+                        })
+                        cr.commit()
+                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
+                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("done", {"status": "failed"})
+                        return
+
+                    if final is None:
+                        assistant_message = env["wd.agent.message"].create({
+                            "thread_id": thread.id,
+                            "role": "assistant",
+                            "body": "Create Skill 未返回完整草稿；没有创建知识记录。",
+                            "provider_response_id": (incomplete or {}).get("response_id"),
+                            "model_id": (incomplete or {}).get("model"),
+                        })
+                        cr.commit()
+                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
+                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("done", {"status": "incomplete"})
+                        return
+
+                    try:
+                        generated = _decode_generated_skill_draft(final.get("text"))
+                    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                        assistant_message = env["wd.agent.message"].create({
+                            "thread_id": thread.id,
+                            "role": "assistant",
+                            "body": "Create Skill 未返回可保存的完整草稿；没有创建知识记录。",
+                            "provider_response_id": final.get("response_id"),
+                            "model_id": final.get("model"),
+                        })
+                        cr.commit()
+                        _logger.warning(
+                            "BeeSmart Agent Create Skill response could not be decoded (%s)",
+                            type(exc).__name__,
+                        )
+                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
+                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("done", {"status": "failed"})
+                        return
+
+                    usage_payload = {
+                        **(final.get("usage") or {}),
+                        "runtime_elapsed_seconds": final.get("elapsed_seconds"),
+                        "request_elapsed_seconds": round(time.monotonic() - request_started_at, 3),
+                    }
+                    try:
+                        with cr.savepoint():
+                            document, version, unresolved = (
+                                env["wd.agent.knowledge.document"]
+                                ._create_generated_private_skill_draft(generated)
+                            )
+                            assistant_message = env["wd.agent.message"].create({
+                                "thread_id": thread.id,
+                                "role": "assistant",
+                                "body": f"Private Skill Draft 已创建：{document.name}",
+                                "provider_response_id": final.get("response_id"),
+                                "model_id": final.get("model"),
+                                "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
+                            })
+                        cr.commit()
+                    except Exception as exc:
+                        assistant_message = env["wd.agent.message"].create({
+                            "thread_id": thread.id,
+                            "role": "assistant",
+                            "body": f"Create Skill 草稿保存失败（{type(exc).__name__}）；没有保留不完整记录。",
+                            "provider_response_id": final.get("response_id"),
+                            "model_id": final.get("model"),
+                            "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
+                        })
+                        cr.commit()
+                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
+                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("done", {"status": "failed"})
+                        return
+
+                    action = {
+                        "type": "ir.actions.act_window",
+                        "name": "Private Skill",
+                        "res_model": "wd.agent.knowledge.document",
+                        "view_mode": "form",
+                        "res_id": document.id,
+                        "target": "current",
+                    }
+                    yield _event("message", {"message_id": assistant_message.id, "attachments": []})
+                    yield _event("skill_draft", {
+                        "action": action,
+                        "document_id": document.id,
+                        "version_id": version.id,
+                        "version_no": version.version_no,
+                        "unresolved_references": unresolved,
+                    })
+                    if unresolved["public_skill_codes"] or unresolved["mapping_codes"]:
+                        yield _event("warning", {
+                            "message": "部分建议引用无法关联；请在 Skill 表单中检查并编辑引用。",
+                        })
+                    yield _event("done", {"status": "completed"})
+                except Exception as exc:
+                    cr.rollback()
+                    _logger.error("BeeSmart Agent Create Skill request failed (%s)", type(exc).__name__)
+                    yield _event("error", {"message": f"Create Skill 未完成（{type(exc).__name__}）。"})
+                    yield _event("done", {"status": "failed"})
 
         return Response(
             stream(),

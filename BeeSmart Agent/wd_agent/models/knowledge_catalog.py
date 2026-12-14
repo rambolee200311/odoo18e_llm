@@ -262,6 +262,70 @@ class WdAgentKnowledgeDocument(models.Model):
         }
 
     @api.model
+    def _create_generated_private_skill_draft(self, generated):
+        """Create a user-owned Private Skill Draft from the dedicated Thread operation."""
+        if not isinstance(generated, dict):
+            raise ValidationError("Generated Skill data must be an object.")
+        required_text = ("name", "description", "markdown_content")
+        if any(not isinstance(generated.get(key), str) or not generated[key].strip() for key in required_text):
+            raise ValidationError("Generated Skill data is missing a required text field.")
+        reference_fields = ("public_skill_codes", "mapping_codes")
+        if any(
+            not isinstance(generated.get(key), list)
+            or any(not isinstance(code, str) or not code.strip() for code in generated[key])
+            for key in reference_fields
+        ):
+            raise ValidationError("Generated Skill reference suggestions must be code lists.")
+
+        requested_public_codes = list(dict.fromkeys(code.strip() for code in generated["public_skill_codes"]))
+        requested_mapping_codes = list(dict.fromkeys(code.strip() for code in generated["mapping_codes"]))
+        requested_codes = list(dict.fromkeys(requested_public_codes + requested_mapping_codes))
+        candidates = self.search([
+            ("code", "in", requested_codes),
+            ("active", "=", True),
+            ("visibility", "=", "public"),
+            ("current_published_version_id", "!=", False),
+            ("kind", "in", ["skill", "mapping"]),
+        ]) if requested_codes else self.browse()
+        by_code = {document.code: document for document in candidates}
+        public_skills = candidates.filtered(
+            lambda document: document.kind == "skill" and document.code in requested_public_codes
+        )
+        mappings = candidates.filtered(
+            lambda document: document.kind == "mapping" and document.code in requested_mapping_codes
+        )
+        unresolved = {
+            "public_skill_codes": [
+                code for code in requested_public_codes
+                if code not in by_code or by_code[code].kind != "skill"
+            ],
+            "mapping_codes": [
+                code for code in requested_mapping_codes
+                if code not in by_code or by_code[code].kind != "mapping"
+            ],
+        }
+
+        values = {
+            "name": generated["name"].strip(),
+            "scope": generated["description"].strip(),
+            "kind": "skill",
+            "visibility": "private",
+            "owner_id": self.env.uid,
+            "mapping_ids": [(6, 0, mappings.ids)],
+            "public_skill_ids": [(6, 0, public_skills.ids)],
+        }
+        if _is_knowledge_admin(self.env):
+            values["code"] = f"private.skill.{self.env.uid}.{uuid.uuid4().hex}"
+        document = self.create(values)
+        draft_action = document.action_create_draft()
+        version = self.env["wd.agent.knowledge.version"].browse(draft_action["res_id"]).exists()
+        version.write({
+            "markdown_body": generated["markdown_content"],
+            "change_summary": "Generated from a Thread Create Skill operation",
+        })
+        return document, version, unresolved
+
+    @api.model
     def _static_knowledge_specs(self):
         mapping_specs = []
         mapping_codes_by_file = {}

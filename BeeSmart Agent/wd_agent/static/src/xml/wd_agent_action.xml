@@ -38,7 +38,16 @@
                             </button>
                         </t>
                     </div>
-                    <span t-if="state.busy" class="text-muted">Working…</span>
+                    <div class="o_wd_agent_header_actions">
+                        <button t-if="activeThread" type="button" class="btn btn-secondary btn-sm"
+                                t-on-click="createSkill" t-att-disabled="state.busy"
+                                title="Create a Private Skill Draft from this Thread">
+                            <i class="fa fa-lightbulb-o me-1"/>Create Skill
+                        </button>
+                        <span t-if="state.busy" class="text-muted">
+                            <t t-esc="state.operation === 'create_skill' ? 'Creating Skill…' : 'Working…'"/>
+                        </span>
+                    </div>
                 </header>
                 <section class="o_wd_agent_messages">
                     <article t-foreach="state.messages" t-as="message" t-key="message.id"
