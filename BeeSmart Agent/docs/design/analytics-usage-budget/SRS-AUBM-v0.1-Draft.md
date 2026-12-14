@@ -6,7 +6,7 @@
 | 版本 | v0.1 |
 | 日期 | 2026-12-14 |
 | 产品 | BeeSmart Agent / `wd_agent` |
-| 状态 | Frozen v0.1 设计基线；未决产品决策仍须确认，冻结不等于代码实施授权 |
+| 状态 | Frozen v0.1 设计基线；PD-AUBM-02/03/04/05/09 已于 2026-12-14 批准；其他未决决策仍须确认 |
 | 基线 | BeeSmart Agent SRS v1.0 Frozen；ERP Agent Security Policy v1.4 |
 
 ## 1. 产品目标
@@ -70,7 +70,7 @@
 
 | ID | 需求 |
 |---|---|
-| FR-AUBM-09 | 管理员可维护有效日期价格项，至少覆盖模型输入、缓存输入、输出及当前可表达的 Hosted Tool 计价项。价格配置含 Provider、实际返回的 model、计价条件、usage type、unit、rate、currency、有效起止日、官方来源链接、最近核价日期与核价人。价格责任人每周检查一次官网价格；新增或切换模型时检查对应价格。 |
+| FR-AUBM-09 | 现有 Odoo 系统管理员可维护有效日期 USD 价格项，至少覆盖模型输入、缓存输入、输出及当前可表达的 Hosted Tool 计价项。价格配置含 Provider、实际返回的 model、计价条件、usage type、unit、rate、currency、有效起止日、官方来源链接、核价时间与核价人。价格责任人每周检查一次官网价格；新增或切换模型时检查对应价格。 |
 | FR-AUBM-10 | Provider 调价或价格来源变化时新增价格版本，不覆盖历史价格。每个 Response 按实际返回模型及适用计价条件，在其发生时间匹配有效版本；成本快照保存价格 revision/source 和计价数量。 |
 | FR-AUBM-11 | 按每个独立计价分项计算费用；已知 Usage 与有效价格的分项应生成可追溯金额并汇总为已知小计。其他分项缺 Usage/价格时标记 pending/rate_missing，且在任务级标明费用为 partial，不得将未知视为 0，也不得因此隐藏已知小计或把小计标成完整总额。 |
 | FR-AUBM-12 | Function Calls 单独计为用量统计；只有现有价格结构能表达且存在适用有效价格时才计价。Hosted CI 按有证据的计价 session/container 数量及有效价格计算；不能以 CI call 数推断 session。 |
@@ -84,7 +84,7 @@
 |---|---|
 | FR-AUBM-15 | Analytics 工作台支持日期范围与时区标识，以及 User、Model、Thread、Task、Skill/Version、Status 等筛选；实际可用字段不可用时显示不可用，不显示为零。 |
 | FR-AUBM-16 | Usage 指标至少含 Responses、Input Tokens、Cached Input Tokens、Output Tokens、Function Calls、Hosted CI Calls/Sessions、运行耗时和 Task/Response 状态；明确标注任务/Provider 使用状态和 Pending Verification。 |
-| FR-AUBM-17 | 第一阶段 Spend 视图展示 Local Estimate 已知小计、费用完整度、Pending/Rate Missing；支持日/月走势、模型、用户、Task、Skill 等分析维度。Provider Actual 与未分摊差额仅在后续对账增强获批后加入。 |
+| FR-AUBM-17 | 第一阶段 Spend 视图展示 Local Estimate 已知小计、费用完整度、Pending/Rate Missing；支持日/月走势、模型、用户、Task、Skill 等分析维度。每个 Response 仅汇总当前最新费用快照一次；保留历史快照作审计，不重复计入总额。Analytics 金额聚合使用权威十进制费用值，不按展示精度或浮点投影预舍入。Provider Actual 与未分摊差额仅在后续对账增强获批后加入。 |
 | FR-AUBM-18 | 提供分页 Usage Run/Response List、原生 Graph/Pivot/Search/Form drill-down 及受权限控制的 CSV 导出；默认不显示 Task Prompt、Assistant 回复全文、Function 参数/结果或业务记录。 |
 | FR-AUBM-19 | OWL 图形工作台采用 OpenAI Platform Usage/Spend 的日期、Filters、Metrics、Group by、line/bar chart、capability/table drill-down 模式；复用 Odoo 原生 View 和 ORM，不建设独立 Chart/BI 引擎。 |
 | FR-AUBM-27 | Analytics 至少支持每日活跃用户数、每用户任务数、平均任务费用/耗时、模型费用分布、Cached Input 比例、Skill 使用次数、Skill 关联任务费用，以及失败/中断任务的已知费用。每日活跃按所选日期内至少启动一个 Run 的唯一用户计数，不按任务成功筛选；任务数也含失败/Incomplete。平均完整任务费用只取费用完整的 Run，partial Run 另显已知小计和数量，标明分母；Cached Input 比例只按已知 Token 数计算。费用由 Usage Ledger 聚合；Skill 关联费用属于非加总分析维度，同一任务含多个 Skill 时不得重复计入公司总费用，也不得据此推断因果或效率提升。 |
@@ -93,7 +93,7 @@
 
 | ID | 需求 |
 |---|---|
-| FR-AUBM-20 | 管理员可按 Odoo User 和月份设置月预算；用户可查看本人额度、已知已用金额、剩余、费用完整度、待核实分项与提醒。预算成本基准、币种和月份时区依本 SRS 待决产品决策；如批准按本地估算消费，已知费用小计纳入预算已用金额，未核实分项另外标记。 |
+| FR-AUBM-20 | 管理员可按 Odoo User 和月份设置 USD 月预算；用户可查看本人额度、已知已用金额、剩余、费用完整度、待核实分项与提醒。预算按本地逐 Response Usage × 有效价格计算；已知 partial 小计计入预算已用，未核实分项另外标记。金额累计保持权威十进制精度。月周期使用 Europe/Amsterdam；历史缺价补算仍归属原始 Response 的本地消费月份，而非补算时间所在月份；数据库时间按 Odoo UTC 规范存储。 |
 | FR-AUBM-21 | 预算基数变更/追加/调整必须留下独立历史行，包含金额变动、原因、操作者、时间、币种及关联预算；不覆盖或删除先前调整。 |
 | FR-AUBM-22 | 预算提醒只作通知，不中断正在执行的 Task。提醒渠道、阈值、频率、重复提醒规则待确认；提醒不能被解释为任务成功/失败判断。 |
 | FR-AUBM-23 | 预算不足时对新 Task 的处理策略留待用户决策。未获明确批准前，不在 Controller、Runtime 或 Function 层新增预算拦截、拒绝或人工审批流程。 |
@@ -104,7 +104,7 @@
 |---|---|
 | FR-AUBM-24 | 普通用户只读自己作为发起人的 Usage、估算费用和预算；不能读取他人使用记录、预算、Provider credential、价格维护或调整审计。 |
 | FR-AUBM-25 | Odoo 管理员可查看所有用户 Usage/Spend/预算；可维护价格、预算和调整。Usage 事实只追加或由系统更新状态，不通过 UI 手工改删以掩盖历史。Provider 对账管理入口属于后续可选增强。 |
-| FR-AUBM-26 | AUBM 沿用 Odoo ORM ACL/Record Rules 和现有管理员组（具体组与是否需要更窄的运营管理员组待确认）。如未来加入 Provider Admin API Key，必须单独受限管理，不向普通用户、Model、Task 或普通日志暴露。 |
+| FR-AUBM-26 | AUBM 沿用 Odoo ORM ACL/Record Rules 和现有管理员组。价格维护沿用 `base.group_system`；CC-03 的跨用户 Analytics/Budget 管理范围仍待 PD-AUBM-10 决定。如未来加入 Provider Admin API Key，必须单独受限管理，不向普通用户、Model、Task 或普通日志暴露。 |
 
 ## 5. Analytics 工作台布局草案
 
@@ -181,20 +181,20 @@ OpenAI Costs 的日级/Provider 维度数据不带 BeeSmart Task/Thread/Skill，
 
 ## 11. 待决产品决策
 
-下表均为待确认事项。下述“评审建议”尚未获产品批准，不能作为已批准策略或实施依据。Provider 对账是第一阶段之外的可选增强。
+下表记录产品决策状态。仅标为 Approved 的决策可作为实施依据；其他事项仍未批准。Provider 对账是第一阶段之外的可选增强。
 
-| ID | 决策 | 评审建议（未批准） | 影响 |
+| ID | 决策 | 决策内容和状态 | 影响 |
 |---|---|---|---|
 | PD-AUBM-01 | 预算余额不足时是否暂停新任务 | 建议余额 ≤ 0 时提示并暂停提交新任务；管理员追加预算后恢复。预算达到 80%/100% 可提醒；运行中的 Task 继续执行至结束，失败但已发生的已知费用仍计入消费。尚未批准。 | 是否在任务创建路径增加预算检查；须用户明确批准后才能设计/实施。 |
-| PD-AUBM-02 | 用户消费口径 | 建议按本地逐 Response Usage × 有效价格计算用户/Task 消费；Provider Actual 是公司级核对数据，非个人账单依据。已知费用分项计入已知小计与预算消费，未核实分项显示为 partial。尚未批准。 | 费用、预算余额、部分费用的呈现与计算。 |
-| PD-AUBM-03 | 计费与预算币种 | 建议第一阶段统一 USD，不做汇率转换；尚未批准。 | Price、Budget、rounding 与报告币种。 |
-| PD-AUBM-04 | 月度预算和日期过滤时区 | 建议 Europe/Amsterdam；尚未批准。 | 日/月边界、用量统计窗口、提醒时间。 |
-| PD-AUBM-05 | 价格维护及官网核价频率 | 建议管理员手工维护有效价格，价格负责人每周检查一次官网价格，新增或切换模型时核验该模型价格；调价新增版本、不覆盖历史。以上已纳入本版草案，尚未作为正式实施授权。 | Rate Catalog、核价元数据、历史版本、管理员职责。 |
+| PD-AUBM-02 | 用户消费口径 | **Approved 2026-12-14：** 本地逐 Response Usage × 有效价格是用户及 Task 内部消费依据；已知 partial 费用计入预算消费；未知分项保留 pending/rate_missing。Provider Actual 不作为用户消费依据。 | 费用、预算余额、部分费用的呈现与计算。 |
+| PD-AUBM-03 | 计费与预算币种 | **Approved 2026-12-14：** 价格、费用及预算统一 USD，首期不做汇率转换；逐 Response 费用保留足够计算精度，不按货币展示精度预先舍入后再汇总。 | Price、Budget、计算精度与报告币种。 |
+| PD-AUBM-04 | 月度预算和日期过滤时区 | **Approved 2026-12-14：** Europe/Amsterdam 用于价格生效日、统计日期及月度预算周期；数据库时间沿用 Odoo UTC 存储规范。 | 日/月边界、Usage 归属日期、价格有效区间。 |
+| PD-AUBM-05 | 价格维护及官网核价频率 | **Approved 2026-12-14：** 现有 Odoo 系统管理员手工维护；每周核价，新增或切换模型时核价；保留来源、核价时间和核价人；不新增权限组、爬价服务或 Cron。Provider 调价新增价格版本，不覆盖历史。 | Rate Catalog、核价元数据、历史版本及管理员职责。 |
 | PD-AUBM-06 | Provider 对账接入及阶段 | 建议首阶段不接入；后续优先支持 Dashboard CSV，再评估 API。尚未批准；不以 Provider Actual 为第一阶段上线依赖。 | 后续核对来源、凭证、同步方式。 |
 | PD-AUBM-07 | Provider Project | 建议 BeeSmart Agent 使用独立 OpenAI Project；尚未批准。共享 Project 下不虚构未分摊金额的用户归属。 | 后续公司成本核对范围。 |
 | PD-AUBM-08 | 预算提醒 | 建议 80% 与 100%，Odoo 站内提醒；尚未批准。 | 阈值、提醒渠道、频率及重复提醒。 |
-| PD-AUBM-09 | 历史使用量回填 | 建议不回填，只从新台账启用后统计；尚未批准。旧数据不能重建逐 Response 详情。 | 数据迁移与历史展示。 |
-| PD-AUBM-10 | 管理员权限 | 建议复用现有 Odoo 系统管理员组；尚未批准，具体组需在实施前核实。 | ACL、菜单、跨用户操作。 |
+| PD-AUBM-09 | 历史使用量回填 | **Approved 2026-12-14：** 不回填历史 Usage，从新 Ledger 启用后开始统计；旧数据不能重建逐 Response 详情。 | 数据迁移与历史展示。 |
+| PD-AUBM-10 | 管理员权限 | CC-03 跨用户 Usage/Analytics/Budget 的管理员范围仍未批准；价格目录使用 `base.group_system` 已由 PD-AUBM-05 批准，不扩展为跨用户数据权限。 | ACL、菜单、跨用户操作。 |
 | PD-AUBM-11 | 数据保留 | 建议长期保留且不自动删除；尚未批准，仍需与内部保留政策确认。 | 数据库增长、审计和用户删除处理。 |
 
 ## 12. 版本记录
@@ -202,3 +202,4 @@ OpenAI Costs 的日级/Provider 维度数据不带 BeeSmart Task/Thread/Skill，
 | 版本 | 日期 | 变更 | 状态 |
 |---|---|---|---|
 | v0.1 | 2026-12-14 | 初稿并吸收设计评审：明确部分费用小计、Provider 对账后置、Analytics 指标、价格核验规则与未批准的决策建议。 | Frozen |
+| v0.1.1 | 2026-12-14 | 记录 PD-AUBM-02/03/04/05/09 用户批准结果；增加 USD 精度和 Amsterdam/UTC 时间口径。其余待决项保留。 | Frozen |

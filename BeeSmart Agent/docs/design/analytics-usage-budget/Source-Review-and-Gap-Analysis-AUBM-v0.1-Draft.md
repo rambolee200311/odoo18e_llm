@@ -141,14 +141,14 @@ Response request_seq / Response ID / function sequence / CI output
 | KEEP | Thread/Message/Conversation、Runtime Response loop、响应/工具脱敏日志、Knowledge Manifest、Odoo ORM、现有 Graph/Pivot/List、现有 Odoo 事务机制 | 兼容保留；不复制完整业务输入/输出到运营账本。 |
 | IMPROVE | Usage null→0 丢失、Response-level Usage 不持久化、Status/Hosted CI 缺失、`run_id` 无 ORM 行、Usage Message 记录依赖主事务 | 在既有 Runtime 调用点写入轻量、独立提交 Usage Run/Response 台账；失败非阻断，未确认状态明确显示。 |
 | ADD | 价目与历史生效版本、逐 Response 估算成本、月度预算及调整、AUBM ACL/Record Rules、OWL Analytics shell 和提醒记录 | 限于 `wd_agent` 模块及 Odoo 原生模型/视图，分 CC 建设。 |
-| REVIEW | 后续 Provider Admin Key/CSV 对账途径、历史 Usage JSON 回填、币种/本地预算口径、时间区、提醒渠道、预算不足的新任务策略 | 由用户决定，未批准前不实现对应假设。 |
+| REVIEW | 后续 Provider Admin Key/CSV 对账途径、预算提醒渠道、预算不足的新任务策略、CC-03 跨用户运营数据管理员范围及留存期限 | 由用户决定，未批准前不实现对应假设。 |
 | DEFER | 客户收费、开票、财务过账、provider 成本自动摊派到每个 Odoo user/Thread/Task、预算超额时自动中断 Runtime、单次任务硬额度、外部 BI/计费引擎 | 明确不纳入 AUBM。 |
 
 ## 7. 架构决策建议与待确认项
 
-建议接受的首期最小设计基线：逐 Task 与逐 Response 分层留存；写入使用独立 Odoo 数据库 Cursor/事务，不提交主业务 Cursor；Thread/Message 仅保留逻辑 ID，避免关联对象事务可见性和删除级联；新台账事实由系统维护，禁止普通用户改写；既有日志继续用作诊断，不新建日志平台；价格以有效区间和不可变历史版本维护，每周核对官网价格，新增或切换模型时校验价格；每个 Response 按实际返回模型匹配有效价格。本地 Usage × 有效价格作为用户/任务成本估算，已知分项形成部分小计，缺价保留 rate_missing 并允许后补；Provider 公司级对账不作为首期依赖，预算新任务策略仍待用户决策。
+采用的首期最小设计基线：逐 Task 与逐 Response 分层留存；写入使用独立 Odoo 数据库 Cursor/事务，不提交主业务 Cursor；Thread/Message 仅保留逻辑 ID，避免关联对象事务可见性和删除级联；新台账事实由系统维护，禁止普通用户改写；既有日志继续用作诊断，不新建日志平台；价格以有效区间和不可变历史版本维护，每周核对官网价格，新增或切换模型时校验价格；每个 Response 按实际返回模型匹配有效价格。本地 Usage × 有效价格作为用户/任务成本估算，已知分项形成部分小计，缺价保留 rate_missing 并允许后补；Provider 公司级对账不作为首期依赖，预算新任务策略仍待用户决策。用户已批准 PD-AUBM-02/03/04/05 与 PD-AUBM-09，详见 [决策记录](../../implementation/CC-AUBM-02/Decision-Record.md)。
 
-待用户确认事项见 [SRS §11](SRS-AUBM-v0.1-Draft.md#11-待决产品决策)。该表包含成本口径、币种/汇率、周期时区、价格来源与负责人、Provider 对账访问方式、预算提醒与超限策略、历史迁移、用户组及留存期限。
+PD-AUBM-02/03/04/05 已由用户于 2026-12-14 批准，具体口径见 [决策记录](../../implementation/CC-AUBM-02/Decision-Record.md)：本地逐 Response Usage × 有效价格、USD 和未舍入精确聚合、Europe/Amsterdam/UTC，以及现有系统管理员人工维护。PD-AUBM-09 的历史 Usage 不回填策略也已批准。其余待决事项见 [SRS §11](SRS-AUBM-v0.1-Draft.md#11-待决产品决策)，包括 Provider 对账、预算提醒/超限策略、CC-03 跨用户运营数据范围及数据留存。
 
 ## 8. 审查边界
 
@@ -159,3 +159,4 @@ Response request_seq / Response ID / function sequence / CI output
 | 版本 | 日期 | 变更 | 状态 |
 |---|---|---|---|
 | v0.1 | 2026-12-14 | 吸收设计评审：Thread/Message 生命周期风险、部分费用统计、首期范围、价格核验和新增 Analytics 指标。 | Frozen |
+| v0.1.1 | 2026-12-14 | 补记 PD-AUBM-02/03/04/05 和 PD-AUBM-09 已批准；列明仍待用户决策的事项。 | Frozen |

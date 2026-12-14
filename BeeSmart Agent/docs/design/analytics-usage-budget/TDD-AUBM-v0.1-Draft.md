@@ -5,7 +5,7 @@
 | 文档编号 | TDD-AUBM |
 | 版本 | v0.1 |
 | 日期 | 2026-12-14 |
-| 状态 | Frozen v0.1 技术基线；未决产品决策须先确认 |
+| 状态 | Frozen v0.1 技术基线；PD-AUBM-02/03/04/05 已于 2026-12-14 批准；其他产品决策仍待确认 |
 | 输入 | [源码审查与差距分析](Source-Review-and-Gap-Analysis-AUBM-v0.1-Draft.md)、[SRS-AUBM](SRS-AUBM-v0.1-Draft.md) |
 
 ## 1. 技术目标与边界
@@ -35,11 +35,13 @@ Names below are proposals; final technical names are confirmed during approved i
 
 | Model | Purpose and main fields | Mutation rule |
 |---|---|---|
-| wd.agent.usage.run | One Runtime task: unique run_id, user/company, logical Thread ID and User Message ID, task kind, timestamps, model, task status, Usage completeness, totals/durations, Knowledge Manifest reference/hash, last known event, cost state/snapshot | System-created/updated by Usage service; read-only in ordinary UI. thread_record_id and user_message_id are integer logical references, not foreign keys. This avoids visibility/lock/cascade dependency on a Thread or Message in the task cursor and preserves the Run after rollback or later Thread deletion. |
-| wd.agent.usage.response | One Responses request: Run, sequence, request/response timestamps, Response ID, model, status, elapsed ms, nullable input/cached/cache-write/output/reasoning/total tokens and usage_received | Unique (run_id, request_seq); create before Provider call, update after result. |
+| wd.agent.usage.run | One Runtime task: unique run_id, user/company, logical Thread ID and User Message ID, task kind, timestamps, model, task status, Usage completeness, totals/durations, Knowledge Manifest reference/hash, last known event, known USD cost subtotal and cost completeness | System-created/updated by Usage and pricing services; read-only in ordinary UI. Thread/Message remain logical references. |
+| wd.agent.usage.response | One Responses request: Run, sequence, request/response timestamps, Response ID, actual model, status, elapsed ms, nullable Usage, Hosted CI refs and latest cost snapshot pointer | Unique (run_id, request_seq); create before Provider call, update after result. |
+| wd.agent.price | Provider, model or tool code, billing condition, usage metric, price unit divisor, USD rate, effective dates, source URL, check time/user and revision number | Append-only revisions. The existing Odoo system administrators maintain records manually; no web crawler, scheduled job or new group. Used rate and source are copied into the cost line. |
+| wd.agent.usage.cost.snapshot | One immutable calculation generation per Response; sequence, trigger, creation time, status, exact known subtotal and unrounded USD aggregate | New generations append when Usage finalizes or missing rates are recalculated; historical generations remain readable. Aggregation selects `response.latest_cost_snapshot_id` exactly once per Response; older generations never contribute to current Analytics/Spend or budget totals. |
+| wd.agent.usage.cost.line | One snapshot component: Usage quantity/unit, pricing status, rate/revision/source/effective date, exact decimal calculation and unrounded USD numeric amount | Lines never edited or deleted; missing prices or Usage remain explicit. |
+| wd.agent.usage.ci.session | One unique provider/container-reference SHA-256 with first observed Response and Run | SQL uniqueness key prevents charging one reused container more than once across Runs; the first persisted Response owns its single session charge. |
 | wd.agent.usage.tool (optional) | Known Function and CI facts: kind, name/type, count, elapsed, CI container/session reference and known duration/tier | Store no full arguments/results or file contents. If aggregate counts suffice, omit this model; decide in CC-01 against SRS needs. |
-| wd.agent.price | Provider, actual model, billable condition, metric, amount/unit/currency, valid-from/to, official source reference, last checked date, checker, revision | Price owner checks the official price page weekly and checks a model before adding or switching to it. A provider price change creates a new effective-dated revision; never overwrite a revision already used. |
-| wd.agent.usage.cost.snapshot or embedded fields | Per-charge known amount/currency, known subtotal, missing component state, source Usage rows, rate revision IDs and quantities, estimate completeness | Preserve applied rate and calculation inputs. A later price addition may append a recalculation snapshot for rate_missing Usage; preserve the earlier missing-rate state and all raw Usage. |
 | wd.agent.provider.cost.bucket (future optional) | If Provider reconciliation is approved later: aggregate bucket, source, line item, model, project/key/API source/user where supplied, amount/currency/quantity/unit, import ID and source hash | Not part of first-release CC-01/02/03. If later approved, admin/import service only; idempotent source key; no fabricated end-user/task association. |
 | wd.agent.budget | User, month key, approved amount/currency, budget basis, company/timezone | One budget per agreed user/company/month uniqueness key. |
 | wd.agent.budget.adjustment | Budget, signed delta/new limit, reason, actor, timestamp, source | Append-only; never rewrite adjustment history. |
@@ -53,7 +55,7 @@ Usage Run stores the numeric Odoo user/company IDs and logical Thread/Message ID
 - usage_status is complete, partial, pending_verification or unavailable. Task success never implies Usage completeness.
 - Per-field counters are nullable. A missing final Response or missing Usage produces null and a reason/time marker, not zero.
 - A known Provider count of zero is numeric 0 with usage_received=true and source evidence.
-- Each charge component is known, pending_usage, rate_missing or not_applicable. A Run stores the sum of known components and a separate completeness state; an unknown CI/session component does not erase known token cost. The budget consumption basis remains subject to PD-AUBM-02; if local estimates are approved, known partial subtotals are included and the missing remainder remains explicit.
+- Each charge component is known, pending_usage, rate_missing or not_applicable. A Run stores the sum of known components and a separate completeness state; an unknown CI/session component does not erase known token cost. Under approved PD-AUBM-02, known partial subtotals count as internal consumption and the missing remainder remains explicit.
 - Idempotency key (run_id, request_seq) supports safe update/reconciliation; it must not invoke the model again.
 
 ## 4. Runtime integration and transaction isolation
@@ -72,15 +74,23 @@ Review connection/cursor lifetime, Odoo registry access, superuser context, roll
 
 ## 5. Usage, price and spend calculations
 
-For each Response, select the rate by the model actually returned by the Provider, observed billable conditions and Response timestamp. Calculate each known usage component using the rate revision effective at that time. Price records cached input, uncached input, cache-write, output and reasoning only where the schedule defines them. Store unrounded quantities and calculation inputs, then round display/aggregate values at the approved currency precision.
+For each Response, select the rate by the model actually returned by the Provider, observed billable conditions and Response timestamp. Response timestamps are stored in Odoo's UTC convention; convert to `Europe/Amsterdam` to select the inclusive `valid_from` / `valid_to` business date. Price rows and all internal estimates use USD; do not perform currency conversion.
+
+Calculate each line with decimal arithmetic from the captured integer Usage quantity and the price revision's rate/unit divisor. Preserve the applied rate, quantity, unit, source, revision, exact decimal amount and an unrounded numeric USD projection. The exact decimal string is authoritative; amount projections are for Odoo display/query compatibility. Sum exact decimal Response lines into snapshots and Run known subtotals; currency display formatting is the only place that rounds to USD's display precision. Never round an individual Response to cents before summing.
+
+When both Input and Cached Input counts are known, calculate uncached Input as `Input Tokens - Cached Input Tokens`, then price uncached and cached quantities as separate lines. Cached Input must never be added on top of the full Input quantity. If either count is missing, do not assume all Input was uncached; retain any independently calculable line and mark the rest pending. A cached count greater than total Input is treated as unavailable Usage for that split, not a negative billable quantity. Cache-write and Output are separate priced lines only when returned Usage and an applicable rate exist. Reasoning tokens are not charged as a second copy of Output unless an approved schedule defines an independent billable metric.
 
 If cached tokens are included in total input, split the total into cached and uncached portions for pricing; do not charge the cached portion again on top of the full input total. Follow the selected model's published/contract price definitions rather than assuming every token category has a separate rate.
 
-Hosted CI cost in the first release uses only an observed billable session/container measurement paired with an effective rate, if that measurement exists in the Runtime data. Do not infer one session per Function call. If session usage or applicable price is missing, mark that component pending/rate_missing while preserving known Token cost. Provider Costs line items may be used by the optional reconciliation extension. Function calls are usage metrics only unless a corresponding provider-priced item is approved.
+Hosted CI cost uses only observed container references and an effective `hosted_ci_session` rate. The unique key is `(provider, SHA-256(container_ref))` across local Usage Responses; the raw reference is not copied to the claim record. A new reference creates one session claim; the earliest persisted Response that reports it owns the charge. Later Responses that reuse the reference receive a `duplicate_session` zero-charge line. An observed reference is sufficient evidence even if call count is zero or unavailable; absent a reference, a positive/unknown CI call count remains pending and does not imply a session. Function Calls remain usage metrics and are not charged in this CC.
 
-Price revisions are effective-dated; historical estimates store the price revision and usage facts. If no price applies, persist Usage and mark that component rate_missing without interrupting Runtime. A later approved price revision can calculate that component and append a recalculation record; it must not overwrite raw Usage or silently rewrite the original estimate history. Modify pricing code only if a new pricing mechanism cannot be represented by the existing price structure.
+Price revisions are effective-dated and immutable; a later `valid_from` revision supersedes the earlier revision for dates on or after its start without rewriting the earlier row. `valid_to`, when supplied, is an inclusive expiry; an expired latest revision does not fall back to an older rate. Historical estimates copy the price revision and Usage facts. If no price applies, persist Usage and mark that component `rate_missing` without interrupting Runtime. An administrator can run a targeted missing-rate recalculation after adding a revision. It appends a new snapshot generation and leaves the original `rate_missing` lines unchanged. Modify pricing code only if a new pricing mechanism cannot be represented by the existing price structure.
 
-Currency conversion, rounding, discounts and price ownership are unresolved decisions. This internal tool will not represent taxes, financial ledger postings, invoices or customer charges.
+Analytics and budget aggregation use the exact decimal amounts stored in the selected latest Response snapshots. The numeric Float values are display/query projections only and must not be the source of budget consumption or exact currency totals. A missing-rate recalculation retains the original Response timestamp and Europe/Amsterdam business date; it may create a later audit snapshot, but it does not move consumption to the recalculation month.
+
+PD-AUBM-02/03/04/05 are approved: local Response Usage × effective rate, USD/no conversion, `Europe/Amsterdam` business dates with UTC storage, and manual maintenance by existing system administrators with per-revision source/check time/checker. The Price Catalog uses `base.group_system` and the existing administrators add revisions; revision values cannot be edited or deleted. Tax, discounts and financial postings are not defined or included. Budget rejection/reminder policy and administrator cross-user analytics remain outside CC-02.
+
+The native Price Catalog form provides an administrator action to append recalculation snapshots for components that were previously `rate_missing`. This action is manual; it adds no Cron or Runtime gate.
 
 ## 6. Optional post-launch extension: Provider Usage/Costs reconciliation
 
@@ -133,7 +143,7 @@ Do not add a synthetic task-success or Usage-completeness validator. pending_ver
 ### CC-01 automated component and integration tests
 
 - Nullable Usage vs known zero; partial aggregates; Incomplete/failed responses and duplicate request sequence.
-- Price effective-from/to boundaries, token price components, decimal arithmetic and rounding after currency decision.
+- Price effective-from/to boundaries in `Europe/Amsterdam`, USD component arithmetic, unrounded aggregation and immutable generations.
 - Idempotent Response update and Provider bucket import; cursor close/rollback on exceptions.
 - Independent Usage commit survives task-cursor rollback and never commits task business changes.
 - New Thread first task and existing Thread follow-up both produce independent ledger rows. Test the Thread-create/send visibility boundary, task rollback, worker/process termination after a pending request row is committed, and Thread deletion; usage facts must survive and Thread drill-down may simply be unavailable after deletion.
@@ -146,18 +156,22 @@ Do not add a synthetic task-success or Usage-completeness validator. pending_ver
 - Effective price revision yields a traceable estimate and leaves prior snapshot unchanged; weekly review metadata and model-switch price check are available.
 - A missing rate leaves the task running and Usage intact; adding a later applicable rate can price the missing component while retaining the original rate_missing evidence.
 - Partial task cost keeps known subtotals while marking missing lines pending/rate_missing; the approved budget basis uses known partial amounts without treating them as complete totals.
-- Token price arithmetic prevents cached input from being double charged; currency and precision tests follow the approved currency decision.
+- Token price arithmetic prevents cached input from being double charged; USD decimal precision is retained through aggregation.
+- A reused Hosted CI container reference is charged once across Runs; subsequent references are recorded as duplicate/no-charge.
 - Price access and historical snapshot immutability are covered. Provider import/reconciliation tests belong to its separately approved post-launch extension.
 
 ### CC-03 automated integration plus final HVR
 
 - RPC/ORM scope tests for ordinary user vs admin, including attempted scope expansion.
 - Graph/Pivot/List/OWL filters, date boundary/timezone display, empty vs unavailable vs pending.
-- One full HVR in the approved configured environment: end-to-end Usage capture, partial/complete price estimate, dashboard drill-down, budget adjustment/notification and the explicitly approved budget-submission policy. Provider reconciliation is not a release or HVR prerequisite. Separate security, technical, usage/cost accuracy and business acceptance. No pre-set cost/performance pass threshold absent decision.
+- Every Response contributes exactly one selected cost generation even when it has several preserved history snapshots; L1/L2 aggregate assertions compare against the authoritative exact decimal total.
+- `rate_missing` recalculation keeps the original Response business month for Analytics and budget consumption while retaining the recalculation timestamp as audit evidence.
+- A real Hosted CI HVR records observed Usage and container references, bills each unique reference once across Responses/Runs, preserves known token costs, and explicitly marks missing rate/reference costs pending. No CI call count is substituted for a session.
+- One full HVR in the approved local Docker environment: end-to-end Usage capture, partial/complete price estimate, dashboard drill-down, budget adjustment/notification and approved budget-submission policy. Provider reconciliation is not a release or HVR prerequisite. Separate Security, Technical Delivery, Usage/Cost Accuracy and Business Acceptance. No pre-set cost/performance pass threshold absent decision.
 
 ## 11. Risks and open decisions
 
-Open product choices are listed in [SRS §11](SRS-AUBM-v0.1-Draft.md#11-待决产品决策). Implementation depends on budget basis, currency/timezone, price ownership, alert policy, history backfill, admin group and retention. Provider reporting is optional and separately sequenced. Do not introduce a new-task budget deny/approval gate until PD-AUBM-01 is explicitly approved. Usage fact capture itself does not depend on those decisions.
+PD-AUBM-02/03/04/05 are approved and recorded in [SRS §11](SRS-AUBM-v0.1-Draft.md#11-待决产品决策). Remaining decisions include PD-AUBM-01 budget gate, PD-AUBM-06/07 Provider reconciliation/Project, PD-AUBM-08 reminders, PD-AUBM-10 cross-user admin group and PD-AUBM-11 retention. They do not block CC-02. Do not introduce a new-task budget deny/approval gate; the current CC does not implement budget gates or alerts.
 
 ## 12. Negative Architecture Principles review (NP-01–NP-33)
 
@@ -204,3 +218,4 @@ Reviewed against [ERP Agent Negative Architecture Principles v1.3](../../archive
 | Version | Date | Change | Status |
 |---|---|---|---|
 | v0.1 | 2026-12-14 | Initial proposal refined after review: logical Thread/Message references, partial cost snapshots, price review/versioning and optional Provider reconciliation. | Frozen |
+| v0.1.1 | 2026-12-14 | Recorded approved USD/precision, Amsterdam/UTC, local partial consumption and administrator price-maintenance decisions; clarified CI container de-duplication and exact calculation snapshots. | Frozen |

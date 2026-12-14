@@ -5,12 +5,12 @@
 | 文档编号 | IP-AUBM |
 | 版本 | v0.1 |
 | 日期 | 2026-12-14 |
-| 状态 | Frozen v0.1 计划；AUBM 代码实施尚未授权 |
+| 状态 | Frozen v0.1 计划；CC-AUBM-02 于 2026-12-14 关闭；CC-AUBM-03 等待剩余产品决策确认 |
 | 依据 | [SRS-AUBM](SRS-AUBM-v0.1-Draft.md)、[TDD-AUBM](TDD-AUBM-v0.1-Draft.md) |
 
 ## 1. 建设策略
 
-将可追溯 Usage 台账、Pricing & Spend、Analytics/Budget 用户闭环拆成 3 个 CC。前两项先用自动化及集成验证确认基础组件，完整真实用户 HVR 仅安排在 CC-03。Provider 公司级对账作为上线后的可选增强，不阻塞第一阶段。各 CC 依赖逐项批准；本文件只是计划草案，不授权实现。未决产品决策在相关实现开始前由用户确认。
+将可追溯 Usage 台账、Pricing & Spend、Analytics/Budget 用户闭环拆成 3 个 CC。前两项先用自动化及集成验证确认基础组件，完整真实用户 HVR 仅安排在 CC-03。Provider 公司级对账作为上线后的可选增强，不阻塞第一阶段。CC-AUBM-02 依赖的 PD-AUBM-02/03/04/05 已批准并开始实施；其他未决决策仍在对应范围实施前确认。
 
 顺序：CC-AUBM-01 Durable Usage Ledger → CC-AUBM-02 Pricing & Spend → CC-AUBM-03 Analytics, Budgets & Final Integration HVR。Provider reconciliation is a separate post-launch option; no CC is defined until approved.
 
@@ -22,7 +22,7 @@
 |---|---|---|---|
 | CC-AUBM-01 | Usage Run/Response 持久化、Runtime 观测接线、nullable Usage/状态、Function/CI 统计语义、独立事务 | L1 单元 + L2 ORM/Runtime 集成：主事务回滚后仍可查 Usage；持久化故障不阻断任务；不调用真实模型 | 不安排完整 HVR |
 | CC-AUBM-02 | 有效期价目、历史估算快照、逐 Response 与用户/Task 费用汇总、partial known subtotal | L1 算价/边界/幂等/缓存 Token 算价 + L2 Ledger 聚合和权限集成 | 不安排完整 HVR |
-| CC-AUBM-03 | OWL Analytics shell + 原生 Graph/Pivot/List；My Usage/My Budget；管理员 Analytics、Spend、价目、预算；调整审计及已批准提醒 | L1/L2 ORM 权限、日期筛选、read_group 与 OWL/RPC 集成 | 唯一完整业务 HVR；验证 Runtime 用量、部分/完整费用、预算操作和普通用户/管理员范围 |
+| CC-AUBM-03 | OWL Analytics shell + 原生 Graph/Pivot/List；My Usage/My Budget；管理员 Analytics、Spend、价目、预算；调整审计及已批准提醒 | L1/L2 ORM 权限、日期筛选、read_group 与 OWL/RPC 集成；逐 Response 最新快照去重、精确 Decimal 汇总、原始消费月份归属、Hosted CI 实际 Usage/费用证据 | 唯一完整业务 HVR；验证 Runtime 用量、部分/完整费用、预算操作、真实 Hosted CI 计价证据和普通用户/管理员范围 |
 
 每个 CC 按现有项目流程形成自动化/集成结果及证据。组件 CC 的失败先定位为具体实现或环境问题，不因某个用户任务一次失败添加业务逻辑。
 
@@ -30,9 +30,9 @@
 
 | 决策/依赖 | 最晚确认阶段 | 未确认时的处理 |
 |---|---|---|
-| PD-AUBM-09 是否回填旧 Usage | CC-01 | 默认只记录新 Run；不伪造逐 Response 数据。 |
-| PD-AUBM-02 预算消费口径、PD-03 币种、PD-04 时区 | CC-02 接口冻结前 | 保留原始 Usage；不定预算余额/换算口径。 |
-| PD-AUBM-05 价目来源/责任 | CC-02 算价前 | 不载入虚构或未核实的当前价格。 |
+| PD-AUBM-09 是否回填旧 Usage | 已于 2026-12-14 批准 | 不回填历史 Usage，从新 Ledger 启用后开始统计；不伪造逐 Response 数据。 |
+| PD-AUBM-02 用户/Task 消费口径；PD-AUBM-03 USD 与精度；PD-AUBM-04 Amsterdam/UTC | 已于 2026-12-14 批准 | CC-02 按本地逐 Response Usage × 有效价格，部分已知金额计入消费，未知项保持待核实；不做汇率转换。 |
+| PD-AUBM-05 价目来源/责任 | 已于 2026-12-14 批准 | 现有系统管理员手工维护；记录官网来源、核价时间和核价人，不新增自动服务或权限组。 |
 | PD-AUBM-06 Provider 对账是否及何时启动、CSV/API 来源 | 首阶段发布后立项时 | 不阻塞 CC-01/02/03；首阶段不要求 Provider import/API 或 Admin Key。 |
 | PD-AUBM-10 管理员组 | CC-03 ACL 冻结前 | 不发明权限组，不开放管理入口。 |
 | PD-AUBM-08 提醒阈值、渠道和频率 | CC-03 通知实现前 | 提醒可后置，不自行确定参数。 |
@@ -52,11 +52,12 @@
 
 ### CC-AUBM-02 — Pricing & Spend
 
-1. 在币种、价目来源和维护角色获批后建立 effective-dated price rows。
-2. 从 Response nullable Usage 计算 Local Estimate，记录费率 revision 和数量；缺失项显式 pending/rate_missing。
+1. 建立 USD effective-dated price rows；按 `Europe/Amsterdam` 选取生效日，数据库时间保持 UTC。
+2. 从 Response nullable Usage 计算逐 Response Local Estimate，记录费率 revision、精确数量与未舍入金额；缺失项显式 pending/rate_missing。
 3. 按 Response 计价并将已知价格行汇总为用户/Task 已知小计；Usage/价格未知的分项标记 partial，不清零已知费用。
-4. 验证 Skill 关联费用是非加总分析维度，不重复计入公司总额。
-5. 以自动化和 L2 集成确认费率历史与费用聚合；不调用 Provider reporting API，不依赖 Provider 导入。
+4. 将已知部分金额保留在 User/Task 内部消费小计中；未知分项保持待核实，不实施预算门禁或余额/提醒。
+5. Hosted CI 依据已观察 container/session 引用跨 Response 去重；重复引用不重复收费。
+6. 以自动化和 L2 集成确认费率历史、重算追加记录与费用聚合；不调用 Provider reporting API，不依赖 Provider 导入，不调用真实模型。
 
 ### CC-AUBM-03 — Analytics/Budget Final Integration
 
@@ -64,8 +65,11 @@
 2. 构建 OWL 页面壳，承载日期、过滤条件、指标、分组、KPI 与跳转；图表和明细使用原生 Odoo views。指标覆盖每日活跃用户、每用户任务数、平均费用/耗时、模型费用、Cached Input 比例、Skill 使用及失败/中断任务的已知费用。
 3. 建立 My Usage/My Budget、管理员 Usage/Spend、价目、月预算与追加调整视图。
 4. 按批准的提醒方案发送预算提示；不与 Runtime task 成功或运行控制耦合。预算余额不足时的新任务策略须先获批准。
-5. L2 集成验证服务端过滤、OWL/RPC、Graph/Pivot、空值/待核实/partial/rate_missing 展示、导出和权限；检查多个 Skill 关联同一 Task 时 Skill 维度费用不进入全局合计两次。
-6. 最终 HVR 一次完整日常使用链路及管理员运营链路，报告 Usage 完整性、已知/部分估算、失败/中断 Task 已知费用、预算记录和用户业务接受结果；Provider reconciliation 不属于首阶段 HVR。
+5. 聚合费用时每个 Response 只纳入当前有效的最新费用快照一次；旧代次作为审计证据保留，不得重复求和。
+6. Analytics 和预算消费从权威十进制金额计算，不按货币展示精度或浮点投影预舍入；预算剩余金额使用同一精确口径。
+7. 缺价补算时沿用原始 Response 的 Europe/Amsterdam 消费日期/月，不以补算快照创建时间改变所属月份。
+8. L2 集成验证服务端过滤、OWL/RPC、Graph/Pivot、空值/待核实/partial/rate_missing 展示、导出和权限；检查多个 Skill 关联同一 Task 时 Skill 维度费用不进入全局合计两次。
+9. 最终 HVR 一次完整日常使用链路及管理员运营链路，包含真实 Hosted CI Response 的 Usage 字段、container 引用、去重归属、适用费用记录及未知费用状态。报告 Usage 完整性、已知/部分估算、失败/中断 Task 已知费用、预算记录和用户业务接受结果；Provider reconciliation 不属于首阶段 HVR。
 
 ## 5. 验收与证据
 
@@ -86,7 +90,7 @@
 
 - 独立事务增加 DB 写入和连接压力；先测量单 Run/Response 写频及耗时，检查连接关闭，确认失败时 Runtime 不受影响。
 - Worker 被强杀时最后一条 Response 可能保持待核实；不能假称可恢复精确 Usage。后续可由 Provider 公共维度核对，但不要求首阶段完成。
-- 价格/预算策略未决时暂不推导余额，展示原始 Usage 和未定状态。
+- 预算额度/门禁策略仍未决时不推导预算余额或设置门禁；已批准的价格口径及日期规则按 CC-AUBM-02 实施。
 - 每个 CC 可按批准范围回滚自身新模型/菜单；不得为回滚而删除已形成的历史 Usage/Provider 数据，按数据治理决策处理。
 
 ## 8. Negative Architecture Principles 对照 (NP-01–NP-33)

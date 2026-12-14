@@ -2,8 +2,8 @@
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | Frozen v0.1 设计；未决产品决策与实施范围须确认 |
-| 依赖 | CC-AUBM-01/02；PD-AUBM-01/02/03/04/08/10/11 |
+| 状态 | Frozen v0.1 架构；CC-AUBM-01/02 已关闭；实施等待 PD-AUBM-01/08/10/11 确认 |
+| 依赖 | CC-AUBM-01/02 关闭；PD-AUBM-02/03/04/05/09 已批准；PD-AUBM-01/08/10/11 待批准 |
 | 依据 | [SRS](SRS-AUBM-v0.1-Draft.md)、[TDD](TDD-AUBM-v0.1-Draft.md)、[Implementation Plan](Implementation-Plan-AUBM-v0.1-Draft.md) |
 
 ## 1. 目标
@@ -25,11 +25,11 @@ Analytics 指标含每日活跃用户数、每用户任务数、平均任务费�
 - 显示 Usage unknown、已知费用小计、费用完整度、rate_missing 和预算提醒。
 - 月预算、追加/调整 append-only 历史和经批准的提醒阈值/渠道/频率。
 - ACL/Record Rules、跨公司数据域、导出范围自动化及集成验证。
-- 最终 HVR：使用有代表性的普通用户和管理员完成实际 Runtime 用量到工作台展示、价格估算、预算调整和提醒展示。Security、Technical Delivery、Usage/Cost Accuracy、Business Acceptance 分别记录；不要求 Provider 对账。
+- 最终 HVR：在本地 Docker Odoo 环境使用有代表性的普通用户和管理员完成实际 Runtime 用量到工作台展示、价格估算、预算调整和提醒展示，并验证真实 Hosted CI 用量及费用记录。Security、Technical Delivery、Usage/Cost Accuracy、Business Acceptance 分别记录；不要求 Provider 对账。
 
 ## 4. 不在范围及待决项
 
-不建设专用图表/BI 引擎、预算审批工作流或客户计费。PD-AUBM-01 未决前不拦截预算不足的新任务；无论如何不终止正在执行任务。费率、币种、时区、提醒、管理员组、Provider 同步和保留期必须按 SRS §11 取得决定；不得自行选值。
+不建设专用图表/BI 引擎、预算审批工作流或客户计费。PD-AUBM-01 未决前不拦截预算不足的新任务；无论如何不终止正在执行任务。费率/本地消费口径、USD、Amsterdam/UTC 和系统管理员价格维护已按 PD-AUBM-02/03/04/05 批准；PD-AUBM-01 预算不足时新任务策略、PD-AUBM-08 提醒、PD-AUBM-10 跨用户运营数据管理范围及 PD-AUBM-11 留存期限待用户确认。Provider reconciliation 按用户明确范围排除，PD-AUBM-06/07 不作为 CC-03 依赖。
 
 ## 5. 交付与验收
 
@@ -41,6 +41,7 @@ Analytics 指标含每日活跃用户数、每用户任务数、平均任务费�
 6. 技术/权限通过不等于业务成本口径被接受；业务接受由用户判断。未决或不可提供数据明确列为 deferred。
 7. 预算余额不足时策略、提醒门槛及币种/时区必须先经用户批准；未批准前不实现新任务门禁。若批准新任务暂停策略，只影响提交新任务，运行中 Task 继续完成。
 8. 不设预定节省、性能或任务成功阈值，不重做 CC-01/02 已通过的组件用例。
+9. 最终集成必须验证同一 Response 的历史费用快照不得重复汇总；Analytics 与预算消费按权威精确金额计算；历史缺价补算仍归属原始 Response 的消费月份；真实 Hosted CI Usage/费用依据观察到的容器引用去重计价，未知分项明确标记。
 
 ## 6. Negative Architecture Principles 对照 (NP-01–NP-33)
 
@@ -87,3 +88,4 @@ Analytics 指标含每日活跃用户数、每用户任务数、平均任务费�
 | 版本 | 日期 | 修订 | 状态 |
 |---|---|---|---|
 | v0.1 | 2026-12-14 | 吸收评审：扩展运营指标并明确 Skill 费用非加总与预算决策待批。 | Frozen |
+| v0.1.1 | 2026-12-14 | 纳入用户批准的最终集成检查：Response 快照去重、精确金额、历史补价月份归属、真实 Hosted CI Usage/费用；列明剩余产品决策。 | Frozen; awaiting product decisions |
