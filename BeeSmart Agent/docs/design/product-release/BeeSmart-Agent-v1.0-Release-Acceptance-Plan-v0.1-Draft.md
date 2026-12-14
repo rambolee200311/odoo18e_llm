@@ -6,7 +6,7 @@
 | 日期 | 2026-12-14 |
 | 产品名称 | BeeSmart Agent |
 | 计划基线 | 冻结的 BeeSmart Agent SRS/TDD v1.0，及经用户批准的本发布基线 |
-| 当前源码 | wd_agent 18.0.1.0.40 是已执行部署验证的候选；RC commit 待评审归档 |
+| 当前源码 | wd_agent 18.0.1.0.40 候选基线 commit `e3b1d7e` 已提交评审；正式 RC tag/发布仍待批准 |
 | 关联计划 | [Release Plan](BeeSmart-Agent-v1.0-Release-Plan-v0.1-Draft.md)、[Readiness Gap Analysis](BeeSmart-Agent-v1.0-Release-Readiness-Gap-Analysis.md)、[Architecture Documentation Index](../BeeSmart-Agent-Architecture-Documentation-Index.md) |
 
 ## 1. 目标和能力分类

@@ -6,12 +6,12 @@
 | 日期 | 2026-12-14 |
 | 产品名称 | BeeSmart Agent |
 | 审查范围 | wd_agent 源码、冻结 SRS/TDD、四份治理文件、部署与开发记录、已关闭 CC/PVT/TV/HVR 报告 |
-| 当前源码快照 | manifest 18.0.1.0.40 部署验证候选；本地 RC commit 待评审归档 |
+| 当前源码快照 | manifest 18.0.1.0.40 部署验证候选；本地候选基线 commit `e3b1d7e` 已提交评审 |
 | 关联计划 | [Release Plan](BeeSmart-Agent-v1.0-Release-Plan-v0.1-Draft.md)、[Acceptance Plan](BeeSmart-Agent-v1.0-Release-Acceptance-Plan-v0.1-Draft.md)、[Dependency Inventory](BeeSmart-Agent-v1.0-Dependency-Inventory.md)、[Deployment Guide](../../product/BeeSmart-Agent-Deployment-Guide.md) |
 
 ## 1. 结论摘要
 
-BeeSmart Agent 已有主要 Odoo addon、冻结 SRS/TDD 和多项已关闭组件验收证据，但尚不能据此判定达到产品发布条件。部署验证候选 `.40` 已完成本地隔离新装、模块升级、静态知识初始化及 DB/Filestore 恢复演练；仍缺 Release Candidate 评审基线、Odoo 18 CE 兼容验证、面向用户/管理员/开发者的操作指南及产品级最终验收报告。生产兼容范围和若干历史业务问题仍需目标环境与产品级验收核实。
+BeeSmart Agent 已有主要 Odoo addon、冻结 SRS/TDD 和多项已关闭组件验收证据，但尚不能据此判定达到产品发布条件。部署验证候选 `.40` 已完成本地隔离新装、模块升级、静态知识初始化及 DB/Filestore 恢复演练；候选 commit 已提交评审；正式 RC tag/版本决定仍待用户确认。Odoo 18 CE 兼容验证、面向用户/管理员/开发者的操作指南及产品级最终验收报告仍未完成。生产兼容范围和若干历史业务问题仍需目标环境与产品级验收核实。
 
 本轮把五项架构核心能力统一为产品责任域：Knowledge Management、Security Management、Data Access、Intelligent Execution、Business API；ORM、Responses、Workspace、Worker、Hosted CI 和 Result Delivery 等保留为技术执行机制。冻结 SRS/TDD 与架构索引已按批准修订同步使用五项产品责任域；技术执行机制和四份架构治理文件中的原有原则分别保留。
 
@@ -30,7 +30,7 @@ BeeSmart Agent 已有主要 Odoo addon、冻结 SRS/TDD 和多项已关闭组件
 
 | 交付 | 当前状态 | 主要差距 |
 |---|---|---|
-| 产品源码：可运行 | 部分具备 | Odoo Enterprise 18 本地 Docker 隔离新装、升级、Catalog 初始化与备份恢复报告已完成；尚无最终用户评审后的 RC commit/tag、完整受支持兼容矩阵或 Odoo CE 运行报告。 |
+| 产品源码：可运行 | 部分具备 | Odoo Enterprise 18 本地 Docker 隔离新装、升级、Catalog 初始化与备份恢复报告已完成；候选 commit `e3b1d7e` 已供评审；尚无正式 RC tag、完整受支持兼容矩阵或 Odoo CE 运行报告。 |
 | 架构设计：可理解 | SRS/TDD 与阅读索引已统一产品责任域 | 四份治理文件保持原样；SRS/TDD 和索引将旧技术术语作为执行机制，明确 Data Access 负责授权读取、Business API 承担正式业务写操作。 |
 | 部署手册：可安装 | 已按本地隔离演练结果修订 Draft | Enterprise Docker Profile 新装、升级及附件恢复通过；CE、生产恢复环境、备份加密/权限及灾备指标未验证。 |
 | 用户手册：可使用 | 缺失 | 需基于实际 RC UI 编写普通用户、知识管理员、系统管理员指南并走查操作和截图。 |
@@ -75,7 +75,7 @@ BeeSmart Agent 已有主要 Odoo addon、冻结 SRS/TDD 和多项已关闭组件
 
 ## 6. 发布前事项分类
 
-1. **发布基线**：指定 RC 源码 commit/tag、module version、依赖摘要和环境。最终正式版待验收后用户批准。
+1. **发布基线**：候选 commit `e3b1d7e`、module version、依赖摘要与本地环境已记录；正式 RC tag 和最终正式版本待用户评审及后续验收。
 2. **新装/初始化**：候选 `.40` 的隔离新装和初始化已通过；Odoo 18 CE 及其他目标安装 Profile 待验证。`.39` 到 `.40` 升级和 DB/Filestore 恢复已在本地 Docker Profile 演练。
 3. **用户指南和开发手册**：在实际 RC UI 和源码上形成并走查。
 4. **历史结果影响评估**：Thread B、Action 1208、CC-04 Deferred、不同全套失败记录、Hosted CI 补价与管理员 UI，各自必须有修复/针对性证据、用户接受限制、非发布范围依据或未解决的发布阻断结论。

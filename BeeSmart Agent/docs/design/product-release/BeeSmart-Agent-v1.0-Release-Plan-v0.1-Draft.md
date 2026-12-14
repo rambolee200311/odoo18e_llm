@@ -5,7 +5,7 @@
 | 状态 | Draft，按用户批准的发布基线修订，待评审 |
 | 日期 | 2026-12-14 |
 | 正式产品名称 | BeeSmart Agent |
-| 当前源码快照 | wd_agent 18.0.1.0.40 部署验证候选；本地 RC 基线提交待归档 |
+| 当前源码快照 | wd_agent 18.0.1.0.40 部署验证候选；本地候选基线 `e3b1d7e` 已归档供评审 |
 | 最终正式版本 | 未确定；须在 Release Candidate 验收和用户批准后指定 |
 | 关联材料 | [Readiness Gap Analysis](BeeSmart-Agent-v1.0-Release-Readiness-Gap-Analysis.md)、[Dependency Inventory](BeeSmart-Agent-v1.0-Dependency-Inventory.md)、[Architecture Documentation Index](../BeeSmart-Agent-Architecture-Documentation-Index.md)、[Acceptance Plan](BeeSmart-Agent-v1.0-Release-Acceptance-Plan-v0.1-Draft.md)、[Deployment Guide](../../product/BeeSmart-Agent-Deployment-Guide.md) |
 
@@ -72,7 +72,7 @@ Release Candidate 是为发布验收选定的源码候选，须记录精确 Git 
 
 ### 当前第一阶段结果与待补证据
 
-本轮已完成隔离部署验证：Odoo Enterprise 18 Docker Profile 上全新安装、Knowledge Catalog 初始化、`.39` 到 `.40` 模块升级，以及 PostgreSQL/Filestore 配对备份恢复通过。静态知识首次安装改用原生 post_init_hook 并复用既有导入器。Odoo CE、ONLYOFFICE Docs 在线只读预览、生产依赖轮廓和用户/开发手册仍待验证。完整结果见 Deployment Verification Report。
+本轮已完成隔离部署验证：Odoo Enterprise 18 Docker Profile 上全新安装、Knowledge Catalog 初始化、`.39` 到 `.40` 模块升级，以及 PostgreSQL/Filestore 配对备份恢复通过；源码候选基线 `e3b1d7e` 已在本地分支提交供评审。静态知识首次安装改用原生 post_init_hook 并复用既有导入器。Odoo CE、ONLYOFFICE Docs 在线只读预览、生产依赖轮廓和用户/开发手册仍待验证。完整结果见 Deployment Verification Report。
 
 ## 5. 需要保留的历史产品发布事项
 

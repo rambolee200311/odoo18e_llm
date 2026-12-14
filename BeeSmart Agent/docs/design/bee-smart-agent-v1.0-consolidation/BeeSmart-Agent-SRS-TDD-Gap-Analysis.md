@@ -4,7 +4,7 @@
 |---|---|
 | 状态 | 已冻结，与 SRS/TDD v1.0 一同作为产品级需求/设计差异记录归档 |
 | 审查日期 | 2026-12-14 |
-| 源码基线 | `BeeSmart Agent/wd_agent`，manifest `18.0.1.0.40` (部署验证候选) |
+| 源码基线 | `BeeSmart Agent/wd_agent`，manifest `18.0.1.0.40`，候选 commit `e3b1d7e`（供评审） |
 | 冻结基线 | [SRS v1.0](BeeSmart-Agent-SRS-v1.0.md)、[TDD v1.0](BeeSmart-Agent-TDD-v1.0.md) |
 
 ## 1. 结论摘要

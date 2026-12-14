@@ -10,7 +10,7 @@
 | 基线关系 | 本整合基线已获批准；2026-12-08 原 SRS 保留为历史基线，不覆盖 |
 | 差异分析 | [BeeSmart Agent SRS/TDD Gap Analysis](BeeSmart-Agent-SRS-TDD-Gap-Analysis.md) |
 | 技术设计 | [BeeSmart Agent TDD v1.0](BeeSmart-Agent-TDD-v1.0.md) |
-| 当前实现 | 本次部署验证候选 `wd_agent 18.0.1.0.40`；详细证据与限制见本 SRS §9、Gap Analysis 和 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md) |
+| 当前实现 | 部署验证候选 `wd_agent 18.0.1.0.40`，Git 基线 `e3b1d7e`；详细证据与限制见本 SRS §9、Gap Analysis 和 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md) |
 
 ## 1. 目的与产品定义
 

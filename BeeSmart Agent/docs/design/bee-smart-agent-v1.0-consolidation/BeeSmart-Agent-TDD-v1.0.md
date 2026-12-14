@@ -8,7 +8,7 @@
 | 状态 | 已冻结为 BeeSmart Agent v1.0 技术基线 |
 | 对应需求 | [BeeSmart Agent SRS v1.0](BeeSmart-Agent-SRS-v1.0.md) |
 | 差异追溯 | [SRS/TDD Gap Analysis](BeeSmart-Agent-SRS-TDD-Gap-Analysis.md) |
-| 当前实现基线 | 本次部署验证候选 Odoo 18、`wd_agent 18.0.1.0.40`；源码 `BeeSmart Agent/wd_agent` |
+| 当前实现基线 | 部署验证候选 Odoo 18、`wd_agent 18.0.1.0.40`；本地候选 Git 基线 `e3b1d7e`；源码 `BeeSmart Agent/wd_agent` |
 | 早期技术基线 | [TDD v1.0 Frozen](../BeeSmart-Agent-TDD-v1.0.md)，保持历史不变 |
 
 ## 1. 目的、适用边界与架构结论

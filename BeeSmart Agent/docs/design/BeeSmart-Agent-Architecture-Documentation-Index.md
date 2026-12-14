@@ -63,7 +63,7 @@
 
 - BeeSmart Agent 是正式产品名称。Prototype 只存在于历史资料或旧目录。
 - v1.0 Business API 交付现有可信注册、固定绑定、授权/Enabled、参数契约和扩展框架。wd_agent_api_test 是测试 addon，不是生产 API 清单。
-- Release Candidate 是产品验收源码候选；最终正式版本须在验收后由用户决定。当前部署验证候选 manifest 18.0.1.0.40 尚未成为正式版本承诺，也未成为 RC Git 基线。
+- Release Candidate 是产品验收源码候选；最终正式版本须在验收后由用户决定。本地部署验证候选基线为 `e3b1d7e`（branch `codex/beesmart-v1rc-deployment`，manifest 18.0.1.0.40），提交供用户评审；它不是最终正式版本，也没有推送或打正式 RC tag。
 - 优先目标为 Odoo 18 CE、Python 3.11、Ubuntu 24.04 LTS；每个精确 build/依赖版本/架构只在取得实证后声明。
 - SRS、TDD 与本索引统一采用五项产品架构责任域；Odoo ORM、Local Data Workspace、Python Worker、Hosted Code Interpreter 与结果交付继续作为技术执行机制描述。四份架构治理文件不作修改。
 - 必须保留 Thread B Excel 模板布局失败、PVT-08 Action 1208 异常及身份偏差、CC-04 Business Acceptance DEFERRED、CPST/AUBM 不同全量测试失败统计、Hosted CI rate_missing 和管理员 UI 未验证等事实。索引不能将这些事项转换为 PASS。

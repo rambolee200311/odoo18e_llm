@@ -5,7 +5,7 @@
 | 状态 | 完成，提交用户评审 |
 | 日期 | 2026-12-14 |
 | 产品 | BeeSmart Agent |
-| 验证候选 | `wd_agent 18.0.1.0.40` |
+| 验证候选 | `wd_agent 18.0.1.0.40`；Git commit `e3b1d7e`，branch `codex/beesmart-v1rc-deployment` |
 | 实际 Odoo | `18.0+e-20250619`（Enterprise）；Odoo 18 CE 尚未验证 |
 | 范围 | 首次安装与知识初始化、`.39` 到 `.40` 升级、DB/Filestore 备份恢复、实际 Python 依赖核实、SRS/TDD/架构索引术语修订 |
 | 架构治理文件 | 未修改 |
@@ -36,7 +36,7 @@
 
 完整包清单见 [本地 Docker Python freeze](evidence/BeeSmart-Agent-v1.0-local-docker-python-freeze.txt)。这是包括 Odoo 与其它 addon 的整套运行 Profile 快照，不是经过裁剪的 BeeSmart Agent 生产依赖包。产品 addon 没有独立 `requirements`/lock 文件。当前优先目标 Odoo 18 CE 没有在此次验证使用；不能把 Enterprise 结果转述为 CE 已验证。
 
-源码所在 monorepo 当时的 HEAD 为 `76e0fd3c86bd`；当前 `.40` addon 通过工作区 bind mount 加载，部署验证代码包含未提交改动。完整 Release Candidate commit 在本报告后续源码基线归档完成时记录，不把 `.40` 版本号等同于最终发布版本。
+源码所在 monorepo 原始 HEAD 为 `76e0fd3c86bd`；部署验证运行时通过工作区 bind mount 加载 `.40` 候选源码。验证后已将候选源码与文档提交为 `e3b1d7e`（branch `codex/beesmart-v1rc-deployment`），供用户评审；该提交不是正式 Release tag 或最终发布版本。
 
 ## 3. 首次安装与 Knowledge Catalog 初始化
 
@@ -117,4 +117,4 @@ Data Access 明确负责在 Agent Object Read 与当前 Odoo ACL/Record Rules �
 
 完成报告核对后，临时数据库、三个验证容器、附件夹具、Filestore 副本及 dump 文件按本次授权清理；本地长期保留的只有源代码、文档和 Python freeze 证据。现有 Odoo 共享容器继续运行，原业务库与 Filestore 未改动。
 
-部署手册、依赖清单、发布计划与验收计划已据此更新。当前 `.40` 是部署验证候选；RC Git commit 基线供评审，不是正式发布。用户确认本阶段交付后，再进入普通用户、知识管理、管理员和开发扩展手册编制。
+部署手册、依赖清单、发布计划与验收计划已据此更新。当前 `.40` 的本地候选 commit `e3b1d7e` 供评审，不是正式发布，也未推送远端。用户确认本阶段交付后，再进入普通用户、知识管理、管理员和开发扩展手册编制。
