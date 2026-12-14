@@ -8,7 +8,7 @@
 | 状态 | 已冻结为 BeeSmart Agent v1.0 技术基线 |
 | 对应需求 | [BeeSmart Agent SRS v1.0](BeeSmart-Agent-SRS-v1.0.md) |
 | 差异追溯 | [SRS/TDD Gap Analysis](BeeSmart-Agent-SRS-TDD-Gap-Analysis.md) |
-| 当前实现基线 | 部署验证候选 Odoo 18、`wd_agent 18.0.1.0.40`；本地候选 Git 基线 `e3b1d7e`；源码 `BeeSmart Agent/wd_agent` |
+| 当前实现基线 | Odoo 18、`wd_agent 18.0.1.0.41`；CC-BSA-KEI-01 实现及文档已纳入关闭提交；正式 Release Tag 尚未创建；源码 `BeeSmart Agent/wd_agent` |
 | 早期技术基线 | [TDD v1.0 Frozen](../BeeSmart-Agent-TDD-v1.0.md)，保持历史不变 |
 
 ## 1. 目的、适用边界与架构结论
@@ -74,7 +74,7 @@ Data Access 的读取路径受 Agent Object Read 与当前用户 Odoo ACL/Record
 | 模型 | 关键结构 | 语义 |
 |---|---|---|
 | `wd.agent.knowledge.document` | `code`、`name`、`kind`、`visibility`、`owner_id`、`shared_user_ids`、`scope`（Description 摘要）、aliases/model hints、source path、当前 Published Version、Mapping/Public Skill 关系。 | 代表一个 Mapping 或 Skill；通过 Odoo 记录规则控制可读/可管理范围。 |
-| `wd.agent.knowledge.version` | document、version no、state、`markdown_body`、`content_sha256`、来源/变更摘要、based-on、发布者/时间、最近激活者/时间。 | Draft 可由用户编辑；发布版本和历史按既有发布/恢复规则维护，不由 Runtime 改写。 |
+| `wd.agent.knowledge.version` | document、version no、state、`markdown_body`、`content_sha256`、`catalog_snapshot_json`、来源/变更摘要、based-on、发布者/时间、最近激活者/时间。 | Draft 可由用户编辑；发布版本和历史按既有发布/恢复规则维护，不由 Runtime 改写。Metadata snapshot 仅包含 name/scope/aliases/model_hints/active 和 code-based references，不含所有权、共享或权限。旧版本空快照保留兼容。 |
 | `wd.agent.knowledge.compare` | Transient 左右版本、diff 文本。 | 只读临时比较记录，不是长期版本管理平台。 |
 | `wd.agent.message.knowledge_manifest_json` | Resolver 实际 Document/Version、Hash、选择来源、warnings 与哈希。 | 单条用户 Message 记录本 Run 实际使用知识的可追溯事实。 |
 
@@ -87,6 +87,21 @@ Runtime Resolver 使用当前用户可读取、启用、可发布的目录记录
 - 新 Message 按当时可读性解析 Document 的 current published version；已发布/历史版本正文不可写，Restore 是将历史版本重新设为当前发布版本。历史 Message/Manifest 保存当时的 version ID、版本号和内容哈希，不因后来发布、恢复或目录变化而改写。Create Skill 从 Thread 重建历史知识时仍受当前目录可读性控制；不可读项记 warning，不使用 sudo 越权读取。
 - owner 移除共享对象后，Record Rule 和 Resolver 阻止该用户后续读取、选择和加载该 Private Skill。共享撤销不会删除既存 Thread/Message/Manifest，不改写历史输出，也无法撤回先前已发送给 Provider 的请求上下文；历史 Odoo 记录继续受 Thread/附件原有生命周期和访问控制约束。
 - Skill、Mapping、引用及 Manifest 都不是数据授权。它们不提供 Object grant、Odoo ACL/Record Rule、公司范围、API Enabled 或 Business API 自身契约；运行期数据访问仍走 SRS §4 BR-02–BR-06 和 TDD §5 的授权路径。
+
+#### 3.2.2 Knowledge Export & Import
+
+CC-BSA-KEI-01 在现有 Catalog 加入管理员列表动作、Odoo Transient Wizard/Result 行及私有 Attachment 下载，不新增知识服务或 Runtime 组件。Manifest v1 只接受固定字段并以知识 `code` 跨库匹配；Markdown 以稳定包内路径保存并校验 SHA-256，ZIP/JSON/Hash 使用 Python 标准库。
+
+| 模型/路径 | 处理契约 |
+|---|---|
+| `wd.agent.knowledge.transfer.wizard` | `operation/state` 控制 Export 或 Upload→Preview→Drafts→Done；持有所选记录、上传/导出二进制、文件名、摘要和结果行。模型方法逐次检查 `base.group_system`。 |
+| `wd.agent.knowledge.transfer.result` | Transient 单对象结果，显示 code/kind、source version、target version、状态及原因；关闭/清理 Wizard 后不作为长期审计仓库。 |
+| Export | 读取当前 Published Version；Skill 沿该版本的 Mapping 关系闭包导出已发布 Public Mapping，按 code 去重；输出 Markdown、manifest、当前源版本号、语义元数据和引用，不输出数据库 Record ID、Private Skill 或共享/授权数据。ZIP 暂存于非公开 Wizard 附件。 |
+| Preview | 解析压缩包、固定 manifest schema、路径/重复项/CRC/UTF-8/hash/kind/reference；按 code 分类，不写入 Catalog。相同内容判断比较 Markdown hash、name/description、aliases/model hints、active 和引用；忽略源版本号、导出时间及数据库 ID。 |
+| Import Drafts | 先处理 Mapping 再 Skill。目标不存在时创建 Public Document；内容/元数据/引用发生变化时创建 Draft；相同当前发布版本或相同已暂存包 Draft 不重复创建。目标 `version_no` 走现有本地 sequence，来源版本只进入 provenance。当前发布指针仅在显式发布后移动。 |
+| Publish/Restore | 通过现有 `action_publish`/`action_restore` 与其锁和事务；发布逐项 savepoint 隔离，Mapping 优先于 Skill。恢复 Skill 的关联 snapshot 不回退所引用 Mapping 的 current pointer。旧版缺少 metadata snapshot 时不回填、不虚构。 |
+
+安全范围：知识包只能由系统管理员操作；wizard ACL 与服务端组检查均为 `base.group_system`。导入导出代码不读写 Private Skill owner/share、ACL、Record Rules、Object Access、API Access 或业务对象。此实现为知识发布的数据搬运路径，不是 Runtime 数据访问授权。
 
 ### 3.3 Security 与 Business API
 
@@ -277,7 +292,7 @@ CPST Thread B 原始模板 Message 附件与本地模板哈希一致，Runtime �
 | Odoo/PostgreSQL + Filestore | Thread/Attachment/Knowledge/Workspace/Usage/Cost/Budget 持久化。 | Usage Ledger 独立 DB Cursor；普通请求的业务记录使用任务 Cursor。 |
 | 浏览器 JS/OWL/Odoo View | Agent Thread UI、附件卡、Create Skill、Analytics Dashboard 和 native views。 | 静态 Hoot/Node/UI 证据逐项看 CC 报告；没有声称整个 Hoot/full Odoo suite 全绿。 |
 
-API Key/model、Linux Worker 配置和 Odoo/OnlyOffice 地址属于受管理员控制配置；文档与日志不存密钥。服务环境具体可用性需按目标实例配置检查。原 SRS/TDD consolidation 回合未做部署验证；后续部署验证候选 `.40` 的结果见 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md)。
+API Key/model、Linux Worker 配置和 Odoo/OnlyOffice 地址属于受管理员控制配置；文档与日志不存密钥。服务环境具体可用性需按目标实例配置检查。此前部署验证候选 `.40` 的结果见 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md)；当前 `.41` 的知识包改动见 CC-BSA-KEI-01 IHR/ATR/Final Acceptance Report。
 
 ## 10. 异常语义和已知限制
 
@@ -300,6 +315,7 @@ API Key/model、Linux Worker 配置和 Odoo/OnlyOffice 地址属于受管理员�
 |---|---|---|---|
 | FR-RT-01…06 / NFR-04…05 | §3.1、§4.1–4.2、§6.1–6.2；`agent_thread.py`, `agent_message.py`, `agent_runtime.py`, `controllers/main.py`, Agent OWL | PVT/HVR、Thread Naming IHR/ATR、CPST UI status repair | 已实现；任务业务判定逐条引用历史状态。 |
 | FR-KM-01…12 | §3.2.1、§4.4–4.5；`knowledge_catalog.py`, Runtime resolver/Manifest, Catalog views/Record Rules | Knowledge Catalog CC、Runtime Knowledge CC、CPST 30 项定向测试及 Thread A/B HVR | 所有权/版本/解析路径有实现和验收证据；撤销共享不能回收既存 Thread/Provider 上下文；Thread B 实际规则/Office 交付部分失败。 |
+| FR-KM-13…15 / CC-BSA-KEI-01 | §3.2.2；`knowledge_transfer.py`, `knowledge_transfer_views.xml`, `catalog_snapshot_json`, transient ACL | `TestWdAgentKnowledgeTransfer`: final Odoo summary 0 failed/0 error of 9 tests while stats reports 11; two-database ORM export/import/publish/restore passes; source/target upgrade evidence; source single/batch ZIP downloads and inspections; user-confirmed target upload/preview/import/publish with persisted target state; UI Restore; ordinary-user visibility check. | 已获用户批准关闭；A-01–A-11 完成。历史全量模块运行 4 Fail/18 Error 继续保留供 v1.0 产品综合验收分类，未因本 CC 关闭而改写。 |
 | FR-SEC-01…06 / NFR-01 | §3.3、§5；`agent_access.py`, `business_api_access.py`, `business_api_registry.py`, `controllers/agent_action_security.py` | Security TV01–TV08、Business API 真实 UI/Function/LLM、AWS 双 Worker L4 | 用户批准并通过，复用，不重测。 |
 | FR-DATA-01…05 / FR-EX-01…04 / NFR-06 | §3.4、§5–5.1、§8；`result_set.py`, `local_script_executor.py`, Runtime, `view_generator.py` | Workspace CC-01/02、PVT-05/06/07/08 技术证据、Linux Worker PVT | 核心路径实现；快照按 DEC-01 方案 A；不同 PVT 的业务接受边界以 Gap Analysis 的历史报告为准。 |
 | FR-API-01…04 | §3.3、§4.3、§5；`business_api_registry.py`, `business_api_access.py`, API test provider definitions | Business API 授权路径分离自动化/UI/Function/LLM、AWS 双 Worker L4 | 安全框架通过；生产 API 是否提供须看实际 registry inventory。 |
@@ -372,3 +388,5 @@ API Key/model、Linux Worker 配置和 Odoo/OnlyOffice 地址属于受管理员�
 |---|---|---|
 | v1.0 Frozen | 2026-12-14 | 用户批准冻结。包含八项产品能力与五项核心能力映射、知识所有权/共享/版本/撤销契约、顶层 instructions、Incomplete Response、Workspace 快照授权生命周期、limit_time_real 适用范围和模型能力边界；保留历史基线、NP 核对和未批准差距。 |
 | v1.0 Frozen；部署验证术语修订 | 2026-12-14 | 同步 SRS 与架构索引的五项产品架构责任域；明确 Data Access 读取职责及 ONLYOFFICE 只读预览边界。 |
+| v1.0 Frozen；CC-BSA-KEI-01 实施状态补充 | 2026-12-14 | 记录新增 version snapshot 与原生 Wizard/Attachment 知识包路径及其本次测试结果；完整 UI 往返仍未验证，保留为发布准备验收缺口。 |
+| v1.0 Frozen；CC-BSA-KEI-01 关闭验收同步 | 2026-12-14 | A-01–A-11 通过并由用户批准关闭；同步两库 UI 导出/导入发布/恢复与普通用户可见性结果。保留全量测试历史失败供 v1.0 综合验收。 |

@@ -10,7 +10,7 @@
 | 基线关系 | 本整合基线已获批准；2026-12-08 原 SRS 保留为历史基线，不覆盖 |
 | 差异分析 | [BeeSmart Agent SRS/TDD Gap Analysis](BeeSmart-Agent-SRS-TDD-Gap-Analysis.md) |
 | 技术设计 | [BeeSmart Agent TDD v1.0](BeeSmart-Agent-TDD-v1.0.md) |
-| 当前实现 | 部署验证候选 `wd_agent 18.0.1.0.40`，Git 基线 `e3b1d7e`；详细证据与限制见本 SRS §9、Gap Analysis 和 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md) |
+| 当前实现 | CC-BSA-KEI-01 工作区候选 `wd_agent 18.0.1.0.41`，基于 Git HEAD `2f7d8af`，工作区尚未提交；详细证据与限制见本 SRS §9、CC-BSA-KEI-01 Final Acceptance Report 和 [Deployment Verification Report](../../implementation/product-release/BeeSmart-Agent-v1.0-Deployment-Verification-Report.md) |
 
 ## 1. 目的与产品定义
 
@@ -127,6 +127,9 @@ Data Access 的产品职责是按授权发现和读取业务数据；正式业�
 | FR-KM-10 | Private Skill 可关联公开 Business Mapping，并可引用 Public Skill。Runtime 只解析当前用户可读、启用且已发布的引用；Private Skill 的 Public Skill 引用最多一层，不递归解析 Public Skill 间的引用。 | 当前 Catalog 版本关联快照和 Resolver 实现此规则；关联内容不扩大业务权限。 |
 | FR-KM-11 | 私有 Skill 只能由所有者或系统管理员维护；仅可共享给其他内部用户。共享用户读取/使用权受当前目录规则约束；撤销共享后，该用户不能再读取、选择或在后续解析中加载该 Skill。 | 模型约束与 Record Rules 已实现；撤销共享不回收旧 Message/Manifest，不改写历史输出，也无法撤回先前已发送给 Provider 的请求上下文。 |
 | FR-KM-12 | Skill、Mapping、引用和 Manifest 均不是数据授权；每次业务读取/写入仍须符合当前 Agent/Object/API 授权及 Odoo 用户权限。 | 已实现为安全边界；TV/L4 证据复用，不重做。 |
+| FR-KM-13 | 系统管理员可在 Knowledge Catalog 导出单项或批量 Public Skill/Business Mapping 的当前已发布版本。Public Skill 导出自动闭包包含其当前已发布 Public Mapping；ZIP 含 Markdown 与 manifest，按稳定 code 标识，不包含数据库 Record ID。 | CC-BSA-KEI-01 A-01/A-02 通过。单项及批量 ZIP 已从源库 UI 下载并检查；批量包含两项选择及去重后的 Skill Mapping 依赖。源码、哈希与证据见关闭报告。 |
+| FR-KM-14 | 管理员上传知识包并预览；按 code 匹配，不存在则创建 Draft，相同语义内容跳过，内容/业务元数据/引用变化则创建新 Draft；管理员显式确认发布。逐对象显示新增、更新、跳过、失败和发布结果。 | CC-BSA-KEI-01 A-03/A-04/A-05/A-06 通过。用户在独立目标库完成上传、预览、导入 Draft 和发布，目标发布记录及包来源信息已核实；版本恢复另由 UI 验证。 |
+| FR-KM-15 | 导入导出不改变 Private Skill、所有者、共享关系、权限配置或业务数据。版本快照只存知识版本元数据和引用；恢复历史 Skill 版本不回退引用 Mapping 当前发布版本；无快照的旧版本不补造历史元数据。 | CC-BSA-KEI-01 A-07/A-08/A-09/A-10/A-11 通过：定向测试及双库 ORM 覆盖快照、权限不变、Mapping 指针独立和旧版本兼容；历史 Skill Restore UI 验证完成；普通用户看不到知识包专用操作。标准 Odoo 导入/导出菜单仍可见，按报告注明范围。 |
 
 ### 5.3 Security Management 与 Data Access
 
@@ -234,6 +237,7 @@ Data Access 的产品职责是按授权发现和读取业务数据；正式业�
 | 状态 | 能力/事项 |
 |---|---|
 | 已实现并有已接受证据 | Agent Object Access、Business API 授权路径分离、跨 Worker L4、Knowledge Catalog 生命周期、Create Skill UI/生成/保存/发布/版本 Manifest 路径、Usage Ledger、Pricing 基础、OWL Analytics 与 Budget 基础。 |
+| 已实现但本 CC 的 UI 验收未完成 | Knowledge Export & Import 的向导、ZIP/manifest、导入预览、草稿、发布和恢复后端路径；单 Mapping 导出向导 UI 已打开，完整下载/上传/预览/导入/发布 UI 往返待核验。 |
 | 已实现但产品验收有范围限制 | 通用 Responses/Function/附件/Worker/Office 工具路径；Usage/Spend 历史精度修正；CPST Thread B 文件处理；Production Business API 业务目录。具体边界在 Gap Analysis/TDD 列明。 |
 | 用户接受并保留的偏差 | AUBM 历史 generation 2 错误费用、已发送通知和修正 generation 3；Hosted CI 缺价 `rate_missing`。 |
 | 待产品发布验收 | Thread B 原模板交付遗留及根因；PVT-08 Action 1208；CC-04 deferred PVT/CMR；AUBM Hosted CI 价格/补算、管理员真实 UI、全量测试失败分类、历史 PVT/TV/HVR 评审。 |
@@ -250,3 +254,5 @@ Data Access 的产品职责是按授权发现和读取业务数据；正式业�
 | 版本 | 日期 | 说明 |
 |---|---|---|
 | v1.0 Frozen；部署验证术语修订 | 2026-12-14 | 按发布验证指令统一五项产品架构责任域，明确 Data Access 读取职责、Business API 写入边界和 ONLYOFFICE 只读预览；其余已批准需求、NP 核对和历史状态保持。 |
+| v1.0 Frozen；CC-BSA-KEI-01 实施状态补充 | 2026-12-14 | 增补 Public Knowledge 文件化发布要求及当时实现状态；L1/L2 通过，UI 验收继续进行。该记录保留当时状态。 |
+| v1.0 Frozen；CC-BSA-KEI-01 关闭验收同步 | 2026-12-14 | A-01–A-11 全部通过并获用户批准关闭；同步单项/批量下载、用户完成目标导入发布、历史恢复和普通用户知识包操作不可见证据。历史 4 Fail/18 Error 保留至产品综合验收。 |

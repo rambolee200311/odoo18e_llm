@@ -1,0 +1,57 @@
+2026-12-14 07:57:52,870 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_corrupt_zip_entry_is_reported_as_validation_error ... 
+2026-12-14 07:57:52,876 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_duplicate_zip_member_is_reported_and_unsafe_path_rejected ... 
+2026-12-14 07:57:52,879 230 WARNING beesmart_kei_source_20261214b py.warnings: /opt/python/3.11/lib/python3.11/zipfile.py:1606: UserWarning: Duplicate name: 'manifest.json'
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 284, in load_module_graph
+    test_results = loader.run_suite(suite, global_report=report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent/tests/test_knowledge_transfer.py", line 317, in test_duplicate_zip_member_is_reported_and_unsafe_path_rejected
+    target.writestr("manifest.json", source.read("manifest.json"))
+  File "/opt/python/3.11/lib/python3.11/zipfile.py", line 1902, in writestr
+    with self.open(zinfo, mode='w') as dest:
+  File "/opt/python/3.11/lib/python3.11/zipfile.py", line 1606, in open
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+ 
+2026-12-14 07:57:52,894 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_export_skill_contains_current_mapping_without_database_ids ... 
+2026-12-14 07:57:52,927 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_import_does_not_change_private_shares_acl_or_agent_grants ... 
+2026-12-14 07:57:52,976 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_import_new_publish_update_idempotency_and_skill_restore ... 
+2026-12-14 07:57:53,097 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_invalid_hash_and_admin_only_actions ... 
+2026-12-14 07:57:53,117 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_legacy_version_without_snapshot_restores_without_inventing_metadata ... 
+2026-12-14 07:57:53,137 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_preview_rejects_unsupported_schema_missing_markdown_duplicate_codes_and_wrong_kind_refs ... 
+2026-12-14 07:57:53,156 230 INFO beesmart_kei_source_20261214b odoo.addons.wd_agent.tests.test_knowledge_transfer: Starting TestWdAgentKnowledgeTransfer.test_semantic_equality_includes_metadata_and_references_and_uses_local_version ... 

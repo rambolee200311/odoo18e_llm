@@ -5,7 +5,7 @@
 | 状态 | 部署验证报告已完成；供用户评审，不等于正式产品部署 |
 | 日期 | 2026-12-14 |
 | 正式产品名称 | BeeSmart Agent |
-| 当前验证候选 | wd_agent 18.0.1.0.40；本地 Docker 隔离安装/升级通过；RC Git 基线见部署验证报告 |
+| 当前验证候选 | wd_agent 18.0.1.0.41；CC-BSA-KEI-01 源/目标隔离库升级、定向 L1/L2 与 scoped UI 验收通过并关闭；正式环境未连接，RC tag 未创建 |
 | 优先目标 | Odoo 18 CE、Python 3.11、Ubuntu 24.04 LTS；逐组合兼容性以 RC 实测为准 |
 | 依赖清单 | [BeeSmart Agent v1.0 Dependency Inventory](../design/product-release/BeeSmart-Agent-v1.0-Dependency-Inventory.md) |
 | 架构阅读入口 | [BeeSmart Agent Architecture Documentation Index](../design/BeeSmart-Agent-Architecture-Documentation-Index.md) |
@@ -115,6 +115,14 @@ manifest 源码确认依赖：
 | OnlyOffice | addon 可安装不等于 Docs Server 已配置。只有发布 Profile 启用预览服务时才配置服务 URL 和 JWT secret。 |
 
 依赖分类：Odoo 的 base/web、onlyoffice_odoo addon 和 Python openai/PyJWT 属于当前硬依赖；Hosted Code Interpreter 与 Linux Podman/Worker 镜像是启用对应执行路径时的条件依赖；ONLYOFFICE Docs Server 是可选集成服务，只在启用 Office 附件只读预览时部署，预览不编辑或回写；Docker Desktop、Compose、隔离测试 addon、Odoo 测试工具和 requirements-custom 属于开发/测试依赖。细分版本证据见 [Dependency Inventory](../design/product-release/BeeSmart-Agent-v1.0-Dependency-Inventory.md)。
+
+### 6.4 Public Knowledge 文件发布
+
+系统管理员可在 BeeSmart Agent > Knowledge Catalog 列表的 **Actions** 菜单使用 **Export Knowledge Package** 或 **Import Knowledge Package**。导出只取当前已发布 Public Skill/Business Mapping；选择 Skill 时包中自动包含其关联的当前已发布 Public Mapping。包使用 ZIP、Markdown 和 `manifest.json`，按知识 code 匹配，不依赖源/目标数据库 ID。
+
+目标环境选择 **Import Knowledge Package** 后上传 ZIP，先运行 **Validate and Preview** 查看逐项结果；确认后用 **Import as Drafts** 导入，再由管理员使用 **Confirm and Publish** 发布可用草稿。相同知识跳过，变更内容/元数据/引用将形成新本地版本；来源版本号仅用于追溯。恢复历史 Skill 版本不回退其引用 Mapping 当前发布版本。知识包不搬运 Private Skill、所有者、共享关系或权限。
+
+这一发布路径独立于模块升级和 Git 部署；ZIP 只作为受信任的知识数据文件，不会安装代码或修改授权。CC-BSA-KEI-01 已在两个独立的本地测试数据库完成单项/批量 ZIP 下载检查、目标导入发布状态核验、历史版本恢复 UI 以及普通用户知识包动作可见性验证。目标上传/预览/导入/发布操作由用户完成并确认，持久化记录已核验。此证据不等于连接或部署正式环境；生产环境安装与发布仍须按本指南的环境审批及备份流程执行。
 
 本手册列出的菜单名来自当前 XML 菜单定义；生产界面文字、组权限和导航在 RC UI 走查前仍标为待确认，不以源码菜单声明代替真实 UI 证据。
 

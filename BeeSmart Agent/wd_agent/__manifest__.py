@@ -1,6 +1,6 @@
 {
     "name": "BeeSmart Agent",
-    "version": "18.0.1.0.40",
+    "version": "18.0.1.0.41",
     "summary": "Odoo-native intelligent business execution and extension platform",
     "license": "LGPL-3",
     "depends": ["base", "web", "onlyoffice_odoo"],
@@ -14,6 +14,7 @@
         "views/object_access_views.xml",
         "views/business_api_access_views.xml",
         "views/knowledge_catalog_views.xml",
+        "views/knowledge_transfer_views.xml",
         "views/pricing_views.xml",
         "views/analytics_views.xml",
         "views/res_config_settings_views.xml",

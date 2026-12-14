@@ -6,7 +6,7 @@
 | 日期 | 2026-12-14 |
 | 产品名称 | BeeSmart Agent |
 | 计划基线 | 冻结的 BeeSmart Agent SRS/TDD v1.0，及经用户批准的本发布基线 |
-| 当前源码 | wd_agent 18.0.1.0.40 候选基线 commit `e3b1d7e` 已提交评审；正式 RC tag/发布仍待批准 |
+| 当前源码 | `wd_agent 18.0.1.0.41`，CC-BSA-KEI-01 代码、测试及验收文件已由关闭提交建立基线；正式 RC tag/发布仍待用户批准 |
 | 关联计划 | [Release Plan](BeeSmart-Agent-v1.0-Release-Plan-v0.1-Draft.md)、[Readiness Gap Analysis](BeeSmart-Agent-v1.0-Release-Readiness-Gap-Analysis.md)、[Architecture Documentation Index](../BeeSmart-Agent-Architecture-Documentation-Index.md) |
 
 ## 1. 目标和能力分类
@@ -49,12 +49,13 @@ v1.0 Business API 只验收现有可信注册、固定绑定、授权/Enabled、
 
 | 验收域 | 关键证据 | 既有证据与补验范围 |
 |---|---|---|
-| Release Candidate 与依赖 | Git commit/tag、模块版本、依赖摘要、Odoo/Python/PostgreSQL/OS/架构、Profile。 | 当前候选 `.40` 的本地 Profile 版本与完整 pip freeze 已登记；commit/tag 待评审基线归档，Odoo CE/生产平台尚未验证。 |
+| Release Candidate 与依赖 | Git commit/tag、模块版本、依赖摘要、Odoo/Python/PostgreSQL/OS/架构、Profile。 | `.40` 部署验证 Profile 与依赖清单保留为既有环境证据；当前 `.41` KEI 改动以本地两库升级和定向测试为证，工作区尚未形成新 Git 基线。Odoo CE/生产平台尚未验证。 |
 | 全新安装及初始化 | 在隔离的新 Odoo 18 Profile 安装依赖 addon 和 wd_agent；检查数据库结构、ACL/Rules、菜单、资产、Cron、目录初始状态、日志。 | 本地 Odoo Enterprise `18.0+e-20250619` 隔离新装通过；hook 导入 11 项并发布。CE/Profile 兼容仍待验证；报告保留定向测试计数差异。 |
 | 已有环境升级 | 有恢复点的隔离数据库升级；核对迁移、Thread/Attachment/Knowledge/Usage/价格/预算和 Filestore。 | `.39` 到 `.40` 隔离升级通过，原有 11 个 Knowledge 文档保留；不覆盖生产升级场景和其他 Odoo build。 |
 | 备份和恢复 | 备份一致配对数据库、Filestore 和必要配置；恢复到隔离目标并核对附件、模块版本及内容。 | PostgreSQL 16.14 custom dump 与 64 个 Filestore 文件恢复到独立库；Odoo ORM 读取附件 SHA-256 与源值一致。生产恢复目标和灾备指标仍待验证。 |
 | Odoo 配置 | 验证进程实际生效参数、数据库、日志、worker/cron 和 limit_time_real。 | limit_time_real=1800 仅对已核实 Agent Profile 有效；不外推到任意 Odoo 服务。 |
 | Knowledge Management | Knowledge Catalog、Public/Private、owner/share、版本、引用层级、发布/撤销、Manifest、Create Skill 和新 Thread 复用。 | 复用 CPST 已通过链路。业务内容由用户验收；Thread B 文件布局失败独立列出。 |
+| Knowledge 文件发布 | 两个独立 Odoo 数据库之间，单项/批量 ZIP 导出、下载、上传、预览、code 幂等导入、Draft/发布、依赖引用、历史恢复及普通用户操作可见性。 | CC-BSA-KEI-01 已 CLOSED，A-01–A-11 全部通过；源 ZIP 已下载检查，用户完成目标导入/发布，目标状态及 UI Restore 已核验。通用 Odoo Import records/Export All 仍可见，知识包专用动作不可见。 |
 | Security Management | Agent Object 与 Odoo ACL/Record Rules 交集；API 独立授权、API Enabled 范围；知识共享不扩业务权限。 | 复用已通过 Security TV/L4。按 RC 变更影响做最小核验。 |
 | Data Access | ORM 读取、结果范围、Workspace 合法授权快照、所有者/Run/公司/Schema/TTL 行为。 | 复用现有 L1/L2 与 Security 证据；不重复已通过 Object Access。 |
 | Intelligent Execution | 原生 Conversation 与顶层 instructions 注入、Responses/Function 调度、Incomplete Response/继续执行、事务及实际 Usage/失败持久化。 | 依据冻结 TDD 和既有报告；按候选变化或缺证据补充，模型任务逐次独立记录。 |

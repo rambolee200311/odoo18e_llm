@@ -50,6 +50,15 @@ V1.0 Security TV 契约及 TV01–TV08 归档报告均保持历史事实；TV01�
 
 ## 其他归档文件
 
+## CC-BSA-KEI-01 — Knowledge Export & Import（已关闭）
+
+用户于 2026-12-14 批准关闭 CC-BSA-KEI-01。A-01–A-11 完成；Security、Technical Delivery、Knowledge Acceptance 在本 CC 范围内通过。单项/批量导出 ZIP 已下载检查；用户完成目标库上传、校验、导入与发布，持久化状态已核验；历史版本恢复及普通用户知识包操作不可见性通过 UI 检查。全量测试 4 Fail/18 Error 和其他历史记录不改写，移交 BeeSmart Agent v1.0 产品综合验收。
+
+- [冻结 SRS 增补](../design/knowledge-export-import/SRS-Addendum-Knowledge-Export-Import-v0.1.md)、[TDD 增补](../design/knowledge-export-import/TDD-Addendum-Knowledge-Export-Import-v0.1.md)、[实施计划](../design/knowledge-export-import/Implementation-Plan-Knowledge-Export-Import-v0.1.md)及[CC 契约](../design/knowledge-export-import/CC-BSA-KEI-01-Knowledge-Export-Import-v0.1.md)
+- [IHR](../implementation/CC-BSA-KEI-01/IHR-CC-BSA-KEI-01.md)、[ATR](../implementation/CC-BSA-KEI-01/ATR-CC-BSA-KEI-01.md)、[最终验收报告](../implementation/CC-BSA-KEI-01/Final-Acceptance-Report.md)
+- [完整 UI 执行报告](../implementation/CC-BSA-KEI-01/evidence/UI-Execution-Report.md)、[双数据库 ORM 结果](../implementation/CC-BSA-KEI-01/evidence/Cross-Database-ORM-Results.md)及[原始日志、ZIP 与复现脚本索引](../implementation/CC-BSA-KEI-01/evidence/README.md)
+- 产品文档同步更新：[BeeSmart Agent SRS](../design/bee-smart-agent-v1.0-consolidation/BeeSmart-Agent-SRS-v1.0.md)、[TDD](../design/bee-smart-agent-v1.0-consolidation/BeeSmart-Agent-TDD-v1.0.md)、[Deployment Guide](../product/BeeSmart-Agent-Deployment-Guide.md)、[Knowledge Management Guide](../product/BeeSmart-Agent-Knowledge-Management-Guide.md)、[Release Acceptance Plan](../design/product-release/BeeSmart-Agent-v1.0-Release-Acceptance-Plan-v0.1-Draft.md)
+
 ## Analytics, Usage & Budget Management（AUBM）— CC-AUBM-01/02/03 关闭归档
 
 用户于 2026-12-14 批准关闭 CC-AUBM-03 并接受记录的历史费用/提醒偏差及 Hosted CI `rate_missing`。AUBM 功能建设结束；以下材料保留设计基线、实施状态、原始失败和修复证据。Hosted CI 价格维护/历史补算、管理员 UI、ATR-RUN-012 全量回归 3 Fail / 9 Error 分类，以及历史 PVT/TV/HVR 产品级评审转入 BeeSmart Agent v1.0 产品发布验收。
