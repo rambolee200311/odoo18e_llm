@@ -94,6 +94,15 @@ class WdAgentUsageRun(models.Model):
     knowledge_manifest_sha256 = fields.Char(index=True, copy=False)
     last_known_event = fields.Char(copy=False)
     last_known_event_at = fields.Datetime(copy=False)
+    cost_status = fields.Selection(
+        [("pending", "Pending"), ("partial", "Partial"), ("complete", "Complete")],
+        required=True,
+        default="pending",
+        index=True,
+    )
+    cost_known_subtotal_usd_decimal = fields.Char(default="0")
+    # A display/query projection only. The exact decimal string remains authoritative.
+    cost_known_subtotal_usd = fields.Float(digits=(32, 16))
 
     _sql_constraints = [
         ("usage_run_id_unique", "unique(run_id)", "Usage Run IDs must be unique."),
@@ -153,6 +162,9 @@ class WdAgentUsageResponse(models.Model):
     # JSON array of opaque Provider container references, when actually returned.
     hosted_ci_container_refs_json = fields.Text()
     hosted_ci_session_count_known = fields.Boolean(default=False)
+    latest_cost_snapshot_id = fields.Many2one(
+        "wd.agent.usage.cost.snapshot", index=True, copy=False, ondelete="set null",
+    )
 
     _sql_constraints = [
         (
@@ -256,6 +268,11 @@ class WdAgentUsageLedger(models.AbstractModel):
                     "last_known_event": "responses_request_started",
                     "last_known_event_at": fields.Datetime.now(),
                 })
+                self._nonblocking_cost_operation(
+                    env, "create_pending_cost_snapshot",
+                    lambda: env["wd.agent.usage.cost.service"]._create_pending(response),
+                    run_id,
+                )
             self._refresh_run_aggregates(env, run)
             return response.id
 
@@ -330,6 +347,11 @@ class WdAgentUsageLedger(models.AbstractModel):
             values["hosted_ci_call_count"] = ci_call_count or 0
             values["hosted_ci_call_count_known"] = ci_call_count is not None
             response.write(values)
+            self._nonblocking_cost_operation(
+                env, "price_finalized_response",
+                lambda: env["wd.agent.usage.cost.service"]._record_finalized(response),
+                run_id,
+            )
             run.write({
                 "last_known_event": event or f"responses_request_{response_status}",
                 "last_known_event_at": fields.Datetime.now(),
@@ -510,4 +532,23 @@ class WdAgentUsageLedger(models.AbstractModel):
                 values["hosted_ci_session_count_known"] = False
                 values["hosted_ci_session_count_complete"] = False
         run.write(values)
+        self._nonblocking_cost_operation(
+            env, "refresh_run_cost_summary",
+            lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+            run.run_id,
+        )
+
+    @api.model
+    def _nonblocking_cost_operation(self, env, operation, callback, run_id):
+        """Cost persistence is supplementary; keep final Usage facts durable on failure."""
+        try:
+            with env.cr.savepoint():
+                callback()
+        except Exception as exc:
+            log_runtime_event(_logger, {
+                "event": "usage_cost_write_failed",
+                "operation": operation,
+                "run_id": run_id,
+                "exception_type": type(exc).__name__,
+            })
 

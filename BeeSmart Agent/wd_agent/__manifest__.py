@@ -1,6 +1,6 @@
 {
     "name": "BeeSmart Agent Prototype",
-    "version": "18.0.1.0.35",
+    "version": "18.0.1.0.36",
     "summary": "Odoo-native Agent prototype using OpenAI Responses API",
     "license": "LGPL-3",
     "depends": ["base", "web", "onlyoffice_odoo"],
@@ -13,6 +13,7 @@
         "views/object_access_views.xml",
         "views/business_api_access_views.xml",
         "views/knowledge_catalog_views.xml",
+        "views/pricing_views.xml",
         "views/res_config_settings_views.xml",
     ],
     "assets": {
