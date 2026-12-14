@@ -13,7 +13,9 @@ from pathlib import Path, PurePosixPath
 from odoo import api, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from .agent_thread import _DEFAULT_THREAD_NAME
-from .runtime_logging import log_runtime_event, response_output, response_usage, sanitize_for_log
+from .runtime_logging import (
+    log_runtime_event, response_output, response_usage, response_usage_details, sanitize_for_log,
+)
 from .view_generator_utils import SafeToolExecutionError, normalize_order
 
 _logger = logging.getLogger(__name__)
@@ -138,6 +140,24 @@ def _response_visible_text(response):
     return "".join(text_parts)
 
 
+def _response_usage_call_facts(response):
+    """Extract aggregate tool facts only; never copy arguments or results to the Ledger."""
+    output = getattr(response, "output", None) if response is not None else None
+    if output is None:
+        return None, None, None
+    output = list(output or [])
+    function_calls = sum(1 for item in output if getattr(item, "type", None) == "function_call")
+    ci_calls = [item for item in output if getattr(item, "type", None) == "code_interpreter_call"]
+    if not ci_calls:
+        return function_calls, 0, []
+    container_ids = [getattr(item, "container_id", None) for item in ci_calls]
+    if any(not container_id for container_id in container_ids):
+        container_refs = None
+    else:
+        container_refs = list(dict.fromkeys(str(container_id) for container_id in container_ids))
+    return function_calls, len(ci_calls), container_refs
+
+
 def _incomplete_user_message(reason, *, has_partial_text, has_attachments):
     if reason == "max_output_tokens":
         cause = "模型或平台标记本次响应达到可用输出上限（max_output_tokens）。"
@@ -236,6 +256,15 @@ class WdAgentRuntime(models.AbstractModel):
         started_at = time.monotonic()
         thread_id = thread.id
         message_id = message.id
+        usage_ledger = self.env["wd.agent.usage.ledger"]
+        usage_ledger.start_run(
+            run_id=run_id,
+            user_id=self.env.uid,
+            company_id=thread.company_id.id,
+            thread_id=thread_id,
+            message_id=message_id,
+            task_kind="create_skill" if create_skill else "conversation",
+        )
         model = None
         responses_requests = 0
         function_call_index = 0
@@ -243,6 +272,10 @@ class WdAgentRuntime(models.AbstractModel):
         try:
             from openai import OpenAI
         except Exception as exc:
+            usage_ledger.finish_run(
+                run_id, "failed", round((time.monotonic() - started_at) * 1000),
+                event="runtime_import_failed",
+            )
             log_runtime_event(_logger, {
                 "event": "task_terminated", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id,
@@ -254,6 +287,10 @@ class WdAgentRuntime(models.AbstractModel):
         # 此 sudo 只读取受系统管理员控制的 API 配置，不访问业务数据。
         api_key = self.env["ir.config_parameter"].sudo().get_param("wd_agent.openai_api_key")
         if not api_key:
+            usage_ledger.finish_run(
+                run_id, "failed", round((time.monotonic() - started_at) * 1000),
+                event="provider_key_unavailable",
+            )
             log_runtime_event(_logger, {
                 "event": "task_terminated", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id,
@@ -263,6 +300,10 @@ class WdAgentRuntime(models.AbstractModel):
             raise UserError("管理员尚未配置 OpenAI API Key。")
         model = self.env["ir.config_parameter"].sudo().get_param("wd_agent.model_id", "gpt-6-luna")
         if model not in {"gpt-6-luna", "gpt-6-sol"}:
+            usage_ledger.finish_run(
+                run_id, "failed", round((time.monotonic() - started_at) * 1000),
+                event="model_configuration_rejected",
+            )
             log_runtime_event(_logger, {
                 "event": "task_terminated", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id,
@@ -271,6 +312,8 @@ class WdAgentRuntime(models.AbstractModel):
             })
             raise ValidationError("原型仅允许使用 GPT-6 Luna 或 GPT-6 Sol。")
 
+        usage_ledger.update_run_metadata(run_id, configured_model=model, event="provider_configured")
+
         log_runtime_event(_logger, {
             "event": "task_started", "run_id": run_id,
             "thread_id": thread_id, "message_id": message_id, "model": model,
@@ -278,6 +321,10 @@ class WdAgentRuntime(models.AbstractModel):
         try:
             client = OpenAI(api_key=api_key, timeout=180, max_retries=0)
         except Exception as exc:
+            usage_ledger.finish_run(
+                run_id, "failed", round((time.monotonic() - started_at) * 1000),
+                event="provider_client_initialization_failed",
+            )
             log_runtime_event(_logger, {
                 "event": "task_terminated", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id, "model": model,
@@ -291,6 +338,10 @@ class WdAgentRuntime(models.AbstractModel):
             try:
                 conversation = client.conversations.create()
             except Exception as exc:
+                usage_ledger.finish_run(
+                    run_id, "failed", round((time.monotonic() - started_at) * 1000),
+                    event="conversation_creation_failed",
+                )
                 log_runtime_event(_logger, {
                     "event": "task_terminated", "run_id": run_id,
                     "thread_id": thread_id, "message_id": message_id, "model": model,
@@ -379,6 +430,11 @@ class WdAgentRuntime(models.AbstractModel):
                 resolved_documents=resolved_documents,
                 resolution_warnings=resolution_warnings,
             )
+            usage_ledger.update_run_metadata(
+                run_id,
+                manifest_sha256=knowledge_manifest["manifest_sha256"],
+                event="knowledge_manifest_resolved",
+            )
             instructions = _INSTRUCTIONS
             if knowledge_block:
                 instructions = f"{_INSTRUCTIONS}\n\n{knowledge_block}"
@@ -395,6 +451,11 @@ class WdAgentRuntime(models.AbstractModel):
             tools = self._tool_definitions(include_ci=bool(dataset_ids))
             if create_skill:
                 tools = [tool for tool in tools if tool.get("type") == "code_interpreter"]
+            usage_ledger.update_run_metadata(
+                run_id,
+                hosted_ci_enabled=any(tool.get("type") == "code_interpreter" for tool in tools),
+                event="runtime_tools_ready",
+            )
             while True:
                 usage_totals["responses_requests"] += 1
                 responses_requests = usage_totals["responses_requests"]
@@ -436,6 +497,7 @@ class WdAgentRuntime(models.AbstractModel):
                     break
 
                 pending_input = []
+                function_elapsed_for_response = 0
                 for call in calls:
                     function_call_index += 1
                     name = getattr(call, "name", "")
@@ -444,6 +506,7 @@ class WdAgentRuntime(models.AbstractModel):
                     tool_started_at = time.monotonic()
                     raw_arguments = getattr(call, "arguments", "{}")
                     arguments = raw_arguments
+                    tool_status = "completed"
                     try:
                         arguments = json.loads(raw_arguments)
                         output = self._execute_tool(name, arguments, dataset_ids, uploaded_ids, client, local_results, run_id)
@@ -465,8 +528,8 @@ class WdAgentRuntime(models.AbstractModel):
                             "arguments": log_arguments, "result": log_result,
                             "tool_elapsed_ms": round((time.monotonic() - tool_started_at) * 1000),
                         })
-                        yield ("tool", {"name": name, "status": "completed"})
                     except Exception as exc:
+                        tool_status = "failed"
                         output = {"error": self._tool_error(exc, tool_name=name)}
                         log_arguments = arguments
                         exception_message = str(exc)
@@ -484,7 +547,12 @@ class WdAgentRuntime(models.AbstractModel):
                             "exception_type": type(exc).__name__, "exception": exception_message,
                             "tool_elapsed_ms": round((time.monotonic() - tool_started_at) * 1000),
                         })
-                        yield ("tool", {"name": name, "status": "failed"})
+                    tool_elapsed_ms = round((time.monotonic() - tool_started_at) * 1000)
+                    function_elapsed_for_response += tool_elapsed_ms
+                    usage_ledger.record_function_elapsed(
+                        run_id, responses_requests, function_elapsed_for_response,
+                    )
+                    yield ("tool", {"name": name, "status": tool_status})
                     pending_input.append(
                         {
                             "type": "function_call_output",
@@ -492,9 +560,13 @@ class WdAgentRuntime(models.AbstractModel):
                             "output": json.dumps(output, ensure_ascii=False, default=str),
                         }
                     )
+                usage_ledger.record_function_elapsed(
+                    run_id, responses_requests, function_elapsed_for_response, complete=True,
+                )
 
             finish_title_attempt()
             elapsed_seconds = round(time.monotonic() - started_at, 3)
+            usage_ledger.finish_run(run_id, "completed", round(elapsed_seconds * 1000))
             log_runtime_event(_logger, {
                 "event": "task_completed", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id, "model": model,
@@ -542,6 +614,7 @@ class WdAgentRuntime(models.AbstractModel):
                 has_attachments=bool(incomplete_attachments),
             )
             elapsed_seconds = round(time.monotonic() - started_at, 3)
+            usage_ledger.finish_run(run_id, "incomplete", round(elapsed_seconds * 1000))
             log_runtime_event(_logger, {
                 "event": "task_incomplete", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id, "model": model,
@@ -569,6 +642,9 @@ class WdAgentRuntime(models.AbstractModel):
             })
             return
         except Exception as exc:
+            usage_ledger.finish_run(
+                run_id, "failed", round((time.monotonic() - started_at) * 1000),
+            )
             log_runtime_event(_logger, {
                 "event": "task_terminated", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id, "model": model,
@@ -581,6 +657,9 @@ class WdAgentRuntime(models.AbstractModel):
             _logger.error("BeeSmart Agent provider/runtime failure (%s)", type(exc).__name__)
             raise UserError(f"OpenAI 请求未完成（{type(exc).__name__}）。") from None
         except BaseException as exc:
+            usage_ledger.finish_run(
+                run_id, "interrupted", round((time.monotonic() - started_at) * 1000),
+            )
             log_runtime_event(_logger, {
                 "event": "task_terminated", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id, "model": model,
@@ -632,6 +711,8 @@ class WdAgentRuntime(models.AbstractModel):
         }
         if any(tool.get("type") == "code_interpreter" for tool in tools):
             request_payload["include"] = ["code_interpreter_call.outputs"]
+        usage_ledger = self.env["wd.agent.usage.ledger"]
+        usage_ledger.start_response(run_id, request_seq, model)
         request_log_context = {
             "run_id": run_id,
             "thread_id": thread_id,
@@ -654,6 +735,7 @@ class WdAgentRuntime(models.AbstractModel):
         code_interpreter_started = False
         response_logged = False
         failure_output = None
+        provider_terminal_failure = False
         streamed_output_text = []
         try:
             stream = client.responses.create(**request_payload)
@@ -674,13 +756,30 @@ class WdAgentRuntime(models.AbstractModel):
                 elif event_type == "response.completed":
                     completed = getattr(event, "response", None)
                     response_logged = True
+                    elapsed_ms = round((time.monotonic() - request_started_at) * 1000)
+                    function_count, ci_call_count, ci_container_refs = _response_usage_call_facts(completed)
+                    usage_ledger.finish_response(
+                        run_id,
+                        request_seq,
+                        response_status="completed",
+                        response_id=getattr(completed, "id", None) if completed is not None else None,
+                        actual_model=getattr(completed, "model", None) if completed is not None else None,
+                        elapsed_ms=elapsed_ms,
+                        usage_details=response_usage_details(completed),
+                        function_call_count=function_count,
+                        function_call_elapsed_ms=0 if function_count == 0 else None,
+                        function_elapsed_complete=function_count == 0,
+                        hosted_ci_call_count=ci_call_count,
+                        hosted_ci_container_refs=ci_container_refs,
+                        event="responses_request_completed",
+                    )
                     log_runtime_event(_logger, {
                         "event": "responses_request_completed",
                         **request_log_context,
                         "response_id": getattr(completed, "id", None),
                         "output": response_output(completed) if completed is not None else None,
                         "usage": response_usage(completed) if completed is not None else response_usage(None),
-                        "request_elapsed_ms": round((time.monotonic() - request_started_at) * 1000),
+                        "request_elapsed_ms": elapsed_ms,
                     })
                     if code_interpreter_started:
                         yield ("tool", {"name": "code_interpreter", "status": "completed"})
@@ -698,6 +797,23 @@ class WdAgentRuntime(models.AbstractModel):
                                 if stream_text:
                                     yield ("text", {"delta": visible_delta})
                     elapsed_ms = round((time.monotonic() - request_started_at) * 1000)
+                    function_count, ci_call_count, ci_container_refs = _response_usage_call_facts(failure_output)
+                    usage_ledger.finish_response(
+                        run_id,
+                        request_seq,
+                        response_status="incomplete",
+                        response_id=getattr(failure_output, "id", None) if failure_output is not None else None,
+                        actual_model=getattr(failure_output, "model", None) if failure_output is not None else None,
+                        elapsed_ms=elapsed_ms,
+                        usage_details=response_usage_details(failure_output),
+                        incomplete_reason=incomplete,
+                        function_call_count=function_count,
+                        function_call_elapsed_ms=0 if function_count == 0 else None,
+                        function_elapsed_complete=function_count == 0,
+                        hosted_ci_call_count=ci_call_count,
+                        hosted_ci_container_refs=ci_container_refs,
+                        event="responses_request_incomplete",
+                    )
                     log_runtime_event(_logger, {
                         "event": "responses_request_incomplete",
                         **request_log_context,
@@ -712,6 +828,7 @@ class WdAgentRuntime(models.AbstractModel):
                     raise ResponsesIncompleteError(failure_output, incomplete, elapsed_ms)
                 elif event_type in {"response.failed", "error"}:
                     failure_output = getattr(event, "response", None)
+                    provider_terminal_failure = True
                     raise UserError("模型响应未能完成。")
             if title_filter:
                 remainder = title_filter.finish()
@@ -728,6 +845,24 @@ class WdAgentRuntime(models.AbstractModel):
                     on_text(remainder)
                     yield ("text", {"delta": remainder})
             if not response_logged:
+                function_count, ci_call_count, ci_container_refs = _response_usage_call_facts(failure_output)
+                usage_ledger.finish_response(
+                    run_id,
+                    request_seq,
+                    response_status=("failed" if failure_output is not None or provider_terminal_failure
+                                    else "pending_verification"),
+                    response_id=getattr(failure_output, "id", None) if failure_output is not None else None,
+                    actual_model=getattr(failure_output, "model", None) if failure_output is not None else None,
+                    elapsed_ms=round((time.monotonic() - request_started_at) * 1000),
+                    usage_details=response_usage_details(failure_output),
+                    function_call_count=function_count,
+                    function_call_elapsed_ms=0 if function_count == 0 else None,
+                    function_elapsed_complete=function_count == 0,
+                    hosted_ci_call_count=ci_call_count,
+                    hosted_ci_container_refs=ci_container_refs,
+                    event=("responses_request_failed" if failure_output is not None or provider_terminal_failure
+                           else "responses_request_pending_verification"),
+                )
                 log_runtime_event(_logger, {
                     "event": "responses_request_failed",
                     **request_log_context,

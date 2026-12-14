@@ -2,7 +2,7 @@
 
 | 属性 | 内容 |
 |---|---|
-| 状态 | Frozen v0.1 设计；实施范围须另行授权 |
+| 状态 | Closed 2026-12-14；设计基线仍为 Frozen v0.1；范围内结果按 ATR-RUN-006 接受 |
 | 依据 | [SRS](SRS-AUBM-v0.1-Draft.md)、[TDD](TDD-AUBM-v0.1-Draft.md)、[Implementation Plan](Implementation-Plan-AUBM-v0.1-Draft.md) |
 | 目标阶段 | Usage 数据结构及 Runtime 持久化组件 |
 
@@ -26,7 +26,7 @@
 
 ## 4. 前置决策
 
-- 确认历史数据只展示新 Ledger，还是对旧 usage_json 做带 legacy 标记的有限回填（PD-AUBM-09）；不能重建不存在的逐 Response 数据。
+- PD-AUBM-09（2026-12-14 已解决）：只从新 Ledger 启用开始统计，不回填旧 `usage_json`；不能重建不存在的逐 Response 数据。
 - 确认需保存的 Function/CI 详细粒度。没有业务用途时优先存聚合 count/duration，不新增 tool 明细模型。
 - 确认 logical User Message ID 可无 FK 保存，以避免主事务尚未提交造成关联写入失败。
 
@@ -81,8 +81,16 @@
 | NP-32 | 符合：据源码现状界定持久化缺口。 |
 | NP-33 | 符合：复用 Odoo 数据层；新增模型仅补本地 ORM 查询/回滚缺口。 |
 
-## 7. 版本记录
+## 7. 完成与关闭记录
+
+- 2026-12-14：用户接受 ATR-RUN-006 的 11/11 定向自动化及集成测试，并批准关闭 CC-AUBM-01。
+- PD-AUBM-09 已决定：不回填历史 Usage；统计从新 Usage Ledger 启用开始。
+- 不追加测试、不安排独立 HVR；完整业务 HVR 纳入 CC-AUBM-03。
+- 保留 R001 失败、R003 未确认运行、测试范围限制和未验证事项，见实现目录 Final Acceptance Report 与 ATR。
+
+## 8. 版本记录
 
 | 版本 | 日期 | 修订 | 状态 |
 |---|---|---|---|
 | v0.1 | 2026-12-14 | 吸收评审：Thread/Message 改用逻辑 ID，并覆盖回滚、Worker 终止与 Thread 删除。 | Frozen |
+| v0.1.1 | 2026-12-14 | 记录 CC-AUBM-01 关闭、ATR-RUN-006 接受及 PD-AUBM-09 不回填决策；范围和历史验收数据不变。 | Closed |

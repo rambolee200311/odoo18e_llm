@@ -97,31 +97,59 @@ def log_runtime_event(logger, event):
 
 
 def response_usage(response):
+    details = response_usage_details(response)
+    return {
+        "input_tokens": details["input_tokens"],
+        "output_tokens": details["output_tokens"],
+        "cached_input_tokens": details["cached_input_tokens"],
+    }
+
+
+def response_usage_details(response):
+    """Return only usage counters actually supplied by the Provider."""
     empty_usage = {
+        "usage_received": False,
         "input_tokens": None,
-        "output_tokens": None,
         "cached_input_tokens": None,
+        "cache_write_input_tokens": None,
+        "output_tokens": None,
+        "reasoning_tokens": None,
+        "total_tokens": None,
     }
     try:
         usage = getattr(response, "usage", None)
         if not usage:
             return empty_usage
-        input_details = getattr(usage, "input_tokens_details", None)
         if isinstance(usage, Mapping):
             input_details = usage.get("input_tokens_details") or {}
+            output_details = usage.get("output_tokens_details") or {}
             input_tokens = usage.get("input_tokens")
             output_tokens = usage.get("output_tokens")
+            total_tokens = usage.get("total_tokens")
         else:
+            input_details = getattr(usage, "input_tokens_details", None)
+            output_details = getattr(usage, "output_tokens_details", None)
             input_tokens = getattr(usage, "input_tokens", None)
             output_tokens = getattr(usage, "output_tokens", None)
+            total_tokens = getattr(usage, "total_tokens", None)
         if isinstance(input_details, Mapping):
             cached_tokens = input_details.get("cached_tokens")
+            cache_write_tokens = input_details.get("cache_write_tokens")
         else:
             cached_tokens = getattr(input_details, "cached_tokens", None)
+            cache_write_tokens = getattr(input_details, "cache_write_tokens", None)
+        if isinstance(output_details, Mapping):
+            reasoning_tokens = output_details.get("reasoning_tokens")
+        else:
+            reasoning_tokens = getattr(output_details, "reasoning_tokens", None)
         return {
+            "usage_received": True,
             "input_tokens": input_tokens,
-            "output_tokens": output_tokens,
             "cached_input_tokens": cached_tokens,
+            "cache_write_input_tokens": cache_write_tokens,
+            "output_tokens": output_tokens,
+            "reasoning_tokens": reasoning_tokens,
+            "total_tokens": total_tokens,
         }
     except Exception:
         return empty_usage

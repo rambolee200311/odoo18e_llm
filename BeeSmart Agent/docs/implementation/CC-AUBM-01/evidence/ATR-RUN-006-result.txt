@@ -1,0 +1,13 @@
+ATR-RUN-006 result capture
+Date: 2026-12-14 (Asia/Shanghai)
+Database: odoo18e_llm
+Target: wd_agent:TestWdAgentUsageLedger
+Command:
+docker compose run --rm --no-deps odoo -d odoo18e_llm -u wd_agent --test-enable --test-tags /wd_agent:TestWdAgentUsageLedger --stop-after-init --http-port=8092
+
+Observed wrapper exit code: 0
+Observed TestWdAgentUsageLedger start records: 11
+Observed test-specific FAIL / ERROR records: 0
+Full Odoo output: ATR-RUN-006-targeted-usage-ledger.log
+
+After restoring the persistent Odoo service, docker compose reported the odoo container Up and GET http://127.0.0.1:8070/web/login returned HTTP 200.
