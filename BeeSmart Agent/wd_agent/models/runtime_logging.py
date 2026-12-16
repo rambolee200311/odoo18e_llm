@@ -201,8 +201,8 @@ def _safe_exception_for_traceback(exc, seen=None):
     return safe_exc
 
 
-def log_function_failure(logger, exc, event):
-    """Write one ERROR record plus exception traceback without sensitive messages."""
+def log_function_failure(logger, exc, event, *, include_traceback=True):
+    """Write a redacted ERROR record, adding traceback only for unexpected errors."""
     safe_event = sanitize_for_log(event)
     exception_context = {
         "exception_type": type(exc).__name__,
@@ -215,12 +215,16 @@ def log_function_failure(logger, exc, event):
         **safe_event,
         **exception_context,
     }
-    safe_exc = _safe_exception_for_traceback(exc)
-    logger.exception(
-        "WD_AGENT_FUNCTION_FAILED %s",
-        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-        exc_info=(type(safe_exc), safe_exc, exc.__traceback__),
-    )
+    rendered = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    if include_traceback:
+        safe_exc = _safe_exception_for_traceback(exc)
+        logger.exception(
+            "WD_AGENT_FUNCTION_FAILED %s",
+            rendered,
+            exc_info=(type(safe_exc), safe_exc, exc.__traceback__),
+        )
+    else:
+        logger.error("WD_AGENT_FUNCTION_FAILED %s", rendered)
     flush_logger_handlers(logger)
 
 

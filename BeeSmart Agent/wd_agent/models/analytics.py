@@ -69,7 +69,7 @@ class WdAgentAnalyticsService(models.AbstractModel):
     def get_dashboard_data(self, raw_filters=None):
         self._check_internal_user()
         filters = self._normalize_filters(raw_filters or {})
-        is_admin = self.env.user.has_group("base.group_system")
+        is_admin = self.env["wd.agent.access"]._has_agent_capability("analytics.view_all")
         run_model = self.env["wd.agent.usage.run"]
         run_model.check_access_rights("read")
 
@@ -125,8 +125,7 @@ class WdAgentAnalyticsService(models.AbstractModel):
 
     @api.model
     def _check_internal_user(self):
-        if not self.env.user.has_group("base.group_user"):
-            raise AccessError(_("Analytics are available to internal users only."))
+        self.env["wd.agent.access"]._check_agent_capability("analytics.view_self")
 
     @api.model
     def _normalize_filters(self, raw):
@@ -142,7 +141,7 @@ class WdAgentAnalyticsService(models.AbstractModel):
         group_by = raw.get("group_by") or "day"
         if metric not in _METRICS or group_by not in _GROUPS:
             raise ValidationError(_("Unsupported Analytics metric or grouping."))
-        is_admin = self.env.user.has_group("base.group_system")
+        is_admin = self.env["wd.agent.access"]._has_agent_capability("analytics.view_all")
         user_id = raw.get("user_id") or False
         if user_id and not is_admin:
             raise AccessError(_("Only system administrators can filter Analytics by user."))

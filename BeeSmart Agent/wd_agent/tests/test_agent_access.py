@@ -5,9 +5,11 @@ from odoo import Command
 from odoo.exceptions import AccessError, ValidationError
 from odoo.service.model import get_public_method
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 from psycopg2 import IntegrityError
 
 
+@tagged("cc01")
 class TestWdAgentObjectAccess(TransactionCase):
     @classmethod
     def setUpClass(cls):

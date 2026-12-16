@@ -125,8 +125,7 @@ class WdAgentBudget(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.user.has_group("base.group_system"):
-            raise AccessError(_("Only Odoo system administrators can create Agent budgets."))
+        self.env["wd.agent.access"]._check_agent_capability("budget.manage")
         prepared = []
         for incoming in vals_list:
             values = dict(incoming)
@@ -221,8 +220,7 @@ class WdAgentBudget(models.Model):
     @api.model
     def _assert_submission_allowed(self, company_id):
         """Enforce only the approved monthly rule; uncertain metering never blocks a task."""
-        if not self.env.user.has_group("base.group_user"):
-            raise AccessError(_("Only internal users may submit Agent tasks."))
+        self.env["wd.agent.access"]._check_agent_capability("budget.submit")
         if company_id not in self.env.companies.ids:
             raise AccessError(_("The requested company is not available to this user."))
         period = _month_start()
@@ -353,8 +351,7 @@ class WdAgentBudgetAdjustment(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.user.has_group("base.group_system"):
-            raise AccessError(_("Only Odoo system administrators can adjust Agent budgets."))
+        self.env["wd.agent.access"]._check_agent_capability("budget.manage")
         prepared = []
         budgets = self.env["wd.agent.budget"]
         for incoming in vals_list:

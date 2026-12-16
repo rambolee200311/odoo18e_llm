@@ -6,11 +6,13 @@ from odoo import SUPERUSER_ID, api, fields
 from odoo.exceptions import AccessError, UserError
 from odoo.modules.registry import Registry
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..models.pricing import _amsterdam_date
 from ..models.pricing import WdAgentUsageCostService
 
 
+@tagged("cc01")
 class TestWdAgentPricing(TransactionCase):
     @classmethod
     def setUpClass(cls):

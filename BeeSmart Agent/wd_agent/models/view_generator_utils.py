@@ -10,6 +10,17 @@ class AgentInternalAccessError(AccessError):
     def __init__(self, message, *, model, field, operation, check_layer,
                  denial_reason, condition):
         super().__init__(message)
+        if denial_reason == "resource_expired":
+            self.error_type = "stale_resource"
+        elif denial_reason in {
+            "action_registered_by_multiple_headers",
+            "agent_action_missing_header_registration",
+            "registered_run_key_missing",
+            "action_view_missing_header_registration",
+        }:
+            self.error_type = "configuration_error"
+        else:
+            self.error_type = "resource_access_denied"
         self.permission_context = {
             "check_layer": check_layer,
             "model": model,

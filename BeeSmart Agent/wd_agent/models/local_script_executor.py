@@ -99,7 +99,7 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
         except SafeToolExecutionError as exc:
             if exc.permission_context:
                 state["permission_context"] = exc.permission_context
-            elif exc.error_type in {"result_unavailable", "result_access_denied"}:
+            elif exc.error_type in {"result_unavailable", "result_access_denied", "stale_resource"}:
                 state["permission_context"] = {
                     "check_layer": "local_data_workspace_worker_rpc",
                     "model": "wd.agent.result.set", "field": "result_ref",
@@ -114,14 +114,15 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
             })
             raise
         except AccessError as exc:
+            error_type = getattr(exc, "error_type", "result_unavailable")
             log_runtime_event(_logger, {
                 "event": "local_script_failed",
                 "run_id": run_key,
-                "error_type": "result_unavailable",
+                "error_type": error_type,
                 "elapsed_ms": round((time.monotonic() - started_at) * 1000),
             })
             raise SafeToolExecutionError(
-                "result_unavailable", "One or more result references are unavailable.",
+                error_type, "One or more result references are unavailable.",
                 permission_context=getattr(exc, "permission_context", None),
             ) from exc
         except Exception as exc:

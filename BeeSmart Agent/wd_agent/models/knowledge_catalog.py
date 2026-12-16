@@ -36,7 +36,7 @@ def _content_hash(content):
 
 
 def _is_knowledge_admin(env):
-    return env.is_superuser() or env.user.has_group("base.group_system")
+    return env["wd.agent.access"]._has_agent_capability("knowledge.manage")
 
 
 class WdAgentKnowledgeDocument(models.Model):

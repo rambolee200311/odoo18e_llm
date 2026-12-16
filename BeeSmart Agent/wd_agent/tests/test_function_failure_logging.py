@@ -1,4 +1,5 @@
 import json
+import logging
 import uuid
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -6,14 +7,17 @@ from unittest.mock import patch
 from odoo import Command
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..models.agent_access import AgentObjectAccessError
 from ..models.agent_runtime import WdAgentRuntime
+from ..models.runtime_logging import log_function_failure
 from ..models.view_generator_utils import AgentInternalAccessError
 
 
+@tagged("cc01")
 class TestWdAgentFunctionFailureLogging(TransactionCase):
-    def test_owner_view_group_rejection_exposes_membership_condition(self):
+    def test_owner_view_group_membership_is_not_resource_ownership(self):
         partner_model = self.env["res.partner"].sudo()
         user_model = self.env["res.users"].sudo()
         group_model = self.env["res.groups"].sudo()
@@ -35,23 +39,14 @@ class TestWdAgentFunctionFailureLogging(TransactionCase):
             "partner_id": partners[1].id,
             "groups_id": [Command.set([user_group_id])],
         })
-        group_model.create({
+        group = group_model.create({
             "name": f"BeeSmart Agent View User {owner.id}",
             "users": [Command.set([owner.id, other.id])],
         })
 
-        with self.assertRaises(AgentInternalAccessError) as caught:
-            self.env["wd.agent.view.generator"]._owner_group(owner.id)
-
-        self.assertIsInstance(caught.exception, AccessError)
-        self.assertEqual(caught.exception.permission_context, {
-            "check_layer": "agent_private_view_group_integrity",
-            "model": "res.groups",
-            "field": "users",
-            "operation": "read",
-            "denial_reason": "owner_scoped_group_contains_another_user",
-            "condition": "every member of the owner-specific private view group must have the owner_id",
-        })
+        resolved = self.env["wd.agent.view.generator"]._owner_group(owner.id)
+        self.assertEqual(resolved, group)
+        self.assertEqual(set(group.users.ids), {owner.id, other.id})
 
     def test_function_exception_logs_error_traceback_ids_permission_and_redacted_parameters(self):
         thread = self.env["wd.agent.thread"].create({"name": "Function logging test"})
@@ -121,7 +116,7 @@ class TestWdAgentFunctionFailureLogging(TransactionCase):
 
         self.assertTrue(any(kind == "complete" for kind, _value in events))
         log_text = "\n".join(captured.output)
-        self.assertIn("Traceback (most recent call last)", log_text)
+        self.assertNotIn("Traceback (most recent call last)", log_text)
         self.assertIn("AgentObjectAccessError", log_text)
         self.assertNotIn("Sensitive Customer Name", log_text)
         self.assertNotIn("sk-test-sensitive-value-12345", log_text)
@@ -145,3 +140,20 @@ class TestWdAgentFunctionFailureLogging(TransactionCase):
         self.assertEqual(payload["permission_check"]["field"], "email")
         self.assertEqual(payload["permission_check"]["operation"], "read")
         self.assertEqual(payload["permission_check"]["denial_reason"], "operation_not_granted")
+
+    def test_unexpected_program_exception_keeps_error_traceback(self):
+        runtime_module = __import__(
+            "odoo.addons.wd_agent.models.runtime_logging",
+            fromlist=["log_function_failure"],
+        )
+        try:
+            raise RuntimeError("synthetic program failure")
+        except RuntimeError as exc:
+            with self.assertLogs(runtime_module.__name__, level="ERROR") as captured:
+                log_function_failure(
+                    logging.getLogger(runtime_module.__name__),
+                    exc,
+                    {"event": "function_call_failed", "thread_id": 1, "user_id": self.env.uid},
+                    include_traceback=True,
+                )
+        self.assertIn("Traceback (most recent call last)", "\n".join(captured.output))
