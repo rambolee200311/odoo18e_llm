@@ -14,8 +14,12 @@ from odoo import api, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from .agent_thread import _DEFAULT_THREAD_NAME
 from .runtime_logging import (
-    log_runtime_event, response_output, response_usage, response_usage_details, sanitize_for_log,
+    log_function_failure, log_runtime_event, response_output, response_usage,
+    response_usage_details, sanitize_for_log, summarize_function_arguments,
+    summarize_function_result,
 )
+from .agent_access import AgentObjectAccessError
+from .business_api_access import BusinessAPIError
 from .view_generator_utils import SafeToolExecutionError, normalize_order
 
 _logger = logging.getLogger(__name__)
@@ -244,7 +248,7 @@ class _ThreadTitleStreamFilter:
 
 class WdAgentRuntime(models.AbstractModel):
     _name = "wd.agent.runtime"
-    _description = "BeeSmart Agent prototype runtime"
+    _description = "BeeSmart Agent Runtime"
 
     @api.model
     def run_turn(self, thread, message, *, selection_diagnostics=None, operation=None):
@@ -299,19 +303,23 @@ class WdAgentRuntime(models.AbstractModel):
                 "elapsed_ms": round((time.monotonic() - started_at) * 1000),
             })
             raise UserError("管理员尚未配置 OpenAI API Key。")
-        model = self.env["ir.config_parameter"].sudo().get_param("wd_agent.model_id", "gpt-6-luna")
-        if model not in {"gpt-6-luna", "gpt-6-sol"}:
+        model = self.env["ir.config_parameter"].sudo().get_param("wd_agent.model_id")
+        base_url = self.env["ir.config_parameter"].sudo().get_param(
+            "wd_agent.openai_base_url", "",
+        )
+        base_url = (base_url or "").strip()
+        if not model or not model.strip():
             usage_ledger.finish_run(
                 run_id, "failed", round((time.monotonic() - started_at) * 1000),
-                event="model_configuration_rejected",
+                event="model_configuration_missing",
             )
             log_runtime_event(_logger, {
                 "event": "task_terminated", "run_id": run_id,
                 "thread_id": thread_id, "message_id": message_id,
-                "model": model, "reason": "unsupported_model", "exception_type": "ValidationError",
+                "reason": "model_id_not_configured", "exception_type": "UserError",
                 "elapsed_ms": round((time.monotonic() - started_at) * 1000),
             })
-            raise ValidationError("原型仅允许使用 GPT-6 Luna 或 GPT-6 Sol。")
+            raise UserError("管理员尚未配置 OpenAI Model ID。")
 
         usage_ledger.update_run_metadata(run_id, configured_model=model, event="provider_configured")
 
@@ -320,7 +328,10 @@ class WdAgentRuntime(models.AbstractModel):
             "thread_id": thread_id, "message_id": message_id, "model": model,
         })
         try:
-            client = OpenAI(api_key=api_key, timeout=180, max_retries=0)
+            client_options = {"timeout": 180, "max_retries": 0}
+            if base_url:
+                client_options["base_url"] = base_url
+            client = OpenAI(api_key=api_key, **client_options)
         except Exception as exc:
             usage_ledger.finish_run(
                 run_id, "failed", round((time.monotonic() - started_at) * 1000),
@@ -513,8 +524,8 @@ class WdAgentRuntime(models.AbstractModel):
                         output = self._execute_tool(name, arguments, dataset_ids, uploaded_ids, client, local_results, run_id)
                         if name in {"create_model_view", "create_recordset_view", "create_dataset_view"}:
                             action_url = output.get("url")
-                        log_arguments = arguments
-                        log_result = output
+                        log_arguments = summarize_function_arguments(arguments)
+                        log_result = summarize_function_result(output)
                         if name.startswith("business_api__"):
                             summary = self.env["wd.agent.api.access"]._function_trace_summary(arguments, output)
                             log_arguments = summary["arguments"]
@@ -532,20 +543,58 @@ class WdAgentRuntime(models.AbstractModel):
                     except Exception as exc:
                         tool_status = "failed"
                         output = {"error": self._tool_error(exc, tool_name=name)}
-                        log_arguments = arguments
-                        exception_message = str(exc)
-                        if name.startswith("business_api__"):
-                            log_arguments = self.env["wd.agent.api.access"]._function_trace_summary(arguments)["arguments"]
-                            exception_message = "Business API execution failed."
+                        permission_check = self._function_permission_diagnostics(
+                            exc, name, arguments,
+                        )
+                        parameter_summary = summarize_function_arguments(arguments)
+                        failure_event = {
+                            "event": "function_call_failed",
+                            "run_id": run_id,
+                            "task_id": run_id,
+                            "thread_id": thread_id,
+                            "message_id": message_id,
+                            "response_id": response_id,
+                            "request_seq": responses_requests,
+                            "function_call_seq": function_call_index,
+                            "function_call_id": call_id,
+                            "call_id": call_id,
+                            "user_id": self.env.uid,
+                            "function_name": name,
+                            "tool_name": name,
+                            "parameters": parameter_summary,
+                            "error_type": getattr(exc, "error_type", None),
+                            "permission_check": permission_check,
+                            "tool_elapsed_ms": round((time.monotonic() - tool_started_at) * 1000),
+                        }
+                        exception_details = getattr(exc, "details", None)
+                        if isinstance(exception_details, dict):
+                            worker_frames = exception_details.get("frames")
+                            if isinstance(worker_frames, list):
+                                failure_event["exception_frames"] = [
+                                    {
+                                        key: frame[key]
+                                        for key in ("file", "line", "function")
+                                        if key in frame
+                                    }
+                                    for frame in worker_frames[:20]
+                                    if isinstance(frame, dict)
+                                ]
+                        log_function_failure(_logger, exc, failure_event)
                         log_runtime_event(_logger, {
                             "event": "function_call_failed", "run_id": run_id,
+                            "task_id": run_id,
                             "thread_id": thread_id, "message_id": message_id,
+                            "response_id": response_id,
                             "request_seq": responses_requests,
                             "function_call_seq": function_call_index,
                             "manifest_sha256": knowledge_manifest["manifest_sha256"],
-                            "call_id": call_id, "tool_name": name,
-                            "arguments": log_arguments, "result": output,
-                            "exception_type": type(exc).__name__, "exception": exception_message,
+                            "function_call_id": call_id, "call_id": call_id,
+                            "user_id": self.env.uid,
+                            "function_name": name, "tool_name": name,
+                            "parameters": parameter_summary,
+                            "error_type": getattr(exc, "error_type", None),
+                            "permission_check": permission_check,
+                            "exception_type": type(exc).__name__,
                             "tool_elapsed_ms": round((time.monotonic() - tool_started_at) * 1000),
                         })
                     tool_elapsed_ms = round((time.monotonic() - tool_started_at) * 1000)
@@ -1068,12 +1117,13 @@ class WdAgentRuntime(models.AbstractModel):
                         continue
                     try:
                         self.env["wd.agent.result.set"]._get_header_internal(result_ref, run_key=run_key)
-                    except AccessError:
+                    except AccessError as exc:
                         raise SafeToolExecutionError(
                             "result_reference_unavailable",
                             "The Recordset reference is unavailable in this task. Use result_refs returned by search_records(result_mode='local') without columns, or with result_field.",
                             {"parameter": f"result_refs[{index}]", "expected_reference_type": "odoo_recordset"},
-                        ) from None
+                            permission_context=getattr(exc, "permission_context", None),
+                        ) from exc
                     raise SafeToolExecutionError(
                         "result_reference_type_mismatch",
                         "This is a Local Data Workspace dataset reference. Use create_dataset_view with its singular result_ref.",
@@ -1227,7 +1277,7 @@ class WdAgentRuntime(models.AbstractModel):
 
     @api.model
     def _log_materialization_exception(self, source_model, run_key, phase, batch_index, offset, source_count, exc):
-        exception_message, exception_traceback = self._safe_materialization_exception(exc)
+        _exception_message, exception_traceback = self._safe_materialization_exception(exc)
         log_runtime_event(_logger, {
             "event": "result_materialization_failed",
             "run_key": run_key,
@@ -1237,7 +1287,6 @@ class WdAgentRuntime(models.AbstractModel):
             "offset": offset,
             "source_count_before_failure": source_count,
             "exception_type": type(exc).__name__,
-            "exception_message": exception_message,
             "traceback": exception_traceback,
         })
 
@@ -1316,8 +1365,22 @@ class WdAgentRuntime(models.AbstractModel):
         if type(limit) is not int or type(offset) is not int or limit < 1 or offset < 0:
             raise ValidationError("Limit and offset are invalid.")
         limit = min(limit, 100)
-        count = model.search_count(domain)
-        rows = model.search_read(domain, fields=fields or None, limit=limit, offset=offset, order=arguments.get("order") or "id asc")
+        try:
+            count = model.search_count(domain)
+            rows = model.search_read(
+                domain, fields=fields or None, limit=limit, offset=offset,
+                order=arguments.get("order") or "id asc",
+            )
+        except AccessError as exc:
+            exc.permission_context = {
+                "check_layer": "odoo_model_search_and_read",
+                "model": model._name,
+                "field": fields[:30] if isinstance(fields, list) else None,
+                "operation": "read",
+                "denial_reason": type(exc).__name__,
+                "condition": "the current user's search_count(domain) or search_read(domain, fields, order) raised AccessError",
+            }
+            raise
         relation_fields = fields or (list(rows[0]) if rows else [])
         self.env["wd.agent.access"]._check_relation_values(model._name, relation_fields, rows)
         return {"model": model._name, "count": count, "offset": offset, "returned": len(rows), "is_truncated": offset + len(rows) < count, "records": rows}
@@ -1336,7 +1399,18 @@ class WdAgentRuntime(models.AbstractModel):
         order = arguments.get("order") or "id asc"
         if not isinstance(order, str):
             raise ValidationError("Order must be a string.")
-        source_records = source_model.search(domain, order=order)
+        try:
+            source_records = source_model.search(domain, order=order)
+        except AccessError as exc:
+            exc.permission_context = {
+                "check_layer": "odoo_local_result_source_search",
+                "model": source_model._name,
+                "field": arguments.get("fields") if isinstance(arguments.get("fields"), list) else None,
+                "operation": "read",
+                "denial_reason": type(exc).__name__,
+                "condition": "the current user's search(domain, order) for local result materialization raised AccessError",
+            }
+            raise
         source_count = len(source_records)
         result_field = arguments.get("result_field")
         result_model = source_model
@@ -1350,7 +1424,18 @@ class WdAgentRuntime(models.AbstractModel):
             related_ids = list(dict.fromkeys(related.ids))
             # Re-search as the current user so target-model ACLs and record rules
             # are applied before the recordset is retained for View Generator.
-            result_records = result_model.search([("id", "in", related_ids)]) if related_ids else result_model.browse([])
+            try:
+                result_records = result_model.search([("id", "in", related_ids)]) if related_ids else result_model.browse([])
+            except AccessError as exc:
+                exc.permission_context = {
+                    "check_layer": "odoo_relation_target_record_rules",
+                    "model": result_model._name,
+                    "field": result_field,
+                    "operation": "read",
+                    "denial_reason": type(exc).__name__,
+                    "condition": "the current user's search on the relational target IDs raised AccessError",
+                }
+                raise
         else:
             result_records = source_records
 
@@ -1371,8 +1456,8 @@ class WdAgentRuntime(models.AbstractModel):
         order_by = self._normalize_result_order_by(columns, arguments.get("order_by"))
         try:
             source_order = normalize_order(arguments.get("order") or "id asc")
-        except ValueError:
-            raise SafeToolExecutionError("invalid_order", "The source record order is invalid.") from None
+        except ValueError as exc:
+            raise SafeToolExecutionError("invalid_order", "The source record order is invalid.") from exc
 
         result_sets = self.env["wd.agent.result.set"]
         started_at = time.monotonic()
@@ -1394,11 +1479,19 @@ class WdAgentRuntime(models.AbstractModel):
                         records = source_model.search(
                             domain, order=source_order, offset=offset, limit=_PAGE_SIZE,
                         )
-                    except AccessError:
+                    except AccessError as exc:
                         raise SafeToolExecutionError(
                             "business_data_access_denied",
                             "The current user cannot read the requested source data.",
-                        ) from None
+                            permission_context={
+                                "check_layer": "odoo_source_model_search",
+                                "model": source_model._name,
+                                "field": None,
+                                "operation": "read",
+                                "denial_reason": type(exc).__name__,
+                                "condition": "the current user's search(domain, order, offset, limit) raised AccessError",
+                            },
+                        ) from exc
                     except Exception as exc:
                         self._log_materialization_exception(
                             source_model, run_key, phase, batch_index, offset, source_count, exc,
@@ -1406,7 +1499,7 @@ class WdAgentRuntime(models.AbstractModel):
                         raise SafeToolExecutionError(
                             "invalid_domain_or_order",
                             "The source Domain or order is not valid for this model.",
-                        ) from None
+                        ) from exc
                     if not records:
                         break
 
@@ -1434,11 +1527,19 @@ class WdAgentRuntime(models.AbstractModel):
                         break
         except SafeToolExecutionError:
             raise
-        except AccessError:
+        except AccessError as exc:
             raise SafeToolExecutionError(
                 "business_data_access_denied",
                 "The current user cannot read a requested source field.",
-            ) from None
+                permission_context={
+                    "check_layer": "odoo_source_field_read",
+                    "model": source_model._name,
+                    "field": None,
+                    "operation": "read",
+                    "denial_reason": type(exc).__name__,
+                    "condition": "reading a source field for the requested local projection raised AccessError",
+                },
+            ) from exc
         except Exception as exc:
             self._log_materialization_exception(
                 source_model, run_key, phase, batch_index, offset, source_count, exc,
@@ -1447,7 +1548,7 @@ class WdAgentRuntime(models.AbstractModel):
                 "result_materialization_failed",
                 "The local result could not be fully materialized; no partial result was retained.",
                 {"exception_type": type(exc).__name__},
-            ) from None
+            ) from exc
 
         return {
             "result_ref": header.result_ref,
@@ -1533,11 +1634,19 @@ class WdAgentRuntime(models.AbstractModel):
                     info = current_model.fields_get(
                         allfields=[field_name], attributes=["type", "relation", "selection"],
                     ).get(field_name)
-                except AccessError:
+                except AccessError as exc:
                     raise SafeToolExecutionError(
                         "field_access_denied", "The current user cannot read a requested field.",
                         {"column": column_key, "field_path": field_path},
-                    ) from None
+                        permission_context={
+                            "check_layer": "odoo_fields_get_visibility",
+                            "model": current_model._name,
+                            "field": field_name,
+                            "operation": "read",
+                            "denial_reason": type(exc).__name__,
+                            "condition": "fields_get(allfields=[field_name]) raised AccessError",
+                        },
+                    ) from exc
             if not info:
                 raise SafeToolExecutionError("invalid_field_path", "A field in the source path is unavailable.", {"column": column_key, "field_path": field_path})
             field_type = info.get("type")
@@ -1549,8 +1658,19 @@ class WdAgentRuntime(models.AbstractModel):
                     raise SafeToolExecutionError("invalid_field_path", "A relation target is unavailable.", {"column": column_key, "field_path": field_path})
                 try:
                     next_model = self._model_for_read(relation)
-                except AccessError:
-                    raise SafeToolExecutionError("relation_access_denied", "The current user cannot read a relation target.", {"column": column_key, "field_path": field_path}) from None
+                except AccessError as exc:
+                    raise SafeToolExecutionError(
+                        "relation_access_denied", "The current user cannot read a relation target.",
+                        {"column": column_key, "field_path": field_path},
+                        permission_context={
+                            "check_layer": "agent_object_access_relation_model",
+                            "model": relation,
+                            "field": field_name,
+                            "operation": "read",
+                            "denial_reason": getattr(exc, "denial_reason", type(exc).__name__),
+                            "condition": getattr(exc, "permission_condition", "relation target read check was denied"),
+                        },
+                    ) from exc
                 resolved_path.append({"name": field_name, "kind": "many2one", "terminal": is_last})
                 if is_last:
                     return {"logical_type": "char", "path": resolved_path}
@@ -1804,10 +1924,20 @@ class WdAgentRuntime(models.AbstractModel):
                     try:
                         source_rows = row_model.search(base_domain, order=order, offset=offset, limit=_PAGE_SIZE)
                         source_values = source_rows.read(slot_names)
-                    except AccessError:
-                        raise SafeToolExecutionError("result_access_denied", "The current user cannot read the requested local result.") from None
-                    except Exception:
-                        raise SafeToolExecutionError("invalid_filter_domain", "The filter or result ordering is not valid for this schema.") from None
+                    except AccessError as exc:
+                        raise SafeToolExecutionError(
+                            "result_access_denied", "The current user cannot read the requested local result.",
+                            permission_context=getattr(exc, "permission_context", {
+                                "check_layer": "local_data_workspace_row_read",
+                                "model": "wd.agent.result.row",
+                                "field": None,
+                                "operation": "read",
+                                "denial_reason": type(exc).__name__,
+                                "condition": "the current user's local result row read raised AccessError",
+                            }),
+                        ) from exc
+                    except Exception as exc:
+                        raise SafeToolExecutionError("invalid_filter_domain", "The filter or result ordering is not valid for this schema.") from exc
                     if not source_rows:
                         raise SafeToolExecutionError("result_read_incomplete", "The local result changed during processing; no partial result was retained.")
 
@@ -1840,14 +1970,17 @@ class WdAgentRuntime(models.AbstractModel):
             }
         except SafeToolExecutionError:
             raise
-        except AccessError:
-            raise SafeToolExecutionError("result_unavailable", "The result reference is unavailable.") from None
+        except AccessError as exc:
+            raise SafeToolExecutionError(
+                "result_unavailable", "The result reference is unavailable.",
+                permission_context=getattr(exc, "permission_context", None),
+            ) from exc
         except Exception as exc:
             raise SafeToolExecutionError(
                 "result_transform_failed",
                 "The local result could not be fully transformed; no partial result was retained.",
                 {"exception_type": type(exc).__name__},
-            ) from None
+            ) from exc
 
     @api.model
     def _public_schema(self, columns):
@@ -1894,10 +2027,13 @@ class WdAgentRuntime(models.AbstractModel):
                     order_by=order_by,
                     run_key=run_key,
                 )
-            except AccessError:
-                raise SafeToolExecutionError("result_unavailable", "The result reference is unavailable.") from None
-            except ValidationError:
-                raise SafeToolExecutionError("view_creation_failed", "The requested native result view could not be created.") from None
+            except AccessError as exc:
+                raise SafeToolExecutionError(
+                    "result_unavailable", "The result reference is unavailable.",
+                    permission_context=getattr(exc, "permission_context", None),
+                ) from exc
+            except ValidationError as exc:
+                raise SafeToolExecutionError("view_creation_failed", "The requested native result view could not be created.") from exc
         if result_refs is None:
             if order_by is not None:
                 raise ValidationError("order_by is available only for a result_ref view.")
@@ -2506,3 +2642,62 @@ class WdAgentRuntime(models.AbstractModel):
                 error_type, message = "invalid_request", "The tool request is invalid."
             return {"type": error_type, "message": message, "details": {}}
         return {"type": "tool_failed", "message": "The tool could not complete the request.", "details": {"exception_type": type(exc).__name__}}
+
+    @api.model
+    def _function_permission_diagnostics(self, exc, function_name, arguments):
+        """Describe the actual authorization check that rejected a Function call."""
+        context = getattr(exc, "permission_context", None)
+        if isinstance(exc, AgentObjectAccessError):
+            context = {
+                "check_layer": exc.check_layer,
+                "model": exc.model_name,
+                "field": exc.field_name,
+                "operation": exc.operation,
+                "denial_reason": exc.denial_reason,
+                "condition": exc.permission_condition,
+            }
+        elif isinstance(exc, BusinessAPIError) and not context:
+            context = {
+                "check_layer": "business_api_access_registry",
+                "model": None,
+                "field": None,
+                "operation": "invoke",
+                "denial_reason": getattr(exc, "error_type", type(exc).__name__),
+                "condition": "the fixed Function must resolve to a trusted, enabled API and pass its declared checks",
+            }
+
+        if not isinstance(context, dict) and isinstance(exc, AccessError):
+            values = arguments if isinstance(arguments, dict) else {}
+            model_name = values.get("model") if isinstance(values.get("model"), str) else None
+            requested_fields = values.get("fields")
+            field_name = values.get("field_path") or values.get("result_field")
+            if not field_name and isinstance(requested_fields, list):
+                field_name = requested_fields[:30]
+            operation = "invoke" if function_name.startswith("business_api__") else "read"
+            context = {
+                "check_layer": "odoo_function_access_check",
+                "model": model_name,
+                "field": field_name,
+                "operation": operation,
+                "denial_reason": type(exc).__name__,
+                "condition": "the Function's Odoo access check raised an AccessError",
+            }
+
+        if not isinstance(context, dict) and getattr(exc, "error_type", None) in {
+            "field_unavailable", "field_access_denied", "relation_access_denied",
+            "business_data_access_denied", "result_access_denied", "result_unavailable",
+        }:
+            values = arguments if isinstance(arguments, dict) else {}
+            fields_value = values.get("fields")
+            field_value = values.get("field_path") or values.get("result_field")
+            if not field_value and isinstance(fields_value, list):
+                field_value = fields_value[:30]
+            context = {
+                "check_layer": "function_data_access_or_field_resolution",
+                "model": values.get("model") if isinstance(values.get("model"), str) else None,
+                "field": field_value,
+                "operation": "read",
+                "denial_reason": getattr(exc, "error_type", "access_denied"),
+                "condition": str(exc),
+            }
+        return context if isinstance(context, dict) else None

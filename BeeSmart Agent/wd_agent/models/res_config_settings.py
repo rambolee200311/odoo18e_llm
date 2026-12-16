@@ -9,9 +9,13 @@ class ResConfigSettings(models.TransientModel):
         config_parameter="wd_agent.openai_api_key",
         groups="base.group_system",
     )
+    wd_agent_openai_base_url = fields.Char(
+        string="OpenAI API Base URL",
+        config_parameter="wd_agent.openai_base_url",
+        groups="base.group_system",
+    )
     wd_agent_model = fields.Char(
         string="Model ID",
-        default="gpt-6-luna",
         config_parameter="wd_agent.model_id",
         groups="base.group_system",
     )

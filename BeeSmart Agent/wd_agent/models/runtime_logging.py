@@ -9,7 +9,8 @@ from datetime import date, datetime, timezone
 _REDACTED = "[REDACTED]"
 _SENSITIVE_KEY_PARTS = (
     "apikey", "password", "passwd", "secret", "authorization", "cookie",
-    "sessionid", "accesstoken", "refreshtoken", "conversation", "email", "phone", "mobile",
+    "sessionid", "accesstoken", "refreshtoken", "conversation", "resultref", "runkey",
+    "email", "phone", "mobile",
     "address", "iban", "bankaccount", "creditcard", "ssn", "taxid", "vat",
     "privatekey", "filecontent", "filedata", "binary", "datas", "fileid",
 )
@@ -94,6 +95,133 @@ def log_runtime_event(logger, event):
         except Exception:
             pass
         return False
+
+
+_SAFE_ARGUMENT_VALUE_KEYS = frozenset({
+    "model", "modelname", "operation", "viewtype", "resultmode", "field",
+    "fieldname", "columnkey", "sourcefield", "sourcepath", "fieldpath",
+})
+_SAFE_ARGUMENT_LIST_KEYS = frozenset({"fields", "fieldnames", "fieldpaths"})
+_SAFE_ARGUMENT_NUMERIC_KEYS = frozenset({"limit", "offset", "pagesize"})
+
+
+def _argument_value_shape(value):
+    if isinstance(value, Mapping):
+        return {"type": "object", "keys": sorted(str(key) for key in value)}
+    if isinstance(value, (list, tuple)):
+        return {"type": "array", "count": len(value)}
+    if isinstance(value, str):
+        return {"type": "string", "length": len(value)}
+    return {"type": type(value).__name__}
+
+
+def _domain_shape(domain):
+    """Preserve domain field/operator diagnostics while omitting operand data."""
+    conditions = []
+    stack = [domain]
+    while stack:
+        node = stack.pop()
+        if not isinstance(node, (list, tuple)):
+            continue
+        if len(node) == 3 and isinstance(node[0], str) and node[0] not in {"&", "|", "!"}:
+            conditions.append({
+                "field": node[0],
+                "operator": node[1] if isinstance(node[1], str) else type(node[1]).__name__,
+                "value_type": type(node[2]).__name__,
+            })
+        else:
+            stack.extend(node)
+    return {"type": type(domain).__name__, "condition_count": len(conditions), "conditions": conditions}
+
+
+def summarize_function_arguments(arguments):
+    """Summarize Function parameters without retaining business values or secrets."""
+    if not isinstance(arguments, Mapping):
+        return {"argument_type": type(arguments).__name__}
+    summary = {}
+    for raw_key, value in arguments.items():
+        key = str(raw_key)
+        normalized_key = re.sub(r"[^a-z0-9]", "", key.lower())
+        if normalized_key in {"domain", "filterdomain"}:
+            summary[key] = _domain_shape(value)
+        elif normalized_key in _SAFE_ARGUMENT_VALUE_KEYS:
+            if isinstance(value, str):
+                summary[key] = sanitize_for_log(value[:160], key)
+            else:
+                summary[key] = _argument_value_shape(value)
+        elif normalized_key in _SAFE_ARGUMENT_LIST_KEYS and isinstance(value, (list, tuple)):
+            summary[key] = [
+                sanitize_for_log(item[:160], "field") if isinstance(item, str)
+                else _argument_value_shape(item)
+                for item in value[:100]
+            ]
+        elif normalized_key in _SAFE_ARGUMENT_NUMERIC_KEYS and type(value) is int:
+            summary[key] = value
+        else:
+            summary[key] = _argument_value_shape(value)
+    return summary
+
+
+def summarize_function_result(result):
+    """Keep result shape and row counts, never the returned business values."""
+    if isinstance(result, Mapping):
+        summary = {
+            "type": "object",
+            "keys": sorted(str(key) for key in result),
+            "value_types": {str(key): type(value).__name__ for key, value in result.items()},
+        }
+        records = result.get("records")
+        if isinstance(records, (list, tuple)):
+            summary["record_count"] = len(records)
+        return summary
+    if isinstance(result, (list, tuple)):
+        return {"type": "array", "count": len(result)}
+    return _argument_value_shape(result)
+
+
+def _safe_exception_for_traceback(exc, seen=None):
+    """Clone exception metadata for logging, keeping traceback frames but not raw values."""
+    seen = seen if seen is not None else set()
+    if id(exc) in seen:
+        return None
+    seen.add(id(exc))
+    try:
+        safe_exc = type(exc).__new__(type(exc))
+        BaseException.__init__(safe_exc, "[exception message redacted]")
+    except Exception:
+        safe_exc = RuntimeError(f"{type(exc).__name__}: [exception message redacted]")
+    cause = getattr(exc, "__cause__", None)
+    context = getattr(exc, "__context__", None)
+    if cause:
+        safe_exc.__cause__ = _safe_exception_for_traceback(cause, seen)
+    if context:
+        safe_exc.__context__ = _safe_exception_for_traceback(context, seen)
+    safe_exc.__suppress_context__ = bool(getattr(exc, "__suppress_context__", False))
+    safe_exc.__traceback__ = exc.__traceback__
+    return safe_exc
+
+
+def log_function_failure(logger, exc, event):
+    """Write one ERROR record plus exception traceback without sensitive messages."""
+    safe_event = sanitize_for_log(event)
+    exception_context = {
+        "exception_type": type(exc).__name__,
+        **({
+            "error_type": getattr(exc, "error_type", None),
+        } if getattr(exc, "error_type", None) else {}),
+    }
+    payload = {
+        "logged_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        **safe_event,
+        **exception_context,
+    }
+    safe_exc = _safe_exception_for_traceback(exc)
+    logger.exception(
+        "WD_AGENT_FUNCTION_FAILED %s",
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+        exc_info=(type(safe_exc), safe_exc, exc.__traceback__),
+    )
+    flush_logger_handlers(logger)
 
 
 def response_usage(response):

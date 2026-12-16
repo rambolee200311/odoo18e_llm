@@ -70,11 +70,20 @@ class TestWdAgentViewGeneratorErrors(TransactionCase):
         self.assertEqual(caught.exception.error_type, "invalid_domain")
 
     def test_real_model_access_denial_remains_access_denied(self):
-        user = self.env.ref("base.user_demo", raise_if_not_found=False)
+        user = self.env["res.users"].search([("share", "=", False)]).filtered(
+            lambda candidate: candidate.has_group("base.group_user")
+            and not candidate.has_group("base.group_system")
+        )[:1]
         if not user:
+            partner = self.env["res.partner"].sudo().search([
+                ("user_ids", "=", False), ("company_id", "=", False),
+            ], limit=1)
+            if not partner:
+                self.skipTest("An unassigned test contact is required to create an internal test user.")
             user = self.env["res.users"].create({
                 "name": "CC View ACL regression user",
                 "login": f"wd-agent-view-acl-{self.env.cr.dbname}@example.invalid",
+                "partner_id": partner.id,
                 "groups_id": [(6, 0, [self.env.ref("base.group_user").id])],
             })
 

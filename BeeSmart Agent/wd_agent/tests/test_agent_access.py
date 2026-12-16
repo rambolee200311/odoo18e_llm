@@ -67,8 +67,12 @@ class TestWdAgentObjectAccess(TransactionCase):
         self.assertFalse(grant.perm_create)
         self.assertFalse(grant.perm_write)
         self.assertFalse(grant.perm_unlink)
-        with self.assertRaisesRegex(AccessError, "Agent Object Access denies read"):
+        with self.assertRaisesRegex(AccessError, "Agent Object Access denies read") as caught:
             self.access_model.with_user(self.allowed_user)._check_model_operation("res.partner", "read")
+        self.assertEqual(caught.exception.check_layer, "agent_object_access_grant")
+        self.assertEqual(caught.exception.denial_reason, "operation_not_granted")
+        self.assertEqual(caught.exception.model_name, "res.partner")
+        self.assertEqual(caught.exception.operation, "read")
 
     def test_translated_model_name_is_not_stored_and_list_order_is_valid(self):
         self.assertTrue(self.access_model._fields["name"].required)
@@ -125,16 +129,20 @@ class TestWdAgentObjectAccess(TransactionCase):
         portal_partners.browse(portal_user_partner.id).check_access("read")
         with self.assertRaises(AccessError):
             portal_partners.browse(self.record_rule_target.id).check_access("read")
-        with self.assertRaisesRegex(AccessError, "Current Odoo user access denies read"):
+        with self.assertRaisesRegex(AccessError, "Current Odoo user access denies read") as caught:
             self.access_model.with_user(portal_user)._check_model_operation(
                 "res.partner", "read", records=self.record_rule_target,
             )
+        self.assertEqual(caught.exception.check_layer, "odoo_check_access")
+        self.assertEqual(caught.exception.operation, "read")
+        self.assertIn("recordset", caught.exception.permission_condition)
 
     def test_inactive_grant_denies_and_is_not_replaced_by_a_second_row(self):
         grant = self._grant(perm_read=True)
         grant.write({"active": False})
-        with self.assertRaisesRegex(AccessError, "Agent Object Access denies read"):
+        with self.assertRaisesRegex(AccessError, "Agent Object Access denies read") as caught:
             self.access_model.with_user(self.allowed_user)._check_model_operation("res.partner", "read")
+        self.assertEqual(caught.exception.denial_reason, "agent_grant_inactive")
         with self.assertRaises(IntegrityError):
             with self.env.cr.savepoint():
                 self.access_model.sudo().create({"model_id": self.partner_model.id, "perm_read": True})
@@ -142,7 +150,9 @@ class TestWdAgentObjectAccess(TransactionCase):
     def test_configuration_acl_is_system_only_and_helper_is_not_rpc_public(self):
         admin = self.env.ref("base.user_admin")
         country_model = self.env["ir.model"]._get("res.country")
-        grant = self.access_model.with_user(admin).create({"model_id": country_model.id})
+        grant = self.access_model.sudo().search([("model_id", "=", country_model.id)], limit=1)
+        if not grant:
+            grant = self.access_model.with_user(admin).create({"model_id": country_model.id})
         ordinary_access = self.access_model.with_user(self.denied_user)
         with self.assertRaises(AccessError):
             ordinary_access.search_count([])

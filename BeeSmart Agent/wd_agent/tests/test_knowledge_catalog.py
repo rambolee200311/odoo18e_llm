@@ -10,6 +10,7 @@ from odoo.tests.common import TransactionCase
 
 from ..models.agent_runtime import _MAPPING_DIR, _SKILL_DIR
 from ..models.knowledge_catalog import WdAgentKnowledgeDocument
+from ..hooks import post_init_hook
 
 
 class TestWdAgentKnowledgeCatalog(TransactionCase):
@@ -386,6 +387,22 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         conflicted = self.documents._migrate_static_knowledge()
         self.assertIn("mapping.contact", [item["code"] for item in conflicted["conflicts"]])
         self.assertEqual(conflict_version.markdown_body, "local catalog edit")
+
+    def test_post_init_hook_seeds_static_catalog_idempotently(self):
+        expected_codes = {spec["code"] for spec in self.documents._static_knowledge_specs()}
+
+        post_init_hook(self.env)
+        documents = self.documents.search([("code", "in", list(expected_codes))])
+        self.assertEqual(set(documents.mapped("code")), expected_codes)
+        self.assertEqual(len(documents), 11)
+        self.assertTrue(all(document.current_published_version_id for document in documents))
+
+        versions_before = self.versions.search_count([("document_id", "in", documents.ids)])
+        post_init_hook(self.env)
+        documents.invalidate_recordset(["current_published_version_id"])
+        versions_after = self.versions.search_count([("document_id", "in", documents.ids)])
+        self.assertEqual(versions_after, versions_before)
+        self.assertEqual(set(documents.mapped("code")), expected_codes)
 
     def test_legacy_skill_auto_metadata_backfill_is_stable_and_idempotent(self):
         skill = self.documents.search([("code", "=", "skill.inbound_order")], limit=1)

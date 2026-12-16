@@ -550,6 +550,7 @@ class WdAgentKnowledgeVersion(models.Model):
     )
     markdown_body = fields.Text(default="", copy=False)
     content_sha256 = fields.Char(required=True, index=True, copy=False)
+    catalog_snapshot_json = fields.Text(default="{}", copy=False)
     source_refs_json = fields.Text(default="{}", groups="base.group_system", copy=False)
     change_summary = fields.Text(copy=False)
     based_on_version_id = fields.Many2one(
@@ -595,6 +596,9 @@ class WdAgentKnowledgeVersion(models.Model):
             vals["state"] = "draft"
             vals["markdown_body"] = vals.get("markdown_body") or ""
             vals["content_sha256"] = _content_hash(vals["markdown_body"])
+            vals["catalog_snapshot_json"] = self._normalize_catalog_snapshot(
+                vals.get("catalog_snapshot_json", "{}")
+            )
             vals["source_refs_json"] = self._normalize_source_refs(vals.get("source_refs_json", "{}"))
         return super().create(vals_list)
 
@@ -603,7 +607,7 @@ class WdAgentKnowledgeVersion(models.Model):
             "document_id", "version_no", "state", "markdown_body", "content_sha256",
             "source_refs_json", "change_summary", "based_on_version_id", "published_at",
             "published_by_id", "last_activated_at", "last_activated_by_id", "mapping_ids",
-            "public_skill_ids", "associations_snapshotted",
+            "public_skill_ids", "associations_snapshotted", "catalog_snapshot_json",
         }
         if "state" in vals:
             raise AccessError("Version state can only change through publish or restore actions.")
@@ -616,6 +620,10 @@ class WdAgentKnowledgeVersion(models.Model):
             values["content_sha256"] = _content_hash(values["markdown_body"])
         if "source_refs_json" in values:
             values["source_refs_json"] = self._normalize_source_refs(values["source_refs_json"])
+        if "catalog_snapshot_json" in values:
+            values["catalog_snapshot_json"] = self._normalize_catalog_snapshot(
+                values["catalog_snapshot_json"]
+            )
         return super().write(values)
 
     @api.model
@@ -630,6 +638,69 @@ class WdAgentKnowledgeVersion(models.Model):
         if not isinstance(value, dict):
             raise ValidationError("Source references must be a JSON object.")
         return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+    @api.model
+    def _normalize_catalog_snapshot(self, value):
+        if value in (None, False, ""):
+            value = {}
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except (TypeError, ValueError) as error:
+                raise ValidationError("Knowledge catalog snapshot must be valid JSON.") from error
+        if not isinstance(value, dict):
+            raise ValidationError("Knowledge catalog snapshot must be a JSON object.")
+        allowed = {"name", "scope", "aliases", "model_hints", "active", "mapping_codes", "public_skill_codes"}
+        if set(value) - allowed:
+            raise ValidationError("Knowledge catalog snapshot contains unsupported fields.")
+        if not value:
+            return "{}"
+        normalized = {}
+        for key in ("name", "scope", "aliases", "model_hints"):
+            item = value.get(key, "")
+            if not isinstance(item, str):
+                raise ValidationError(f"Knowledge catalog snapshot field {key} must be text.")
+            normalized[key] = item
+        if not normalized["name"].strip():
+            raise ValidationError("Knowledge catalog snapshot requires a name.")
+        active = value.get("active", True)
+        if type(active) is not bool:
+            raise ValidationError("Knowledge catalog snapshot field active must be boolean.")
+        normalized["active"] = active
+        for key in ("mapping_codes", "public_skill_codes"):
+            codes = value.get(key, [])
+            if not isinstance(codes, list) or any(not isinstance(code, str) or not code.strip() for code in codes):
+                raise ValidationError(f"Knowledge catalog snapshot field {key} must be a list of codes.")
+            normalized[key] = sorted(set(code.strip() for code in codes))
+        return json.dumps(normalized, ensure_ascii=False, sort_keys=True)
+
+    @api.model
+    def _catalog_snapshot_for_document(self, document, mapping_ids=None, public_skill_ids=None):
+        mapping_ids = document.mapping_ids if mapping_ids is None else mapping_ids
+        public_skill_ids = document.public_skill_ids if public_skill_ids is None else public_skill_ids
+        return self._normalize_catalog_snapshot({
+            "name": document.name or document.code,
+            "scope": document.scope or "",
+            "aliases": document.aliases or "",
+            "model_hints": document.model_hints or "",
+            "active": bool(document.active),
+            "mapping_codes": sorted(mapping_ids.mapped("code")),
+            "public_skill_codes": sorted(public_skill_ids.mapped("code")),
+        })
+
+    @api.model
+    def _snapshot_metadata_values(self, snapshot):
+        snapshot = self._normalize_catalog_snapshot(snapshot)
+        if snapshot == "{}":
+            return {}
+        values = json.loads(snapshot)
+        return {
+            "name": values["name"],
+            "scope": values["scope"],
+            "aliases": values["aliases"],
+            "model_hints": values["model_hints"],
+            "active": values["active"],
+        }
 
     def unlink(self):
         for version in self:
@@ -652,6 +723,21 @@ class WdAgentKnowledgeVersion(models.Model):
         document.invalidate_recordset(["current_published_version_id"])
         if self.state != "draft":
             raise UserError("Only a Draft knowledge version can be published.")
+        mapping_ids = self.mapping_ids if self.associations_snapshotted else document.mapping_ids
+        public_skill_ids = self.public_skill_ids if self.associations_snapshotted else document.public_skill_ids
+        snapshot = self._normalize_catalog_snapshot(self.catalog_snapshot_json)
+        if snapshot == "{}":
+            snapshot = self._catalog_snapshot_for_document(document, mapping_ids, public_skill_ids)
+        snapshot_values = json.loads(snapshot)
+        if sorted(mapping_ids.mapped("code")) != snapshot_values["mapping_codes"]:
+            raise ValidationError("The version Mapping references do not match its catalog snapshot.")
+        if sorted(public_skill_ids.mapped("code")) != snapshot_values["public_skill_codes"]:
+            raise ValidationError("The version Public Skill references do not match its catalog snapshot.")
+        document.write({
+            **self._snapshot_metadata_values(snapshot),
+            "mapping_ids": [(6, 0, mapping_ids.ids)],
+            "public_skill_ids": [(6, 0, public_skill_ids.ids)],
+        })
         previous = document.current_published_version_id
         if previous:
             previous._write_lifecycle_internal({"state": "history"})
@@ -659,9 +745,10 @@ class WdAgentKnowledgeVersion(models.Model):
         self._write_lifecycle_internal({
             "state": "published",
             "content_sha256": _content_hash(self.markdown_body),
-            "mapping_ids": [(6, 0, document.mapping_ids.ids)],
-            "public_skill_ids": [(6, 0, document.public_skill_ids.ids)],
+            "mapping_ids": [(6, 0, mapping_ids.ids)],
+            "public_skill_ids": [(6, 0, public_skill_ids.ids)],
             "associations_snapshotted": True,
+            "catalog_snapshot_json": snapshot,
             "published_at": now,
             "published_by_id": self.env.uid,
             "last_activated_at": now,
@@ -687,6 +774,15 @@ class WdAgentKnowledgeVersion(models.Model):
         now = fields.Datetime.now()
         if previous:
             previous._write_lifecycle_internal({"state": "history"})
+        snapshot = self._normalize_catalog_snapshot(self.catalog_snapshot_json)
+        values = self._snapshot_metadata_values(snapshot)
+        if self.associations_snapshotted:
+            values.update({
+                "mapping_ids": [(6, 0, self.mapping_ids.ids)],
+                "public_skill_ids": [(6, 0, self.public_skill_ids.ids)],
+            })
+        if values:
+            document.write(values)
         self._write_lifecycle_internal({
             "state": "published",
             "last_activated_at": now,
