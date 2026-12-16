@@ -1,11 +1,17 @@
 from datetime import timedelta
 from uuid import uuid4
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
+
+from ..models.view_generator_utils import AgentInternalAccessError
+from ..models import result_set as result_set_module
 
 
+@tagged("cc01")
 class TestWdAgentResultSetStorage(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -124,6 +130,16 @@ class TestWdAgentResultSetStorage(TransactionCase):
         self.assertEqual(self.rows.with_user(user_a).search([("id", "=", row.id)]).ids, [row.id])
         self.assertFalse(self.result_sets.with_user(user_b).search([("id", "=", header.id)]))
         self.assertFalse(self.rows.with_user(user_b).search([("id", "=", row.id)]))
+        with patch.object(result_set_module._logger, "warning") as header_denial_log:
+            with self.assertRaises(AgentInternalAccessError):
+                self.result_sets.with_user(user_b).browse(header.id).read(["result_ref"])
+        header_denial_log.assert_called_once()
+        self.assertIn("WD_AGENT_RESOURCE_ACCESS_DENIED", header_denial_log.call_args.args[0])
+        with patch.object(result_set_module._logger, "warning") as row_denial_log:
+            with self.assertRaises(AgentInternalAccessError):
+                self.rows.with_user(user_b).browse(row.id).read(["char_01"])
+        row_denial_log.assert_called_once()
+        self.assertIn("WD_AGENT_RESOURCE_ACCESS_DENIED", row_denial_log.call_args.args[0])
         with self.assertRaises(AccessError):
             self.result_sets.with_user(user_a).create({
                 "result_ref": uuid4().hex,
@@ -140,6 +156,29 @@ class TestWdAgentResultSetStorage(TransactionCase):
             self.rows.with_user(user_a).browse(row.id).write({"char_01": "changed"})
         with self.assertRaises(AccessError):
             self.rows.with_user(user_a).browse(row.id).unlink()
+
+    def test_direct_dataset_reads_reject_expired_headers_and_rows(self):
+        _administrator, owner = self._two_existing_internal_users()
+        owner_sets = self.result_sets.with_user(owner)
+        header = owner_sets._create_internal(run_key=uuid4().hex)
+        owner_sets._create_rows_internal(header.result_ref, [{"char_01": "expired"}])
+        row = self.rows.sudo().search([("result_set_id", "=", header.id)], limit=1)
+        header.sudo().write({"expires_at": fields.Datetime.now() - timedelta(seconds=1)})
+
+        self.assertFalse(owner_sets.search([("id", "=", header.id)]))
+        self.assertFalse(self.rows.with_user(owner).search([("id", "=", row.id)]))
+        with patch.object(result_set_module._logger, "info") as header_logs:
+            with self.assertRaises(AgentInternalAccessError) as header_error:
+                owner_sets.browse(header.id).read(["result_ref", "owner_id"])
+        self.assertEqual(header_error.exception.error_type, "stale_resource")
+        header_logs.assert_called_once()
+        self.assertIn("WD_AGENT_RESOURCE_EXPIRED", header_logs.call_args.args[0])
+        with patch.object(result_set_module._logger, "info") as row_logs:
+            with self.assertRaises(AgentInternalAccessError) as row_error:
+                self.rows.with_user(owner).browse(row.id).read(["char_01"])
+        self.assertEqual(row_error.exception.error_type, "stale_resource")
+        row_logs.assert_called_once()
+        self.assertIn("WD_AGENT_RESOURCE_EXPIRED", row_logs.call_args.args[0])
 
     def test_header_cleanup_removes_only_registered_expired_resources(self):
         owner = self.env.ref("base.user_admin")
@@ -160,7 +199,9 @@ class TestWdAgentResultSetStorage(TransactionCase):
         for resource_ref in header.resource_refs_json["resources"]:
             resource = self.env[resource_ref["model"]].sudo().browse(resource_ref["id"])
             self.assertTrue(
-                self.result_sets._is_owned_generated_resource(resource, resource_ref, header.owner_id),
+                self.result_sets._is_owned_generated_resource(
+                    resource, resource_ref, header.owner_id, header=header,
+                ),
                 "The Header should only contain verifiable generated resources.",
             )
         self.result_sets.with_user(owner)._create_rows_internal(header.result_ref, [{"char_01": "expires"}])

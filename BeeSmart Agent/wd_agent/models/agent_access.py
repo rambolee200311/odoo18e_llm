@@ -1,4 +1,6 @@
-from odoo import api, fields, models
+import logging
+
+from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, ValidationError
 
 
@@ -25,6 +27,50 @@ _PROTECTED_MODELS = frozenset({
     "wd.agent.access",
     "wd.agent.api.access",
 })
+
+_CAPABILITY_GROUPS = {
+    "base.group_user": frozenset({"agent.use", "analytics.view_self", "budget.submit"}),
+    "base.group_system": frozenset({
+        "analytics.view_all", "knowledge.manage", "pricing.manage", "budget.manage",
+    }),
+}
+_logger = logging.getLogger(__name__)
+
+
+class AgentCapabilityAccessError(AccessError):
+    """Expected denial when a user lacks one Agent feature capability."""
+
+    error_type = "capability_denied"
+
+    def __init__(self, capability, user_id):
+        super().__init__(_("The current user is not authorized for this Agent capability."))
+        self.capability = capability
+        self.user_id = user_id
+        self.permission_context = {
+            "check_layer": "agent_capability",
+            "model": None,
+            "field": capability,
+            "operation": "use",
+            "denial_reason": "capability_not_granted",
+            "condition": f"the effective capability set does not contain {capability}",
+        }
+
+
+class AgentCapabilityConfigurationError(AccessError):
+    """Fail-closed error for an invalid capability mapping or user context."""
+
+    error_type = "capability_configuration_error"
+
+    def __init__(self, reason):
+        super().__init__(_("Agent capability configuration is unavailable."))
+        self.permission_context = {
+            "check_layer": "agent_capability_configuration",
+            "model": "res.groups",
+            "field": "external_id",
+            "operation": "read",
+            "denial_reason": reason,
+            "condition": "each configured capability grant must reference an existing Odoo group",
+        }
 
 
 class AgentObjectAccessError(AccessError):
@@ -72,6 +118,63 @@ class WdAgentAccess(models.Model):
             "An Agent Object Access record already exists for this model.",
         ),
     ]
+
+    @api.model
+    def _get_agent_capabilities(self, user=None):
+        """Return the immutable union of capabilities from effective Odoo groups.
+
+        Odoo's ``has_group`` resolves implied groups. The method deliberately
+        does not cache the result or reimplement model ACLs/Record Rules.
+        """
+        if user is None:
+            user = self.env.user
+        if getattr(user, "_name", None) != "res.users" or len(user) != 1 or not user.exists():
+            _logger.error("WD_AGENT_CAPABILITY_CONFIGURATION_ERROR %s", {
+                "reason": "invalid_user_record", "uid": self.env.uid,
+            })
+            raise AgentCapabilityConfigurationError("invalid_user_record")
+
+        target_user = user.with_user(user)
+        capabilities = set()
+        try:
+            for group_xmlid, grants in _CAPABILITY_GROUPS.items():
+                group = self.env.ref(group_xmlid, raise_if_not_found=False)
+                if not group or group._name != "res.groups" or not grants:
+                    reason = "missing_or_invalid_group_capability_mapping"
+                    _logger.error("WD_AGENT_CAPABILITY_CONFIGURATION_ERROR %s", {
+                        "reason": reason, "group_xmlid": group_xmlid,
+                    })
+                    raise AgentCapabilityConfigurationError(reason)
+                if not all(isinstance(item, str) and item for item in grants):
+                    reason = "invalid_capability_mapping"
+                    _logger.error("WD_AGENT_CAPABILITY_CONFIGURATION_ERROR %s", {
+                        "reason": reason, "group_xmlid": group_xmlid,
+                    })
+                    raise AgentCapabilityConfigurationError(reason)
+                if target_user.has_group(group_xmlid):
+                    capabilities.update(grants)
+        except AgentCapabilityConfigurationError:
+            raise
+        except Exception as exc:
+            _logger.exception("WD_AGENT_CAPABILITY_CONFIGURATION_ERROR group lookup failed (%s)", type(exc).__name__)
+            raise AgentCapabilityConfigurationError("group_lookup_failed") from None
+        return frozenset(capabilities)
+
+    @api.model
+    def _has_agent_capability(self, capability, user=None):
+        return capability in self._get_agent_capabilities(user)
+
+    @api.model
+    def _check_agent_capability(self, capability, user=None):
+        if not self._has_agent_capability(capability, user):
+            selected_user = user or self.env.user
+            _logger.info("WD_AGENT_CAPABILITY_DENIED %s", {
+                "capability": capability,
+                "user_id": selected_user.id if len(selected_user) == 1 else None,
+                "denial_reason": "capability_not_granted",
+            })
+            raise AgentCapabilityAccessError(capability, selected_user.id if len(selected_user) == 1 else None)
+        return True
 
     @api.model
     def _check_model_operation(self, model_name, operation, records=None, field_name=None):

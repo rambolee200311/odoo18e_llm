@@ -1,9 +1,11 @@
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from odoo.addons.wd_agent.models.agent_runtime import SafeToolExecutionError
 
 
+@tagged("cc01")
 class TestWdAgentViewGeneratorErrors(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -69,7 +71,7 @@ class TestWdAgentViewGeneratorErrors(TransactionCase):
             self._create_partner_view(domain=[("wd_agent_missing_domain_field", "=", "x")])
         self.assertEqual(caught.exception.error_type, "invalid_domain")
 
-    def test_real_model_access_denial_remains_access_denied(self):
+    def test_real_model_access_denial_keeps_protected_object_classification(self):
         user = self.env["res.users"].search([("share", "=", False)]).filtered(
             lambda candidate: candidate.has_group("base.group_user")
             and not candidate.has_group("base.group_system")
@@ -97,7 +99,7 @@ class TestWdAgentViewGeneratorErrors(TransactionCase):
                 order="id asc",
             )
         payload = self.runtime.with_user(user)._tool_error(caught.exception, tool_name="create_view")
-        self.assertEqual(payload["type"], "access_denied")
+        self.assertEqual(payload["type"], "protected_object")
 
         with self.assertRaises(AccessError):
             self.runtime.with_user(user)._execute_tool("create_model_view", {

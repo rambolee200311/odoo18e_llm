@@ -1,12 +1,17 @@
 import ast
+from datetime import timedelta
 import uuid
 from unittest.mock import patch
 
+from odoo import fields
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from odoo.addons.wd_agent.models.agent_runtime import SafeToolExecutionError
+from ..models import result_set as result_set_module
 
 
+@tagged("cc01")
 class TestWdAgentResultProjection(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -341,14 +346,48 @@ class TestWdAgentResultProjection(TransactionCase):
         header, run_key = self._make_float_result([1.0])
         with self.assertRaises(SafeToolExecutionError) as caught:
             self.runtime._transform_result({"result_ref": header.result_ref}, run_key=uuid.uuid4().hex)
-        self.assertEqual(caught.exception.error_type, "result_unavailable")
+        self.assertEqual(caught.exception.error_type, "resource_access_denied")
         with self.assertRaises(SafeToolExecutionError) as view_error:
             self.runtime._create_view_from_tool({
                 "name": "Unavailable result reference",
                 "view_type": "list",
                 "result_ref": header.result_ref,
             }, {}, run_key=uuid.uuid4().hex)
-        self.assertEqual(view_error.exception.error_type, "result_unavailable")
+        self.assertEqual(view_error.exception.error_type, "resource_access_denied")
+
+        header.sudo().write({"expires_at": fields.Datetime.now() - timedelta(seconds=1)})
+        with patch.object(result_set_module._logger, "info") as expired_log:
+            with self.assertRaises(SafeToolExecutionError) as expired_error:
+                self.runtime._transform_result({"result_ref": header.result_ref}, run_key=run_key)
+        self.assertEqual(expired_error.exception.error_type, "stale_resource")
+        expired_log.assert_called_once()
+        self.assertIn("WD_AGENT_RESOURCE_EXPIRED", expired_log.call_args.args[0])
+
+        with self.assertRaises(SafeToolExecutionError) as view_error:
+            self.runtime._create_view_from_tool({
+                "name": "Expired result reference",
+                "view_type": "list",
+                "result_ref": header.result_ref,
+            }, {}, run_key=run_key)
+        self.assertEqual(view_error.exception.error_type, "stale_resource")
+
+        with self.assertRaises(SafeToolExecutionError) as recordset_error:
+            self.runtime._execute_tool("create_recordset_view", {
+                "name": "Expired result reference",
+                "view_type": "list",
+                "model": "res.partner",
+                "domain": [],
+                "fields": ["name"],
+                "order": "id asc",
+                "result_refs": [header.result_ref],
+            }, [], [], None, {}, run_key=run_key)
+        self.assertEqual(recordset_error.exception.error_type, "stale_resource")
+
+        with self.assertRaises(SafeToolExecutionError) as script_error:
+            self.env["wd.agent.local.script.executor"].execute(
+                [header.result_ref], "pass", run_key=run_key,
+            )
+        self.assertEqual(script_error.exception.error_type, "stale_resource")
 
     def test_invalid_projection_schema_and_unsupported_fanout_fail_cleanly(self):
         with self.assertRaises(SafeToolExecutionError) as invalid_model:

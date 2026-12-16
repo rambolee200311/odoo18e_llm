@@ -116,8 +116,7 @@ class WdAgentPrice(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        if not self.env.user.has_group("base.group_system"):
-            raise AccessError(_("Only Odoo system administrators can maintain prices."))
+        self.env["wd.agent.access"]._check_agent_capability("pricing.manage")
         prepared = []
         for incoming in vals_list:
             values = dict(incoming)
@@ -167,8 +166,7 @@ class WdAgentPrice(models.Model):
         raise UserError(_("Price revisions are retained as historical calculation evidence."))
 
     def action_recalculate_missing_rates(self):
-        if not self.env.user.has_group("base.group_system"):
-            raise AccessError(_("Only Odoo system administrators can recalculate missing rates."))
+        self.env["wd.agent.access"]._check_agent_capability("pricing.manage")
         count = self.env["wd.agent.usage.cost.service"]._recalculate_missing_rates()
         return {
             "type": "ir.actions.client",
@@ -326,8 +324,7 @@ class WdAgentUsageCostService(models.AbstractModel):
 
     @api.model
     def _recalculate_missing_rates(self):
-        if not self.env.user.has_group("base.group_system"):
-            raise AccessError(_("Only Odoo system administrators can recalculate missing rates."))
+        self.env["wd.agent.access"]._check_agent_capability("pricing.manage")
 
         def recalculate(env):
             service = env["wd.agent.usage.cost.service"]

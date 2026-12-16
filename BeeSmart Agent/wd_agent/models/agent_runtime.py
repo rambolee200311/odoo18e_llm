@@ -255,6 +255,7 @@ class WdAgentRuntime(models.AbstractModel):
         """逐轮运行 OpenAI Responses 工具调用并流式返回展示事件。"""
         if operation not in (None, "create_skill"):
             raise ValidationError("Unsupported Agent operation.")
+        self.env["wd.agent.access"]._check_agent_capability("agent.use")
         self.env["wd.agent.budget"]._assert_submission_allowed(thread.company_id.id)
         create_skill = operation == "create_skill"
         run_id = uuid.uuid4().hex
@@ -579,24 +580,15 @@ class WdAgentRuntime(models.AbstractModel):
                                     for frame in worker_frames[:20]
                                     if isinstance(frame, dict)
                                 ]
-                        log_function_failure(_logger, exc, failure_event)
-                        log_runtime_event(_logger, {
-                            "event": "function_call_failed", "run_id": run_id,
-                            "task_id": run_id,
-                            "thread_id": thread_id, "message_id": message_id,
-                            "response_id": response_id,
-                            "request_seq": responses_requests,
-                            "function_call_seq": function_call_index,
-                            "manifest_sha256": knowledge_manifest["manifest_sha256"],
-                            "function_call_id": call_id, "call_id": call_id,
-                            "user_id": self.env.uid,
-                            "function_name": name, "tool_name": name,
-                            "parameters": parameter_summary,
-                            "error_type": getattr(exc, "error_type", None),
-                            "permission_check": permission_check,
-                            "exception_type": type(exc).__name__,
-                            "tool_elapsed_ms": round((time.monotonic() - tool_started_at) * 1000),
-                        })
+                        expected_failure = (
+                            isinstance(exc, (AccessError, ValidationError, UserError))
+                            or bool(getattr(exc, "error_type", None))
+                            or isinstance(getattr(exc, "permission_context", None), dict)
+                        )
+                        log_function_failure(
+                            _logger, exc, failure_event,
+                            include_traceback=not expected_failure,
+                        )
                     tool_elapsed_ms = round((time.monotonic() - tool_started_at) * 1000)
                     function_elapsed_for_response += tool_elapsed_ms
                     usage_ledger.record_function_elapsed(
@@ -927,6 +919,9 @@ class WdAgentRuntime(models.AbstractModel):
     @api.model
     def _tool_definitions(self, *, include_ci):
         """返回小型、通用、只读业务工具集合。"""
+        capabilities = self.env["wd.agent.access"]._get_agent_capabilities()
+        if "agent.use" not in capabilities:
+            return []
         tools = [
             {
                 "type": "function", "name": "discover_models",
@@ -1059,6 +1054,8 @@ class WdAgentRuntime(models.AbstractModel):
 
     @api.model
     def _execute_tool(self, name, arguments, dataset_ids, uploaded_ids, client, local_results=None, run_key=None):
+        # Exposure is advisory; every Function Dispatch performs its own live check.
+        self.env["wd.agent.access"]._check_agent_capability("agent.use")
         local_results = local_results if local_results is not None else {}
         if name == "discover_models":
             return self._discover_models(arguments.get("query", ""))
@@ -1119,7 +1116,7 @@ class WdAgentRuntime(models.AbstractModel):
                         self.env["wd.agent.result.set"]._get_header_internal(result_ref, run_key=run_key)
                     except AccessError as exc:
                         raise SafeToolExecutionError(
-                            "result_reference_unavailable",
+                            getattr(exc, "error_type", "result_reference_unavailable"),
                             "The Recordset reference is unavailable in this task. Use result_refs returned by search_records(result_mode='local') without columns, or with result_field.",
                             {"parameter": f"result_refs[{index}]", "expected_reference_type": "odoo_recordset"},
                             permission_context=getattr(exc, "permission_context", None),
@@ -1972,7 +1969,7 @@ class WdAgentRuntime(models.AbstractModel):
             raise
         except AccessError as exc:
             raise SafeToolExecutionError(
-                "result_unavailable", "The result reference is unavailable.",
+                getattr(exc, "error_type", "result_unavailable"), "The result reference is unavailable.",
                 permission_context=getattr(exc, "permission_context", None),
             ) from exc
         except Exception as exc:
@@ -2029,7 +2026,8 @@ class WdAgentRuntime(models.AbstractModel):
                 )
             except AccessError as exc:
                 raise SafeToolExecutionError(
-                    "result_unavailable", "The result reference is unavailable.",
+                    getattr(exc, "error_type", "result_unavailable"),
+                    "The result reference is unavailable.",
                     permission_context=getattr(exc, "permission_context", None),
                 ) from exc
             except ValidationError as exc:

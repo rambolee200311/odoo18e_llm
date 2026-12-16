@@ -2,6 +2,7 @@ import json
 from urllib.parse import urlparse
 
 from odoo import http
+from odoo.addons.web.controllers.action import Action
 from odoo.addons.web.controllers.dataset import DataSet
 from odoo.addons.web.controllers.export import CSVExport, ExcelExport
 from odoo.http import request
@@ -12,6 +13,27 @@ _AGENT_READ_METHODS = {"web_search_read", "web_read_group", "web_read"}
 # This request uses the current page context, but it is not a read of the
 # Agent Action's business model; the actual export endpoint is checked below.
 _STANDARD_ACTION_SUPPORT_RPCS = {("ir.exports", "search_read")}
+_ACTION_MODELS = {"ir.actions.actions", "ir.actions.act_window"}
+
+
+def _check_action_ids(values):
+    if type(values) is int:
+        values = [values]
+    if not isinstance(values, (list, tuple)):
+        return
+    generator = request.env["wd.agent.view.generator"]
+    for record_id in values:
+        if type(record_id) is int and record_id > 0:
+            generator._check_agent_action_access(record_id)
+
+
+def _action_ids_from_result(result):
+    if isinstance(result, dict):
+        record_id = result.get("id")
+        return [record_id] if type(record_id) is int else []
+    if isinstance(result, (list, tuple)):
+        return [item.get("id") for item in result if isinstance(item, dict) and type(item.get("id")) is int]
+    return []
 
 
 def _same_origin_referer_path():
@@ -56,6 +78,9 @@ class AgentAwareDataSet(DataSet):
         if (model, method) in _STANDARD_ACTION_SUPPORT_RPCS:
             return super().call_kw(model, method, args, kwargs, path=path)
         call_kwargs = kwargs if isinstance(kwargs, dict) else {}
+        positional = args if isinstance(args, (list, tuple)) else []
+        if model in _ACTION_MODELS and method in {"read", "web_read"} and positional:
+            _check_action_ids(positional[0])
         context = call_kwargs.get("context") if isinstance(call_kwargs.get("context"), dict) else {}
         action = _resolve_agent_action(model, context)
         if action and method in _AGENT_READ_METHODS and not action["is_dataset"]:
@@ -63,10 +88,23 @@ class AgentAwareDataSet(DataSet):
                 model, method, args, call_kwargs,
             )
         result = super().call_kw(model, method, args, kwargs, path=path)
+        if model in _ACTION_MODELS and method in {"search", "search_read", "web_search_read", "web_read"}:
+            _check_action_ids(_action_ids_from_result(result))
         if action and method in _AGENT_READ_METHODS:
             request.env["wd.agent.view.generator"]._check_agent_rpc_result(
                 model, method, args, call_kwargs, result,
             )
+        return result
+
+
+class AgentAwareAction(Action):
+    """Add owner checks to Odoo's sudo-based native Action loading route."""
+
+    @http.route()
+    def load(self, action_id, context=None):
+        result = super().load(action_id, context=context)
+        if isinstance(result, dict) and result.get("type") == "ir.actions.act_window":
+            _check_action_ids(result.get("id"))
         return result
 
 

@@ -7,11 +7,13 @@ from odoo.exceptions import AccessError, UserError
 from odoo.modules.registry import Registry
 from odoo.osv import expression
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..models.budget import _month_start, _month_utc_bounds
 from ..models.pricing import _amsterdam_date, _decimal_sum, _decimal_text
 
 
+@tagged("cc01")
 class TestWdAgentAubm(TransactionCase):
     @classmethod
     def setUpClass(cls):

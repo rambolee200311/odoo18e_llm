@@ -1,12 +1,15 @@
 from datetime import timedelta
+import logging
 import uuid
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 from .view_generator_utils import AgentInternalAccessError
 
 
 _RESULT_TTL_DAYS = 30
+_logger = logging.getLogger(__name__)
 _ROW_BATCH_SIZE = 500
 _RESOURCE_PREFIXES = {
     "ir.actions.act_window": "[BeeSmart Agent Action]",
@@ -68,6 +71,65 @@ class WdAgentResultSet(models.Model):
         ("result_ref_unique", "unique(result_ref)", "Result references must be unique."),
     ]
 
+    def _search(self, domain, offset=0, limit=None, order=None):
+        if not self.env.su:
+            domain = expression.AND([domain or [], [
+                ("owner_id", "=", self.env.uid),
+                ("expires_at", ">", fields.Datetime.now()),
+            ]])
+        return super()._search(domain, offset=offset, limit=limit, order=order)
+
+    def _check_direct_header_access(self, records):
+        if self.env.su or not records:
+            return True
+        now = fields.Datetime.now()
+        persisted = self.sudo().browse(records.ids).exists()
+        for header in persisted:
+            if header.owner_id != self.env.uid:
+                _logger.warning("WD_AGENT_RESOURCE_ACCESS_DENIED %s", {
+                    "check_layer": "local_data_workspace_owner",
+                    "model": self._name,
+                    "resource_id": header.id,
+                    "owner_id": header.owner_id,
+                    "user_id": self.env.uid,
+                    "denial_reason": "result_owner_mismatch",
+                })
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.",
+                    model=self._name, field="owner_id", operation="read",
+                    check_layer="local_data_workspace_owner",
+                    denial_reason="result_owner_mismatch",
+                    condition="the current Odoo user must match the Dataset Header owner_id",
+                )
+            if not header.expires_at or header.expires_at <= now:
+                _logger.info("WD_AGENT_RESOURCE_EXPIRED %s", {
+                    "check_layer": "local_data_workspace_ttl",
+                    "model": self._name,
+                    "resource_id": header.id,
+                    "user_id": self.env.uid,
+                    "denial_reason": "resource_expired",
+                })
+                raise AgentInternalAccessError(
+                    "The result reference has expired.",
+                    model=self._name, field="expires_at", operation="read",
+                    check_layer="local_data_workspace_ttl",
+                    denial_reason="resource_expired",
+                    condition="the Dataset Header expiry must be later than the current time",
+                )
+        return True
+
+    def read(self, fields=None, load="_classic_read"):
+        self._check_direct_header_access(self)
+        return super().read(fields=fields, load=load)
+
+    def web_read(self, specification):
+        self._check_direct_header_access(self)
+        return super().web_read(specification)
+
+    def export_data(self, fields_to_export):
+        self._check_direct_header_access(self)
+        return super().export_data(fields_to_export)
+
     @api.model
     def _create_internal(self, run_key=None, schema_json=None, result_ref=None):
         """Create a result header for the current user through the internal path."""
@@ -118,16 +180,43 @@ class WdAgentResultSet(models.Model):
             domain.append(("run_key", "=", run_key))
         header = self.sudo().search(domain, limit=1)
         if not header:
-            raise AgentInternalAccessError(
-                "The result reference is unavailable.",
-                model=self._name, field="result_ref,owner_id,expires_at,run_key",
-                operation="read", check_layer="local_data_workspace_owner_scope",
-                denial_reason="no_header_matched_the_owner_run_and_expiry_domain",
-                condition=(
+            historical_domain = [
+                ("result_ref", "=", result_ref),
+                ("owner_id", "=", self.env.uid),
+            ]
+            if run_key is not None:
+                historical_domain.append(("run_key", "=", run_key))
+            historical_header = self.sudo().search(historical_domain, limit=1)
+            if historical_header and historical_header.expires_at and historical_header.expires_at <= fields.Datetime.now():
+                _logger.info("WD_AGENT_RESOURCE_EXPIRED %s", {
+                    "check_layer": "local_data_workspace_ttl",
+                    "model": self._name,
+                    "user_id": self.env.uid,
+                    "denial_reason": "resource_expired",
+                })
+                denial_reason = "resource_expired"
+                field_name = "expires_at"
+                condition = "the matching owner and Run Header has expired"
+            else:
+                _logger.warning("WD_AGENT_RESOURCE_ACCESS_DENIED %s", {
+                    "check_layer": "local_data_workspace_owner_scope",
+                    "model": self._name,
+                    "user_id": self.env.uid,
+                    "denial_reason": "no_header_matched_owner_run_and_expiry",
+                })
+                denial_reason = "no_header_matched_the_owner_run_and_expiry_domain"
+                field_name = "result_ref,owner_id,expires_at,run_key"
+                condition = (
                     "result_ref matches, owner_id equals the current Odoo user, "
                     "expires_at is in the future"
                     + (", and run_key equals the current task" if run_key is not None else "")
-                ),
+                )
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.",
+                model=self._name, field=field_name,
+                operation="read", check_layer="local_data_workspace_owner_scope",
+                denial_reason=denial_reason,
+                condition=condition,
             )
         return header
 
@@ -221,7 +310,7 @@ class WdAgentResultSet(models.Model):
                 record = actions_model.browse(item.get("id", 0)).exists()
                 if not record:
                     continue
-                if not self._is_owned_generated_resource(record, item, header.owner_id):
+                if not self._is_owned_generated_resource(record, item, header.owner_id, header=header):
                     blocked = True
                     continue
                 menu_ref = f"ir.actions.act_window,{record.id}"
@@ -235,7 +324,7 @@ class WdAgentResultSet(models.Model):
                 record = views_model.browse(item.get("id", 0)).exists()
                 if not record:
                     continue
-                if not self._is_owned_generated_resource(record, item, header.owner_id):
+                if not self._is_owned_generated_resource(record, item, header.owner_id, header=header):
                     blocked = True
                     continue
                 if record.inherit_children_ids:
@@ -272,29 +361,33 @@ class WdAgentResultSet(models.Model):
         }
 
     @api.model
-    def _is_owned_generated_resource(self, record, item, owner_id):
+    def _is_owned_generated_resource(self, record, item, owner_id, *, header=None):
         prefix = _RESOURCE_PREFIXES.get(item.get("model"))
         expected_name = f"{prefix} {owner_id} "
-        if not prefix or not isinstance(record.name, str) or not record.name.startswith(expected_name):
+        if (
+            not prefix
+            or not header
+            or header.owner_id != owner_id
+            or not isinstance(record.name, str)
+            or not record.name.startswith(expected_name)
+        ):
             return False
-        group = self.env["res.groups"].sudo().search([
-            ("name", "=", f"BeeSmart Agent View User {owner_id}"),
-            ("category_id", "=", False),
-        ], limit=1)
-        return bool(group and group.users.ids == [owner_id] and group in record.groups_id)
+        refs_value = header.resource_refs_json or {}
+        refs = refs_value.get("resources", []) if isinstance(refs_value, dict) else []
+        return any(
+            isinstance(ref, dict)
+            and ref.get("model") == item.get("model")
+            and ref.get("id") == record.id
+            and item.get("model") == ref.get("model")
+            and item.get("id") == ref.get("id")
+            for ref in refs
+        )
 
     @api.model
     def _cleanup_owner_group(self, owner_id):
-        group = self.env["res.groups"].sudo().search([
-            ("name", "=", f"BeeSmart Agent View User {owner_id}"),
-            ("category_id", "=", False),
-        ], limit=1)
-        if not group or group.users.ids != [owner_id]:
-            return
-        action_used = self.env["ir.actions.act_window"].sudo().search_count([("groups_id", "in", [group.id])])
-        view_used = self.env["ir.ui.view"].sudo().search_count([("groups_id", "in", [group.id])])
-        if not action_used and not view_used:
-            group.unlink()
+        # Owner-specific groups may contain legitimate users through Odoo
+        # templates or implied grants. Resource cleanup never edits groups.
+        return True
 
 
 class WdAgentResultRow(models.Model):
@@ -302,6 +395,93 @@ class WdAgentResultRow(models.Model):
     _description = "BeeSmart Agent Temporary Result Row"
     _log_access = False
     _order = "sequence, id"
+
+    def _active_header_ids_for_user(self):
+        return self.env["wd.agent.result.set"].sudo().search([
+            ("owner_id", "=", self.env.uid),
+            ("expires_at", ">", fields.Datetime.now()),
+        ]).ids
+
+    def _search(self, domain, offset=0, limit=None, order=None):
+        if not self.env.su:
+            domain = expression.AND([domain or [], [
+                ("owner_id", "=", self.env.uid),
+                ("result_set_id", "in", self._active_header_ids_for_user() or [0]),
+            ]])
+        return super()._search(domain, offset=offset, limit=limit, order=order)
+
+    def _check_direct_row_access(self, records):
+        if self.env.su or not records:
+            return True
+        rows = self.sudo().browse(records.ids).exists()
+        if not rows:
+            return True
+        if any(row.owner_id != self.env.uid for row in rows):
+            denied = next(row for row in rows if row.owner_id != self.env.uid)
+            _logger.warning("WD_AGENT_RESOURCE_ACCESS_DENIED %s", {
+                "check_layer": "local_data_workspace_owner",
+                "model": self._name,
+                "resource_id": denied.id,
+                "owner_id": denied.owner_id,
+                "user_id": self.env.uid,
+                "denial_reason": "result_owner_mismatch",
+            })
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.",
+                model=self._name, field="owner_id", operation="read",
+                check_layer="local_data_workspace_owner",
+                denial_reason="result_owner_mismatch",
+                condition="the current Odoo user must match the Dataset Row owner_id",
+            )
+        active_header_ids = set(self._active_header_ids_for_user())
+        if any(row.result_set_id not in active_header_ids for row in rows):
+            denied = next(row for row in rows if row.result_set_id not in active_header_ids)
+            expired_header = self.env["wd.agent.result.set"].sudo().search([
+                ("id", "=", denied.result_set_id),
+                ("expires_at", "<=", fields.Datetime.now()),
+            ], limit=1)
+            if expired_header:
+                _logger.info("WD_AGENT_RESOURCE_EXPIRED %s", {
+                    "check_layer": "local_data_workspace_ttl",
+                    "model": self._name,
+                    "resource_id": denied.id,
+                    "header_id": expired_header.id,
+                    "user_id": self.env.uid,
+                    "denial_reason": "resource_expired",
+                })
+                denial_reason = "resource_expired"
+                condition = "the Dataset Row Header is past its expiry timestamp"
+            else:
+                _logger.warning("WD_AGENT_RESOURCE_ACCESS_DENIED %s", {
+                    "check_layer": "local_data_workspace_owner",
+                    "model": self._name,
+                    "resource_id": denied.id,
+                    "header_id": denied.result_set_id,
+                    "user_id": self.env.uid,
+                    "denial_reason": "header_missing_expired_or_not_owned",
+                })
+                denial_reason = "header_missing_expired_or_not_owned"
+                condition = "each Dataset Row must reference a current, unexpired Header owned by the current Odoo user"
+            raise AgentInternalAccessError(
+                "The result reference is expired or unavailable.",
+                model=self._name, field="result_set_id", operation="read",
+                check_layer="local_data_workspace_ttl",
+                denial_reason=denial_reason,
+                condition=condition,
+            )
+        return True
+
+    def read(self, fields=None, load="_classic_read"):
+        self._check_direct_row_access(self)
+        return super().read(fields=fields, load=load)
+
+    def web_read(self, specification):
+        self._check_direct_row_access(self)
+        return super().web_read(specification)
+
+    def export_data(self, fields_to_export):
+        self._check_direct_row_access(self)
+        return super().export_data(fields_to_export)
 
     result_set_id = fields.Integer(required=True, index=True, copy=False)
     owner_id = fields.Integer(required=True, index=True, copy=False)

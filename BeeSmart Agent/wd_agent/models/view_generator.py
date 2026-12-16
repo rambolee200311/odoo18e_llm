@@ -1,3 +1,4 @@
+import logging
 import re
 import uuid
 from urllib.parse import urlparse
@@ -20,6 +21,7 @@ _ACTION_PREFIX = "[BeeSmart Agent Action]"
 _GROUP_PREFIX = "BeeSmart Agent View User"
 _RESOURCE_TTL_DAYS = 30
 _DEFAULT_LIMIT = 80
+_logger = logging.getLogger(__name__)
 _ACTION_CONTEXT_HEADER_KEY = "wd_agent_header_id"
 _ACTION_CONTEXT_ACTION_KEY = "wd_agent_action_id"
 _ACTION_REFERER_PATTERN = re.compile(r"/odoo/action-(\d+)(?:/)?$")
@@ -420,16 +422,10 @@ class WdAgentViewGenerator(models.AbstractModel):
             f"{_ACTION_PREFIX} {self.env.uid} "
         ):
             resource_item = {"model": "ir.actions.act_window", "id": action.id}
-            if result_sets._is_owned_generated_resource(action, resource_item, self.env.uid):
-                candidates = result_sets.search([
-                    ("owner_id", "=", self.env.uid),
-                    ("expires_at", ">", fields.Datetime.now()),
-                ], order="id desc")
-                header = candidates.filtered(lambda item: any(
-                    ref.get("model") == "ir.actions.act_window" and ref.get("id") == action.id
-                    for ref in ((item.resource_refs_json or {}).get("resources", []))
-                    if isinstance(ref, dict)
-                ))[:1]
+            candidates = result_sets.search([], order="id desc")
+            header = next((candidate for candidate in candidates if result_sets._is_owned_generated_resource(
+                action, resource_item, self.env.uid, header=candidate,
+            )), result_sets.browse([]))
 
         if not header:
             if is_agent_hint:
@@ -455,12 +451,146 @@ class WdAgentViewGenerator(models.AbstractModel):
             raise AccessError("The Agent view resource is unavailable.")
         if not action.groups_id or not (action.groups_id & self.env.user.groups_id):
             raise AccessError("The Agent view resource is unavailable.")
+        self._check_agent_action_access(action.id)
         return {
             "action_id": action.id,
             "header_id": header.id,
             "model": action.res_model,
             "is_dataset": action.res_model == "wd.agent.result.row",
         }
+
+    @api.model
+    def _check_agent_action_access(self, action_id):
+        """Authorize a persisted Agent Action at the Odoo-native load boundary.
+
+        Returns False for ordinary Odoo actions. Agent resource identity comes
+        from the exact Header registration, never from group membership alone.
+        """
+        if type(action_id) is not int or action_id <= 0:
+            return False
+        action = self.env["ir.actions.act_window"].sudo().browse(action_id).exists()
+        if not action:
+            return False
+
+        result_sets = self.env["wd.agent.result.set"].sudo()
+        registered = []
+        expired_match = False
+        for header in result_sets.search([], order="id desc"):
+            data = header.resource_refs_json or {}
+            refs = data.get("resources", []) if isinstance(data, dict) else []
+            if any(
+                isinstance(ref, dict)
+                and ref.get("model") == "ir.actions.act_window"
+                and ref.get("id") == action.id
+                for ref in refs
+            ):
+                if header.expires_at and header.expires_at <= fields.Datetime.now():
+                    expired_match = True
+                else:
+                    registered.append(header)
+
+        if len(registered) > 1:
+            _logger.error("WD_AGENT_RESOURCE_CONFIGURATION_ERROR %s", {
+                "check_layer": "agent_resource_registration",
+                "model": "ir.actions.act_window",
+                "resource_id": action.id,
+                "denial_reason": "action_registered_by_multiple_headers",
+                "user_id": self.env.uid,
+            })
+            raise AgentInternalAccessError(
+                "The Agent view resource is unavailable.",
+                model="wd.agent.result.set", field="resource_refs_json", operation="read",
+                check_layer="agent_resource_registration",
+                denial_reason="action_registered_by_multiple_headers",
+                condition="an Agent Action must be registered by exactly one result Header",
+            )
+        if not registered:
+            if expired_match:
+                _logger.info("WD_AGENT_RESOURCE_EXPIRED %s", {
+                    "model": "ir.actions.act_window", "resource_id": action.id,
+                    "user_id": self.env.uid,
+                })
+                raise AgentInternalAccessError(
+                    "The Agent view resource has expired.",
+                    model="wd.agent.result.set", field="expires_at", operation="read",
+                    check_layer="agent_resource_ttl", denial_reason="resource_expired",
+                    condition="the registered result Header expiry is at or before the current time",
+                )
+            if action.name and action.name.startswith(_ACTION_PREFIX):
+                _logger.error("WD_AGENT_RESOURCE_CONFIGURATION_ERROR %s", {
+                    "check_layer": "agent_resource_registration",
+                    "model": "ir.actions.act_window",
+                    "resource_id": action.id,
+                    "denial_reason": "agent_action_missing_header_registration",
+                    "user_id": self.env.uid,
+                })
+                raise AgentInternalAccessError(
+                    "The Agent view resource is unavailable.",
+                    model="ir.actions.act_window", field="resource_refs_json", operation="read",
+                    check_layer="agent_resource_registration",
+                    denial_reason="agent_action_missing_header_registration",
+                    condition="an Agent-prefixed Action must have an exact Header resource reference",
+                )
+            return False
+
+        header = registered[0]
+        if header.owner_id != self.env.uid:
+            _logger.warning("WD_AGENT_RESOURCE_ACCESS_DENIED %s", {
+                "check_layer": "agent_resource_owner",
+                "model": "ir.actions.act_window",
+                "resource_id": action.id,
+                "owner_id": header.owner_id,
+                "user_id": self.env.uid,
+                "denial_reason": "resource_owner_mismatch",
+            })
+            raise AgentInternalAccessError(
+                "The Agent view resource is unavailable.",
+                model="wd.agent.result.set", field="owner_id", operation="read",
+                check_layer="agent_resource_owner", denial_reason="resource_owner_mismatch",
+                condition="the current Odoo user must match the registered Header owner_id",
+            )
+        if not header.run_key:
+            _logger.error("WD_AGENT_RESOURCE_CONFIGURATION_ERROR %s", {
+                "check_layer": "agent_resource_run", "model": "wd.agent.result.set",
+                "resource_id": action.id, "denial_reason": "registered_run_key_missing",
+                "user_id": self.env.uid,
+            })
+            raise AgentInternalAccessError(
+                "The Agent view resource is unavailable.",
+                model="wd.agent.result.set", field="run_key", operation="read",
+                check_layer="agent_resource_run", denial_reason="registered_run_key_missing",
+                condition="a registered temporary resource must belong to a nonempty Run key",
+            )
+        refs = (header.resource_refs_json or {}).get("resources", [])
+        view_ids = {ref.get("id") for ref in refs if isinstance(ref, dict) and ref.get("model") == "ir.ui.view"}
+        linked_view_ids = {view_id for view_id in (action.view_id.id, action.search_view_id.id) if view_id}
+        if not linked_view_ids.issubset(view_ids):
+            _logger.error("WD_AGENT_RESOURCE_CONFIGURATION_ERROR %s", {
+                "check_layer": "agent_resource_registration", "model": "ir.ui.view",
+                "resource_id": action.id, "denial_reason": "action_view_missing_header_registration",
+                "user_id": self.env.uid,
+            })
+            raise AgentInternalAccessError(
+                "The Agent view resource is unavailable.",
+                model="ir.ui.view", field="resource_refs_json", operation="read",
+                check_layer="agent_resource_registration",
+                denial_reason="action_view_missing_header_registration",
+                condition="every View bound to the Agent Action must be registered by the same Header",
+            )
+        if not action.groups_id or not (action.groups_id & self.env.user.groups_id):
+            _logger.warning("WD_AGENT_RESOURCE_ACCESS_DENIED %s", {
+                "check_layer": "agent_action_group_visibility", "model": "ir.actions.act_window",
+                "resource_id": action.id, "user_id": self.env.uid,
+                "denial_reason": "native_action_group_not_effective",
+            })
+            raise AgentInternalAccessError(
+                "The Agent view resource is unavailable.",
+                model="ir.actions.act_window", field="groups_id", operation="read",
+                check_layer="agent_action_group_visibility",
+                denial_reason="native_action_group_not_effective",
+                condition="the current user's effective Odoo groups must satisfy the Action groups_id restriction",
+            )
+        return True
 
     @api.model
     def _check_agent_rpc_result(self, model_name, method, args, kwargs, result):
@@ -528,18 +658,16 @@ class WdAgentViewGenerator(models.AbstractModel):
         groups = self.env["res.groups"].with_user(owner_id).sudo()
         name = f"{_GROUP_PREFIX} {owner_id}"
         group = groups.search([("name", "=", name), ("category_id", "=", False)], limit=1)
-        if group and any(user.id != owner_id for user in group.users):
-            raise AgentInternalAccessError(
-                "The private Agent view group has unexpected members.",
-                model="res.groups", field="users", operation="read",
-                check_layer="agent_private_view_group_integrity",
-                denial_reason="owner_scoped_group_contains_another_user",
-                condition="every member of the owner-specific private view group must have the owner_id",
-            )
         if not group:
             group = groups.create({"name": name, "users": [(6, 0, [owner_id])]})
         elif owner_id not in group.users.ids:
-            group.write({"users": [(4, owner_id)]})
+            raise AgentInternalAccessError(
+                "The private Agent Action group is not available to its owner.",
+                model="res.groups", field="users", operation="read",
+                check_layer="agent_action_group_visibility",
+                denial_reason="owner_missing_from_agent_action_group",
+                condition="the owner must already be a member of the owner-specific UI group; existing membership is not rewritten",
+            )
         return group
 
     @api.model

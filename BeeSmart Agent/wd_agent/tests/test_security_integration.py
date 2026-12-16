@@ -1,13 +1,16 @@
+from datetime import timedelta
 from uuid import uuid4
 
-from odoo import Command
+from odoo import Command, fields
 from odoo.exceptions import AccessError
 from odoo.tests.common import HttpCase, JsonRpcException, TransactionCase
+from odoo.tests import tagged
 from odoo.tools.safe_eval import safe_eval
 
 from ..models.agent_runtime import SafeToolExecutionError
 
 
+@tagged("cc01")
 class TestWdAgentSecurityIntegration(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -226,7 +229,6 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         self.assertIsNone(self.env["wd.agent.view.generator"]._resolve_agent_action(
             "res.partner", client_context={}, referer_path=f"/odoo/action-{regular_action.id}",
         ))
-
         self.grant.write({"perm_read": False})
         with self.assertRaisesRegex(AccessError, "Agent Object Access denies read"):
             self.generator._check_agent_rpc_result(
@@ -268,6 +270,7 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         ))
 
 
+@tagged("cc01")
 class TestWdAgentActionRpcHttp(HttpCase):
     def test_context_removed_agent_action_referer_and_manual_rpc_boundary(self):
         admin = self.env.ref("base.user_admin").sudo()
@@ -328,3 +331,210 @@ class TestWdAgentActionRpcHttp(HttpCase):
         # according to the current Odoo user's native rights.
         manual = self.make_jsonrpc_request("/web/dataset/call_kw", params=params)
         self.assertEqual(manual["records"], [])
+
+        regular_action = self.env["ir.actions.act_window"].sudo().create({
+            "name": "CC01 ordinary native action",
+            "res_model": "res.partner",
+            "view_mode": "list",
+        })
+        loaded_regular_action = self.make_jsonrpc_request(
+            "/web/action/load",
+            params={"action_id": regular_action.id, "context": {}},
+        )
+        self.assertEqual(loaded_regular_action["id"], regular_action.id)
+
+    def test_native_action_load_direct_url_rpc_and_dataset_owner_paths(self):
+        owner = self.env.ref("base.user_admin").sudo()
+        owner_password = "cc01-native-owner-test"
+        owner.password = owner_password
+
+        self.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = self.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            self.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
+
+        owner_partner = self.env["res.partner"].sudo().create({"name": "CC01 Action Owner"})
+        other_partner = self.env["res.partner"].sudo().create({"name": "CC01 Action Other"})
+        other_password = "cc01-native-other-test"
+        other = self.env["res.users"].sudo().create({
+            "name": "CC01 Action Other",
+            "login": f"cc01-action-other-{uuid4().hex}",
+            "password": other_password,
+            "partner_id": other_partner.id,
+            "groups_id": [Command.set([self.env.ref("base.group_user").id])],
+        })
+        owner.write({"partner_id": owner_partner.id})
+
+        run_key = "cc01-native-owner-" + uuid4().hex
+        result_sets = self.env["wd.agent.result.set"].with_user(owner)
+        header = result_sets._create_internal(run_key=run_key, schema_json={"columns": [{
+            "key": "value", "label": "Value", "type": "char", "slot": "char_01",
+            "visible": True, "sortable": True, "searchable": True,
+        }]})
+        result_sets._create_rows_internal(
+            header.result_ref, [{"char_01": "private row"}], run_key=run_key,
+        )
+        row = self.env["wd.agent.result.row"].sudo().search([("result_set_id", "=", header.id)], limit=1)
+        result = self.env["wd.agent.view.generator"].with_user(owner).create_result_view(
+            name="CC01 Native owner path",
+            view_type="list",
+            result_ref=header.result_ref,
+            run_key=run_key,
+        )
+        action = self.env["ir.actions.act_window"].sudo().browse(result["action_id"])
+        owner_group = action.groups_id
+        self.assertEqual(len(owner_group), 1)
+        owner_group.sudo().write({"users": [Command.link(other.id)]})
+        self.assertIn(other, owner_group.users)
+
+        # Odoo's direct URL opens the SPA shell; its native Action Load request
+        # must authorize the persisted owner before returning the Action.
+        self.authenticate(owner.login, owner_password)
+        owner_action = self.make_jsonrpc_request(
+            "/web/action/load",
+            params={"action_id": action.id, "context": {}},
+            headers={"Referer": f"{self.base_url()}/odoo/action-{action.id}"},
+        )
+        self.assertEqual(owner_action["id"], action.id)
+        owner_rows = self.make_jsonrpc_request(
+            "/web/dataset/call_kw",
+            params={
+                "model": "wd.agent.result.row", "method": "web_read",
+                "args": [[row.id], {"char_01": {}}], "kwargs": {},
+            },
+        )
+        self.assertEqual(owner_rows[0]["char_01"], "private row")
+        owner_row_search = self.make_jsonrpc_request(
+            "/web/dataset/call_kw",
+            params={
+                "model": "wd.agent.result.row", "method": "search_read",
+                "args": [[("id", "=", row.id)]],
+                "kwargs": {"fields": ["char_01"]},
+            },
+        )
+        self.assertEqual(owner_row_search, [{"id": row.id, "char_01": "private row"}])
+
+        self.authenticate(other.login, other_password)
+        forged_context = {
+            "wd_agent_header_id": header.id + 98765,
+            "wd_agent_action_id": action.id,
+            "allowed_company_ids": owner.company_ids.ids,
+        }
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/action/load",
+                params={"action_id": action.id, "context": forged_context},
+                headers={"Referer": f"{self.base_url()}/odoo/action-{action.id}"},
+            )
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/action/load",
+                params={"action_id": action.id + 98765, "context": forged_context},
+                headers={"Referer": f"{self.base_url()}/odoo/action-{action.id + 98765}"},
+            )
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/dataset/call_kw",
+                params={
+                    "model": "ir.actions.act_window", "method": "read",
+                    "args": [[action.id], ["name", "res_model", "view_id", "groups_id"]],
+                    "kwargs": {},
+                },
+            )
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/dataset/call_kw",
+                params={
+                    "model": "ir.actions.act_window", "method": "search_read",
+                    "args": [[("id", "=", action.id)]],
+                    "kwargs": {"fields": ["name", "res_model", "view_id"]},
+                },
+            )
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/dataset/call_kw",
+                params={
+                    "model": "wd.agent.result.row", "method": "web_read",
+                    "args": [[row.id], {"char_01": {}}], "kwargs": {},
+                },
+            )
+        self.assertEqual(self.make_jsonrpc_request(
+            "/web/dataset/call_kw",
+            params={
+                "model": "wd.agent.result.row", "method": "search_read",
+                "args": [[("id", "=", row.id)]],
+                "kwargs": {"fields": ["char_01"]},
+            },
+        ), [])
+        self.assertEqual(self.make_jsonrpc_request(
+            "/web/dataset/call_kw",
+            params={
+                "model": "wd.agent.result.set", "method": "search_read",
+                "args": [[("id", "=", header.id)]],
+                "kwargs": {"fields": ["result_ref", "owner_id"]},
+            },
+        ), [])
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/dataset/call_kw",
+                params={
+                    "model": "wd.agent.result.set", "method": "read",
+                    "args": [[header.id], ["result_ref", "owner_id", "run_key"]],
+                    "kwargs": {},
+                },
+            )
+
+        # The owner must still prove the exact Action/View/Header linkage and a
+        # current resource lifetime. A valid Action ID alone is insufficient.
+        self.authenticate(owner.login, owner_password)
+        original_refs = header.sudo().resource_refs_json
+        action_refs = [
+            item for item in original_refs["resources"]
+            if item["model"] == "ir.actions.act_window"
+        ]
+        view_refs = [
+            item for item in original_refs["resources"]
+            if item["model"] == "ir.ui.view"
+        ]
+        with self.assertRaises(JsonRpcException):
+            header.sudo().write({
+                "resource_refs_json": {"resources": view_refs},
+            })
+            self.make_jsonrpc_request(
+                "/web/action/load",
+                params={"action_id": action.id, "context": {}},
+                headers={"Referer": f"{self.base_url()}/odoo/action-{action.id}"},
+            )
+        header.sudo().write({"resource_refs_json": original_refs})
+
+        with self.assertRaises(JsonRpcException):
+            header.sudo().write({"run_key": ""})
+            self.make_jsonrpc_request(
+                "/web/action/load",
+                params={"action_id": action.id, "context": {}},
+                headers={"Referer": f"{self.base_url()}/odoo/action-{action.id}"},
+            )
+        header.sudo().write({"run_key": run_key})
+
+        with self.assertRaises(JsonRpcException):
+            header.sudo().write({"resource_refs_json": {"resources": action_refs}})
+            self.make_jsonrpc_request(
+                "/web/action/load",
+                params={"action_id": action.id, "context": {}},
+                headers={"Referer": f"{self.base_url()}/odoo/action-{action.id}"},
+            )
+        header.sudo().write({"resource_refs_json": original_refs})
+        self.assertTrue(view_refs)
+
+        with self.assertRaises(JsonRpcException):
+            header.sudo().write({"expires_at": fields.Datetime.now() - timedelta(seconds=1)})
+            self.make_jsonrpc_request(
+                "/web/action/load",
+                params={"action_id": action.id, "context": {}},
+                headers={"Referer": f"{self.base_url()}/odoo/action-{action.id}"},
+            )
