@@ -2,7 +2,8 @@ from datetime import timedelta
 import uuid
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import ValidationError
+from .view_generator_utils import AgentInternalAccessError
 
 
 _RESULT_TTL_DAYS = 30
@@ -101,7 +102,13 @@ class WdAgentResultSet(models.Model):
     def _get_header_internal(self, result_ref, run_key=None):
         """Resolve only the current user's unexpired result for this run."""
         if not isinstance(result_ref, str) or not result_ref:
-            raise AccessError("The result reference is unavailable.")
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.",
+                model=self._name, field="result_ref", operation="read",
+                check_layer="local_data_workspace_reference_validation",
+                denial_reason="result_reference_is_empty_or_not_text",
+                condition="result_ref must be a nonempty string",
+            )
         domain = [
             ("result_ref", "=", result_ref),
             ("owner_id", "=", self.env.uid),
@@ -111,7 +118,17 @@ class WdAgentResultSet(models.Model):
             domain.append(("run_key", "=", run_key))
         header = self.sudo().search(domain, limit=1)
         if not header:
-            raise AccessError("The result reference is unavailable.")
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.",
+                model=self._name, field="result_ref,owner_id,expires_at,run_key",
+                operation="read", check_layer="local_data_workspace_owner_scope",
+                denial_reason="no_header_matched_the_owner_run_and_expiry_domain",
+                condition=(
+                    "result_ref matches, owner_id equals the current Odoo user, "
+                    "expires_at is in the future"
+                    + (", and run_key equals the current task" if run_key is not None else "")
+                ),
+            )
         return header
 
     @api.model
@@ -157,7 +174,13 @@ class WdAgentResultSet(models.Model):
             raise ValidationError("Generated resources must be a list.")
         header = self.sudo().browse(header_id).exists()
         if not header or (self.env.uid != 1 and header.owner_id != self.env.uid):
-            raise AccessError("The result reference is unavailable.")
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.",
+                model=self._name, field="owner_id", operation="write",
+                check_layer="local_data_workspace_resource_registration",
+                denial_reason=("header_missing" if not header else "header_owner_differs_from_current_user"),
+                condition="header must exist and be owned by the current user (UID 1 is the internal exception)",
+            )
 
         stored_resources = header.resource_refs_json or {}
         current = list(stored_resources.get("resources", [])) if isinstance(stored_resources, dict) else list(stored_resources)

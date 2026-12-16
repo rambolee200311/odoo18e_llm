@@ -30,11 +30,17 @@ _PROTECTED_MODELS = frozenset({
 class AgentObjectAccessError(AccessError):
     """Access denial with a stable internal category for API diagnostics."""
 
-    def __init__(self, error_type, message, *, model_name=None, operation=None):
+    def __init__(self, error_type, message, *, model_name=None, operation=None,
+                 field_name=None, check_layer=None, denial_reason=None,
+                 permission_condition=None):
         super().__init__(message)
         self.error_type = error_type
         self.model_name = model_name
         self.operation = operation
+        self.field_name = field_name
+        self.check_layer = check_layer
+        self.denial_reason = denial_reason or error_type
+        self.permission_condition = permission_condition
 
 
 class WdAgentAccess(models.Model):
@@ -68,7 +74,7 @@ class WdAgentAccess(models.Model):
     ]
 
     @api.model
-    def _check_model_operation(self, model_name, operation, records=None):
+    def _check_model_operation(self, model_name, operation, records=None, field_name=None):
         """Check the Agent-wide grant and the current Odoo user's access.
 
         The method is intentionally private and is not wired into Runtime
@@ -83,6 +89,10 @@ class WdAgentAccess(models.Model):
                 "The requested Odoo model is unavailable.",
                 model_name=model_name if isinstance(model_name, str) else None,
                 operation=operation,
+                field_name=field_name,
+                check_layer="model_registry",
+                denial_reason="requested_model_is_not_registered",
+                permission_condition="model_name must identify a model in the active Odoo registry",
             )
         if model_name in _PROTECTED_MODELS:
             raise AgentObjectAccessError(
@@ -90,18 +100,31 @@ class WdAgentAccess(models.Model):
                 "Agent access to protected configuration is denied.",
                 model_name=model_name,
                 operation=operation,
+                field_name=field_name,
+                check_layer="agent_protected_model_policy",
+                denial_reason="model_is_in_protected_configuration_set",
+                permission_condition="model_name is listed in _PROTECTED_MODELS",
             )
 
-        grant = self.sudo().search([
+        grant = self.sudo().with_context(active_test=False).search([
             ("model_id.model", "=", model_name),
-            ("active", "=", True),
         ], limit=1)
-        if not grant or not getattr(grant, _OPERATION_FIELDS[operation]):
+        if not grant or not grant.active or not getattr(grant, _OPERATION_FIELDS[operation]):
+            reason = "no_agent_grant" if not grant else (
+                "agent_grant_inactive" if not grant.active else "operation_not_granted"
+            )
             raise AgentObjectAccessError(
                 "object_agent_denied",
                 f"Agent Object Access denies {operation} on {model_name}.",
                 model_name=model_name,
                 operation=operation,
+                field_name=field_name,
+                check_layer="agent_object_access_grant",
+                denial_reason=reason,
+                permission_condition=(
+                    f"an active wd.agent.access grant for {model_name} with "
+                    f"{_OPERATION_FIELDS[operation]}=true is required"
+                ),
             )
 
         model = self.env[model_name]
@@ -121,6 +144,13 @@ class WdAgentAccess(models.Model):
                 f"Current Odoo user access denies {operation} on {model_name}.",
                 model_name=model_name,
                 operation=operation,
+                field_name=field_name,
+                check_layer="odoo_check_access",
+                denial_reason=type(exc).__name__,
+                permission_condition=(
+                    "the current user's Odoo check_access(operation) call denied the "
+                    f"{'recordset' if records is not None else 'model'}"
+                ),
             ) from exc
         return True
 
@@ -160,7 +190,7 @@ class WdAgentAccess(models.Model):
             if not field or not field.relational or not field.comodel_name:
                 continue
             target = self.env[field.comodel_name]
-            self._check_model_operation(field.comodel_name, "read")
+            self._check_model_operation(field.comodel_name, "read", field_name=field_name)
             ids = []
             for row in rows:
                 if not isinstance(row, dict) or field_name not in row:
@@ -179,6 +209,7 @@ class WdAgentAccess(models.Model):
                     field.comodel_name,
                     "read",
                     records=target.browse(ids),
+                    field_name=field_name,
                 )
         return True
 
@@ -198,7 +229,7 @@ class WdAgentAccess(models.Model):
                     break
                 if not field.relational or not field.comodel_name:
                     break
-                self._check_model_operation(field.comodel_name, "read")
+                self._check_model_operation(field.comodel_name, "read", field_name=part)
                 model = self.env[field.comodel_name]
         return True
 
@@ -229,7 +260,7 @@ class WdAgentAccess(models.Model):
             field = model._fields.get(field_name)
             if not field or not field.relational or not field.comodel_name:
                 continue
-            self._check_model_operation(field.comodel_name, "read")
+            self._check_model_operation(field.comodel_name, "read", field_name=field_name)
             nested = field_spec.get("fields") if isinstance(field_spec, dict) else None
             if isinstance(nested, dict) and nested:
                 self._check_web_read_spec_models(field.comodel_name, nested)
@@ -264,7 +295,7 @@ class WdAgentAccess(models.Model):
             if not field or not field.relational or not field.comodel_name:
                 continue
             target_model = self.env[field.comodel_name]
-            self._check_model_operation(field.comodel_name, "read")
+            self._check_model_operation(field.comodel_name, "read", field_name=field_name)
             values = [row[field_name] for row in rows if isinstance(row, dict) and field_name in row]
             ids = list(dict.fromkeys(
                 record_id
@@ -280,6 +311,7 @@ class WdAgentAccess(models.Model):
                     field.comodel_name,
                     "read",
                     records=target_model.browse(ids),
+                    field_name=field_name,
                 )
             nested = field_spec.get("fields") if isinstance(field_spec, dict) else None
             if isinstance(nested, dict) and nested:
@@ -310,6 +342,6 @@ class WdAgentAccess(models.Model):
                     break
                 if not field.relational or not field.comodel_name:
                     break
-                self._check_model_operation(field.comodel_name, "read")
+                self._check_model_operation(field.comodel_name, "read", field_name=part)
                 model = self.env[field.comodel_name]
         return True

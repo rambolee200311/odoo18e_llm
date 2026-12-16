@@ -11,8 +11,11 @@
                         <setting string="API Key" help="Stored on the Odoo server and used only for OpenAI API requests.">
                             <field name="wd_agent_openai_api_key" password="True" groups="base.group_system"/>
                         </setting>
-                        <setting string="Model ID" help="Use GPT-6 Luna by default; switch to GPT-6 Sol for an approved comparison run.">
-                            <field name="wd_agent_model" groups="base.group_system"/>
+                        <setting string="API Base URL" help="Trusted OpenAI-compatible API endpoint. Include the API path expected by the proxy, commonly /v1. The API key is sent to this address.">
+                            <field name="wd_agent_openai_base_url" groups="base.group_system" placeholder="https://api.openai.com/v1"/>
+                        </setting>
+                        <setting string="Model ID" help="Required. The Runtime sends this configured Model ID as-is and does not select or switch models automatically.">
+                            <field name="wd_agent_model" groups="base.group_system" placeholder="Enter the Model ID for your configured endpoint"/>
                         </setting>
                     </block>
                 </app>

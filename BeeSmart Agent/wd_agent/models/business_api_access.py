@@ -1,5 +1,4 @@
 import json
-import logging
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
@@ -10,8 +9,6 @@ from .business_api_registry import (
 )
 from .view_generator_utils import SafeToolExecutionError
 
-_logger = logging.getLogger(__name__)
-
 _API_TYPE_LABELS = [
     ("model_method", "Model Method"),
     ("orm_service", "ORM Service"),
@@ -20,10 +17,11 @@ _API_TYPE_LABELS = [
 
 
 class BusinessAPIError(AccessError):
-    def __init__(self, error_type, message, details=None):
+    def __init__(self, error_type, message, details=None, permission_context=None):
         super().__init__(message)
         self.error_type = error_type
         self.details = details or {}
+        self.permission_context = permission_context or None
 
 
 class WdAgentAPIAccess(models.Model):
@@ -152,6 +150,14 @@ class WdAgentAPIAccess(models.Model):
                 "business_api_disabled",
                 "This Business API is disabled or has no enabled access record.",
                 {"api_code": api_code},
+                {
+                    "check_layer": "business_api_enabled_registry",
+                    "model": descriptor.get("model"),
+                    "field": None,
+                    "operation": "invoke",
+                    "denial_reason": "no_enabled_access_record_for_registered_api",
+                    "condition": "wd.agent.api.access must contain this api_code with enabled=true",
+                },
             )
         clean_arguments = self._validate_arguments(descriptor["parameters"], arguments)
         return descriptor, clean_arguments
@@ -199,7 +205,19 @@ class WdAgentAPIAccess(models.Model):
                     result = getattr(self.env[descriptor["model"]], descriptor["method"])(**clean_arguments)
                 elif api_type in {"orm_service", "http_stub"}:
                     if api_type == "http_stub" and not descriptor["external_scope_check"](self.env, clean_arguments):
-                        raise BusinessAPIError("business_api_external_scope_denied", "The fixed external operation is not authorized.")
+                        raise BusinessAPIError(
+                            "business_api_external_scope_denied",
+                            "The fixed external operation is not authorized.",
+                            {"api_code": descriptor["api_code"]},
+                            {
+                                "check_layer": "business_api_external_scope_check",
+                                "model": descriptor.get("model"),
+                                "field": None,
+                                "operation": "invoke",
+                                "denial_reason": "registered_external_scope_check_returned_false",
+                                "condition": "the trusted API's fixed external_scope_check returned false",
+                            },
+                        )
                     result = descriptor["handler"](self.env, clean_arguments)
                 else:
                     raise BusinessAPIError("business_api_invalid_adapter", "The registered Business API adapter is invalid.")
@@ -207,21 +225,26 @@ class WdAgentAPIAccess(models.Model):
                 return result
         except (BusinessAPIError, SafeToolExecutionError):
             raise
-        except AccessError:
+        except AccessError as exc:
             raise BusinessAPIError(
                 "business_api_record_access_denied",
                 "The current Odoo user cannot access one or more target records through this API.",
-            ) from None
+                {"api_code": descriptor["api_code"]},
+                {
+                    "check_layer": "business_api_handler_odoo_access",
+                    "model": descriptor.get("model"),
+                    "field": None,
+                    "operation": "invoke",
+                    "denial_reason": "trusted_handler_raised_odoo_access_error",
+                    "condition": "the registered API handler's current-user Odoo ORM operation raised AccessError",
+                },
+            ) from exc
         except Exception as exc:
-            _logger.error(
-                "Business API execution failed for %s (%s)",
-                descriptor["api_code"], type(exc).__name__,
-            )
             raise SafeToolExecutionError(
                 "business_api_execution_failed",
                 "The Business API execution failed; its Odoo savepoint was rolled back.",
                 {"exception_type": type(exc).__name__},
-            ) from None
+            ) from exc
 
     @api.model
     def _function_trace_summary(self, arguments, result=None):

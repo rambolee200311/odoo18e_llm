@@ -15,3 +15,4 @@ from . import test_thread_naming
 from . import test_agent_access
 from . import test_security_integration
 from . import test_export_record_rule_probe
+from . import test_function_failure_logging

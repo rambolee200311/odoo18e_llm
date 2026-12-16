@@ -2,8 +2,9 @@ import hashlib
 import json
 import uuid
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
 from ..controllers.main import _validate_knowledge_selection
@@ -303,6 +304,7 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
     def _run_fake_response(
         self, *, manifest_logger_result=True, fail_manifest_message_write=False,
         thread=None, body="provider marker", include_function_call=False,
+        model_id="gpt-6-luna", base_url="",
     ):
         document = self._document("mapping", "Provider-captured knowledge", aliases="provider marker")
         if thread:
@@ -315,8 +317,10 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
             message = self._message(body)
             thread = message.thread_id
         self.env["ir.config_parameter"].sudo().set_param("wd_agent.openai_api_key", "test-api-key")
-        self.env["ir.config_parameter"].sudo().set_param("wd_agent.model_id", "gpt-6-luna")
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.model_id", model_id)
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.openai_base_url", base_url)
         request_payloads = []
+        client_init_kwargs = []
         logged_events = []
 
         class FakeResponse:
@@ -351,6 +355,10 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         fake_client = FakeClient()
         runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
 
+        def fake_openai(*args, **kwargs):
+            client_init_kwargs.append({"args": args, "kwargs": kwargs})
+            return fake_client
+
         def fake_log(_logger, event):
             logged_events.append(event)
             if event.get("event") == "knowledge_manifest_resolved":
@@ -367,11 +375,57 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
             "odoo.addons.wd_agent.models.agent_message.WdAgentMessage.write", new=original_write,
         )
         with write_patch, patch.object(runtime_module, "log_runtime_event", side_effect=fake_log), patch(
-            "openai.OpenAI", return_value=fake_client,
+            "openai.OpenAI", side_effect=fake_openai,
         ):
             events = list(self.runtime.run_turn(thread, message))
 
+        self._last_openai_client_init = client_init_kwargs
         return message, request_payloads, logged_events, events
+
+    def test_configured_model_and_custom_base_url_reach_client_and_responses_verbatim(self):
+        model_id = "proxy-custom-model-2026"
+        base_url = "https://proxy.example.test/v1"
+
+        _message, requests, _logs, _events = self._run_fake_response(
+            model_id=model_id, base_url=base_url,
+        )
+
+        self.assertTrue(requests)
+        self.assertEqual(requests[0]["model"], model_id)
+        self.assertEqual(self._last_openai_client_init[0]["kwargs"], {
+            "api_key": "test-api-key",
+            "base_url": base_url,
+            "timeout": 180,
+            "max_retries": 0,
+        })
+
+    def test_blank_base_url_uses_sdk_default_and_keeps_configured_model(self):
+        model_id = "organization-arbitrary-model-name"
+
+        _message, requests, _logs, _events = self._run_fake_response(
+            model_id=model_id, base_url="",
+        )
+
+        self.assertTrue(requests)
+        self.assertEqual(requests[0]["model"], model_id)
+        self.assertEqual(self._last_openai_client_init[0]["kwargs"], {
+            "api_key": "test-api-key",
+            "timeout": 180,
+            "max_retries": 0,
+        })
+
+    def test_missing_model_id_fails_without_selecting_or_calling_a_model(self):
+        message = self._message("provider marker")
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.openai_api_key", "test-api-key")
+        params.search([("key", "=", "wd_agent.model_id")]).unlink()
+        openai_mock = Mock()
+
+        with patch("openai.OpenAI", openai_mock):
+            with self.assertRaisesRegex(UserError, "尚未配置 OpenAI Model ID"):
+                list(self.runtime.run_turn(message.thread_id, message))
+
+        openai_mock.assert_not_called()
 
     def test_incomplete_response_retains_partial_text_usage_and_reason_without_app_output_cap(self):
         message = self._message("provider marker")

@@ -1,16 +1,33 @@
 import re
 import xml.etree.ElementTree as ET
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
+
+
+class AgentInternalAccessError(AccessError):
+    """Access denial from an owner-scoped internal Agent operation."""
+
+    def __init__(self, message, *, model, field, operation, check_layer,
+                 denial_reason, condition):
+        super().__init__(message)
+        self.permission_context = {
+            "check_layer": check_layer,
+            "model": model,
+            "field": field,
+            "operation": operation,
+            "denial_reason": denial_reason,
+            "condition": condition,
+        }
 
 
 class SafeToolExecutionError(ValidationError):
     """A tool error whose structured message is safe to return to the model."""
 
-    def __init__(self, error_type, message, details=None):
+    def __init__(self, error_type, message, details=None, permission_context=None):
         super().__init__(message)
         self.error_type = error_type
         self.details = details or {}
+        self.permission_context = permission_context or None
 
 
 _ORDER_TERM = re.compile(r"([A-Za-z_][A-Za-z0-9_.]*)(?:\s+(asc|desc))?\Z", re.IGNORECASE)

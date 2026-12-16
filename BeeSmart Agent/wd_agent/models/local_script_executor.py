@@ -84,6 +84,7 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
             "dataset_pages": 0,
             "rpc_count": 0,
             "finished": False,
+            "permission_context": None,
         }
         try:
             with self.env.cr.savepoint():
@@ -96,6 +97,15 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                         "The script must create and finish one local result dataset.",
                     )
         except SafeToolExecutionError as exc:
+            if exc.permission_context:
+                state["permission_context"] = exc.permission_context
+            elif exc.error_type in {"result_unavailable", "result_access_denied"}:
+                state["permission_context"] = {
+                    "check_layer": "local_data_workspace_worker_rpc",
+                    "model": "wd.agent.result.set", "field": "result_ref",
+                    "operation": "read", "denial_reason": exc.error_type,
+                    "condition": "worker RPC reference did not pass current-task Local Data Workspace scope checks",
+                }
             log_runtime_event(_logger, {
                 "event": "local_script_failed",
                 "run_id": run_key,
@@ -103,14 +113,17 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 "elapsed_ms": round((time.monotonic() - started_at) * 1000),
             })
             raise
-        except AccessError:
+        except AccessError as exc:
             log_runtime_event(_logger, {
                 "event": "local_script_failed",
                 "run_id": run_key,
                 "error_type": "result_unavailable",
                 "elapsed_ms": round((time.monotonic() - started_at) * 1000),
             })
-            raise SafeToolExecutionError("result_unavailable", "One or more result references are unavailable.") from None
+            raise SafeToolExecutionError(
+                "result_unavailable", "One or more result references are unavailable.",
+                permission_context=getattr(exc, "permission_context", None),
+            ) from exc
         except Exception as exc:
             frames = [
                 {"file": item.filename, "line": item.lineno, "function": item.name}
@@ -128,7 +141,7 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 "script_execution_failed",
                 "The local Python script could not complete.",
                 {"exception_type": type(exc).__name__},
-            ) from None
+            ) from exc
 
         elapsed_ms = round((time.monotonic() - started_at) * 1000)
         result = {
@@ -324,16 +337,16 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 raise SafeToolExecutionError("output_type_mismatch", "Date output values must be ISO date strings or dates.", {"column": column["key"]})
             try:
                 return fields.Date.to_string(date.fromisoformat(value))
-            except (TypeError, ValueError):
-                raise SafeToolExecutionError("output_type_mismatch", "A date output value is invalid.", {"column": column["key"]}) from None
+            except (TypeError, ValueError) as exc:
+                raise SafeToolExecutionError("output_type_mismatch", "A date output value is invalid.", {"column": column["key"]}) from exc
         if column["type"] == "datetime":
             if isinstance(value, datetime):
                 parsed = value
             elif isinstance(value, str):
                 try:
                     parsed = datetime.fromisoformat(value)
-                except ValueError:
-                    raise SafeToolExecutionError("output_type_mismatch", "A datetime output value is invalid.", {"column": column["key"]}) from None
+                except ValueError as exc:
+                    raise SafeToolExecutionError("output_type_mismatch", "A datetime output value is invalid.", {"column": column["key"]}) from exc
             else:
                 raise SafeToolExecutionError("output_type_mismatch", "Datetime output values must be ISO strings or datetimes.", {"column": column["key"]})
             if parsed.tzinfo is not None:
@@ -442,11 +455,11 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 timeout=_PODMAN_CONTROL_TIMEOUT_SECONDS,
                 check=False,
             )
-        except (OSError, subprocess.TimeoutExpired):
+        except (OSError, subprocess.TimeoutExpired) as exc:
             raise SafeToolExecutionError(
                 "script_sandbox_unavailable",
                 "The rootless Podman image store could not be checked.",
-            ) from None
+            ) from exc
         if result.returncode == 1:
             raise SafeToolExecutionError(
                 "script_worker_image_unavailable",
@@ -725,8 +738,8 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                         raise SafeToolExecutionError("script_frame_too_large", "A local script message exceeded its size limit.")
                     try:
                         message = json.loads(line)
-                    except (UnicodeDecodeError, json.JSONDecodeError):
-                        raise SafeToolExecutionError("script_protocol_error", "The isolated Python worker returned an invalid message.") from None
+                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        raise SafeToolExecutionError("script_protocol_error", "The isolated Python worker returned an invalid message.") from exc
                     message_type = message.get("type")
                     if message_type == "rpc":
                         response = self._handle_worker_rpc(message, result_refs, run_key, state)
@@ -756,6 +769,7 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                                 "exception_type": message.get("exception_type", "UnknownError"),
                                 "frames": message.get("frames", []),
                             },
+                            permission_context=state.get("permission_context"),
                         )
                     elif message_type == "worker_error":
                         raise SafeToolExecutionError("script_worker_failed", "The isolated Python worker rejected its start request.")
@@ -763,14 +777,14 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                         raise SafeToolExecutionError("script_protocol_error", "The isolated Python worker returned an unknown message.")
         except SafeToolExecutionError:
             raise
-        except subprocess.TimeoutExpired:
-            raise SafeToolExecutionError("script_timeout", "The isolated Python worker did not exit after completion.") from None
+        except subprocess.TimeoutExpired as exc:
+            raise SafeToolExecutionError("script_timeout", "The isolated Python worker did not exit after completion.") from exc
         except (BrokenPipeError, OSError, ValueError) as exc:
             raise SafeToolExecutionError(
                 "script_worker_failed",
                 "The isolated Python worker could not complete its local data exchange.",
                 {"exception_type": type(exc).__name__},
-            ) from None
+            ) from exc
         finally:
             if selector is not None:
                 selector.close()
@@ -840,6 +854,15 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 raise SafeToolExecutionError("unsupported_script_operation", "The script requested an unsupported local dataset operation.")
             return {"type": "rpc_result", "call_id": call_id, "value": value}
         except SafeToolExecutionError as exc:
+            if exc.permission_context:
+                state["permission_context"] = exc.permission_context
+            elif exc.error_type in {"result_unavailable", "result_access_denied"}:
+                state["permission_context"] = {
+                    "check_layer": "local_data_workspace_worker_rpc",
+                    "model": "wd.agent.result.set", "field": "result_ref",
+                    "operation": "read", "denial_reason": exc.error_type,
+                    "condition": "worker RPC reference did not pass current-task Local Data Workspace scope checks",
+                }
             log_runtime_event(_logger, {
                 "event": "local_script_operation_failed",
                 "run_id": run_key,
@@ -852,7 +875,13 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 "call_id": call_id,
                 "error": {"type": exc.error_type, "message": str(exc)},
             }
-        except AccessError:
+        except AccessError as exc:
+            state["permission_context"] = getattr(exc, "permission_context", {
+                "check_layer": "local_data_workspace_worker_rpc",
+                "model": "wd.agent.result.set", "field": "result_ref",
+                "operation": "read", "denial_reason": type(exc).__name__,
+                "condition": "worker RPC attempted an internal Local Data Workspace read rejected by Odoo",
+            })
             return {
                 "type": "rpc_result",
                 "call_id": call_id,
@@ -862,10 +891,26 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
     @api.model
     def _input_header(self, result_ref, state):
         if result_ref not in state["allowed_refs"]:
-            raise SafeToolExecutionError("result_unavailable", "The script may read only the supplied result references.")
+            raise SafeToolExecutionError(
+                "result_unavailable", "The script may read only the supplied result references.",
+                permission_context={
+                    "check_layer": "local_data_workspace_worker_reference_scope",
+                    "model": "wd.agent.result.set", "field": "result_ref",
+                    "operation": "read", "denial_reason": "reference_not_in_current_task_input_set",
+                    "condition": "requested result_ref must be one of the references supplied to execute_local_script",
+                },
+            )
         header = state["headers"].get(result_ref)
         if not header:
-            raise SafeToolExecutionError("result_unavailable", "The result reference is unavailable.")
+            raise SafeToolExecutionError(
+                "result_unavailable", "The result reference is unavailable.",
+                permission_context={
+                    "check_layer": "local_data_workspace_owner_scope",
+                    "model": "wd.agent.result.set", "field": "owner_id,run_key,expires_at",
+                    "operation": "read", "denial_reason": "reference_not_resolved_for_current_owner_and_task",
+                    "condition": "reference must be current-user owned, unexpired, and bound to this task",
+                },
+            )
         return header
 
     @api.model

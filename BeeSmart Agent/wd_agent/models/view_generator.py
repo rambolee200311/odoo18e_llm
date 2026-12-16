@@ -6,6 +6,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tools.safe_eval import safe_eval
 from .view_generator_utils import (
+    AgentInternalAccessError,
     SafeToolExecutionError,
     build_list_arch,
     build_result_list_arch,
@@ -60,20 +61,37 @@ class WdAgentViewGenerator(models.AbstractModel):
                     },
                 },
             )
-        available_fields = business_model.fields_get(allfields=selected_fields, attributes=["string", "type"])
+        try:
+            available_fields = business_model.fields_get(allfields=selected_fields, attributes=["string", "type"])
+        except AccessError as exc:
+            exc.permission_context = {
+                "check_layer": "odoo_fields_get_visibility",
+                "model": model, "field": selected_fields,
+                "operation": "read", "denial_reason": type(exc).__name__,
+                "condition": "fields_get(allfields=selected_fields) raised AccessError for the current user",
+            }
+            raise
         missing_fields = [item for item in selected_fields if item not in available_fields]
         if missing_fields:
             raise SafeToolExecutionError(
                 "field_unavailable",
                 "One or more requested direct fields do not exist or are unavailable to the current user.",
                 {"fields": missing_fields},
+                permission_context={
+                    "check_layer": "odoo_fields_get_visibility",
+                    "model": model,
+                    "field": missing_fields,
+                    "operation": "read",
+                    "denial_reason": "requested_fields_missing_from_fields_get_result",
+                    "condition": "fields_get(allfields=selected_fields) did not return every requested field",
+                },
             )
         access = self.env["wd.agent.access"]
         access._check_domain_paths(model, domain)
         for field_name in selected_fields:
             field = business_model._fields[field_name]
             if field.relational and field.comodel_name:
-                access._check_model_operation(field.comodel_name, "read")
+                access._check_model_operation(field.comodel_name, "read", field_name=field_name)
 
         try:
             normalized_order = normalize_order(order)
@@ -82,7 +100,7 @@ class WdAgentViewGenerator(models.AbstractModel):
                 "invalid_order",
                 "The requested List View order has invalid syntax.",
                 {"order": order, "reason": str(exc)},
-            ) from None
+            ) from exc
         access._check_model_paths(
             model,
             [term.strip().split()[0] for term in normalized_order.split(",") if term.strip()],
@@ -90,37 +108,59 @@ class WdAgentViewGenerator(models.AbstractModel):
 
         try:
             order_query = business_model._where_calc(domain)
-        except AccessError:
+        except AccessError as exc:
+            exc.permission_context = {
+                "check_layer": "odoo_list_view_domain_check",
+                "model": model, "field": None, "operation": "read",
+                "denial_reason": type(exc).__name__,
+                "condition": "the current user's Odoo domain compilation raised AccessError",
+            }
             raise
         except Exception as exc:
             raise SafeToolExecutionError(
                 "invalid_domain",
                 "The requested List View domain is invalid for this model.",
                 {"exception_type": type(exc).__name__},
-            ) from None
+            ) from exc
         try:
             business_model._order_to_sql(normalized_order, order_query)
-        except AccessError:
+        except AccessError as exc:
+            exc.permission_context = {
+                "check_layer": "odoo_list_view_order_check",
+                "model": model,
+                "field": [term.strip().split()[0] for term in normalized_order.split(",") if term.strip()],
+                "operation": "read",
+                "denial_reason": type(exc).__name__,
+                "condition": "the current user's Odoo order validation raised AccessError",
+            }
             raise
         except Exception as exc:
             raise SafeToolExecutionError(
                 "invalid_order",
                 "The requested List View order is invalid for this model.",
                 {"order": normalized_order, "exception_type": type(exc).__name__},
-            ) from None
+            ) from exc
 
         # Search as the current user to retain ACL and record-rule checks; no
         # business record payload is read by this validation query.
         try:
             business_model.search(domain, limit=1, order=normalized_order)
-        except AccessError:
+        except AccessError as exc:
+            exc.permission_context = {
+                "check_layer": "odoo_list_view_query_validation",
+                "model": model,
+                "field": selected_fields,
+                "operation": "read",
+                "denial_reason": type(exc).__name__,
+                "condition": "the current user's search(domain, limit=1, order) used to validate the view raised AccessError",
+            }
             raise
         except Exception as exc:
             raise SafeToolExecutionError(
                 "view_query_validation_failed",
                 "The List View domain and order could not be validated.",
                 {"exception_type": type(exc).__name__},
-            ) from None
+            ) from exc
 
         owner_id = self.env.uid
         title = name.strip()[:120]
@@ -489,7 +529,13 @@ class WdAgentViewGenerator(models.AbstractModel):
         name = f"{_GROUP_PREFIX} {owner_id}"
         group = groups.search([("name", "=", name), ("category_id", "=", False)], limit=1)
         if group and any(user.id != owner_id for user in group.users):
-            raise AccessError("The private Agent view group has unexpected members.")
+            raise AgentInternalAccessError(
+                "The private Agent view group has unexpected members.",
+                model="res.groups", field="users", operation="read",
+                check_layer="agent_private_view_group_integrity",
+                denial_reason="owner_scoped_group_contains_another_user",
+                condition="every member of the owner-specific private view group must have the owner_id",
+            )
         if not group:
             group = groups.create({"name": name, "users": [(6, 0, [owner_id])]})
         elif owner_id not in group.users.ids:
