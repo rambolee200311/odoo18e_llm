@@ -10,7 +10,11 @@ from odoo.tests import tagged
 
 from ..controllers.main import _validate_knowledge_selection
 from ..models.agent_message import WdAgentMessage
-from ..models.agent_runtime import WdAgentRuntime
+from ..models.agent_runtime import (
+    _REFERENCE_KNOWLEDGE_INSTRUCTION,
+    _USER_SELECTED_SKILL_INSTRUCTION,
+    WdAgentRuntime,
+)
 
 
 @tagged("cc01")
@@ -257,8 +261,8 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
             )
 
         content = input_items[0]["content"]
-        segment = f"[Mapping: {mapping.code} | v{mapping.current_published_version_id.version_no}]\n{body}"
-        expected_block = "Relevant BeeSmart business knowledge from the current Knowledge Catalog:\n\n" + segment
+        segment = f"[BUSINESS MAPPING REFERENCE: {mapping.code} | v{mapping.current_published_version_id.version_no}]\n{body}"
+        expected_block = "Automatically loaded business knowledge — reference:\n\n" + segment
         expected_body_hash = hashlib.sha256(body.encode("utf-8")).hexdigest()
         expected_block_hash = hashlib.sha256(expected_block.encode("utf-8")).hexdigest()
         self.assertNotIn(expected_block, content)
@@ -276,6 +280,44 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         saved_manifest = json.loads(message.knowledge_manifest_json)
         self.assertEqual(saved_manifest, manifest)
         self.assertNotIn(body, message.knowledge_manifest_json)
+
+    def test_manifest_separates_user_selected_skills_from_associated_references(self):
+        mapping = self._document("mapping", "Mapping reference body")
+        selected_skill = self._document(
+            "skill", "User selected guidance body", mapping_ids=[mapping.id],
+        )
+        message = self._message("manual task", mode="manual", selected=selected_skill)
+        with patch(
+            "odoo.addons.wd_agent.models.agent_runtime.log_runtime_event", return_value=True,
+        ):
+            _, manifest, _evidence, knowledge_block = self.runtime._prepare_user_input_with_manifest(
+                message, [], run_id="manual-section-test",
+            )
+
+        self.assertIn("User-selected task Skills — execution guidance:", knowledge_block)
+        self.assertIn(
+            f"[USER-SELECTED SKILL — EXECUTION GUIDANCE: {selected_skill.code} | v1]",
+            knowledge_block,
+        )
+        self.assertIn("Automatically loaded business knowledge — reference:", knowledge_block)
+        self.assertIn(f"[BUSINESS MAPPING REFERENCE: {mapping.code} | v1]", knowledge_block)
+        self.assertLess(
+            knowledge_block.index("USER-SELECTED SKILL — EXECUTION GUIDANCE"),
+            knowledge_block.index("BUSINESS MAPPING REFERENCE"),
+        )
+        self.assertEqual(manifest["selection_mode"], "manual")
+        manifest_by_code = {item["code"]: item for item in manifest["documents"]}
+        self.assertEqual(manifest_by_code[selected_skill.code]["sources"][0]["source"], "manual")
+        self.assertEqual(
+            {source["source"] for source in manifest_by_code[mapping.code]["sources"]},
+            {"skill_association"},
+        )
+
+    def test_multiple_user_selected_skills_conflict_is_delegated_to_user_in_instructions(self):
+        self.assertIn("materially conflict", _USER_SELECTED_SKILL_INSTRUCTION)
+        self.assertIn("ask the user which business approach", _USER_SELECTED_SKILL_INSTRUCTION)
+        self.assertIn("do not choose based on Skill order", _USER_SELECTED_SKILL_INSTRUCTION)
+        self.assertNotIn("conflict_detector", _USER_SELECTED_SKILL_INSTRUCTION)
 
     def test_manifest_savepoint_failure_does_not_poison_transaction(self):
         mapping = self._document("mapping", "Savepoint body", aliases="savepoint marker")
@@ -306,7 +348,8 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
     def _run_fake_response(
         self, *, manifest_logger_result=True, fail_manifest_message_write=False,
         thread=None, body="provider marker", include_function_call=False,
-        model_id="gpt-6-luna", base_url="",
+        model_id="gpt-6-luna", base_url="", knowledge_mode="auto",
+        selected_skills=None,
     ):
         document = self._document("mapping", "Provider-captured knowledge", aliases="provider marker")
         if thread:
@@ -314,9 +357,13 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
                 "thread_id": thread.id,
                 "role": "user",
                 "body": body,
+                "knowledge_mode": knowledge_mode,
+                "knowledge_selection_ids": [(6, 0, selected_skills.ids if selected_skills else [])],
             })
         else:
-            message = self._message(body)
+            message = self._message(
+                body, mode=knowledge_mode, selected=selected_skills,
+            )
             thread = message.thread_id
         self.env["ir.config_parameter"].sudo().set_param("wd_agent.openai_api_key", "test-api-key")
         self.env["ir.config_parameter"].sudo().set_param("wd_agent.model_id", model_id)
@@ -383,6 +430,49 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
 
         self._last_openai_client_init = client_init_kwargs
         return message, request_payloads, logged_events, events
+
+    def test_manual_and_auto_plus_manual_share_user_selected_skill_instructions(self):
+        selected_skill = self._document(
+            "skill", "Use the linked picking relation", aliases="provider marker",
+        )
+
+        manual_message, manual_requests, _manual_logs, _manual_events = self._run_fake_response(
+            knowledge_mode="manual", selected_skills=selected_skill,
+        )
+        combined_message, combined_requests, _combined_logs, _combined_events = self._run_fake_response(
+            knowledge_mode="auto_plus_manual", selected_skills=selected_skill,
+        )
+
+        self.assertEqual(len(manual_requests), 1)
+        self.assertEqual(len(combined_requests), 1)
+        self.assertIn(_USER_SELECTED_SKILL_INSTRUCTION, manual_requests[0]["instructions"])
+        self.assertIn(_USER_SELECTED_SKILL_INSTRUCTION, combined_requests[0]["instructions"])
+        self.assertIn("[USER-SELECTED SKILL — EXECUTION GUIDANCE:", manual_requests[0]["instructions"])
+        self.assertIn("[USER-SELECTED SKILL — EXECUTION GUIDANCE:", combined_requests[0]["instructions"])
+        self.assertIn("[BUSINESS MAPPING REFERENCE:", combined_requests[0]["instructions"])
+        self.assertNotIn("[BUSINESS MAPPING REFERENCE:", manual_requests[0]["instructions"])
+        self.assertEqual(manual_requests[0]["instructions"].count(_USER_SELECTED_SKILL_INSTRUCTION), 1)
+        self.assertEqual(combined_requests[0]["instructions"].count(_USER_SELECTED_SKILL_INSTRUCTION), 1)
+        self.assertEqual(manual_message.knowledge_mode, "manual")
+        self.assertEqual(combined_message.knowledge_mode, "auto_plus_manual")
+
+    def test_auto_and_all_keep_loaded_knowledge_as_reference(self):
+        for mode in ("auto", "all"):
+            with self.subTest(mode=mode):
+                _message, requests, _logs, _events = self._run_fake_response(
+                    knowledge_mode=mode,
+                )
+                self.assertEqual(len(requests), 1)
+                instructions = requests[0]["instructions"]
+                self.assertIn(_REFERENCE_KNOWLEDGE_INSTRUCTION, instructions)
+                self.assertNotIn(_USER_SELECTED_SKILL_INSTRUCTION, instructions)
+                self.assertIn("[BUSINESS MAPPING REFERENCE:", instructions)
+
+    def test_manual_without_selected_skill_does_not_claim_user_selected_guidance(self):
+        _message, requests, _logs, _events = self._run_fake_response(knowledge_mode="manual")
+
+        self.assertEqual(len(requests), 1)
+        self.assertNotIn(_USER_SELECTED_SKILL_INSTRUCTION, requests[0]["instructions"])
 
     def test_configured_model_and_custom_base_url_reach_client_and_responses_verbatim(self):
         model_id = "proxy-custom-model-2026"

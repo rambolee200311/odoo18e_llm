@@ -117,6 +117,9 @@ When general Python data processing is needed over one or more Local Data Worksp
 If earlier conversation items contain a leading [[WD_AGENT_THREAD_TITLE:...]] marker, treat it as internal Thread metadata and do not repeat or show it to the user.
 """
 
+_USER_SELECTED_SKILL_INSTRUCTION = """The USER-SELECTED SKILL section contains Skills the user deliberately chose for this task. Follow their applicable business method as task guidance, not as optional reference. Before delivery, check that the chosen models, relations, record grain, filters, fields, date meanings, and output match them where applicable. If multiple user-selected Skills materially conflict on a business method and the current user request does not resolve the conflict, ask the user which business approach to use; do not choose based on Skill order. Do not silently substitute a different method or claim compliance when you could not check it. The user's explicit current business decision takes precedence over a Skill's business method; state any difference. Never bypass security, permission, or technical constraints; explain when one prevents following a Skill."""
+_REFERENCE_KNOWLEDGE_INSTRUCTION = """Supplied knowledge is business reference context. Use it as the first source for known models and relations, but do not present it as a user-selected task instruction or let it override an explicit user decision or any security, permission, or technical constraint."""
+
 
 class ResponsesIncompleteError(Exception):
     """A terminal Responses API result that contains an incomplete response."""
@@ -449,6 +452,21 @@ class WdAgentRuntime(models.AbstractModel):
             instructions = _INSTRUCTIONS
             if knowledge_block:
                 instructions = f"{_INSTRUCTIONS}\n\n{knowledge_block}"
+                selection_mode = knowledge_manifest.get("selection_mode") or "auto"
+                has_user_selected_skill = (
+                    selection_mode in {"manual", "auto_plus_manual"}
+                    and any(
+                        item.get("kind") == "skill"
+                        and any(source.get("source") == "manual" for source in item.get("sources", []))
+                        for item in knowledge_manifest.get("documents", [])
+                    )
+                )
+                mode_instruction = (
+                    _USER_SELECTED_SKILL_INSTRUCTION
+                    if has_user_selected_skill
+                    else _REFERENCE_KNOWLEDGE_INSTRUCTION
+                )
+                instructions = f"{instructions}\n\n{mode_instruction}"
             if create_skill:
                 instructions = (
                     f"{instructions}\n\n{_CREATE_SKILL_INSTRUCTION}\n\n"
@@ -2127,7 +2145,8 @@ class WdAgentRuntime(models.AbstractModel):
                 resolution_error = exc
                 warnings = [{"type": "resolver_failed", "exception_type": type(exc).__name__}]
 
-        block_segments = []
+        guidance_segments = []
+        reference_segments = []
         manifest_documents = []
         for item in documents:
             document = item["document"]
@@ -2147,9 +2166,23 @@ class WdAgentRuntime(models.AbstractModel):
 
             if version.content_sha256 and version.content_sha256 != content_hash:
                 warnings.append({"type": "published_content_hash_mismatch", "code": document.code})
-            heading = f"[{document.kind.title()}: {document.code} | v{version_no}]"
+            sources = item.get("sources", [])
+            manual_selected_skill = (
+                document.kind == "skill"
+                and any(source.get("source") == "manual" for source in sources)
+            )
+            if manual_selected_skill:
+                label = "USER-SELECTED SKILL — EXECUTION GUIDANCE"
+                destination = guidance_segments
+            elif document.kind == "mapping":
+                label = "BUSINESS MAPPING REFERENCE"
+                destination = reference_segments
+            else:
+                label = "SKILL REFERENCE"
+                destination = reference_segments
+            heading = f"[{label}: {document.code} | v{version_no}]"
             segment = f"{heading}\n{body}"
-            block_segments.append(segment)
+            destination.append(segment)
             manifest_documents.append({
                 "document_id": document.id,
                 "code": document.code,
@@ -2161,15 +2194,23 @@ class WdAgentRuntime(models.AbstractModel):
                 "associations_snapshotted": bool(version.associations_snapshotted),
                 "content_sha256": content_hash,
                 "block_segment_sha256": hashlib.sha256(segment.encode("utf-8")).hexdigest(),
-                "sources": item["sources"],
+                "sources": sources,
             })
 
         knowledge_block = ""
-        if block_segments:
-            knowledge_block = (
-                "Relevant BeeSmart business knowledge from the current Knowledge Catalog:\n\n"
-                + "\n\n---\n\n".join(block_segments)
+        block_sections = []
+        if guidance_segments:
+            block_sections.append(
+                "User-selected task Skills — execution guidance:\n\n"
+                + "\n\n---\n\n".join(guidance_segments)
             )
+        if reference_segments:
+            block_sections.append(
+                "Automatically loaded business knowledge — reference:\n\n"
+                + "\n\n---\n\n".join(reference_segments)
+            )
+        if block_sections:
+            knowledge_block = "\n\n---\n\n".join(block_sections)
         block_hash = hashlib.sha256(knowledge_block.encode("utf-8")).hexdigest()
         mode = getattr(message, "knowledge_mode", False) or "auto"
         manifest = {

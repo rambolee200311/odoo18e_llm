@@ -1,9 +1,10 @@
 # BeeSmart Agent 项目验收状态
 
-更新时间：2026-12-13
+更新时间：2026-12-17
 
 | 工作项 | 技术状态 | 业务/总体状态 | 后续安排 |
 |---|---|---|---|
+| Knowledge Mode 执行语义优化 v0.2 | `wd_agent 18.0.1.0.47`；定向 L1/L2 25 项 PASS；三个独立 Manual Thread 真实验证完成 | 用户确认技术及业务验收通过；**CLOSED（2026-12-17）** | 实施、自动化测试及三次真实任务完整证据已归档。Local Python Worker、Function 错误反馈及全量回归留待后续治理；不重开 CC-01/CC-02。见 [Final Acceptance Report](Knowledge-Mode-Execution-Semantics-v0.2/Final-Acceptance-Report-2026-12-17.md) |
 | IP-CC-01 Object Access Rights | L1 PASS；L2 PASS | 用户验收通过，正式关闭 | IHR、ATR、执行报告及原始测试证据已归档；运行时全路径集成仍属于 IP-CC-03 |
 | IP-CC-02 Business API Access Rights | 执行契约 v1.0 Frozen；L1 PASS；L2 PASS | 用户验收通过，正式关闭 | IHR、ATR、执行报告及原始证据已归档；首次全量回归及中间测试夹具失败均保留；IP-CC-03 Security Integration v1.0 已冻结，L1/L2 验收记录见本页对应交付项 |
 | IP-CC-03 Security Integration | 契约 v1.0 Frozen；L1 PASS；L2 PASS（含补充导出与 21 项回归）；L4 PENDING（跨 worker） | 用户验收通过，正式关闭 | IHR、ATR、执行报告、访问路径图及全部原始证据已归档；原生 CSV/XLSX 关联 Record Rule 探针未发现泄露；历史全量回归失败保留；跨 worker 与两项 Security TV 进入 Agent Access Control IP-CC-04 |
