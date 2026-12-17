@@ -7,15 +7,28 @@ import zipfile
 
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..models.knowledge_catalog import _content_hash
 from ..models.knowledge_transfer import _object_path
 
 
+@tagged("cc01")
 class TestWdAgentKnowledgeTransfer(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = cls.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            # Compatibility for an obsolete column left by another installed
+            # module in the shared test database; this DDL is transaction-only.
+            cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
         cls.admin = cls.env.ref("base.user_admin")
         cls.group_user = cls.env.ref("base.group_user")
         cls.regular_user = cls.env["res.users"].with_user(cls.admin).create({

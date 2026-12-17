@@ -3,12 +3,14 @@ from unittest.mock import patch
 
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..models.agent_runtime import _ThreadTitleStreamFilter
 from ..models.agent_thread import _DEFAULT_THREAD_NAME, WdAgentThread
 from ..models.agent_runtime import WdAgentRuntime
 
 
+@tagged("cc01")
 class TestWdAgentThreadNaming(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -6,12 +6,14 @@ from unittest.mock import Mock, patch
 
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..controllers.main import _validate_knowledge_selection
 from ..models.agent_message import WdAgentMessage
 from ..models.agent_runtime import WdAgentRuntime
 
 
+@tagged("cc01")
 class TestWdAgentRuntimeKnowledge(TransactionCase):
     @classmethod
     def setUpClass(cls):

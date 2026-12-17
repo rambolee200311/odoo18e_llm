@@ -7,12 +7,14 @@ from psycopg2 import IntegrityError, errors
 from odoo import api, fields, sql_db
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..models.agent_runtime import _MAPPING_DIR, _SKILL_DIR
 from ..models.knowledge_catalog import WdAgentKnowledgeDocument
 from ..hooks import post_init_hook
 
 
+@tagged("cc01")
 class TestWdAgentKnowledgeCatalog(TransactionCase):
     @classmethod
     def setUpClass(cls):

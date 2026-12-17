@@ -17,3 +17,5 @@ from . import test_agent_capabilities
 from . import test_security_integration
 from . import test_export_record_rule_probe
 from . import test_function_failure_logging
+from . import test_cc02_migration
+from . import test_view_priority

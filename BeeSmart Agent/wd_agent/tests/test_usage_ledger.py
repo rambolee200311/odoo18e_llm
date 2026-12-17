@@ -7,6 +7,7 @@ from odoo import SUPERUSER_ID, api
 from odoo.exceptions import UserError
 from odoo.modules.registry import Registry
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..models import agent_runtime as runtime_module
 from ..models.runtime_logging import response_usage_details
@@ -17,6 +18,7 @@ class _RollbackTaskCursor(Exception):
     pass
 
 
+@tagged("cc01")
 class TestWdAgentUsageLedger(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -1,6 +1,6 @@
 {
     "name": "BeeSmart Agent",
-    "version": "18.0.1.0.42",
+    "version": "18.0.1.0.46",
     "summary": "Odoo-native intelligent business execution and extension platform",
     "license": "LGPL-3",
     "depends": ["base", "web", "onlyoffice_odoo"],
@@ -21,6 +21,7 @@
     ],
     "assets": {
         "web.assets_backend": [
+            "wd_agent/static/src/js/chat_display_utils.js",
             "wd_agent/static/src/js/wd_agent_action.js",
             "wd_agent/static/src/js/attachment_preview_utils.js",
             "wd_agent/static/src/js/create_skill_ui_utils.js",
@@ -34,6 +35,7 @@
         "web.assets_unit_tests": [
             "wd_agent/static/tests/attachment_preview_utils.test.js",
             "wd_agent/static/tests/create_skill_ui_utils.test.js",
+            "wd_agent/static/tests/chat_display_utils.test.js",
         ],
     },
     "installable": True,

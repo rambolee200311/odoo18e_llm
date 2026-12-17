@@ -4,10 +4,12 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..controllers.main import _decode_generated_skill_draft
 
 
+@tagged("cc01")
 class TestWdAgentCreateSkill(TransactionCase):
     @classmethod
     def setUpClass(cls):

@@ -3,7 +3,8 @@ from datetime import timedelta
 import uuid
 from unittest.mock import patch
 
-from odoo import fields
+from odoo import Command, fields
+from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
 from odoo.tests import tagged
 
@@ -11,11 +12,22 @@ from odoo.addons.wd_agent.models.agent_runtime import SafeToolExecutionError
 from ..models import result_set as result_set_module
 
 
-@tagged("cc01")
+@tagged("cc01", "cc02")
 class TestWdAgentResultProjection(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = cls.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            # Compatibility for this older shared test database only. The DDL
+            # runs in the test transaction and is rolled back after the suite.
+            cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
         cls.runtime = cls.env["wd.agent.runtime"]
         cls.headers = cls.env["wd.agent.result.set"]
         cls.rows = cls.env["wd.agent.result.row"]
@@ -58,7 +70,7 @@ class TestWdAgentResultProjection(TransactionCase):
         })
         run_key = uuid.uuid4().hex
         result = self.runtime._search_records({
-            "model": "res.partner",
+            "model": "res.country",
             "domain": [("id", "=", partner.id)],
             "result_mode": "local",
             "order": "name asc",
@@ -86,9 +98,176 @@ class TestWdAgentResultProjection(TransactionCase):
         self.assertEqual(row.integer_05, partner.id)
         self.assertEqual(row.integer_06, partner.id * 2)
 
+    def test_many2one_record_rule_denial_preserves_projection_context(self):
+        country = self.env["res.country"].search([("currency_id", "!=", False)], limit=1)
+        if not country:
+            self.skipTest("A country with a currency is required for the relation access test.")
+
+        suffix = uuid.uuid4().hex
+        partner = self.env["res.partner"].create({
+            "name": "CC02-Projection-Restricted-Partner-" + suffix,
+            "country_id": country.id,
+            "company_id": False,
+        })
+        restricted_group = self.env["res.groups"].create({
+            "name": "CC02 Projection Record Rule " + suffix,
+        })
+        user = self.env["res.users"].create({
+            "name": "CC02 Projection Record Rule User " + suffix,
+            "login": "cc02-projection-" + suffix,
+            "company_id": self.env.company.id,
+            "company_ids": [Command.set([self.env.company.id])],
+            "groups_id": [Command.set([
+                self.env.ref("base.group_user").id,
+                restricted_group.id,
+            ])],
+        })
+        self.env["ir.rule"].create({
+            "name": "CC02 deny one relation target " + suffix,
+            "model_id": self.env["ir.model"]._get("res.country").id,
+            "domain_force": "[('id', '!=', %d)]" % country.id,
+            "groups": [Command.link(restricted_group.id)],
+            "perm_read": True,
+            "perm_create": False,
+            "perm_write": False,
+            "perm_unlink": False,
+        })
+
+        access_model = self.env["wd.agent.access"].sudo().with_context(active_test=False)
+        for model_name in ("res.partner", "res.country"):
+            model_record = self.env["ir.model"]._get(model_name)
+            grant = access_model.search([("model_id", "=", model_record.id)], limit=1)
+            values = {
+                "model_id": model_record.id,
+                "active": True,
+                "perm_read": True,
+                "perm_create": False,
+                "perm_write": False,
+                "perm_unlink": False,
+            }
+            if grant:
+                grant.write(values)
+            else:
+                access_model.create(values)
+
+        source_user_model = self.env["res.partner"].with_user(user)
+        source_user_model.browse(partner.id).check_access("read")
+        with self.assertRaises(AccessError):
+            self.env["res.country"].with_user(user).browse(country.id).check_access("read")
+
+        run_key = uuid.uuid4().hex
+        with self.assertRaises(SafeToolExecutionError) as denied:
+            self.runtime.with_user(user)._search_records({
+                "model": "res.partner",
+                "domain": [("id", "=", partner.id)],
+                "result_mode": "local",
+                "order": "id asc",
+                "columns": [
+                    {"key": "partner", "label": "Partner", "type": "char", "source": "name"},
+                    {"key": "country", "label": "Country", "type": "char", "source": "country_id.name"},
+                ],
+            }, {}, run_key=run_key)
+
+        self.assertEqual(denied.exception.error_type, "business_data_access_denied")
+        self.assertEqual(denied.exception.permission_context, {
+            "check_layer": "odoo_check_access",
+            "model": "res.country",
+            "field": "country_id",
+            "operation": "read",
+            "denial_reason": "AccessError",
+            "condition": "the current user's Odoo check_access(operation) call denied the recordset",
+            "source_model": "res.partner",
+            "source_field": "country_id.name",
+            "target_model": "res.country",
+        })
+        self.assertEqual(
+            self.headers.sudo().search_count([("run_key", "=", run_key)]),
+            0,
+            "A denied relation projection must not retain a partial Dataset.",
+        )
+
+    def test_model_read_and_many2one_projection_allow_when_target_has_no_read_rules(self):
+        country = self.env["res.country"].search([("currency_id", "!=", False)], limit=1)
+        if not country:
+            self.skipTest("A country with a currency is required for the no-rule access test.")
+        country_model = self.env["ir.model"]._get("res.country")
+        active_read_rules = self.env["ir.rule"].sudo().search([
+            ("model_id", "=", country_model.id),
+            ("active", "=", True),
+            ("perm_read", "=", True),
+        ])
+        self.assertFalse(active_read_rules, "res.country must have no applicable Read Record Rules in this test environment.")
+
+        suffix = uuid.uuid4().hex
+        partner = self.env["res.partner"].create({
+            "name": "CC02-Projection-No-Rule-Partner-" + suffix,
+            "country_id": country.id,
+            "company_id": False,
+        })
+        user = self.env["res.users"].create({
+            "name": "CC02 Projection No Rule User " + suffix,
+            "login": "cc02-projection-no-rule-" + suffix,
+            "company_id": self.env.company.id,
+            "company_ids": [Command.set([self.env.company.id])],
+            "groups_id": [Command.set([self.env.ref("base.group_user").id])],
+        })
+
+        access_model = self.env["wd.agent.access"].sudo().with_context(active_test=False)
+        for model_name in ("res.partner", "res.country"):
+            model_record = self.env["ir.model"]._get(model_name)
+            grant = access_model.search([("model_id", "=", model_record.id)], limit=1)
+            values = {
+                "model_id": model_record.id,
+                "active": True,
+                "perm_read": True,
+                "perm_create": False,
+                "perm_write": False,
+                "perm_unlink": False,
+            }
+            if grant:
+                grant.write(values)
+            else:
+                access_model.create(values)
+
+        user_country_model = self.env["res.country"].with_user(user)
+        user_country_model.check_access("read")
+        sample = self.runtime.with_user(user)._search_records({
+            "model": "res.country",
+            "domain": [("id", "=", country.id)],
+            "fields": ["name"],
+            "result_mode": "sample",
+            "limit": 10,
+            "offset": 0,
+        }, {}, run_key=uuid.uuid4().hex)
+        self.assertEqual(sample["count"], 1)
+        self.assertEqual(sample["records"][0]["name"], country.name)
+
+        run_key = uuid.uuid4().hex
+        projected = self.runtime.with_user(user)._search_records({
+            "model": "res.partner",
+            "domain": [("id", "=", partner.id)],
+            "result_mode": "local",
+            "order": "id asc",
+            "columns": [
+                {"key": "partner", "label": "Partner", "type": "char", "source": "name"},
+                {"key": "country", "label": "Country", "type": "char", "source": "country_id.name"},
+            ],
+        }, {}, run_key=run_key)
+        self.assertEqual(projected["result_count"], 1)
+        header = self.headers.with_user(user)._get_header_internal(projected["result_ref"], run_key=run_key)
+        result_row = self.rows.sudo().search([("result_set_id", "=", header.id)], limit=1)
+        self.assertEqual(result_row.char_02, country.name)
+
     def test_complete_projection_uses_stable_pages_larger_than_one_batch(self):
         total = 1_105
         names = ["CC02-PAGE-%04d" % (index // 2) for index in range(total)]
+        thread_model = self.env["ir.model"]._get("wd.agent.thread")
+        thread_grant = self.env["wd.agent.access"].sudo().search(
+            [("model_id", "=", thread_model.id)], limit=1,
+        )
+        if not thread_grant:
+            thread_grant = self.env["wd.agent.access"].sudo().create({"model_id": thread_model.id})
+        thread_grant.write({"active": True, "perm_read": True})
         source_records = self.env["wd.agent.thread"].create([{"name": name} for name in names])
         expected = source_records.sorted(lambda record: (record.name, record.id))
         run_key = uuid.uuid4().hex
@@ -246,6 +425,7 @@ class TestWdAgentResultProjection(TransactionCase):
         search_view = self.env["ir.ui.view"].sudo().browse(result["search_view_id"])
         self.assertTrue(result["url"].startswith("/odoo/action-"))
         self.assertEqual(action.res_model, "wd.agent.result.row")
+        self.assertEqual(action.view_id.id, list_view.id)
         self.assertEqual(ast.literal_eval(action.domain), [("result_set_id", "=", header.id)])
         self.assertEqual(action.search_view_id.id, search_view.id)
         self.assertIn('string="显示名称"', list_view.arch_db)
@@ -253,6 +433,11 @@ class TestWdAgentResultProjection(TransactionCase):
         self.assertIn("default_order=\"float_02 desc, sequence asc, id asc\"", list_view.arch_db)
         self.assertIn('name="char_01"', search_view.arch_db)
         self.assertIn('name="float_02"', search_view.arch_db)
+        self.assertEqual(list_view.priority, 9999)
+        self.assertEqual(search_view.priority, 9999)
+        self.assertIn('create="false"', list_view.arch_db)
+        self.assertIn('edit="false"', list_view.arch_db)
+        self.assertIn('delete="false"', list_view.arch_db)
         resource_models = {item["model"] for item in header.resource_refs_json["resources"]}
         self.assertEqual(resource_models, {"ir.actions.act_window", "ir.ui.view"})
         self.assertEqual(len(header.resource_refs_json["resources"]), 3)
@@ -288,17 +473,11 @@ class TestWdAgentResultProjection(TransactionCase):
         self.assertNotIn("export_records", definitions)
         self.assertEqual(
             {name for name in definitions if name.startswith("create_")},
-            {"create_model_view", "create_recordset_view", "create_dataset_view"},
+            {"create_dataset_view"},
         )
         self.assertNotIn("create_view", definitions)
-        model_view = definitions["create_model_view"]["parameters"]
-        self.assertEqual(set(model_view["required"]), {"name", "view_type", "model", "domain", "fields", "order"})
-        self.assertNotIn("result_ref", model_view["properties"])
-        recordset_view = definitions["create_recordset_view"]["parameters"]
-        self.assertEqual(set(recordset_view["required"]), {"name", "view_type", "model", "domain", "fields", "order", "result_refs"})
-        self.assertEqual(recordset_view["properties"]["result_refs"]["type"], "array")
-        self.assertEqual(recordset_view["properties"]["result_refs"]["minItems"], 1)
-        self.assertNotIn("result_ref", recordset_view["properties"])
+        self.assertNotIn("create_model_view", definitions)
+        self.assertNotIn("create_recordset_view", definitions)
         dataset_view = definitions["create_dataset_view"]["parameters"]
         self.assertEqual(set(dataset_view["required"]), {"name", "view_type", "result_ref"})
         self.assertEqual(dataset_view["properties"]["result_ref"]["type"], "string")
@@ -308,11 +487,13 @@ class TestWdAgentResultProjection(TransactionCase):
         search_records = definitions["search_records"]["parameters"]["properties"]
         self.assertIn("columns", search_records)
         self.assertIn("order_by", search_records)
+        self.assertNotIn("result_field", search_records)
         self.assertNotIn("join", definitions["transform_result"]["parameters"]["properties"])
 
     def test_materialization_failure_logs_redacted_exception_phase_and_batch_position(self):
         partner = self.env["res.partner"].create({"name": "CC-materialization-log-partner"})
         run_key = uuid.uuid4().hex
+        headers_before = self.headers.sudo().search_count([("run_key", "=", run_key)])
 
         with patch("odoo.addons.wd_agent.models.agent_runtime.log_runtime_event") as log_event:
             with patch.object(
@@ -336,11 +517,15 @@ class TestWdAgentResultProjection(TransactionCase):
         self.assertEqual(event["batch_index"], 1)
         self.assertEqual(event["offset"], 0)
         self.assertEqual(event["exception_type"], "RuntimeError")
-        self.assertNotIn("secret-value", event["exception_message"])
-        self.assertNotIn("Private Person", event["exception_message"])
-        self.assertNotIn("SELECT *", event["exception_message"])
+        # The structured event intentionally omits exception text altogether;
+        # only safe type and stack-frame metadata are logged.
+        self.assertNotIn("exception_message", event)
+        self.assertNotIn("secret-value", repr(event))
+        self.assertNotIn("Private Person", repr(event))
+        self.assertNotIn("SELECT *", repr(event))
         self.assertTrue(event["traceback"])
         self.assertTrue(all({"file", "line", "function"}.issubset(frame) for frame in event["traceback"]))
+        self.assertEqual(self.headers.sudo().search_count([("run_key", "=", run_key)]), headers_before)
 
     def test_references_are_current_user_and_run_scoped(self):
         header, run_key = self._make_float_result([1.0])
@@ -381,7 +566,7 @@ class TestWdAgentResultProjection(TransactionCase):
                 "order": "id asc",
                 "result_refs": [header.result_ref],
             }, [], [], None, {}, run_key=run_key)
-        self.assertEqual(recordset_error.exception.error_type, "stale_resource")
+        self.assertEqual(recordset_error.exception.error_type, "unsupported_result_view_source")
 
         with self.assertRaises(SafeToolExecutionError) as script_error:
             self.env["wd.agent.local.script.executor"].execute(
@@ -414,4 +599,21 @@ class TestWdAgentResultProjection(TransactionCase):
                 for index in range(33)
             ])
         self.assertEqual(over_capacity.exception.error_type, "column_capacity_exceeded")
+
+    def test_sample_results_cannot_be_promoted_to_complete_dataset_views(self):
+        sample = self.runtime._search_records({
+            "model": "res.partner", "domain": [], "fields": ["name"],
+            "limit": 1, "offset": 0, "result_mode": "sample",
+        })
+        self.assertIn("records", sample)
+        self.assertNotIn("result_ref", sample)
+        views_before = self.env["ir.ui.view"].sudo().search_count([])
+        with self.assertRaises(SafeToolExecutionError) as caught:
+            self.runtime._execute_tool("create_dataset_view", {
+                "name": "Sample must not become a complete result",
+                "view_type": "list",
+                "result_ref": sample.get("result_ref"),
+            }, [], [], None, {}, run_key=uuid.uuid4().hex)
+        self.assertEqual(caught.exception.error_type, "invalid_parameter_type")
+        self.assertEqual(self.env["ir.ui.view"].sudo().search_count([]), views_before)
 

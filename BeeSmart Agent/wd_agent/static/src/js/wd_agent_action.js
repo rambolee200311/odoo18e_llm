@@ -7,6 +7,13 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { getAttachmentExtension, getOnlyofficePreviewUrl, isOnlyofficePreviewable } from "./attachment_preview_utils";
 import { getCreateSkillOutcome, openPersistedSkillDraft } from "./create_skill_ui_utils";
+import {
+    formatMessageTimestamp,
+    getAvatarInitials,
+    getDisplayMessageBody,
+    getKnowledgeModeLabel,
+    shouldSendOnEnter,
+} from "./chat_display_utils";
 
 class WdAgentAttachmentList extends AttachmentList {
     static props = ["attachments", "unlinkAttachment", "imagesHeight", "messageSearch?", "onlyofficeFormats"];
@@ -33,6 +40,7 @@ export class WdAgentAction extends Component {
         this.orm = useService("orm");
         this.notification = useService("notification");
         this.action = useService("action");
+        this.currentUser = user;
         this.state = useState({
             threads: [], messages: [], activeThreadId: null, text: "", files: [],
             loading: true, busy: false, operation: null, liveText: "", toolEvents: [],
@@ -40,6 +48,7 @@ export class WdAgentAction extends Component {
             knowledgeMode: "auto", knowledgeDocuments: [], knowledgeSelectionIds: [],
             editingThreadName: false, threadNameDraft: "",
             onlyofficeFormats: [],
+            userAvatarFailed: false,
         });
         this.contextSnapshot = this._captureBusinessContext(this.props.action || {});
         onWillStart(async () => {
@@ -47,6 +56,32 @@ export class WdAgentAction extends Component {
             await this._loadKnowledgeDocuments();
             await this._loadThreads();
         });
+    }
+
+    get currentUserAvatarUrl() {
+        return this.currentUser.partnerId
+            ? `/web/image/res.partner/${this.currentUser.partnerId}/avatar_128?unique=${encodeURIComponent(this.currentUser.writeDate || "")}`
+            : null;
+    }
+
+    get currentUserInitials() {
+        return getAvatarInitials(this.currentUser.name || this.currentUser.login);
+    }
+
+    onUserAvatarError() {
+        this.state.userAvatarFailed = true;
+    }
+
+    messageTimestamp(value) {
+        return formatMessageTimestamp(value, this.currentUser.tz);
+    }
+
+    messageDateTime(value) {
+        return value ? `${value.replace(" ", "T")}Z` : undefined;
+    }
+
+    knowledgeModeLabel(mode) {
+        return getKnowledgeModeLabel(mode);
     }
 
     async _loadOnlyofficeFormats() {
@@ -140,9 +175,8 @@ export class WdAgentAction extends Component {
             "ir.attachment", [["id", "in", ids]], ["name", "mimetype"]
         ) : [];
         const byId = Object.fromEntries(attachments.map((attachment) => [attachment.id, attachment]));
-        this.state.messages = messages.map((message) => ({
-            ...message,
-            attachments: (message.attachment_ids || []).map((id) => {
+        this.state.messages = messages.map((message) => {
+            const messageAttachments = (message.attachment_ids || []).map((id) => {
                 const attachment = byId[id];
                 if (!attachment?.name) return null;
                 const mimetype = attachment.mimetype || "application/octet-stream";
@@ -160,8 +194,13 @@ export class WdAgentAction extends Component {
                     urlQueryParams: {},
                     downloadUrl: `/web/content/${id}?download=true`,
                 };
-            }).filter(Boolean),
-        }));
+            }).filter(Boolean);
+            return {
+                ...message,
+                attachments: messageAttachments,
+                displayBody: getDisplayMessageBody(message.body, messageAttachments.length > 0),
+            };
+        });
         const latestUserMessage = [...messages].reverse().find((message) => message.role === "user");
         this.state.knowledgeMode = latestUserMessage?.knowledge_mode || "auto";
         const availableSkillIds = new Set(this.state.knowledgeDocuments.map((document) => document.id));
@@ -210,6 +249,14 @@ export class WdAgentAction extends Component {
         this.state.text = ev.target.value;
     }
 
+    onComposerKeydown(ev) {
+        if (!shouldSendOnEnter(ev)) {
+            return;
+        }
+        ev.preventDefault();
+        void this.sendMessage(ev);
+    }
+
     onFileChange(ev) {
         this.state.files = Array.from(ev.target.files || []);
     }
@@ -234,27 +281,27 @@ export class WdAgentAction extends Component {
     }
 
     async sendMessage(ev) {
-        ev.preventDefault();
+        ev?.preventDefault?.();
         if (this.state.busy || (!this.state.text.trim() && !this.state.files.length)) return;
-        if (!this.state.activeThreadId) await this.createThread();
-        const form = new FormData();
-        form.append("csrf_token", odoo.csrf_token);
-        form.append("thread_id", String(this.state.activeThreadId));
-        form.append("message", this.state.text.trim());
-        form.append("knowledge_mode", this.state.knowledgeMode);
-        form.append("knowledge_selection_ids", JSON.stringify(this.state.knowledgeSelectionIds));
-        form.append("business_context", JSON.stringify(this.contextSnapshot));
-        for (const file of this.state.files) form.append("files", file, file.name);
-
+        const sentText = this.state.text.trim();
+        const sentFiles = [...this.state.files];
         this.state.busy = true;
         this.state.operation = "send";
         this.state.liveText = "";
         this.state.toolEvents = [];
-        const sentText = this.state.text.trim();
-        const sentFiles = [...this.state.files];
-        this.state.text = "";
-        this.state.files = [];
         try {
+            if (!this.state.activeThreadId) await this.createThread();
+            const form = new FormData();
+            form.append("csrf_token", odoo.csrf_token);
+            form.append("thread_id", String(this.state.activeThreadId));
+            form.append("message", sentText);
+            form.append("knowledge_mode", this.state.knowledgeMode);
+            form.append("knowledge_selection_ids", JSON.stringify(this.state.knowledgeSelectionIds));
+            form.append("business_context", JSON.stringify(this.contextSnapshot));
+            for (const file of sentFiles) form.append("files", file, file.name);
+
+            this.state.text = "";
+            this.state.files = [];
             const response = await fetch("/wd_agent/send", {
                 method: "POST", body: form, credentials: "same-origin",
             });
@@ -268,7 +315,8 @@ export class WdAgentAction extends Component {
             await this.selectThread(this.state.activeThreadId);
         } catch {
             this.notification.add("请求未完成；请查看会话中的错误信息后再继续。", { type: "danger" });
-            if (sentText) this.state.text = sentText;
+            this.state.text = sentText;
+            this.state.files = sentFiles;
         } finally {
             this.state.busy = false;
             this.state.operation = null;

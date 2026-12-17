@@ -102,6 +102,10 @@ class AgentAwareAction(Action):
 
     @http.route()
     def load(self, action_id, context=None):
+        # Reject expired Agent Actions before Odoo resolves their source-model
+        # view. A post-load check alone permits a retired direct-model Action
+        # to reach native default-view resolution before being rejected.
+        _check_action_ids(action_id)
         result = super().load(action_id, context=context)
         if isinstance(result, dict) and result.get("type") == "ir.actions.act_window":
             _check_action_ids(result.get("id"))

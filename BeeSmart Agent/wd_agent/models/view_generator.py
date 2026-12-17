@@ -1,6 +1,7 @@
 import logging
 import re
 import uuid
+from datetime import timedelta
 from urllib.parse import urlparse
 
 from odoo import api, fields, models
@@ -9,10 +10,8 @@ from odoo.tools.safe_eval import safe_eval
 from .view_generator_utils import (
     AgentInternalAccessError,
     SafeToolExecutionError,
-    build_list_arch,
     build_result_list_arch,
     build_result_search_arch,
-    normalize_order,
 )
 
 
@@ -32,194 +31,131 @@ class WdAgentViewGenerator(models.AbstractModel):
     _description = "BeeSmart Agent Native View Generator"
 
     @api.model
-    def create_view(self, name, view_type, model, domain, fields, order, run_key=None):
-        """Create an owner-scoped native view and return its Odoo URL."""
-        if view_type != "list":
-            raise ValidationError("Only the native List View is currently supported.")
-        if not isinstance(name, str) or not name.strip():
-            raise ValidationError("A view name is required.")
-        if not isinstance(domain, list):
-            raise ValidationError("Domain must be a list.")
-        if not isinstance(fields, list) or not fields or any(not isinstance(item, str) for item in fields):
-            raise ValidationError("At least one readable field is required.")
-
-        business_model = self._readable_model(model)
-        selected_fields = list(dict.fromkeys(item.strip() for item in fields if item.strip()))
-        relation_fields = [item for item in selected_fields if "." in item]
-        if relation_fields:
-            raise SafeToolExecutionError(
-                "unsupported_relation_path",
-                "Direct-model List Views cannot display related field paths. For readable scalar paths through Many2one fields, use search_records with result_mode='local' and columns.source, then create_dataset_view with the returned dataset result_ref. One2many and Many2many fan-out is not supported by local projection.",
-                {
-                    "mode": "direct_model",
-                    "fields": relation_fields,
-                    "alternative": {
-                        "tool": "search_records",
-                        "result_mode": "local",
-                        "column_source_paths": True,
-                        "then_tool": "create_dataset_view",
-                        "reference_parameter": "result_ref",
-                        "supported_relation_paths": ["many2one"],
-                    },
-                },
-            )
-        try:
-            available_fields = business_model.fields_get(allfields=selected_fields, attributes=["string", "type"])
-        except AccessError as exc:
-            exc.permission_context = {
-                "check_layer": "odoo_fields_get_visibility",
-                "model": model, "field": selected_fields,
-                "operation": "read", "denial_reason": type(exc).__name__,
-                "condition": "fields_get(allfields=selected_fields) raised AccessError for the current user",
-            }
-            raise
-        missing_fields = [item for item in selected_fields if item not in available_fields]
-        if missing_fields:
-            raise SafeToolExecutionError(
-                "field_unavailable",
-                "One or more requested direct fields do not exist or are unavailable to the current user.",
-                {"fields": missing_fields},
-                permission_context={
-                    "check_layer": "odoo_fields_get_visibility",
-                    "model": model,
-                    "field": missing_fields,
-                    "operation": "read",
-                    "denial_reason": "requested_fields_missing_from_fields_get_result",
-                    "condition": "fields_get(allfields=selected_fields) did not return every requested field",
-                },
-            )
-        access = self.env["wd.agent.access"]
-        access._check_domain_paths(model, domain)
-        for field_name in selected_fields:
-            field = business_model._fields[field_name]
-            if field.relational and field.comodel_name:
-                access._check_model_operation(field.comodel_name, "read", field_name=field_name)
-
-        try:
-            normalized_order = normalize_order(order)
-        except ValueError as exc:
-            raise SafeToolExecutionError(
-                "invalid_order",
-                "The requested List View order has invalid syntax.",
-                {"order": order, "reason": str(exc)},
-            ) from exc
-        access._check_model_paths(
-            model,
-            [term.strip().split()[0] for term in normalized_order.split(",") if term.strip()],
+    def create_view(self, name=None, view_type=None, model=None, domain=None, fields=None, order=None, run_key=None):
+        """Retired: Agent query-result views must be backed by a persisted Dataset."""
+        raise SafeToolExecutionError(
+            "unsupported_result_view_source",
+            "Agent-generated query List Views can only be created from a complete Local Data Workspace Dataset.",
+            {"required_function": "create_dataset_view"},
         )
 
-        try:
-            order_query = business_model._where_calc(domain)
-        except AccessError as exc:
-            exc.permission_context = {
-                "check_layer": "odoo_list_view_domain_check",
-                "model": model, "field": None, "operation": "read",
-                "denial_reason": type(exc).__name__,
-                "condition": "the current user's Odoo domain compilation raised AccessError",
-            }
-            raise
-        except Exception as exc:
-            raise SafeToolExecutionError(
-                "invalid_domain",
-                "The requested List View domain is invalid for this model.",
-                {"exception_type": type(exc).__name__},
-            ) from exc
-        try:
-            business_model._order_to_sql(normalized_order, order_query)
-        except AccessError as exc:
-            exc.permission_context = {
-                "check_layer": "odoo_list_view_order_check",
-                "model": model,
-                "field": [term.strip().split()[0] for term in normalized_order.split(",") if term.strip()],
-                "operation": "read",
-                "denial_reason": type(exc).__name__,
-                "condition": "the current user's Odoo order validation raised AccessError",
-            }
-            raise
-        except Exception as exc:
-            raise SafeToolExecutionError(
-                "invalid_order",
-                "The requested List View order is invalid for this model.",
-                {"order": normalized_order, "exception_type": type(exc).__name__},
-            ) from exc
+    @api.model
+    def _migrate_legacy_direct_actions(self):
+        """Expire precisely registered legacy business-model Actions and hide their Views."""
+        result_sets = self.env["wd.agent.result.set"].sudo()
+        actions = self.env["ir.actions.act_window"].sudo()
+        views = self.env["ir.ui.view"].sudo()
+        headers = result_sets.search([], order="id")
+        action_headers = {}
+        view_headers = {}
+        for header in headers:
+            resource_value = header.resource_refs_json or {}
+            resources = resource_value.get("resources", []) if isinstance(resource_value, dict) else []
+            for item in resources:
+                if not isinstance(item, dict):
+                    continue
+                key = (item.get("model"), item.get("id"))
+                if key[0] == "ir.actions.act_window":
+                    action_headers.setdefault(key[1], []).append(header)
+                elif key[0] == "ir.ui.view":
+                    view_headers.setdefault(key[1], []).append(header)
 
-        # Search as the current user to retain ACL and record-rule checks; no
-        # business record payload is read by this validation query.
-        try:
-            business_model.search(domain, limit=1, order=normalized_order)
-        except AccessError as exc:
-            exc.permission_context = {
-                "check_layer": "odoo_list_view_query_validation",
-                "model": model,
-                "field": selected_fields,
-                "operation": "read",
-                "denial_reason": type(exc).__name__,
-                "condition": "the current user's search(domain, limit=1, order) used to validate the view raised AccessError",
+        report = {"actions_expired": [], "views_disabled": [], "already_expired": [], "already_inactive": [], "skipped": [], "snapshot": []}
+        now = fields.Datetime.now()
+        stale_at = now - timedelta(seconds=1)
+        registered_action_ids = set(action_headers)
+        unregistered_agent_actions = actions.search([
+            ("name", "=like", f"{_ACTION_PREFIX}%"),
+            ("res_model", "!=", "wd.agent.result.row"),
+        ])
+        for action in unregistered_agent_actions.filtered(lambda item: item.id not in registered_action_ids):
+            report["skipped"].append({
+                "action_id": action.id,
+                "res_model": action.res_model,
+                "reason": "agent_action_missing_header_registration",
+            })
+        for action_id, registered_headers in action_headers.items():
+            action = actions.browse(action_id).exists()
+            if not action or action.res_model == "wd.agent.result.row":
+                continue
+            if len(registered_headers) != 1:
+                report["skipped"].append({"action_id": action_id, "reason": "action_registration_not_unique"})
+                continue
+            header = registered_headers[0]
+            owner_prefix = f"{_ACTION_PREFIX} {header.owner_id} "
+            if (
+                not action.name
+                or not action.name.startswith(owner_prefix)
+                or action.create_uid.id != header.owner_id
+            ):
+                report["skipped"].append({"action_id": action_id, "header_id": header.id, "reason": "agent_action_identity_not_verified"})
+                continue
+
+            registered_view_ids = {
+                resource_id for resource_id, resource_headers in view_headers.items()
+                if header in resource_headers
             }
-            raise
-        except Exception as exc:
-            raise SafeToolExecutionError(
-                "view_query_validation_failed",
-                "The List View domain and order could not be validated.",
-                {"exception_type": type(exc).__name__},
-            ) from exc
-
-        owner_id = self.env.uid
-        title = name.strip()[:120]
-        arch = build_list_arch(selected_fields, normalized_order)
-        resources = self.env["ir.ui.view"].with_user(owner_id).sudo()
-        actions = self.env["ir.actions.act_window"].with_user(owner_id).sudo()
-
-        with self.env.cr.savepoint():
-            owner_group = self._owner_group(owner_id)
-            header = self.env["wd.agent.result.set"]._create_internal(
-                run_key=run_key or uuid.uuid4().hex,
-                schema_json=[],
+            candidate_views = views.browse(list(registered_view_ids)).exists().filtered(
+                lambda view: view.model == action.res_model
             )
-            view = resources.create({
-                "name": f"{_VIEW_PREFIX} {owner_id} {title}",
-                "model": business_model._name,
-                "type": "list",
-                "mode": "primary",
-                "arch_db": arch,
-                "groups_id": [(6, 0, [owner_group.id])],
-            })
-            action = actions.create({
-                "name": f"{_ACTION_PREFIX} {owner_id} {title}",
-                "res_model": business_model._name,
-                "view_mode": "list",
-                "view_id": view.id,
-                "domain": repr(domain),
-                "context": repr({
-                    "allowed_company_ids": self.env.companies.ids,
-                    _ACTION_CONTEXT_HEADER_KEY: header.id,
-                }),
-                "target": "current",
-                "mobile_view_mode": "list",
-                "limit": _DEFAULT_LIMIT,
-                "groups_id": [(6, 0, [owner_group.id])],
-            })
-            action.write({
-                "context": repr({
-                    "allowed_company_ids": self.env.companies.ids,
-                    _ACTION_CONTEXT_HEADER_KEY: header.id,
-                    _ACTION_CONTEXT_ACTION_KEY: action.id,
+            registered_views = candidate_views.filtered(
+                lambda view: view.model == action.res_model
+                and view.name
+                and view.name.startswith(f"{_VIEW_PREFIX} {header.owner_id} ")
+                and view.create_uid.id == header.owner_id
+            )
+            verified_view_ids = set(registered_views.ids)
+            for view in candidate_views.filtered(lambda item: item.id not in verified_view_ids):
+                report["skipped"].append({
+                    "view_id": view.id,
+                    "action_id": action.id,
+                    "reason": "agent_view_identity_not_verified",
                 })
-            })
-            self.env["wd.agent.result.set"]._register_resources_internal(header.id, [
-                {"model": "ir.actions.act_window", "id": action.id},
-                {"model": "ir.ui.view", "id": view.id},
+            menu_refs = self.env["ir.ui.menu"].sudo().search([
+                ("action", "=", f"ir.actions.act_window,{action.id}"),
             ])
+            report["snapshot"].append({
+                "header_id": header.id,
+                "action_id": action.id,
+                "res_model": action.res_model,
+                "view_id": action.view_id.id or None,
+                "search_view_id": action.search_view_id.id or None,
+                "menu_ids": menu_refs.ids,
+                "registered_views": [
+                    {"id": view.id, "model": view.model, "active": view.active, "priority": view.priority}
+                    for view in candidate_views
+                ],
+            })
 
-        return {
-            "url": f"/odoo/action-{action.id}",
-            "action_id": action.id,
-            "view_id": view.id,
-            "view_type": "list",
-            "model": business_model._name,
-            "fields": selected_fields,
-            "order": normalized_order,
-        }
+            if header.expires_at and header.expires_at <= now:
+                report["already_expired"].append(action.id)
+            else:
+                header.write({"expires_at": stale_at})
+                report["actions_expired"].append(action.id)
+
+            for view in registered_views:
+                if len(view_headers.get(view.id, [])) != 1:
+                    report["skipped"].append({"view_id": view.id, "action_id": action.id, "reason": "view_registration_not_unique"})
+                    continue
+                linked_actions = actions.search(["|", ("view_id", "=", view.id), ("search_view_id", "=", view.id)])
+                linked_window_views = self.env["ir.actions.act_window.view"].sudo().search([("view_id", "=", view.id)])
+                external_action_ids = (set(linked_actions.ids) | set(linked_window_views.mapped("act_window_id").ids)) - {action.id}
+                if external_action_ids or view.inherit_children_ids:
+                    report["skipped"].append({
+                        "view_id": view.id,
+                        "action_id": action.id,
+                        "reason": "view_has_other_action_or_inherited_references",
+                        "other_action_ids": sorted(external_action_ids),
+                    })
+                    continue
+                if view.active:
+                    view.write({"active": False})
+                    report["views_disabled"].append(view.id)
+                else:
+                    report["already_inactive"].append(view.id)
+
+        _logger.info("CC-02 legacy direct Agent Action migration: %s", report)
+        return report
 
     @api.model
     def create_result_view(self, name, view_type, result_ref, fields=None, order_by=None, run_key=None):
@@ -285,6 +221,7 @@ class WdAgentViewGenerator(models.AbstractModel):
                 "type": "list",
                 "mode": "primary",
                 "arch_db": list_arch,
+                "priority": 9999,
                 "groups_id": [(6, 0, [owner_group.id])],
             })
             search_view = resources.create({
@@ -293,6 +230,7 @@ class WdAgentViewGenerator(models.AbstractModel):
                 "type": "search",
                 "mode": "primary",
                 "arch_db": search_arch,
+                "priority": 9999,
                 "groups_id": [(6, 0, [owner_group.id])],
             })
             action = actions.create({
@@ -391,6 +329,8 @@ class WdAgentViewGenerator(models.AbstractModel):
             if action_hint or header_hint:
                 raise AccessError("The Agent view resource is unavailable.")
             return None
+        if action.name and action.name.startswith(_ACTION_PREFIX):
+            self._check_agent_action_access(action.id)
         # The current Odoo page Referer accompanies unrelated background RPCs
         # too (for example user preferences or installed addon data stores).
         # Only interpret a Referer-only locator as an Agent action when the
@@ -475,6 +415,7 @@ class WdAgentViewGenerator(models.AbstractModel):
         result_sets = self.env["wd.agent.result.set"].sudo()
         registered = []
         expired_match = False
+        registration_count = 0
         for header in result_sets.search([], order="id desc"):
             data = header.resource_refs_json or {}
             refs = data.get("resources", []) if isinstance(data, dict) else []
@@ -484,12 +425,13 @@ class WdAgentViewGenerator(models.AbstractModel):
                 and ref.get("id") == action.id
                 for ref in refs
             ):
+                registration_count += 1
                 if header.expires_at and header.expires_at <= fields.Datetime.now():
                     expired_match = True
                 else:
                     registered.append(header)
 
-        if len(registered) > 1:
+        if registration_count > 1:
             _logger.error("WD_AGENT_RESOURCE_CONFIGURATION_ERROR %s", {
                 "check_layer": "agent_resource_registration",
                 "model": "ir.actions.act_window",

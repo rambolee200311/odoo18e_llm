@@ -276,13 +276,13 @@ finish_result()
         self.assertEqual(timed_out.exception.error_type, "script_timeout")
         self.assertEqual(self.headers.search_count([("run_key", "=", run_key)]), headers_before)
 
-    def test_tool_schema_exposes_script_function_without_removing_existing_tools(self):
+    def test_tool_schema_exposes_only_dataset_result_view_function(self):
         definitions = {tool.get("name"): tool for tool in self.runtime._tool_definitions(include_ci=False)}
         self.assertIn("execute_local_script", definitions)
         self.assertIn("search_records", definitions)
         self.assertIn("create_dataset_view", definitions)
-        self.assertIn("create_model_view", definitions)
-        self.assertIn("create_recordset_view", definitions)
+        self.assertNotIn("create_model_view", definitions)
+        self.assertNotIn("create_recordset_view", definitions)
         self.assertNotIn("create_view", definitions)
         self.assertEqual(set(definitions["execute_local_script"]["parameters"]["required"]), {"result_refs", "script"})
         self.assertNotIn("python", definitions["transform_result"]["parameters"]["properties"])

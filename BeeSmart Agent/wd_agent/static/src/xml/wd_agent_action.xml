@@ -52,11 +52,31 @@
                 <section class="o_wd_agent_messages">
                     <article t-foreach="state.messages" t-as="message" t-key="message.id"
                              t-att-class="message.role === 'user' ? 'o_wd_agent_message user' : 'o_wd_agent_message assistant'">
-                        <div class="o_wd_agent_message_role" t-esc="message.role === 'user' ? 'You' : 'BeeSmart Agent'"/>
-                        <div t-if="message.role === 'user' &amp;&amp; message.knowledge_mode" class="small text-muted">
-                            Knowledge: <t t-esc="message.knowledge_mode"/>
+                        <div class="o_wd_agent_message_header">
+                            <div class="o_wd_agent_message_role">
+                                <t t-if="message.role === 'user'">
+                                    <img t-if="currentUserAvatarUrl &amp;&amp; !state.userAvatarFailed"
+                                         class="o_wd_agent_avatar" t-att-src="currentUserAvatarUrl"
+                                         t-att-alt="currentUser.name" t-on-error="onUserAvatarError"/>
+                                    <span t-else="" class="o_wd_agent_avatar o_wd_agent_avatar_initials"
+                                          aria-hidden="true" t-esc="currentUserInitials"/>
+                                    <span t-esc="currentUser.name || currentUser.login || 'User'"/>
+                                </t>
+                                <t t-else="">
+                                    <img class="o_wd_agent_avatar"
+                                         src="/wd_agent/static/description/icon.png" alt="BeeSmart Agent"/>
+                                    <span>BeeSmart Agent</span>
+                                </t>
+                            </div>
+                            <div class="o_wd_agent_message_metadata">
+                                <time t-if="message.create_date" t-att-datetime="messageDateTime(message.create_date)"
+                                      t-esc="messageTimestamp(message.create_date)"/>
+                                <span t-if="message.role === 'user' &amp;&amp; message.knowledge_mode">
+                                    Knowledge · <t t-esc="knowledgeModeLabel(message.knowledge_mode)"/>
+                                </span>
+                            </div>
                         </div>
-                        <div class="o_wd_agent_message_body" t-esc="message.body"/>
+                        <div t-if="message.displayBody" class="o_wd_agent_message_body" t-esc="message.displayBody"/>
                         <div t-if="message.action_url" class="o_wd_agent_attachments">
                             <a t-att-href="message.action_url" target="_blank" rel="noopener noreferrer">
                                 <i class="fa fa-list"/> Open Odoo List View
@@ -69,6 +89,11 @@
                                         onlyofficeFormats="state.onlyofficeFormats"/>
                     </article>
                     <article t-if="state.busy" class="o_wd_agent_message assistant">
+                        <div class="o_wd_agent_message_role">
+                            <img class="o_wd_agent_avatar" src="/wd_agent/static/description/icon.png"
+                                 alt="BeeSmart Agent"/>
+                            <span>BeeSmart Agent</span>
+                        </div>
                         <div t-if="state.liveText" class="o_wd_agent_message_body" t-esc="state.liveText"/>
                         <div t-if="state.toolEvents.length" class="small text-muted">
                             <span t-esc="state.toolEvents[state.toolEvents.length - 1].name"/> ·
@@ -78,7 +103,7 @@
                 </section>
                 <form class="o_wd_agent_composer" t-on-submit="sendMessage">
                     <textarea placeholder="Describe a business task…" t-att-value="state.text" t-on-input="onTextInput"
-                              t-att-disabled="state.busy" rows="3"/>
+                              t-on-keydown="onComposerKeydown" t-att-disabled="state.busy" rows="3"/>
                     <div class="o_wd_agent_knowledge_controls">
                         <label for="o_wd_agent_knowledge_mode">Business Skills</label>
                         <select id="o_wd_agent_knowledge_mode" class="form-select form-select-sm"
@@ -134,8 +159,10 @@
                                 <t t-esc="file.name"/>
                                 <button type="button" class="btn btn-link btn-sm" t-on-click="() => removeFile(file_index)">×</button>
                             </span>
+                            <small class="o_wd_agent_composer_hint">Enter to send · Shift + Enter for new line</small>
                         </div>
-                        <button class="btn btn-primary" type="submit" t-att-disabled="state.busy">Send</button>
+                        <button class="btn btn-primary" type="submit"
+                                t-att-disabled="state.busy || (!state.text.trim() &amp;&amp; !state.files.length)">Send</button>
                     </div>
                 </form>
             </main>

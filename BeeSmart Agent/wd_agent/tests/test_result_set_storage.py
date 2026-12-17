@@ -11,7 +11,7 @@ from ..models.view_generator_utils import AgentInternalAccessError
 from ..models import result_set as result_set_module
 
 
-@tagged("cc01")
+@tagged("cc01", "cc02")
 class TestWdAgentResultSetStorage(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -183,16 +183,17 @@ class TestWdAgentResultSetStorage(TransactionCase):
     def test_header_cleanup_removes_only_registered_expired_resources(self):
         owner = self.env.ref("base.user_admin")
         run_key = uuid4().hex
-        view_result = self.env["wd.agent.view.generator"].with_user(owner).create_view(
-            name="CC01 cleanup",
-            view_type="list",
-            model="res.partner",
-            domain=[],
-            fields=["name"],
-            order="name asc",
+        header = self.result_sets.with_user(owner)._create_internal(
             run_key=run_key,
+            schema_json={"columns": [{
+                "key": "value", "label": "Value", "type": "char", "slot": "char_01",
+                "visible": True, "sortable": True, "searchable": True,
+            }]},
         )
-        header = self.result_sets.with_user(owner).search([("run_key", "=", run_key)], order="id desc", limit=1)
+        self.result_sets.with_user(owner)._create_rows_internal(header.result_ref, [{"char_01": "expires"}], run_key=run_key)
+        view_result = self.env["wd.agent.view.generator"].with_user(owner).create_result_view(
+            name="CC02 cleanup", view_type="list", result_ref=header.result_ref, run_key=run_key,
+        )
         self.assertTrue(header)
         resource_models = {item["model"] for item in header.resource_refs_json["resources"]}
         self.assertEqual(resource_models, {"ir.actions.act_window", "ir.ui.view"})
@@ -204,8 +205,6 @@ class TestWdAgentResultSetStorage(TransactionCase):
                 ),
                 "The Header should only contain verifiable generated resources.",
             )
-        self.result_sets.with_user(owner)._create_rows_internal(header.result_ref, [{"char_01": "expires"}])
-
         unregistered = self.env["ir.actions.act_window"].sudo().create({
             "name": "CC01 unregistered control %s" % uuid4().hex,
             "res_model": "res.partner",
@@ -214,16 +213,17 @@ class TestWdAgentResultSetStorage(TransactionCase):
         header.sudo().write({"expires_at": fields.Datetime.now() - timedelta(seconds=1)})
 
         active_run_key = uuid4().hex
-        active_view = self.env["wd.agent.view.generator"].with_user(owner).create_view(
-            name="CC01 keep active",
-            view_type="list",
-            model="res.partner",
-            domain=[],
-            fields=["name"],
-            order="name asc",
+        active_header = self.result_sets.with_user(owner)._create_internal(
+            run_key=active_run_key,
+            schema_json={"columns": [{
+                "key": "value", "label": "Value", "type": "char", "slot": "char_01",
+                "visible": True, "sortable": True, "searchable": True,
+            }]},
+        )
+        active_view = self.env["wd.agent.view.generator"].with_user(owner).create_result_view(
+            name="CC02 keep active", view_type="list", result_ref=active_header.result_ref,
             run_key=active_run_key,
         )
-        active_header = self.result_sets.with_user(owner).search([("run_key", "=", active_run_key)], order="id desc", limit=1)
 
         cron = self.env.ref("wd_agent.ir_cron_wd_agent_view_cleanup")
         self.assertEqual(cron.model_id.model, "wd.agent.result.set")
@@ -233,7 +233,7 @@ class TestWdAgentResultSetStorage(TransactionCase):
 
         self.assertEqual(cleanup["headers"], 1, cleanup)
         self.assertEqual(cleanup["rows"], 1)
-        self.assertEqual(cleanup["resources"], 2)
+        self.assertEqual(cleanup["resources"], 3)
         self.assertFalse(header.exists())
         self.assertFalse(self.rows.sudo().search([("result_set_id", "=", header.id)]))
         self.assertFalse(self.env["ir.actions.act_window"].sudo().browse(view_result["action_id"]).exists())
@@ -242,24 +242,38 @@ class TestWdAgentResultSetStorage(TransactionCase):
         self.assertTrue(active_header.exists())
         self.assertTrue(self.env["ir.actions.act_window"].sudo().browse(active_view["action_id"]).exists())
 
-    def test_direct_model_view_remains_available_and_is_registered(self):
+    def test_cleanup_keeps_expired_legacy_action_as_a_stale_link_tombstone(self):
         owner = self.env.ref("base.user_admin")
         run_key = uuid4().hex
-        result = self.env["wd.agent.runtime"].with_user(owner)._execute_tool(
-            "create_model_view",
-            {
-                "name": "CC01 direct model view",
-                "view_type": "list",
-                "model": "res.partner",
-                "domain": [],
-                "fields": ["name"],
-                "order": "name asc",
-            },
-            [], [], None, {}, run_key=run_key,
-        )
-        self.assertTrue(result["url"].startswith("/odoo/action-"))
-        self.assertEqual(result["model"], "res.partner")
-        header = self.result_sets.with_user(owner).search([("run_key", "=", run_key)], limit=1)
-        self.assertTrue(header)
-        self.assertEqual(len(header.resource_refs_json["resources"]), 2)
+        header = self.result_sets.with_user(owner)._create_internal(run_key=run_key, schema_json={"columns": []})
+        legacy_view = self.env["ir.ui.view"].with_user(owner).sudo().create({
+            "name": f"[BeeSmart Agent View] {owner.id} historical source view",
+            "model": "res.partner",
+            "type": "list",
+            "mode": "primary",
+            "priority": 16,
+            "active": False,
+            "arch_db": '<list create="false" edit="false" delete="false"><field name="name"/></list>',
+        })
+        legacy_action = self.env["ir.actions.act_window"].with_user(owner).sudo().create({
+            "name": f"[BeeSmart Agent Action] {owner.id} historical source action",
+            "res_model": "res.partner",
+            "view_mode": "list",
+            "view_id": legacy_view.id,
+            "domain": "[]",
+        })
+        self.result_sets.with_user(owner)._register_resources_internal(header.id, [
+            {"model": "ir.actions.act_window", "id": legacy_action.id},
+            {"model": "ir.ui.view", "id": legacy_view.id},
+        ])
+        header.sudo().write({"expires_at": fields.Datetime.now() - timedelta(seconds=1)})
+
+        self.result_sets._cron_cleanup()
+
+        self.assertTrue(header.exists())
+        self.assertTrue(legacy_action.exists())
+        self.assertTrue(legacy_view.exists())
+        with self.assertRaises(AgentInternalAccessError) as expired:
+            self.env["wd.agent.view.generator"].with_user(owner)._check_agent_action_access(legacy_action.id)
+        self.assertEqual(expired.exception.error_type, "stale_resource")
 

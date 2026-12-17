@@ -1,0 +1,102 @@
+{
+  "database": "odoo18e_llm",
+  "environment": "local Docker test only",
+  "scope_models": [
+    "stock.picking",
+    "stock.move",
+    "stock.move.line"
+  ],
+  "snapshot_captured_before_bulk_delete_utc": "2026-12-17T01:38:27Z",
+  "file_written_after_bulk_delete_from_captured_snapshot": true,
+  "source": "Read-only Odoo ORM inventory printed before bulk deletion; current rule set was IDs 78,251,85,420,84.",
+  "current_rules_before_bulk_delete": [
+    {
+      "id": 78,
+      "model": "stock.picking",
+      "name": "stock_picking multi-company",
+      "active": true,
+      "domain_force": "[('company_id', 'in', company_ids)]",
+      "groups": [],
+      "perm_read": true,
+      "perm_create": true,
+      "perm_write": true,
+      "perm_unlink": true
+    },
+    {
+      "id": 251,
+      "model": "stock.picking",
+      "name": "Portal Follower Transfers",
+      "active": true,
+      "domain_force": "['|', '|', ('message_partner_ids', 'in', [user.partner_id.id]), ('partner_id', '=', user.partner_id.id), ('sale_id.partner_id', '=', user.partner_id.id)]",
+      "groups": [
+        {
+          "id": 10,
+          "name": "User types / Portal"
+        }
+      ],
+      "perm_read": true,
+      "perm_create": true,
+      "perm_write": true,
+      "perm_unlink": true
+    },
+    {
+      "id": 85,
+      "model": "stock.move.line",
+      "name": "stock_move_line multi-company",
+      "active": true,
+      "domain_force": "[('company_id', 'in', company_ids + [False])]",
+      "groups": [],
+      "perm_read": true,
+      "perm_create": true,
+      "perm_write": true,
+      "perm_unlink": true
+    },
+    {
+      "id": 420,
+      "model": "stock.move.line",
+      "name": "Marstek Portal Stock Move Line Project",
+      "active": true,
+      "domain_force": "['|', '|', ('package_id', 'in', user.env['stock.move.line'].sudo().search([('state', '=', 'done'), ('picking_id.picking_type_id.code', '=', 'incoming'), ('picking_id.inbound_order_id.project', 'in', user.stock_operation_project_line_ids.ids), ('result_package_id', '!=', False)]).mapped('result_package_id').ids), ('result_package_id', 'in', user.env['stock.move.line'].sudo().search([('state', '=', 'done'), ('picking_id.picking_type_id.code', '=', 'incoming'), ('picking_id.inbound_order_id.project', 'in', user.stock_operation_project_line_ids.ids), ('result_package_id', '!=', False)]).mapped('result_package_id').ids), '&', '&', ('package_id', '=', False), ('result_package_id', '=', False), '|', ('picking_id.inbound_order_id.project', 'in', user.stock_operation_project_line_ids.ids), ('picking_id.outbound_order_id.project', 'in', user.stock_operation_project_line_ids.ids)]",
+      "groups": [
+        {
+          "id": 10,
+          "name": "User types / Portal"
+        }
+      ],
+      "perm_read": true,
+      "perm_create": false,
+      "perm_write": false,
+      "perm_unlink": false
+    },
+    {
+      "id": 84,
+      "model": "stock.move",
+      "name": "stock_move multi-company",
+      "active": true,
+      "domain_force": "[('company_id', 'in', company_ids)]",
+      "groups": [],
+      "perm_read": true,
+      "perm_create": true,
+      "perm_write": true,
+      "perm_unlink": true
+    }
+  ],
+  "previously_removed_before_all_rules_instruction": {
+    "id": 552,
+    "model": "stock.picking",
+    "name": "TV-PRIVATE-SKILL-01 records stock.picking",
+    "active": true,
+    "domain_force": "[('id', 'in', [8068])]",
+    "groups": [
+      {
+        "id": 197,
+        "name": "TV-PRIVATE-SKILL-01 CMR Read Only"
+      }
+    ],
+    "perm_read": true,
+    "perm_create": false,
+    "perm_write": false,
+    "perm_unlink": false,
+    "status": "deleted per the earlier explicit instruction before the all-rules backup request"
+  }
+}

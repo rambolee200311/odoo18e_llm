@@ -91,7 +91,46 @@
 }
 
 .o_wd_agent_message.user { background: #edf4ff; }
-.o_wd_agent_message_role { font-weight: 600; margin-bottom: 0.35rem; }
+.o_wd_agent_message_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+    margin-bottom: 0.55rem;
+}
+.o_wd_agent_message_role {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+}
+
+.o_wd_agent_avatar {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+}
+.o_wd_agent_avatar_initials {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: #5b6acb;
+    font-size: 0.75rem;
+}
+.o_wd_agent_message_metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.7rem;
+    color: #777;
+    font-size: 0.75rem;
+}
+.o_wd_agent_message_metadata time { white-space: nowrap; }
 .o_wd_agent_message_body { white-space: pre-wrap; overflow-wrap: anywhere; }
 .o_wd_agent_messages .o-mail-AttachmentList { max-width: 100%; }
 
@@ -106,6 +145,13 @@
     resize: vertical;
     padding: 0.6rem;
     margin-bottom: 0.6rem;
+}
+
+.o_wd_agent_composer_hint {
+    display: inline-block;
+    margin-left: 0.7rem;
+    color: #777;
+    vertical-align: middle;
 }
 
 .o_wd_agent_knowledge_controls {

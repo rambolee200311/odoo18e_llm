@@ -1,0 +1,63 @@
+/** @odoo-module **/
+
+import { deserializeDateTime, formatDateTime } from "@web/core/l10n/dates";
+
+export function getAvatarInitials(name) {
+    const parts = String(name || "").trim().split(/\s+/u).filter(Boolean);
+    if (!parts.length) {
+        return "?";
+    }
+    const initials = parts.length > 1
+        ? `${Array.from(parts[0])[0]}${Array.from(parts[parts.length - 1])[0]}`
+        : Array.from(parts[0])[0];
+    return initials.toLocaleUpperCase();
+}
+
+export function formatMessageTimestamp(value, timezone) {
+    if (!value) {
+        return "";
+    }
+    try {
+        const options = { tz: timezone || "default" };
+        return formatDateTime(deserializeDateTime(value, options), {
+            ...options,
+            showSeconds: false,
+        });
+    } catch {
+        return "";
+    }
+}
+
+export function getKnowledgeModeLabel(mode) {
+    return ({
+        auto: "Auto",
+        manual: "Manual",
+        auto_plus_manual: "Auto + Manual",
+        all: "All",
+    })[mode] || mode || "Auto";
+}
+
+export function shouldSendOnEnter(event) {
+    return event?.key === "Enter"
+        && !event.shiftKey
+        && !event.isComposing
+        && event.keyCode !== 229
+        && event.which !== 229;
+}
+
+export function getDisplayMessageBody(body, hasAttachments) {
+    const text = String(body || "");
+    if (!hasAttachments || !text.includes("sandbox:/mnt/data/")) {
+        return text;
+    }
+
+    let display = text.replace(
+        /\[[^\]]*\]\(\s*sandbox:\/mnt\/data\/[^)\s]+(?:\s+[^)]*)?\)/gi,
+        ""
+    );
+    display = display.replace(/`?sandbox:\/mnt\/data\/[^\s<>)\]]+`?/gi, "");
+    return display
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+}

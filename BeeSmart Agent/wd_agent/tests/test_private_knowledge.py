@@ -3,10 +3,12 @@ import uuid
 
 from odoo.exceptions import AccessError
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from ..controllers.main import _validate_knowledge_selection
 
 
+@tagged("cc01")
 class TestWdAgentPrivateKnowledge(TransactionCase):
     @classmethod
     def setUpClass(cls):

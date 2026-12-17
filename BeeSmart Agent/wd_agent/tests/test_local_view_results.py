@@ -4,103 +4,127 @@ import uuid
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 
+from ..models.agent_runtime import SafeToolExecutionError
+
 
 class TestWdAgentLocalViewResults(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = cls.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            # Compatibility for this older shared test database only. The DDL
+            # runs in the test transaction and is rolled back after the suite.
+            cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
         cls.runtime = cls.env["wd.agent.runtime"]
 
-    def test_local_search_has_no_fixed_cap_and_returns_only_reference_metadata(self):
+    def test_complete_local_search_has_no_total_row_cap(self):
         candidates = self.env["res.partner"].create([
             {"name": "CC-local-result-cap-%03d" % index}
             for index in range(101)
         ])
         self.assertEqual(len(candidates), 101)
-        local_results = {}
-
+        run_key = uuid.uuid4().hex
         result = self.runtime._search_records({
             "model": "res.partner",
             "domain": [("id", "in", candidates.ids)],
+            "order": "id asc",
             "result_mode": "local",
-        }, local_results)
+            "columns": [{"key": "name", "label": "Name", "type": "char", "source": "name"}],
+        }, {}, run_key=run_key)
 
         self.assertEqual(result["model"], "res.partner")
         self.assertEqual(result["source_count"], 101)
         self.assertEqual(result["result_count"], 101)
-        self.assertEqual(set(result), {"result_ref", "model", "source_count", "result_count"})
+        self.assertEqual(result["batch_count"], 1)
         self.assertNotIn("records", result)
         self.assertNotIn("ids", result)
-        self.assertEqual(len(local_results[result["result_ref"]]), 101)
+        header = self.env["wd.agent.result.set"]._get_header_internal(result["result_ref"], run_key=run_key)
+        rows = self.env["wd.agent.result.row"].search([("result_set_id", "=", header.id)])
+        self.assertEqual(len(rows), 101)
 
-    def test_relation_projection_and_multiple_refs_are_merged_deduplicated_locally(self):
+    def test_relation_projection_is_materialized_before_list_view_creation(self):
         country = self.env["res.country"].search([], limit=1)
         self.assertTrue(country, "Base country records are required for the relation test.")
         partner = self.env["res.partner"].create({
-            "name": "CC-recordset-merge-partner",
+            "name": "CC-dataset-projection-partner",
             "country_id": country.id,
         })
-        country = partner.country_id
-        local_results = {}
-        projected = self.runtime._search_records({
+        run_key = uuid.uuid4().hex
+        result = self.runtime._search_records({
             "model": "res.partner",
             "domain": [("id", "=", partner.id)],
+            "order": "id asc",
             "result_mode": "local",
-            "result_field": "country_id",
-        }, local_results)
-        direct = self.runtime._search_records({
-            "model": "res.country",
-            "domain": [("id", "=", country.id)],
-            "result_mode": "local",
-        }, local_results)
+            "columns": [{"key": "country", "label": "Country", "type": "char", "source": "country_id.name"}],
+        }, {}, run_key=run_key)
 
-        self.assertEqual(projected["model"], "res.country")
-        self.assertEqual(projected["result_count"], 1)
-        view = self.runtime._execute_tool("create_recordset_view", {
-            "name": "Local result test",
+        header = self.env["wd.agent.result.set"]._get_header_internal(result["result_ref"], run_key=run_key)
+        row = self.env["wd.agent.result.row"].search([("result_set_id", "=", header.id)], limit=1)
+        view = self.runtime._execute_tool("create_dataset_view", {
+            "name": "Dataset relation projection test",
             "view_type": "list",
-            "model": "res.country",
-            "result_refs": [projected["result_ref"], direct["result_ref"]],
-            "domain": [("id", "=", country.id)],
-            "fields": ["name"],
-            "order": "name asc",
-        }, [], [], None, local_results)
+            "result_ref": result["result_ref"],
+        }, [], [], None, {}, run_key=run_key)
 
-        self.assertEqual(view["record_count"], 1)
-        self.assertNotIn("records", view)
-        self.assertNotIn("ids", view)
+        self.assertEqual(result["source_count"], 1)
+        self.assertEqual(result["result_count"], 1)
+        self.assertEqual(row.char_01, country.name)
+        self.assertEqual(view["model"], "wd.agent.result.row")
         action = self.env["ir.actions.act_window"].sudo().browse(view["action_id"])
-        self.assertEqual(ast.literal_eval(action.domain), [("id", "in", [country.id])])
+        self.assertEqual(action.res_model, "wd.agent.result.row")
+        self.assertEqual(ast.literal_eval(action.domain), [("result_set_id", "=", header.id)])
 
-    def test_recordset_view_requires_recordset_references_and_reports_dataset_reference_type(self):
-        run_key = uuid.uuid4().hex
-        header = self.env["wd.agent.result.set"]._create_internal(run_key=run_key)
-        with self.assertRaises(ValidationError) as caught:
-            self.runtime._execute_tool("create_recordset_view", {
-                "name": "Wrong reference type",
-                "view_type": "list",
+    def test_local_materialization_requires_dataset_columns(self):
+        before = self.env["wd.agent.result.set"].sudo().search_count([])
+        with self.assertRaises(SafeToolExecutionError) as caught:
+            self.runtime._search_records({
                 "model": "res.partner",
                 "domain": [],
-                "fields": ["name"],
-                "order": "name asc",
-                "result_refs": [header.result_ref],
-            }, [], [], None, {}, run_key=run_key)
+                "order": "id asc",
+                "result_mode": "local",
+            }, {}, run_key=uuid.uuid4().hex)
+        self.assertEqual(caught.exception.error_type, "dataset_columns_required")
+        self.assertEqual(self.env["wd.agent.result.set"].sudo().search_count([]), before)
 
-        error = caught.exception
-        self.assertEqual(error.error_type, "result_reference_type_mismatch")
-        self.assertEqual(error.details["expected_reference_type"], "odoo_recordset")
-        self.assertEqual(error.details["actual_reference_type"], "local_data_workspace_dataset")
-        self.assertEqual(error.details["use_function"], "create_dataset_view")
+    def test_legacy_view_functions_are_not_exposed_and_dispatch_is_side_effect_free(self):
+        definitions = {item.get("name"): item for item in self.runtime._tool_definitions(include_ci=False)}
+        self.assertIn("create_dataset_view", definitions)
+        self.assertNotIn("create_model_view", definitions)
+        self.assertNotIn("create_recordset_view", definitions)
+        before_views = self.env["ir.ui.view"].sudo().search_count([])
+        before_actions = self.env["ir.actions.act_window"].sudo().search_count([])
+        for name in ("create_model_view", "create_recordset_view"):
+            with self.assertRaises(SafeToolExecutionError) as caught:
+                self.runtime._execute_tool(name, {"model": "res.partner", "domain": [], "fields": ["name"]}, [], [], None, {})
+            self.assertEqual(caught.exception.error_type, "unsupported_result_view_source")
+        self.assertEqual(self.env["ir.ui.view"].sudo().search_count([]), before_views)
+        self.assertEqual(self.env["ir.actions.act_window"].sudo().search_count([]), before_actions)
 
-    def test_result_references_are_scoped_to_the_current_execution(self):
-        with self.assertRaises(ValidationError):
-            self.runtime._create_view_from_tool({
-                "name": "Unavailable local result",
-                "view_type": "list",
-                "model": "res.partner",
-                "result_refs": [uuid.uuid4().hex],
-                "domain": [],
-                "fields": ["name"],
-                "order": "name asc",
-            }, {})
+    def test_recordset_view_generator_endpoint_is_rejected(self):
+        with self.assertRaises(SafeToolExecutionError) as caught:
+            self.env["wd.agent.view.generator"].create_view(
+                name="Legacy direct source view",
+                view_type="list",
+                model="res.partner",
+                domain=[],
+                fields=["name"],
+                order="name asc",
+            )
+        self.assertEqual(caught.exception.error_type, "unsupported_result_view_source")
+
+    def test_result_refs_cannot_fall_back_to_recordsets_or_source_models(self):
+        for arguments in (
+            {"name": "Legacy direct", "view_type": "list", "model": "res.partner", "domain": [], "fields": ["name"], "order": "id asc"},
+            {"name": "Legacy recordset", "view_type": "list", "model": "res.partner", "domain": [], "fields": ["name"], "order": "id asc", "result_refs": [uuid.uuid4().hex]},
+        ):
+            with self.assertRaises(SafeToolExecutionError) as caught:
+                self.runtime._create_view_from_tool(arguments, {})
+            self.assertEqual(caught.exception.error_type, "unsupported_result_view_source")
 

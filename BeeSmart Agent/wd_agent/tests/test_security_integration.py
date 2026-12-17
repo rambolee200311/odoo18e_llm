@@ -10,7 +10,7 @@ from odoo.tools.safe_eval import safe_eval
 from ..models.agent_runtime import SafeToolExecutionError
 
 
-@tagged("cc01")
+@tagged("cc01", "cc02")
 class TestWdAgentSecurityIntegration(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -164,7 +164,7 @@ class TestWdAgentSecurityIntegration(TransactionCase):
             )
         self.assertEqual(caught.exception.error_type, "business_data_access_denied")
 
-    def test_model_view_checks_related_model_grant(self):
+    def test_dataset_projection_checks_related_model_grant(self):
         self.grant.write({"perm_read": True})
         country_model = self.env["ir.model"]._get("res.country")
         country_grant = self.access.sudo().search([("model_id", "=", country_model.id)], limit=1)
@@ -173,33 +173,40 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         original = country_grant.perm_read
         try:
             country_grant.write({"perm_read": False})
-            with self.assertRaisesRegex(AccessError, "Agent Object Access denies read"):
-                self.generator.create_view(
-                    name="CC03 related model grant",
-                    view_type="list",
-                    model="res.partner",
-                    domain=[],
-                    fields=["name", "country_id"],
-                    order="id asc",
-                )
+            with self.assertRaises(SafeToolExecutionError) as caught:
+                self.runtime.with_user(self.user)._search_records({
+                    "model": "res.partner",
+                    "domain": [],
+                    "order": "id asc",
+                    "result_mode": "local",
+                    "columns": [{
+                        "key": "country", "label": "Country", "type": "char",
+                        "source": "country_id.name",
+                    }],
+                }, {}, run_key="cc02-related-grant-" + self.token)
+            self.assertEqual(caught.exception.error_type, "relation_access_denied")
+            self.assertEqual(
+                caught.exception.permission_context["check_layer"],
+                "agent_object_access_relation_model",
+            )
         finally:
             country_grant.write({"perm_read": original})
 
     def test_agent_action_context_deletion_uses_persisted_action_and_referer(self):
         self.grant.write({"perm_read": True})
-        result = self.generator.create_view(
-            name="CC03 Context Removal",
-            view_type="list",
-            model="res.partner",
-            domain=[("id", "=", self.visible_partner.id)],
-            fields=["name"],
-            order="id asc",
-            run_key="cc03-" + self.token,
+        run_key = "cc02-context-removal-" + self.token
+        header = self.env["wd.agent.result.set"]._create_internal(run_key=run_key, schema_json={"columns": [{
+            "key": "name", "label": "Name", "type": "char", "slot": "char_01",
+            "visible": True, "sortable": True, "searchable": True,
+        }]})
+        self.env["wd.agent.result.set"]._create_rows_internal(header.result_ref, [{"char_01": "context row"}], run_key=run_key)
+        result = self.generator.create_result_view(
+            name="CC02 Context Removal", view_type="list", result_ref=header.result_ref, run_key=run_key,
         )
         action = self.env["ir.actions.act_window"].sudo().browse(result["action_id"])
         action_context = safe_eval(action.context or "{}")
         stored_context = self.env["wd.agent.view.generator"]._resolve_agent_action(
-            "res.partner", client_context={
+            "wd.agent.result.row", client_context={
                 "wd_agent_header_id": action_context["wd_agent_header_id"],
                 "wd_agent_action_id": action.id,
             }, referer_path=f"/odoo/action-{action.id}",
@@ -208,7 +215,7 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         # The action URL and its persisted resource_refs still identify Agent origin
         # after all Agent Context markers have been removed from the request.
         resolved_without_context = self.env["wd.agent.view.generator"]._resolve_agent_action(
-            "res.partner", client_context={}, referer_path=f"/odoo/action-{action.id}",
+            "wd.agent.result.row", client_context={}, referer_path=f"/odoo/action-{action.id}",
         )
         self.assertEqual(resolved_without_context["action_id"], action.id)
         # Odoo emits unrelated background RPCs with the current page Referer.
@@ -219,7 +226,7 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         ))
         with self.assertRaisesRegex(AccessError, "Agent view resource is unavailable"):
             self.env["wd.agent.view.generator"]._resolve_agent_action(
-                "res.users", client_context=action_context, referer_path=f"/odoo/action-{action.id}",
+            "res.users", client_context=action_context, referer_path=f"/odoo/action-{action.id}",
             )
         regular_action = self.env["ir.actions.act_window"].sudo().create({
             "name": "CC03 ordinary native action",
@@ -270,78 +277,112 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         ))
 
 
-@tagged("cc01")
+@tagged("cc01", "cc02")
 class TestWdAgentActionRpcHttp(HttpCase):
-    def test_context_removed_agent_action_referer_and_manual_rpc_boundary(self):
-        admin = self.env.ref("base.user_admin").sudo()
-        self.authenticate(admin.login, "cc03-test-only")
-        model_id = self.env["ir.model"]._get("res.partner").id
-        grant = self.env["wd.agent.access"].sudo().search([("model_id", "=", model_id)], limit=1)
-        if not grant:
-            grant = self.env["wd.agent.access"].sudo().create({"model_id": model_id})
-        grant.write({"active": True, "perm_read": True})
-
-        result = self.env["wd.agent.view.generator"].with_user(admin).create_view(
-            name="CC03 HTTP Context Removal",
-            view_type="list",
-            model="res.partner",
-            domain=[("id", "=", -987654321)],
-            fields=["name"],
-            order="id asc",
-            run_key="cc03-http-context-removal",
+    def test_migrated_legacy_source_action_stops_before_source_model_fallback(self):
+        owner = self.env.ref("base.user_admin").sudo()
+        owner.password = "cc02-legacy-action-test"
+        self.authenticate(owner.login, "cc02-legacy-action-test")
+        run_key = "cc02-legacy-action-" + uuid4().hex
+        header = self.env["wd.agent.result.set"].with_user(owner)._create_internal(
+            run_key=run_key, schema_json={"columns": []},
         )
-        action = self.env["ir.actions.act_window"].sudo().browse(result["action_id"])
-        agent_context = safe_eval(action.context or "{}")
-        action.write({"context": repr({"allowed_company_ids": admin.company_ids.ids})})
+        old_view = self.env["ir.ui.view"].with_user(owner).sudo().create({
+            "name": f"[BeeSmart Agent View] {owner.id} historical direct list",
+            "model": "res.partner", "type": "list", "mode": "primary",
+            "arch_db": '<list create="false" edit="false" delete="false"><field name="name"/></list>',
+        })
+        old_action = self.env["ir.actions.act_window"].with_user(owner).sudo().create({
+            "name": f"[BeeSmart Agent Action] {owner.id} historical direct action",
+            "res_model": "res.partner", "view_mode": "list", "view_id": old_view.id,
+            "domain": "[]",
+        })
+        self.env["wd.agent.result.set"].with_user(owner)._register_resources_internal(header.id, [
+            {"model": "ir.actions.act_window", "id": old_action.id},
+            {"model": "ir.ui.view", "id": old_view.id},
+        ])
+        self.env["wd.agent.view.generator"]._migrate_legacy_direct_actions()
+        referer = {"Referer": f"{self.base_url()}/odoo/action-{old_action.id}"}
 
+        with self.assertRaises(JsonRpcException) as action_load:
+            self.make_jsonrpc_request(
+                "/web/action/load", params={"action_id": old_action.id, "context": {}}, headers=referer,
+            )
+        self.assertEqual(action_load.exception.code, 200)
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/dataset/call_kw",
+                params={
+                    "model": "res.partner", "method": "web_search_read",
+                    "args": [[], {"name": {}}], "kwargs": {"context": {}},
+                },
+                headers=referer,
+            )
+        self.assertEqual(old_action.res_model, "res.partner")
+        self.assertFalse(old_view.active)
+
+    def test_dataset_action_referer_and_read_only_rpc_boundary(self):
+        admin = self.env.ref("base.user_admin").sudo()
+        admin.password = "cc02-dataset-http-test"
+        self.authenticate(admin.login, "cc02-dataset-http-test")
+
+        run_key = "cc02-dataset-http-" + uuid4().hex
+        result_sets = self.env["wd.agent.result.set"].with_user(admin)
+        header = result_sets._create_internal(run_key=run_key, schema_json={"columns": [{
+            "key": "value", "label": "Value", "type": "char", "slot": "char_01",
+            "visible": True, "sortable": True, "searchable": True,
+        }]})
+        result_sets._create_rows_internal(header.result_ref, [{"char_01": "http read-only row"}], run_key=run_key)
+        row = self.env["wd.agent.result.row"].sudo().search([("result_set_id", "=", header.id)], limit=1)
+        view = self.env["wd.agent.view.generator"].with_user(admin).create_result_view(
+            name="CC02 HTTP read-only",
+            view_type="list",
+            result_ref=header.result_ref,
+            run_key=run_key,
+        )
+        action = self.env["ir.actions.act_window"].sudo().browse(view["action_id"])
+        self.assertEqual(action.res_model, "wd.agent.result.row")
+        self.assertEqual(action.view_id.id, view["view_id"])
+        action.write({"context": repr({"allowed_company_ids": admin.company_ids.ids})})
+        referer = {"Referer": f"{self.base_url()}/odoo/action-{action.id}"}
+
+        loaded = self.make_jsonrpc_request(
+            "/web/action/load", params={"action_id": action.id, "context": {}}, headers=referer,
+        )
+        self.assertEqual(loaded["id"], action.id)
         params = {
-            "model": "res.partner",
+            "model": "wd.agent.result.row",
             "method": "web_search_read",
-            "args": [[("id", "=", -987654321)], {"name": {}}],
+            "args": [[("result_set_id", "=", header.id)], {"char_01": {}}],
             "kwargs": {"context": {}},
         }
-        referer = {"Referer": f"{self.base_url()}/odoo/action-{action.id}"}
-        allowed = self.make_jsonrpc_request("/web/dataset/call_kw", params=params, headers=referer)
-        self.assertEqual(allowed["records"], [])
+        result = self.make_jsonrpc_request("/web/dataset/call_kw", params=params, headers=referer)
+        self.assertEqual(result["records"], [{"id": row.id, "char_01": "http read-only row"}])
 
-        # Odoo's Export dialog performs a separate, context-carrying read of
-        # saved export presets. It is UI metadata, not the Action's business
-        # model; the subsequent /web/export/csv|xlsx request remains protected.
-        export_presets = self.make_jsonrpc_request(
-            "/web/dataset/call_kw",
-            params={
-                "model": "ir.exports",
-                "method": "search_read",
-                "args": [[]],
-                "kwargs": {
-                    "fields": ["name", "resource"],
-                    "limit": 1,
-                    "context": agent_context,
-                },
-            },
-            headers=referer,
-        )
-        self.assertIsInstance(export_presets, list)
+        for method, args in (
+            ("create", [{"result_set_id": header.id, "owner_id": admin.id, "sequence": 99, "char_01": "forged"}]),
+            ("write", [[row.id], {"char_01": "tampered"}]),
+            ("unlink", [[row.id]]),
+        ):
+            with self.assertRaises(JsonRpcException):
+                self.make_jsonrpc_request(
+                    "/web/dataset/call_kw",
+                    params={"model": "wd.agent.result.row", "method": method, "args": args, "kwargs": {}},
+                    headers=referer,
+                )
 
-        grant.write({"perm_read": False})
-        with self.assertRaises(JsonRpcException):
-            self.make_jsonrpc_request("/web/dataset/call_kw", params=params, headers=referer)
-
-        # With both Agent locators absent, standard Odoo RPC remains available
-        # according to the current Odoo user's native rights.
-        manual = self.make_jsonrpc_request("/web/dataset/call_kw", params=params)
-        self.assertEqual(manual["records"], [])
-
-        regular_action = self.env["ir.actions.act_window"].sudo().create({
-            "name": "CC01 ordinary native action",
+        row.invalidate_recordset(["char_01"])
+        self.assertEqual(row.char_01, "http read-only row")
+        self.assertEqual(self.env["wd.agent.result.row"].sudo().search_count([("result_set_id", "=", header.id)]), 1)
+        ordinary_action = self.env["ir.actions.act_window"].sudo().create({
+            "name": "CC02 ordinary native action",
             "res_model": "res.partner",
             "view_mode": "list",
         })
-        loaded_regular_action = self.make_jsonrpc_request(
-            "/web/action/load",
-            params={"action_id": regular_action.id, "context": {}},
+        loaded_ordinary = self.make_jsonrpc_request(
+            "/web/action/load", params={"action_id": ordinary_action.id, "context": {}},
         )
-        self.assertEqual(loaded_regular_action["id"], regular_action.id)
+        self.assertEqual(loaded_ordinary["id"], ordinary_action.id)
 
     def test_native_action_load_direct_url_rpc_and_dataset_owner_paths(self):
         owner = self.env.ref("base.user_admin").sudo()

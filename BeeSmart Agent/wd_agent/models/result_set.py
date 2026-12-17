@@ -306,6 +306,24 @@ class WdAgentResultSet(models.Model):
             view_refs = [item for item in refs if isinstance(item, dict) and item.get("model") == "ir.ui.view"]
             blocked = False
 
+            legacy_source_actions = []
+            for item in action_refs:
+                action = actions_model.browse(item.get("id", 0)).exists()
+                if (
+                    action
+                    and action.res_model != "wd.agent.result.row"
+                    and action.name
+                    and action.name.startswith(_RESOURCE_PREFIXES["ir.actions.act_window"])
+                    and self._is_owned_generated_resource(action, item, header.owner_id, header=header)
+                ):
+                    legacy_source_actions.append(action)
+            if legacy_source_actions:
+                # Keep the expired Header/Action registration as a small stale
+                # link tombstone. Deleting it would make old URLs lose the
+                # server-side Agent marker and could let native view fallback
+                # resolve the original business model.
+                continue
+
             for item in action_refs:
                 record = actions_model.browse(item.get("id", 0)).exists()
                 if not record:
