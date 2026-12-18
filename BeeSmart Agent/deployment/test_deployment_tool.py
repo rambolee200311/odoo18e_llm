@@ -269,12 +269,15 @@ class InstallProgressTests(unittest.TestCase):
 
 class InstallBackupModeTests(unittest.TestCase):
     def test_skip_backup_install_does_not_call_full_backup_or_database_space_checks(self):
-        self._assert_skip_backup_apply(upgrade=False)
+        self._assert_apply(upgrade=False, skip_backup=True)
 
     def test_upgrade_skip_backup_updates_components_without_full_backup(self):
-        self._assert_skip_backup_apply(upgrade=True)
+        self._assert_apply(upgrade=True, skip_backup=True)
 
-    def _assert_skip_backup_apply(self, upgrade):
+    def test_default_upgrade_still_creates_full_backup(self):
+        self._assert_apply(upgrade=True, skip_backup=False)
+
+    def _assert_apply(self, upgrade, skip_backup):
         cfg, conf_path = tool._load_config(str(Path(__file__).parent / "deployment.conf"))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -302,8 +305,8 @@ class InstallBackupModeTests(unittest.TestCase):
                     "module_action": "upgrade" if upgrade else "install",
                     "module_source_update_required": True,
                     "odoo_config_action": "skip",
-                    "worker_image_action": "import and probe",
-                    "worker_configuration": "update Worker parameters only",
+                    "worker_image_action": "skip",
+                    "worker_configuration": "skip",
                     "nginx_action": "skip; target site already compliant",
                     "components_to_update": ["module source", "Odoo module"],
                     "components_to_skip": [],
@@ -312,7 +315,10 @@ class InstallBackupModeTests(unittest.TestCase):
                 {"session_ready": True, "can_configure": True},
                 {"requirements": [], "missing": [], "requirements_to_install": []},
             )
-            args = type("Args", (), {"apply": True, "skip_backup": True, "upgrade": upgrade})()
+            args = type("Args", (), {"apply": True, "skip_backup": skip_backup, "upgrade": upgrade})()
+            full_backup_path = root / "full-backup"
+            full_backup_path.mkdir()
+            (full_backup_path / "manifest.json").write_text(json.dumps({"user_session": {}}))
             output = io.StringIO()
             printed_plans = []
             with contextlib.ExitStack() as stack:
@@ -326,15 +332,16 @@ class InstallBackupModeTests(unittest.TestCase):
                 confirm = stack.enter_context(patch.object(tool, "_confirm"))
                 stack.enter_context(patch.object(tool, "_require_admin"))
                 marker_writer = stack.enter_context(patch.object(tool, "_write_backup_skipped_marker", wraps=tool._write_backup_skipped_marker))
-                backup_target = stack.enter_context(patch.object(tool, "_backup_target"))
+                backup_target = stack.enter_context(patch.object(tool, "_backup_target", return_value=full_backup_path))
                 worker_backup = stack.enter_context(patch.object(tool, "_backup_worker_image_state"))
-                database_size = stack.enter_context(patch.object(tool, "_database_size"))
-                filestore_size = stack.enter_context(patch.object(tool, "_filestore_size"))
-                free_bytes = stack.enter_context(patch.object(tool, "_free_bytes"))
+                database_size = stack.enter_context(patch.object(tool, "_database_size", return_value=0))
+                filestore_size = stack.enter_context(patch.object(tool, "_filestore_size", return_value=0))
+                free_bytes = stack.enter_context(patch.object(tool, "_free_bytes", return_value=10**12))
                 stack.enter_context(patch.object(tool, "_install_system_dependencies"))
                 stack.enter_context(patch.object(tool, "_configure_rootless_user_session", return_value={"session_ready": True}))
                 stack.enter_context(patch.object(tool, "_install_python_dependencies"))
                 stack.enter_context(patch.object(tool, "_install_worker_image", return_value={"result": "PASS"}))
+                stack.enter_context(patch.object(tool, "_worker_image_inspect", return_value={"result": "PASS"}))
                 stack.enter_context(patch.object(tool, "_change_owner"))
                 stack.enter_context(patch.object(tool, "_patch_odoo_conf", return_value=("same", "same")))
                 stack.enter_context(patch.object(tool, "_run_module_install"))
@@ -347,27 +354,38 @@ class InstallBackupModeTests(unittest.TestCase):
 
             self.assertEqual(result, 0)
             operation = "UPGRADE" if upgrade else "INSTALL"
-            self.assertEqual(confirm.call_args.args[0], f"{operation} odoo180 WITHOUT BACKUP")
-            self.assertEqual(marker_writer.call_count, 1, str(marker_writer.call_args_list))
-            backup_target.assert_not_called()
-            worker_backup.assert_not_called()
-            database_size.assert_not_called()
-            filestore_size.assert_not_called()
-            free_bytes.assert_not_called()
-            marker_dirs = list(paths["backup_root"].glob("*-NO-BACKUP-*"))
-            self.assertEqual(len(marker_dirs), 1, str(marker_dirs))
-            marker = json.loads((marker_dirs[0] / "manifest.json").read_text())
-            self.assertFalse(marker["full_backup"])
-            self.assertTrue(marker["backup_skipped"])
-            self.assertEqual(marker["install_result"], "installed")
+            expected_confirmation = f"{operation} odoo180 WITHOUT BACKUP" if skip_backup else f"{operation} odoo180"
+            self.assertEqual(confirm.call_args.args[0], expected_confirmation)
             self.assertEqual(len(printed_plans), 1)
-            self.assertIn("SKIP FULL BACKUP", printed_plans[0]["backup_policy"])
-            self.assertIn("use existing target confirmation", printed_plans[0]["backup_policy"])
-            self.assertIn("full backup explicitly skipped", printed_plans[0]["database_pre_install_state"])
-            self.assertIn("not captured", printed_plans[0]["backup_contents"])
-            self.assertIn("UNSUPPORTED", printed_plans[0]["script_rollback"])
             self.assertEqual(printed_plans[0]["components_to_update"], ["module source", "Odoo module"])
-            self.assertIn("SCRIPT_ROLLBACK=UNSUPPORTED", output.getvalue())
+            if skip_backup:
+                self.assertEqual(marker_writer.call_count, 1, str(marker_writer.call_args_list))
+                backup_target.assert_not_called()
+                worker_backup.assert_not_called()
+                database_size.assert_not_called()
+                filestore_size.assert_not_called()
+                free_bytes.assert_not_called()
+                marker_dirs = list(paths["backup_root"].glob("*-NO-BACKUP-*"))
+                self.assertEqual(len(marker_dirs), 1, str(marker_dirs))
+                marker = json.loads((marker_dirs[0] / "manifest.json").read_text())
+                self.assertFalse(marker["full_backup"])
+                self.assertTrue(marker["backup_skipped"])
+                self.assertEqual(marker["install_result"], "installed")
+                self.assertIn("SKIP FULL BACKUP", printed_plans[0]["backup_policy"])
+                self.assertIn("use existing target confirmation", printed_plans[0]["backup_policy"])
+                self.assertIn("full backup explicitly skipped", printed_plans[0]["database_pre_install_state"])
+                self.assertIn("not captured", printed_plans[0]["backup_contents"])
+                self.assertIn("UNSUPPORTED", printed_plans[0]["script_rollback"])
+                self.assertIn("SCRIPT_ROLLBACK=UNSUPPORTED", output.getvalue())
+            else:
+                self.assertEqual(marker_writer.call_count, 0)
+                backup_target.assert_called_once()
+                database_size.assert_called_once()
+                filestore_size.assert_called_once()
+                free_bytes.assert_called_once()
+                self.assertEqual(printed_plans[0]["backup_policy"], "CREATE FULL PRE-UPGRADE APPLICATION BACKUP")
+                self.assertIn("available from this install backup", printed_plans[0]["script_rollback"])
+                self.assertNotIn("SCRIPT_ROLLBACK=UNSUPPORTED", output.getvalue())
 
     def test_skipped_backup_marker_rejects_script_rollback(self):
         with self.assertRaisesRegex(tool.DeploymentError, "script rollback is unsupported"):
