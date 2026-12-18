@@ -8,13 +8,15 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
-from odoo import Command, fields
+from odoo import Command, api, fields
 from odoo.exceptions import AccessError
+from odoo.modules.registry import Registry
 from odoo.tests.common import HttpCase, JsonRpcException, TransactionCase
 from odoo.tests import tagged
 from odoo.tools.safe_eval import safe_eval
 
 from ..models.agent_runtime import SafeToolExecutionError
+from ..models.budget import BudgetSubmissionBlocked
 from ..models.usage_ledger import WdAgentUsageLedger
 from ..models.view_generator_utils import AgentInternalAccessError
 
@@ -623,14 +625,25 @@ class TestWdAgentActionRpcHttp(HttpCase):
             }),
         }
         runtime_calls = []
+        accepted_message_ids = []
 
         def fake_runtime(runtime, selected_thread, message, **kwargs):
+            with Registry(runtime.env.cr.dbname).cursor() as independent_cr:
+                independent_env = api.Environment(independent_cr, user.id, {})
+                saved_message = independent_env["wd.agent.message"].browse(message.id).exists()
+                self.assertTrue(saved_message, "User message must commit before Runtime starts.")
+                saved_attachments = saved_message.attachment_ids
+                self.assertEqual(len(saved_attachments), 1)
+                self.assertEqual(saved_attachments.name, "proof.txt")
+                self.assertEqual(base64.b64decode(saved_attachments.datas), b"persist before runtime")
+                accepted_message_ids.append((saved_message.id, saved_message.create_date))
             runtime_calls.append({
                 "uid": runtime.env.uid,
                 "thread_owner": selected_thread.user_id.id,
                 "message_owner": message.thread_id.user_id.id,
                 "context_snapshot": message.context_snapshot,
             })
+            yield ("text", {"delta": "streamed"})
             yield ("complete", {
                 "status": "completed", "text": "done", "attachments": [],
                 "usage": {}, "elapsed_seconds": 0.01, "response_id": "resp-test",
@@ -641,7 +654,10 @@ class TestWdAgentActionRpcHttp(HttpCase):
             "odoo.addons.wd_agent.models.agent_runtime.WdAgentRuntime.run_turn",
             new=fake_runtime,
         ):
-            response = self.url_open("/wd_agent/send", data=request_data)
+            response = self.url_open(
+                "/wd_agent/send", data=request_data,
+                files={"files": ("proof.txt", b"persist before runtime", "text/plain")},
+            )
 
         self.assertEqual(response.status_code, 200)
         self.assertIn('"status": "completed"', response.text)
@@ -649,11 +665,112 @@ class TestWdAgentActionRpcHttp(HttpCase):
         self.assertEqual(runtime_calls[0]["uid"], user.id)
         self.assertEqual(runtime_calls[0]["thread_owner"], user.id)
         self.assertEqual(runtime_calls[0]["message_owner"], user.id)
+        accepted_index = response.text.index('event: accepted')
+        streamed_index = response.text.index('event: text')
+        self.assertLess(accepted_index, streamed_index)
+        accepted_payload = json.loads(response.text[accepted_index:].split("data: ", 1)[1].splitlines()[0])
+        self.assertEqual(accepted_payload["message_id"], accepted_message_ids[0][0])
+        self.assertEqual(accepted_payload["create_date"], fields.Datetime.to_string(accepted_message_ids[0][1]))
+        assistant = self.env["wd.agent.message"].sudo().search([
+            ("thread_id", "=", thread.id), ("role", "=", "assistant"),
+        ], order="id desc", limit=1)
+        self.assertGreater(assistant.create_date, accepted_message_ids[0][1])
         saved_context = json.loads(runtime_calls[0]["context_snapshot"])
         self.assertNotIn("uid", saved_context)
         self.assertNotIn("user_id", saved_context)
         self.assertNotIn("company_id", saved_context)
         self.assertNotIn("allowed_company_ids", saved_context)
+
+        generated_skill = {
+            "name": "Timestamp HTTP Skill " + uuid4().hex[:8],
+            "description": "Controller transaction timestamp test",
+            "markdown_content": "# Timestamp test\n",
+            "public_skill_codes": [],
+            "mapping_codes": [],
+        }
+        skill_user_messages = []
+
+        def fake_create_skill_runtime(runtime, selected_thread, message, **kwargs):
+            self.assertEqual(kwargs.get("operation"), "create_skill")
+            with Registry(runtime.env.cr.dbname).cursor() as independent_cr:
+                independent_env = api.Environment(independent_cr, user.id, {})
+                persisted = independent_env["wd.agent.message"].browse(message.id).exists()
+                self.assertTrue(persisted, "Create Skill user message must commit before Runtime.")
+                skill_user_messages.append((persisted.id, persisted.create_date))
+            yield ("complete", {
+                "status": "completed", "text": json.dumps(generated_skill), "attachments": [],
+                "usage": {}, "elapsed_seconds": 0.01, "response_id": "resp-skill-test",
+                "model": "local-fake", "action_url": None,
+            })
+
+        request_data["operation"] = "create_skill"
+        with patch(
+            "odoo.addons.wd_agent.models.agent_runtime.WdAgentRuntime.run_turn",
+            new=fake_create_skill_runtime,
+        ):
+            skill_response = self.url_open("/wd_agent/send", data=request_data)
+        self.assertIn('"status": "completed"', skill_response.text)
+        skill_assistant = self.env["wd.agent.message"].sudo().search([
+            ("thread_id", "=", thread.id), ("role", "=", "assistant"),
+        ], order="id desc", limit=1)
+        self.assertGreater(skill_assistant.create_date, skill_user_messages[0][1])
+        self.assertIn('event: skill_draft', skill_response.text)
+        request_data.pop("operation")
+
+        def raise_timeout(_runtime, _thread, _message, **_kwargs):
+            raise TimeoutError("mock provider timeout")
+
+        request_data["message"] = "keep me after provider timeout"
+        with patch(
+            "odoo.addons.wd_agent.models.agent_runtime.WdAgentRuntime.run_turn",
+            new=raise_timeout,
+        ):
+            timeout_response = self.url_open("/wd_agent/send", data=request_data)
+        self.assertIn('"status": "failed"', timeout_response.text)
+        timeout_user_message = self.env["wd.agent.message"].sudo().search([
+            ("thread_id", "=", thread.id), ("role", "=", "user"),
+            ("body", "=", request_data["message"]),
+        ], order="id desc", limit=1)
+        self.assertTrue(timeout_user_message)
+        timeout_assistant = self.env["wd.agent.message"].sudo().search([
+            ("thread_id", "=", thread.id), ("role", "=", "assistant"),
+        ], order="id desc", limit=1)
+        self.assertGreater(timeout_assistant.create_date, timeout_user_message.create_date)
+
+        def raise_budget_block(_runtime, _thread, _message, **_kwargs):
+            raise BudgetSubmissionBlocked("mock runtime budget block")
+
+        request_data["message"] = "keep me after runtime budget block"
+        with patch(
+            "odoo.addons.wd_agent.models.agent_runtime.WdAgentRuntime.run_turn",
+            new=raise_budget_block,
+        ):
+            blocked_response = self.url_open("/wd_agent/send", data=request_data)
+        self.assertIn('"status": "blocked"', blocked_response.text)
+        blocked_user_message = self.env["wd.agent.message"].sudo().search([
+            ("thread_id", "=", thread.id), ("role", "=", "user"),
+            ("body", "=", request_data["message"]),
+        ], order="id desc", limit=1)
+        self.assertTrue(blocked_user_message)
+
+        def disconnect_runtime(_runtime, _thread, _message, **_kwargs):
+            raise GeneratorExit("mock SSE client disconnect")
+
+        request_data["message"] = "keep me after SSE disconnect"
+        with patch(
+            "odoo.addons.wd_agent.models.agent_runtime.WdAgentRuntime.run_turn",
+            new=disconnect_runtime,
+        ):
+            try:
+                self.url_open("/wd_agent/send", data=request_data)
+            except Exception:
+                # A closed streaming response may surface as a client transport error.
+                pass
+        disconnected_user_message = self.env["wd.agent.message"].sudo().search([
+            ("thread_id", "=", thread.id), ("role", "=", "user"),
+            ("body", "=", request_data["message"]),
+        ], order="id desc", limit=1)
+        self.assertTrue(disconnected_user_message)
 
     def test_private_thread_attachment_blocks_cross_user_http_and_rpc(self):
         self.env.cr.execute("""

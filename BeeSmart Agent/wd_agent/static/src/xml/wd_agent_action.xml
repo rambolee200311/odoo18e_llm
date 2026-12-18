@@ -101,6 +101,11 @@
                         </div>
                     </article>
                 </section>
+                <div t-if="state.deliveryUnconfirmed" class="alert alert-warning mx-3 mb-2">
+                    <span>发送结果暂未确认。请核对会话中的消息，再决定是否重试。</span>
+                    <button type="button" class="btn btn-link btn-sm" t-on-click="confirmDeliveryCheck"
+                            t-att-disabled="state.busy">重新核对</button>
+                </div>
                 <form class="o_wd_agent_composer" t-on-submit="sendMessage">
                     <textarea placeholder="Describe a business task…" t-att-value="state.text" t-on-input="onTextInput"
                               t-on-keydown="onComposerKeydown" t-att-disabled="state.busy" rows="3"/>
@@ -162,7 +167,7 @@
                             <small class="o_wd_agent_composer_hint">Enter to send · Shift + Enter for new line</small>
                         </div>
                         <button class="btn btn-primary" type="submit"
-                                t-att-disabled="state.busy || (!state.text.trim() &amp;&amp; !state.files.length)">Send</button>
+                                t-att-disabled="state.busy || state.deliveryUnconfirmed || (!state.text.trim() &amp;&amp; !state.files.length)">Send</button>
                     </div>
                 </form>
             </main>

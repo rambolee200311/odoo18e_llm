@@ -14,7 +14,7 @@ _OPERATION_FIELDS = {
 }
 
 # These are security/configuration surfaces, not business data. A grant row
-# must never turn them into Agent-readable or Agent-writable objects.
+# must never make them Agent-readable or Agent-writable objects.
 _PROTECTED_MODELS = frozenset({
     "res.users",
     "res.groups",

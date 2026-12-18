@@ -1,4 +1,6 @@
-import { expect, test } from "@odoo/hoot";
+import { beforeEach, expect, test } from "@odoo/hoot";
+import { patchTranslations, patchWithCleanup } from "@web/../tests/web_test_helpers";
+import { localization } from "@web/core/l10n/localization";
 import {
     formatMessageTimestamp,
     getAvatarInitials,
@@ -6,6 +8,10 @@ import {
     getKnowledgeModeLabel,
     shouldSendOnEnter,
 } from "../src/js/chat_display_utils";
+
+beforeEach(() => {
+    patchTranslations();
+});
 
 test("uses Odoo user names to build compact avatar initials", () => {
     expect(getAvatarInitials("Administrator")).toBe("A");
@@ -15,7 +21,11 @@ test("uses Odoo user names to build compact avatar initials", () => {
 });
 
 test("formats persisted Odoo UTC message timestamps in the requested timezone", () => {
-    expect(formatMessageTimestamp("2026-12-16 07:02:06", "Asia/Shanghai")).toBeTruthy();
+    patchWithCleanup(localization, { dateFormat: "yyyy-MM-dd", shortTimeFormat: "HH:mm" });
+    const utc = formatMessageTimestamp("2026-12-16 07:02:06", "UTC");
+    const shanghai = formatMessageTimestamp("2026-12-16 07:02:06", "Asia/Shanghai");
+    expect(utc).toBe("2026-12-16 07:02");
+    expect(shanghai).toBe("2026-12-16 15:02");
     expect(formatMessageTimestamp(null, "Asia/Shanghai")).toBe("");
 });
 

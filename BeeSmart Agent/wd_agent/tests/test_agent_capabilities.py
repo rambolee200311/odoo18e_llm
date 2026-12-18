@@ -31,24 +31,17 @@ class TestWdAgentCapabilities(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env.cr.execute("""
-            SELECT is_nullable FROM information_schema.columns
-            WHERE table_schema = current_schema()
-              AND table_name = 'res_partner'
-              AND column_name = 'autopost_bills'
-        """)
-        legacy_partner_column = cls.env.cr.fetchone()
-        if legacy_partner_column and legacy_partner_column[0] == "NO":
-            cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
-        cls.partner = cls.env["res.partner"].sudo().create({
-            "name": "CC01 Capability User " + uuid.uuid4().hex[:8],
-        })
-        cls.user = cls.env["res.users"].sudo().create({
-            "name": "CC01 Capability User",
-            "login": "cc01-capability-" + uuid.uuid4().hex,
-            "partner_id": cls.partner.id,
-            "groups_id": [Command.set([cls.env.ref("base.group_portal").id])],
-        })
+        # Reuse an existing non-admin account; do not create a partner or use
+        # compatibility SQL for the legacy res_partner schema in this DB.
+        cls.user = cls.env.ref("base.user_demo", raise_if_not_found=False)
+        if not cls.user:
+            cls.user = cls.env["res.users"].search([
+                ("id", "not in", [cls.env.ref("base.user_admin").id, 1]),
+                ("active", "=", True),
+            ], order="id", limit=1)
+        if not cls.user:
+            raise AssertionError("An existing non-admin user is required for capability tests.")
+        cls.user.write({"groups_id": [Command.set([cls.env.ref("base.group_portal").id])]})
         cls.access = cls.env["wd.agent.access"]
 
     def test_capability_union_includes_direct_and_implied_group_grants(self):
@@ -210,6 +203,71 @@ class TestWdAgentCapabilities(TransactionCase):
         with self.assertRaises(AgentCapabilityConfigurationError):
             self.access._get_agent_capabilities(user=self.env["res.users"].browse([]))
 
+    def test_new_cursor_observes_agent_capability_revocation(self):
+        dbname = self.env.cr.dbname
+        admin_id = self.env.ref("base.user_admin").id
+        thread_id = message_id = None
+        with Registry(dbname).cursor() as setup_cr:
+            setup_env = api.Environment(setup_cr, admin_id, {})
+            admin = setup_env["res.users"].browse(admin_id).exists()
+            original_group_ids = admin.groups_id.ids
+            self.assertTrue(setup_env["wd.agent.access"]._check_agent_capability("agent.use", user=admin))
+            thread = setup_env["wd.agent.thread"].create({
+                "name": "CCSEC01 committed-message revoke " + uuid.uuid4().hex[:8],
+                "company_id": admin.company_id.id,
+            })
+            message = setup_env["wd.agent.message"].create({
+                "thread_id": thread.id,
+                "role": "user",
+                "body": "Committed input is not a grant to execute Runtime after revoke.",
+            })
+            thread_id, message_id = thread.id, message.id
+            setup_cr.commit()
+
+        try:
+            with Registry(dbname).cursor() as reader_cr:
+                reader_env = api.Environment(reader_cr, admin_id, {})
+                access = reader_env["wd.agent.access"]
+                self.assertTrue(access._check_agent_capability("agent.use"))
+                with Registry(dbname).cursor() as revoke_cr:
+                    revoke_env = api.Environment(revoke_cr, 1, {})
+                    persisted = revoke_env["wd.agent.message"].browse(message_id).exists()
+                    self.assertTrue(persisted, "The user Message must be committed before revocation.")
+                    self.assertEqual(persisted.create_uid.id, admin_id)
+                    self.assertEqual(persisted.thread_id.user_id.id, admin_id)
+                    revoke_env["res.users"].sudo().browse(admin_id).write({"groups_id": [(5, 0, 0)]})
+                    revoke_cr.commit()
+                reader_env.invalidate_all()
+                with self.assertRaises(AgentCapabilityAccessError):
+                    access._check_agent_capability_fresh("agent.use", user_id=admin_id, _force_fresh=True)
+
+                runtime = reader_env["wd.agent.runtime"]
+                with patch.object(Registry, "in_test_mode", return_value=False), \
+                     patch.object(agent_access_module.config, "get", return_value=False), \
+                     patch("openai.OpenAI") as provider:
+                    with self.assertRaises(AgentCapabilityAccessError):
+                        list(runtime.run_turn(
+                            reader_env["wd.agent.thread"].browse(thread_id),
+                            reader_env["wd.agent.message"].browse(message_id),
+                        ))
+                provider.assert_not_called()
+
+            with Registry(dbname).cursor() as verify_cr:
+                verify_env = api.Environment(verify_cr, 1, {})
+                self.assertTrue(verify_env["wd.agent.message"].browse(message_id).exists())
+                self.assertEqual(verify_env["wd.agent.usage.run"].search_count([
+                    ("message_id", "=", message_id),
+                ]), 0, "A revoked request must not create a Run or reach Function dispatch.")
+        finally:
+            if thread_id:
+                with Registry(dbname).cursor() as cleanup_cr:
+                    cleanup_env = api.Environment(cleanup_cr, 1, {})
+                    cleanup_env["res.users"].sudo().browse(admin_id).write({
+                        "groups_id": [(6, 0, original_group_ids)],
+                    })
+                    cleanup_env["wd.agent.thread"].sudo().browse(thread_id).unlink()
+                    cleanup_cr.commit()
+
 
 
 @tagged("ccsec01")
@@ -363,33 +421,6 @@ class TestConcurrentFreshAuthorization(TransactionCase):
             0,
             "The post-revocation Function must not materialize a Dataset.",
         )
-
-    def test_new_cursor_observes_agent_capability_revocation(self):
-        dbname = self.env.cr.dbname
-        admin_id = self.env.ref("base.user_admin").id
-        with Registry(dbname).cursor() as setup_cr:
-            setup_env = api.Environment(setup_cr, 1, {})
-            admin = setup_env["res.users"].sudo().browse(admin_id).exists()
-            original_group_ids = admin.groups_id.ids
-            self.assertTrue(setup_env["wd.agent.access"]._check_agent_capability("agent.use", user=admin))
-
-        try:
-            with Registry(dbname).cursor() as reader_cr:
-                reader_env = api.Environment(reader_cr, admin_id, {})
-                access = reader_env["wd.agent.access"]
-                self.assertTrue(access._check_agent_capability("agent.use"))
-                with Registry(dbname).cursor() as revoke_cr:
-                    revoke_env = api.Environment(revoke_cr, 1, {})
-                    revoke_env["res.users"].sudo().browse(admin_id).write({"groups_id": [(5, 0, 0)]})
-                reader_env.invalidate_all()
-                with self.assertRaises(AgentCapabilityAccessError):
-                    access._check_agent_capability_fresh("agent.use", user_id=admin_id, _force_fresh=True)
-        finally:
-            with Registry(dbname).cursor() as restore_cr:
-                restore_env = api.Environment(restore_cr, 1, {})
-                restore_env["res.users"].sudo().browse(admin_id).write({
-                    "groups_id": [(6, 0, original_group_ids)],
-                })
 
     def test_fresh_cursor_capability_check_latency_is_recorded(self):
         access = self.env["wd.agent.access"]

@@ -45,12 +45,14 @@ export class WdAgentAction extends Component {
             threads: [], messages: [], activeThreadId: null, text: "", files: [],
             loading: true, busy: false, operation: null, liveText: "", toolEvents: [],
             pendingSkillAction: null,
+            deliveryUnconfirmed: false,
             knowledgeMode: "auto", knowledgeDocuments: [], knowledgeSelectionIds: [],
             editingThreadName: false, threadNameDraft: "",
             onlyofficeFormats: [],
             userAvatarFailed: false,
         });
         this.contextSnapshot = this._captureBusinessContext(this.props.action || {});
+        this.pendingDeliveryCheck = null;
         onWillStart(async () => {
             await this._loadOnlyofficeFormats();
             await this._loadKnowledgeDocuments();
@@ -285,12 +287,22 @@ export class WdAgentAction extends Component {
         if (this.state.busy || (!this.state.text.trim() && !this.state.files.length)) return;
         const sentText = this.state.text.trim();
         const sentFiles = [...this.state.files];
+        let threadId = this.state.activeThreadId;
+        let acceptedMessageId = null;
+        let baselineMessageIds = new Set();
         this.state.busy = true;
         this.state.operation = "send";
         this.state.liveText = "";
         this.state.toolEvents = [];
         try {
             if (!this.state.activeThreadId) await this.createThread();
+            threadId = this.state.activeThreadId;
+            const selectedKnowledgeMode = this.state.knowledgeMode;
+            const selectedKnowledgeIds = [...this.state.knowledgeSelectionIds];
+            await this.selectThread(threadId);
+            this.state.knowledgeMode = selectedKnowledgeMode;
+            this.state.knowledgeSelectionIds = selectedKnowledgeIds;
+            baselineMessageIds = new Set(this.state.messages.map((message) => message.id));
             const form = new FormData();
             form.append("csrf_token", odoo.csrf_token);
             form.append("thread_id", String(this.state.activeThreadId));
@@ -306,25 +318,101 @@ export class WdAgentAction extends Component {
                 method: "POST", body: form, credentials: "same-origin",
             });
             if (!response.ok || !response.body) throw new Error("send_failed");
-            const resultStatus = await this._readSse(response.body);
-            if (resultStatus === "blocked") {
+            const resultStatus = await this._readSse(response.body, async (accepted) => {
+                acceptedMessageId = accepted.message_id;
+                await this.selectThread(threadId);
+            });
+            if (resultStatus === "blocked" && !acceptedMessageId) {
                 this.state.text = sentText;
                 this.state.files = sentFiles;
             }
             await this._loadThreads();
             await this.selectThread(this.state.activeThreadId);
         } catch {
-            this.notification.add("请求未完成；请查看会话中的错误信息后再继续。", { type: "danger" });
-            this.state.text = sentText;
-            this.state.files = sentFiles;
+            let persisted = Boolean(acceptedMessageId);
+            let recheckSucceeded = false;
+            if (threadId) {
+                try {
+                    await this.selectThread(threadId);
+                    recheckSucceeded = true;
+                    persisted = persisted || this._hasPersistedSubmission(
+                        acceptedMessageId, baselineMessageIds, sentText, sentFiles,
+                    );
+                } catch {
+                    // Keep the delivery status unresolved if the confirmation read also fails.
+                }
+            }
+            if (persisted) {
+                this.notification.add("连接中断，但用户消息已保存；会话已重新核对。", { type: "warning" });
+            } else {
+                this.state.text = sentText;
+                this.state.files = sentFiles;
+                this.state.deliveryUnconfirmed = true;
+                this.pendingDeliveryCheck = {
+                    threadId,
+                    baselineMessageIds: [...baselineMessageIds],
+                    body: sentText,
+                    filenames: sentFiles.map((file) => file.name).sort(),
+                };
+                this.notification.add(
+                    recheckSucceeded
+                        ? "连接中断，暂未确认消息是否保存。请先核对会话，再决定是否重试。"
+                        : "连接中断且会话核对失败。请先重新核对会话，再决定是否重试。",
+                    { type: "warning" }
+                );
+            }
         } finally {
             this.state.busy = false;
             this.state.operation = null;
         }
     }
 
+    _hasPersistedSubmission(acceptedMessageId, baselineMessageIds, body, files) {
+        const expectedNames = files.map((file) => file.name).sort();
+        return this.state.messages.some((message) => {
+            if (message.role !== "user") return false;
+            if (acceptedMessageId && message.id === acceptedMessageId) return true;
+            if (baselineMessageIds.has(message.id) || message.body !== body) return false;
+            const names = (message.attachments || []).map((attachment) => attachment.filename).sort();
+            return names.length === expectedNames.length
+                && names.every((name, index) => name === expectedNames[index]);
+        });
+    }
+
+    async confirmDeliveryCheck() {
+        const pending = this.pendingDeliveryCheck;
+        if (!pending?.threadId) return;
+        try {
+            await this.selectThread(pending.threadId);
+            const expectedNames = pending.filenames;
+            const persisted = this.state.messages.some((message) => {
+                if (message.role !== "user" || message.id <= Math.max(0, ...pending.baselineMessageIds)) {
+                    return false;
+                }
+                const names = (message.attachments || []).map((attachment) => attachment.filename).sort();
+                return message.body === pending.body
+                    && names.length === expectedNames.length
+                    && names.every((name, index) => name === expectedNames[index]);
+            });
+            if (persisted) {
+                if (this.state.text === pending.body) this.state.text = "";
+                if (this.state.files.map((file) => file.name).sort().join("\0") === expectedNames.join("\0")) {
+                    this.state.files = [];
+                }
+                this.notification.add("已在会话中找到这条消息；请不要重复发送。", { type: "warning" });
+            } else {
+                this.notification.add("当前会话未找到匹配消息。你可以按需重新发送。", { type: "info" });
+            }
+            this.state.deliveryUnconfirmed = false;
+            this.pendingDeliveryCheck = null;
+        } catch {
+            this.notification.add("会话核对仍未完成，请稍后重试。", { type: "warning" });
+        }
+    }
+
     async createSkill() {
         if (this.state.busy || !this.state.activeThreadId) return;
+        const threadId = this.state.activeThreadId;
         const form = new FormData();
         form.append("csrf_token", odoo.csrf_token);
         form.append("thread_id", String(this.state.activeThreadId));
@@ -342,10 +430,17 @@ export class WdAgentAction extends Component {
                     method: "POST", body: form, credentials: "same-origin",
                 });
                 if (!response.ok || !response.body) throw new Error("create_skill_failed");
-                streamStatus = await this._readSse(response.body);
+                streamStatus = await this._readSse(response.body, async () => {
+                    await this.selectThread(threadId);
+                });
             } catch {
                 // The stream may fail after the controller has committed the Draft and
                 // emitted skill_draft. That event is sent only after the database commit.
+                try {
+                    await this.selectThread(threadId);
+                } catch {
+                    // Keep the existing unconfirmed outcome if the Thread cannot be reloaded.
+                }
             }
 
             if (streamStatus === "blocked") return;
@@ -373,7 +468,7 @@ export class WdAgentAction extends Component {
 
             try {
                 await this._loadThreads();
-                await this.selectThread(this.state.activeThreadId);
+                await this.selectThread(threadId);
             } catch {
                 this.notification.add(
                     "Private Skill 草稿已创建，但会话未能刷新。",
@@ -392,7 +487,7 @@ export class WdAgentAction extends Component {
         }
     }
 
-    async _readSse(body) {
+    async _readSse(body, onAccepted = null) {
         const reader = body.getReader();
         const decoder = new TextDecoder();
         let buffer = "";
@@ -409,6 +504,7 @@ export class WdAgentAction extends Component {
                 const dataLine = chunk.match(/^data: (.+)$/m)?.[1];
                 if (!eventName || !dataLine) continue;
                 const data = JSON.parse(dataLine);
+                if (eventName === "accepted" && onAccepted) await onAccepted(data);
                 if (eventName === "text") this.state.liveText += data.delta || "";
                 if (eventName === "tool") this.state.toolEvents.push(data);
                 if (eventName === "skill_draft") this.state.pendingSkillAction = data.action || null;

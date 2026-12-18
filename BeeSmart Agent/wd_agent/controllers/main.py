@@ -4,7 +4,7 @@ import base64
 import time
 from pathlib import PurePosixPath
 
-from odoo import api, http
+from odoo import api, fields, http
 from odoo.http import Response, request
 from odoo.modules.registry import Registry
 
@@ -77,6 +77,64 @@ def _decode_generated_skill_draft(text):
         "public_skill_codes": list(dict.fromkeys(code.strip() for code in generated["public_skill_codes"])),
         "mapping_codes": list(dict.fromkeys(code.strip() for code in generated["mapping_codes"])),
     }
+
+
+def _persist_assistant_message(dbname, uid, context, values, attachments=()):
+    """Persist a completed reply in its own transaction with its own create_date."""
+    created_attachments = []
+    with Registry(dbname).cursor() as cr:
+        env = api.Environment(cr, uid, context)
+        message = env["wd.agent.message"].create(values)
+        for file_data in attachments:
+            attachment = env["ir.attachment"].create({
+                "name": file_data["name"],
+                "type": "binary",
+                "datas": base64.b64encode(file_data["content"]),
+                "mimetype": file_data["mimetype"],
+                "res_model": "wd.agent.message",
+                "res_id": message.id,
+                "public": False,
+            })
+            message.attachment_ids = [(4, attachment.id)]
+            created_attachments.append({"id": attachment.id, "name": attachment.name})
+        cr.commit()
+        return {
+            "message_id": message.id,
+            "create_date": fields.Datetime.to_string(message.create_date),
+            "body": message.body,
+            "action_url": message.action_url,
+            "attachments": created_attachments,
+        }
+
+
+def _persist_skill_draft_and_assistant(dbname, uid, context, generated, values):
+    """Create the Private Skill draft and its reply atomically after Runtime ends."""
+    with Registry(dbname).cursor() as cr:
+        env = api.Environment(cr, uid, context)
+        with cr.savepoint():
+            document, version, unresolved = (
+                env["wd.agent.knowledge.document"]._create_generated_private_skill_draft(generated)
+            )
+            message = env["wd.agent.message"].create({
+                **values,
+                "body": f"Private Skill Draft 已创建：{document.name}",
+            })
+        result = {
+            "assistant": {
+                "message_id": message.id,
+                "create_date": fields.Datetime.to_string(message.create_date),
+                "body": message.body,
+                "action_url": message.action_url,
+                "attachments": [],
+            },
+            "document_id": document.id,
+            "version_id": version.id,
+            "version_no": version.version_no,
+            "document_name": document.name,
+            "unresolved_references": unresolved,
+        }
+        cr.commit()
+        return result
 
 
 class WdAgentController(http.Controller):
@@ -185,7 +243,12 @@ class WdAgentController(http.Controller):
                         )
                         attachment_ids.append(attachment.id)
                     message.attachment_ids = [(6, 0, attachment_ids)]
-                    yield _event("accepted", {"message_id": message.id})
+                    accepted_message = {
+                        "message_id": message.id,
+                        "create_date": fields.Datetime.to_string(message.create_date),
+                    }
+                    cr.commit()
+                    yield _event("accepted", accepted_message)
                     runtime = env["wd.agent.runtime"]
                     final = None
                     incomplete = None
@@ -205,15 +268,17 @@ class WdAgentController(http.Controller):
                         yield _event("done", {"status": "blocked"})
                         return
                     except Exception as exc:
-                        assistant_message = env["wd.agent.message"].create(
+                        cr.commit()
+                        assistant = _persist_assistant_message(
+                            dbname, uid, context,
                             {
                                 "thread_id": thread.id,
                                 "role": "assistant",
                                 "body": f"请求未完成（{type(exc).__name__}）。",
-                            }
+                            },
                         )
-                        cr.commit()
-                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("message", assistant)
+                        yield _event("error", {"message": assistant["body"]})
                         yield _event("done", {"status": "failed"})
                         return
                     if final is None and incomplete is None:
@@ -229,7 +294,11 @@ class WdAgentController(http.Controller):
                             "response_status": "incomplete",
                             "incomplete_reason": outcome.get("incomplete_reason"),
                         })
-                    assistant_message = env["wd.agent.message"].create(
+                    # Keep Runtime's existing commit decision for business operations;
+                    # record the reply only after that transaction has ended.
+                    cr.commit()
+                    assistant = _persist_assistant_message(
+                        dbname, uid, context,
                         {
                             "thread_id": thread.id,
                             "role": "assistant",
@@ -240,30 +309,10 @@ class WdAgentController(http.Controller):
                             "model_id": outcome.get("model"),
                             "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
                             "action_url": outcome.get("action_url"),
-                        }
+                        },
+                        outcome["attachments"],
                     )
-                    created_attachments = []
-                    for file_data in outcome["attachments"]:
-                        attachment = env["ir.attachment"].create(
-                            {
-                                "name": file_data["name"],
-                                "type": "binary",
-                                "datas": base64.b64encode(file_data["content"]),
-                                "mimetype": file_data["mimetype"],
-                                "res_model": "wd.agent.message",
-                                "res_id": assistant_message.id,
-                                "public": False,
-                            }
-                        )
-                        assistant_message.attachment_ids = [(4, attachment.id)]
-                        created_attachments.append({"id": attachment.id, "name": attachment.name})
-
-                    cr.commit()
-                    yield _event("message", {
-                        "message_id": assistant_message.id,
-                        "attachments": created_attachments,
-                        "action_url": assistant_message.action_url,
-                    })
+                    yield _event("message", assistant)
                     yield _event("done", {"status": outcome.get("status", "completed")})
                 except Exception as exc:
                     cr.rollback()
@@ -316,7 +365,11 @@ class WdAgentController(http.Controller):
                         "context_snapshot": "{}",
                     })
                     cr.commit()
-                    yield _event("accepted", {"message_id": message.id, "operation": "create_skill"})
+                    yield _event("accepted", {
+                        "message_id": message.id,
+                        "create_date": fields.Datetime.to_string(message.create_date),
+                        "operation": "create_skill",
+                    })
 
                     final = None
                     incomplete = None
@@ -330,59 +383,57 @@ class WdAgentController(http.Controller):
                             else:
                                 yield _event(kind, data)
                     except BudgetSubmissionBlocked as exc:
-                        assistant_message = env["wd.agent.message"].create({
-                            "thread_id": thread.id,
-                            "role": "assistant",
-                            "body": str(exc),
-                        })
                         cr.commit()
-                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
-                        yield _event("error", {"message": assistant_message.body})
+                        assistant = _persist_assistant_message(dbname, uid, context, {
+                            "thread_id": thread.id, "role": "assistant", "body": str(exc),
+                        })
+                        yield _event("message", assistant)
+                        yield _event("error", {"message": assistant["body"]})
                         yield _event("done", {"status": "blocked"})
                         return
                     except Exception as exc:
-                        assistant_message = env["wd.agent.message"].create({
+                        cr.commit()
+                        assistant = _persist_assistant_message(dbname, uid, context, {
                             "thread_id": thread.id,
                             "role": "assistant",
                             "body": f"Create Skill 未完成（{type(exc).__name__}）。",
                         })
-                        cr.commit()
-                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
-                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("message", assistant)
+                        yield _event("error", {"message": assistant["body"]})
                         yield _event("done", {"status": "failed"})
                         return
 
                     if final is None:
-                        assistant_message = env["wd.agent.message"].create({
+                        cr.commit()
+                        assistant = _persist_assistant_message(dbname, uid, context, {
                             "thread_id": thread.id,
                             "role": "assistant",
                             "body": "Create Skill 未返回完整草稿；没有创建知识记录。",
                             "provider_response_id": (incomplete or {}).get("response_id"),
                             "model_id": (incomplete or {}).get("model"),
                         })
-                        cr.commit()
-                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
-                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("message", assistant)
+                        yield _event("error", {"message": assistant["body"]})
                         yield _event("done", {"status": "incomplete"})
                         return
 
                     try:
                         generated = _decode_generated_skill_draft(final.get("text"))
                     except (TypeError, ValueError, json.JSONDecodeError) as exc:
-                        assistant_message = env["wd.agent.message"].create({
+                        cr.commit()
+                        assistant = _persist_assistant_message(dbname, uid, context, {
                             "thread_id": thread.id,
                             "role": "assistant",
                             "body": "Create Skill 未返回可保存的完整草稿；没有创建知识记录。",
                             "provider_response_id": final.get("response_id"),
                             "model_id": final.get("model"),
                         })
-                        cr.commit()
                         _logger.warning(
                             "BeeSmart Agent Create Skill response could not be decoded (%s)",
                             type(exc).__name__,
                         )
-                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
-                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("message", assistant)
+                        yield _event("error", {"message": assistant["body"]})
                         yield _event("done", {"status": "failed"})
                         return
 
@@ -391,23 +442,21 @@ class WdAgentController(http.Controller):
                         "runtime_elapsed_seconds": final.get("elapsed_seconds"),
                         "request_elapsed_seconds": round(time.monotonic() - request_started_at, 3),
                     }
+                    cr.commit()
                     try:
-                        with cr.savepoint():
-                            document, version, unresolved = (
-                                env["wd.agent.knowledge.document"]
-                                ._create_generated_private_skill_draft(generated)
-                            )
-                            assistant_message = env["wd.agent.message"].create({
+                        skill_result = _persist_skill_draft_and_assistant(
+                            dbname, uid, context, generated,
+                            {
                                 "thread_id": thread.id,
                                 "role": "assistant",
-                                "body": f"Private Skill Draft 已创建：{document.name}",
                                 "provider_response_id": final.get("response_id"),
                                 "model_id": final.get("model"),
                                 "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
-                            })
-                        cr.commit()
+                            },
+                        )
                     except Exception as exc:
-                        assistant_message = env["wd.agent.message"].create({
+                        cr.commit()
+                        assistant = _persist_assistant_message(dbname, uid, context, {
                             "thread_id": thread.id,
                             "role": "assistant",
                             "body": f"Create Skill 草稿保存失败（{type(exc).__name__}）；没有保留不完整记录。",
@@ -415,9 +464,8 @@ class WdAgentController(http.Controller):
                             "model_id": final.get("model"),
                             "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
                         })
-                        cr.commit()
-                        yield _event("message", {"message_id": assistant_message.id, "attachments": []})
-                        yield _event("error", {"message": assistant_message.body})
+                        yield _event("message", assistant)
+                        yield _event("error", {"message": assistant["body"]})
                         yield _event("done", {"status": "failed"})
                         return
 
@@ -426,18 +474,18 @@ class WdAgentController(http.Controller):
                         "name": "Private Skill",
                         "res_model": "wd.agent.knowledge.document",
                         "view_mode": "form",
-                        "res_id": document.id,
+                        "res_id": skill_result["document_id"],
                         "target": "current",
                     }
-                    yield _event("message", {"message_id": assistant_message.id, "attachments": []})
+                    yield _event("message", skill_result["assistant"])
                     yield _event("skill_draft", {
                         "action": action,
-                        "document_id": document.id,
-                        "version_id": version.id,
-                        "version_no": version.version_no,
-                        "unresolved_references": unresolved,
+                        "document_id": skill_result["document_id"],
+                        "version_id": skill_result["version_id"],
+                        "version_no": skill_result["version_no"],
+                        "unresolved_references": skill_result["unresolved_references"],
                     })
-                    if unresolved["public_skill_codes"] or unresolved["mapping_codes"]:
+                    if skill_result["unresolved_references"]["public_skill_codes"] or skill_result["unresolved_references"]["mapping_codes"]:
                         yield _event("warning", {
                             "message": "部分建议引用无法关联；请在 Skill 表单中检查并编辑引用。",
                         })
