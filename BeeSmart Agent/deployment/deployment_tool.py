@@ -3043,8 +3043,6 @@ def _install_impl(cfg: configparser.ConfigParser, conf_path: Path, args: argpars
                   progress: InstallProgress) -> int:
     skip_backup = bool(getattr(args, "skip_backup", False))
     upgrade_mode = bool(getattr(args, "upgrade", False))
-    if upgrade_mode and skip_backup:
-        raise DeploymentError("--upgrade requires the full pre-upgrade backup; --skip-backup is not supported.")
     progress.start_stage("校验安装包及目标主机配置")
     package_root, source = _verify_package(cfg, conf_path)
     facts = _validate_configuration(cfg, conf_path, applying=False)

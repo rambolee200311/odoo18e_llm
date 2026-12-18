@@ -155,6 +155,12 @@ class SafetyTests(unittest.TestCase):
         self.assertTrue(args.upgrade)
         self.assertTrue(args.apply)
 
+    def test_install_parser_accepts_upgrade_with_skip_backup(self):
+        args = tool._build_parser().parse_args(["install", "--upgrade", "--skip-backup", "--apply"])
+        self.assertTrue(args.upgrade)
+        self.assertTrue(args.skip_backup)
+        self.assertTrue(args.apply)
+
 
 class InstallProgressTests(unittest.TestCase):
     def test_log_is_private_and_redacts_password_and_api_key(self):
@@ -263,6 +269,12 @@ class InstallProgressTests(unittest.TestCase):
 
 class InstallBackupModeTests(unittest.TestCase):
     def test_skip_backup_install_does_not_call_full_backup_or_database_space_checks(self):
+        self._assert_skip_backup_apply(upgrade=False)
+
+    def test_upgrade_skip_backup_updates_components_without_full_backup(self):
+        self._assert_skip_backup_apply(upgrade=True)
+
+    def _assert_skip_backup_apply(self, upgrade):
         cfg, conf_path = tool._load_config(str(Path(__file__).parent / "deployment.conf"))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -281,12 +293,13 @@ class InstallBackupModeTests(unittest.TestCase):
                 "data_dir": root / "data",
             }
             facts = {"paths": paths}
-            state = {"state": "installed", "version": tool._value(cfg, "release", "version")}
-            module_states = iter([None, state, state])
+            target_state = {"state": "installed", "version": tool._value(cfg, "release", "version")}
+            prior_state = {"state": "installed", "version": "18.0.1.0.50"}
+            module_states = iter([prior_state, target_state, target_state] if upgrade else [None, target_state, target_state])
             plans = (
                 {
                     "no_changes": False,
-                    "module_action": "install",
+                    "module_action": "upgrade" if upgrade else "install",
                     "module_source_update_required": True,
                     "odoo_config_action": "skip",
                     "worker_image_action": "import and probe",
@@ -299,16 +312,17 @@ class InstallBackupModeTests(unittest.TestCase):
                 {"session_ready": True, "can_configure": True},
                 {"requirements": [], "missing": [], "requirements_to_install": []},
             )
-            args = type("Args", (), {"apply": True, "skip_backup": True})()
+            args = type("Args", (), {"apply": True, "skip_backup": True, "upgrade": upgrade})()
             output = io.StringIO()
+            printed_plans = []
             with contextlib.ExitStack() as stack:
                 stack.enter_context(patch.object(tool, "INSTALL_LOG_ROOT", root / "install-logs"))
                 stack.enter_context(patch.object(tool, "_verify_package", return_value=(package, source)))
                 stack.enter_context(patch.object(tool, "_validate_configuration", return_value=facts))
                 stack.enter_context(patch.object(tool, "_database_exists", return_value=True))
-                stack.enter_context(patch.object(tool, "_module_state", side_effect=lambda *a, **k: next(module_states, state)))
+                stack.enter_context(patch.object(tool, "_module_state", side_effect=lambda *a, **k: next(module_states, target_state)))
                 stack.enter_context(patch.object(tool, "_build_install_plan", return_value=plans))
-                stack.enter_context(patch.object(tool, "_print_pairs"))
+                stack.enter_context(patch.object(tool, "_print_pairs", side_effect=lambda title, pairs: printed_plans.append(dict(pairs))))
                 confirm = stack.enter_context(patch.object(tool, "_confirm"))
                 stack.enter_context(patch.object(tool, "_require_admin"))
                 marker_writer = stack.enter_context(patch.object(tool, "_write_backup_skipped_marker", wraps=tool._write_backup_skipped_marker))
@@ -332,7 +346,8 @@ class InstallBackupModeTests(unittest.TestCase):
                     result = tool.install(cfg, conf_path, args)
 
             self.assertEqual(result, 0)
-            self.assertEqual(confirm.call_args.args[0], "INSTALL odoo180 WITHOUT BACKUP")
+            operation = "UPGRADE" if upgrade else "INSTALL"
+            self.assertEqual(confirm.call_args.args[0], f"{operation} odoo180 WITHOUT BACKUP")
             self.assertEqual(marker_writer.call_count, 1, str(marker_writer.call_args_list))
             backup_target.assert_not_called()
             worker_backup.assert_not_called()
@@ -345,6 +360,10 @@ class InstallBackupModeTests(unittest.TestCase):
             self.assertFalse(marker["full_backup"])
             self.assertTrue(marker["backup_skipped"])
             self.assertEqual(marker["install_result"], "installed")
+            self.assertEqual(len(printed_plans), 1)
+            self.assertIn("SKIP FULL BACKUP", printed_plans[0]["backup_policy"])
+            self.assertIn("UNSUPPORTED", printed_plans[0]["script_rollback"])
+            self.assertEqual(printed_plans[0]["components_to_update"], ["module source", "Odoo module"])
             self.assertIn("SCRIPT_ROLLBACK=UNSUPPORTED", output.getvalue())
 
     def test_skipped_backup_marker_rejects_script_rollback(self):
