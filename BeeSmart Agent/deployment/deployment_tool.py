@@ -3068,11 +3068,15 @@ def _install_impl(cfg: configparser.ConfigParser, conf_path: Path, args: argpars
         cfg, conf_path, package_root, facts, current_db, state, source, upgrade_mode=upgrade_mode,
     )
     plan["backup_root"] = str(paths["backup_root"])
-    plan["backup_policy"] = (
-        "SKIP FULL BACKUP; typed confirmation required; external instance image/volume restore only"
-        if skip_backup else ("CREATE FULL PRE-UPGRADE APPLICATION BACKUP" if upgrade_mode and not plan["no_changes"]
-                             else "CREATE FULL APPLICATION BACKUP BEFORE CHANGES")
-    )
+    if skip_backup:
+        plan["database_pre_install_state"] = "existing; full backup explicitly skipped"
+        plan["backup_contents"] = "not captured; script rollback unsupported; external image/volume restore only"
+        plan["backup_policy"] = "SKIP FULL BACKUP; use existing target confirmation; external image/volume restore only"
+    else:
+        plan["backup_policy"] = (
+            "CREATE FULL PRE-UPGRADE APPLICATION BACKUP" if upgrade_mode and not plan["no_changes"]
+            else "CREATE FULL APPLICATION BACKUP BEFORE CHANGES"
+        )
     plan["script_rollback"] = "UNSUPPORTED; administrator must restore external image" if skip_backup else "available from this install backup"
     plan["isolated_addons"] = str(paths["isolated_addons"])
     plan["nginx_edit"] = not cfg.getboolean("nginx", "skip_configuration_edit", fallback=False)
