@@ -1,4 +1,8 @@
 import ast
+import json
+import logging
+import time
+import tracemalloc
 from datetime import timedelta
 import uuid
 from unittest.mock import patch
@@ -9,10 +13,13 @@ from odoo.tests.common import TransactionCase
 from odoo.tests import tagged
 
 from odoo.addons.wd_agent.models.agent_runtime import SafeToolExecutionError
+from odoo.addons.wd_agent.models.view_generator_utils import AgentInternalAccessError
 from ..models import result_set as result_set_module
 
+_logger = logging.getLogger(__name__)
 
-@tagged("cc01", "cc02")
+
+@tagged("cc01", "cc02", "ccsec01")
 class TestWdAgentResultProjection(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -31,6 +38,12 @@ class TestWdAgentResultProjection(TransactionCase):
         cls.runtime = cls.env["wd.agent.runtime"]
         cls.headers = cls.env["wd.agent.result.set"]
         cls.rows = cls.env["wd.agent.result.row"]
+
+    def setUp(self):
+        super().setUp()
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.local_data_workspace_enabled", "True",
+        )
 
     def _schema_column(self, key, label, column_type, slot, **values):
         return {
@@ -60,6 +73,13 @@ class TestWdAgentResultProjection(TransactionCase):
         )
         return header, run_key
 
+    def _grant_agent_read(self, model_name):
+        model_id = self.env["ir.model"]._get(model_name).id
+        access = self.env["wd.agent.access"].sudo().search([("model_id", "=", model_id)], limit=1)
+        if not access:
+            access = self.env["wd.agent.access"].sudo().create({"model_id": model_id})
+        access.write({"active": True, "perm_read": True})
+
     def test_local_projection_resolves_many2one_path_and_computes_values(self):
         country = self.env["res.country"].search([("currency_id", "!=", False)], limit=1)
         if not country:
@@ -68,9 +88,12 @@ class TestWdAgentResultProjection(TransactionCase):
             "name": "CC-local-projection-partner",
             "country_id": country.id,
         })
+        self._grant_agent_read("res.partner")
+        self._grant_agent_read("res.country")
+        self._grant_agent_read("res.currency")
         run_key = uuid.uuid4().hex
         result = self.runtime._search_records({
-            "model": "res.country",
+            "model": "res.partner",
             "domain": [("id", "=", partner.id)],
             "result_mode": "local",
             "order": "name asc",
@@ -97,6 +120,98 @@ class TestWdAgentResultProjection(TransactionCase):
         self.assertEqual(row.char_04, partner.country_id.display_name)
         self.assertEqual(row.integer_05, partner.id)
         self.assertEqual(row.integer_06, partner.id * 2)
+
+    def test_related_archived_record_remains_readable_under_current_orm_rules(self):
+        self._grant_agent_read("res.partner")
+        parent = self.env["res.partner"].create({"name": "CCSEC-Archived-Relation"})
+        parent.write({"active": False})
+        child = self.env["res.partner"].create({
+            "name": "CCSEC-Visible-Child",
+            "parent_id": parent.id,
+        })
+        run_key = uuid.uuid4().hex
+        result = self.runtime._search_records({
+            "model": "res.partner",
+            "domain": [("id", "=", child.id)],
+            "result_mode": "local",
+            "columns": [{
+                "key": "parent_name", "label": "Parent", "type": "char",
+                "source": "parent_id.name",
+            }],
+        }, {}, run_key=run_key)
+        header = self.headers._get_header_internal(result["result_ref"], run_key=run_key)
+        self.assertIn(parent.id, header.authorization_manifest_json["models"]["res.partner"]["record_ids"])
+
+    def test_source_manifest_captures_relation_domain_ids_and_revocation_blocks_old_rows(self):
+        partner_model = self.env["res.partner"]
+        parent = partner_model.create({"name": "CCSEC-MANIFEST-PARENT"})
+        child = partner_model.create({"name": "CCSEC-MANIFEST-CHILD", "parent_id": parent.id})
+        owner = self.env.ref("base.user_admin")
+        model_id = self.env["ir.model"]._get("res.partner").id
+        grant = self.env["wd.agent.access"].sudo().search([("model_id", "=", model_id)], limit=1)
+        if not grant:
+            grant = self.env["wd.agent.access"].sudo().create({"model_id": model_id})
+        grant.write({"active": True, "perm_read": True})
+        run_key = uuid.uuid4().hex
+        result = self.runtime.with_user(owner)._search_records({
+            "model": "res.partner",
+            "domain": [("parent_id.name", "=", parent.name)],
+            "result_mode": "local",
+            "order": "parent_id asc, id asc",
+            "columns": [
+                {"key": "name", "label": "Name", "type": "char", "source": "name"},
+                {"key": "parent", "label": "Parent", "type": "char", "source": "parent_id"},
+            ],
+        }, {}, run_key=run_key)
+        header = self.headers.with_user(owner)._get_header_internal(result["result_ref"], run_key=run_key)
+        manifest = header.authorization_manifest_json
+        partner_entry = manifest["models"]["res.partner"]
+        self.assertEqual(partner_entry["record_ids"], sorted([child.id, parent.id]))
+        self.assertIn("parent_id", partner_entry["field_paths"])
+        self.assertIn("name", partner_entry["field_paths"])
+        self.assertEqual(self.headers._fields["authorization_manifest_json"].groups, "base.group_system")
+        self.assertEqual(partner_entry["relations"], [{
+            "field": "parent_id", "model": "res.partner", "record_ids": [parent.id],
+        }])
+        result_row = self.rows.sudo().search([("result_set_id", "=", header.id)], limit=1)
+        before = result_row.with_user(owner).read(["char_01", "char_02"])
+        self.assertEqual(before[0]["char_01"], child.name)
+        self.assertEqual(before[0]["char_02"], parent.display_name)
+
+        grant.sudo().write({"active": False})
+        with self.assertRaises(AgentInternalAccessError):
+            self.headers.with_user(owner)._get_header_internal(result["result_ref"], run_key=run_key)
+        # A direct browse/read path must not return the old materialized value.
+        with self.assertRaises(AgentInternalAccessError):
+            self.rows.with_user(owner).browse(result_row.id).read(["char_01"])
+        self.assertFalse(self.rows.with_user(owner).search([("result_set_id", "=", header.id)]))
+
+    def test_transform_inherits_parent_source_manifest_and_missing_manifest_fails_closed(self):
+        model_id = self.env["ir.model"]._get("res.partner").id
+        grant = self.env["wd.agent.access"].sudo().search([("model_id", "=", model_id)], limit=1)
+        if not grant:
+            grant = self.env["wd.agent.access"].sudo().create({"model_id": model_id})
+        grant.write({"active": True, "perm_read": True})
+        partner = self.env["res.partner"].create({"name": "CCSEC-TRANSFORM-SOURCE"})
+        owner = self.env.ref("base.user_admin")
+        run_key = uuid.uuid4().hex
+        source = self.runtime.with_user(owner)._search_records({
+            "model": "res.partner", "domain": [("id", "=", partner.id)],
+            "result_mode": "local", "order": "id asc",
+            "columns": [{"key": "name", "label": "Name", "type": "char", "source": "name"}],
+        }, {}, run_key=run_key)
+        parent = self.headers.with_user(owner)._get_header_internal(source["result_ref"], run_key=run_key)
+        derived = self.runtime.with_user(owner)._transform_result({"result_ref": parent.result_ref}, run_key=run_key)
+        child = self.headers.with_user(owner)._get_header_internal(derived["result_ref"], run_key=run_key)
+        self.assertEqual(child.authorization_manifest_json["models"], parent.authorization_manifest_json["models"])
+        grant.sudo().write({"active": False})
+        with self.assertRaises(AgentInternalAccessError):
+            self.headers.with_user(owner)._get_header_internal(child.result_ref, run_key=run_key)
+
+        legacy = self.headers.with_user(owner)._create_internal(run_key=run_key, schema_json={"columns": []})
+        legacy.sudo().write({"authorization_manifest_json": False})
+        with self.assertRaises(AgentInternalAccessError):
+            self.headers.with_user(owner)._get_header_internal(legacy.result_ref, run_key=run_key)
 
     def test_many2one_record_rule_denial_preserves_projection_context(self):
         country = self.env["res.country"].search([("currency_id", "!=", False)], limit=1)
@@ -616,4 +731,329 @@ class TestWdAgentResultProjection(TransactionCase):
             }, [], [], None, {}, run_key=uuid.uuid4().hex)
         self.assertEqual(caught.exception.error_type, "invalid_parameter_type")
         self.assertEqual(self.env["ir.ui.view"].sudo().search_count([]), views_before)
+
+    def test_empty_local_dataset_keeps_source_and_field_authorization_requirements(self):
+        self._grant_agent_read("res.partner")
+        run_key = uuid.uuid4().hex
+        result = self.runtime._search_records({
+            "model": "res.partner",
+            "domain": [("id", "=", -1)],
+            "result_mode": "local",
+            "columns": [{
+                "key": "name", "label": "Name", "type": "char", "source": "name",
+            }],
+        }, {}, run_key=run_key)
+        header = self.headers._get_header_internal(result["result_ref"], run_key=run_key)
+        source = header.authorization_manifest_json["models"]["res.partner"]
+        self.assertEqual(result["result_count"], 0)
+        self.assertEqual(source["record_ids"], [])
+        self.assertIn("name", source["field_paths"])
+        self.assertTrue(self.headers._check_source_authorization(header))
+
+    def test_acl_revocation_after_dataset_materialization_blocks_old_result(self):
+        model_row = self.env["ir.model"]._get("ir.sequence")
+        group = self.env["res.groups"].create({"name": "CCSEC ACL-only reader"})
+        partner = self.env["res.partner"].sudo().create({"name": "CCSEC ACL user"})
+        user = self.env["res.users"].sudo().create({
+            "name": "CCSEC ACL user",
+            "login": "ccsec-acl-" + uuid.uuid4().hex,
+            "partner_id": partner.id,
+            "groups_id": [Command.set([
+                self.env.ref("base.group_user").id,
+                group.id,
+            ])],
+        })
+        base_acl = self.env.ref("base.access_ir_sequence_group_user").sudo()
+        prior_base_read = base_acl.perm_read
+        grant = self.env["wd.agent.access"].sudo().search([("model_id", "=", model_row.id)], limit=1)
+        prior_grant = ({"active": grant.active, "perm_read": grant.perm_read} if grant else None)
+        if not grant:
+            grant = self.env["wd.agent.access"].sudo().create({"model_id": model_row.id})
+        custom_acl = self.env["ir.model.access"].sudo().create({
+            "name": "ccsec_sequence_reader_" + uuid.uuid4().hex,
+            "model_id": model_row.id,
+            "group_id": group.id,
+            "perm_read": True,
+            "perm_create": False,
+            "perm_write": False,
+            "perm_unlink": False,
+        })
+        try:
+            base_acl.write({"perm_read": False})
+            grant.write({"active": True, "perm_read": True})
+            runtime = self.runtime.with_user(user)
+            result = runtime._search_records({
+                "model": "ir.sequence",
+                "domain": [],
+                "result_mode": "local",
+                "columns": [{
+                    "key": "code", "label": "Code", "type": "char", "source": "code",
+                }],
+            }, {}, run_key=uuid.uuid4().hex)
+            header = self.headers.sudo().search([("result_ref", "=", result["result_ref"])], limit=1)
+            row = self.rows.sudo().search([("result_set_id", "=", header.id)], limit=1)
+            self.assertTrue(row)
+            authorized_rows = self.rows.with_user(user).browse(row.id).read(["char_01"])
+            self.assertEqual(len(authorized_rows), 1)
+            custom_acl.write({"perm_read": False})
+            with self.assertRaises(AgentInternalAccessError):
+                self.rows.with_user(user).browse(row.id).read(["char_01"])
+        finally:
+            base_acl.write({"perm_read": prior_base_read})
+            custom_acl.unlink()
+            if prior_grant is None:
+                grant.unlink()
+            else:
+                grant.write(prior_grant)
+
+    def test_field_group_revocation_after_dataset_materialization_blocks_old_column(self):
+        restricted_group = self.env.ref("base.group_erp_manager")
+        self.assertIn("base.group_erp_manager", self.env["res.partner"]._fields["signup_type"].groups)
+        partner = self.env["res.partner"].sudo().create({"name": "CCSEC Field Group Source"})
+        user_partner = self.env["res.partner"].sudo().create({"name": "CCSEC Field Group User"})
+        user = self.env["res.users"].sudo().create({
+            "name": "CCSEC Field Group User",
+            "login": "ccsec-field-" + uuid.uuid4().hex,
+            "partner_id": user_partner.id,
+            "groups_id": [Command.set([
+                self.env.ref("base.group_user").id,
+                restricted_group.id,
+            ])],
+        })
+        self._grant_agent_read("res.partner")
+        run_key = uuid.uuid4().hex
+        result = self.runtime.with_user(user)._search_records({
+            "model": "res.partner",
+            "domain": [("id", "=", partner.id)],
+            "result_mode": "local",
+            "columns": [{
+                "key": "signup_type", "label": "Signup Type", "type": "char", "source": "signup_type",
+            }],
+        }, {}, run_key=run_key)
+        header = self.headers.sudo().search([("result_ref", "=", result["result_ref"])], limit=1)
+        row = self.rows.sudo().search([("result_set_id", "=", header.id)], limit=1)
+        self.assertTrue(row)
+        user.write({"groups_id": [Command.unlink(restricted_group.id)]})
+        with self.assertRaises(AgentInternalAccessError):
+            self.rows.with_user(user).browse(row.id).read(["char_01"])
+
+    def test_global_record_rule_tightening_after_dataset_materialization_blocks_old_result(self):
+        self._grant_agent_read("ir.sequence")
+        suffix = uuid.uuid4().hex
+        source = self.env["ir.sequence"].sudo().create({
+            "name": "CCSEC Rule Source " + suffix,
+            "code": "ccsec.rule." + suffix,
+            "prefix": "CCSEC",
+            "padding": 4,
+        })
+        user_partner = self.env["res.partner"].sudo().create({"name": "CCSEC Rule User " + suffix})
+        user = self.env["res.users"].sudo().create({
+            "name": "CCSEC Rule User",
+            "login": "ccsec-rule-" + suffix,
+            "partner_id": user_partner.id,
+            "groups_id": [Command.set([self.env.ref("base.group_user").id])],
+        })
+        rule = self.env["ir.rule"].sudo().create({
+            "name": "CCSEC global source scope " + suffix,
+            "model_id": self.env["ir.model"]._get("ir.sequence").id,
+            "domain_force": "[('id', '=', %d)]" % source.id,
+            "global": True,
+            "perm_read": True,
+            "perm_write": False,
+            "perm_create": False,
+            "perm_unlink": False,
+        })
+        run_key = uuid.uuid4().hex
+        result = self.runtime.with_user(user)._search_records({
+            "model": "ir.sequence",
+            "domain": [("id", "=", source.id)],
+            "result_mode": "local",
+            "columns": [{"key": "code", "label": "Code", "type": "char", "source": "code"}],
+        }, {}, run_key=run_key)
+        header = self.headers.sudo().search([("result_ref", "=", result["result_ref"])], limit=1)
+        row = self.rows.sudo().search([("result_set_id", "=", header.id)], limit=1)
+        self.assertTrue(row)
+        rule.write({"domain_force": "[('id', '=', %d)]" % (source.id + 1000000)})
+        with self.assertRaises(AgentInternalAccessError):
+            self.rows.with_user(user).browse(row.id).read(["char_01"])
+
+    def test_removing_secondary_company_membership_blocks_old_dataset(self):
+        self._grant_agent_read("res.partner")
+        suffix = uuid.uuid4().hex
+        company = self.env["res.company"].sudo().search([
+            ("id", "!=", self.env.company.id),
+        ], order="id", limit=1)
+        if not company:
+            company_model = self.env["res.company"].sudo()
+            user_partner = self.env["res.partner"].sudo().create({"name": "CCSEC Secondary Company " + suffix})
+            self.env.cr.execute("""
+                SELECT column_name FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'res_company'
+                  AND is_nullable = 'NO' AND column_default IS NULL
+                ORDER BY ordinal_position
+            """)
+            legacy_required_columns = [
+                column_name for (column_name,) in self.env.cr.fetchall()
+                if column_name != "id" and column_name not in company_model._fields
+            ]
+            if legacy_required_columns:
+                query = 'SELECT %s FROM res_company WHERE id = %%s' % ", ".join(
+                    '"%s"' % column_name.replace('"', '""') for column_name in legacy_required_columns
+                )
+                self.env.cr.execute(query, [self.env.company.id])
+                legacy_values = self.env.cr.fetchone()
+                for column_name, value in zip(legacy_required_columns, legacy_values):
+                    self.env.cr.execute(
+                        'ALTER TABLE res_company ALTER COLUMN "%s" SET DEFAULT %%s' % column_name.replace('"', '""'),
+                        [value],
+                    )
+            company = company_model.create({
+                "name": "CCSEC Secondary " + suffix,
+                "partner_id": user_partner.id,
+            })
+        user_partner = self.env["res.partner"].sudo().create({"name": "CCSEC Multi User " + suffix})
+        user = self.env["res.users"].sudo().with_context(
+            allowed_company_ids=[self.env.company.id, company.id],
+        ).create({
+            "name": "CCSEC Multi User",
+            "login": "ccsec-multi-company-" + suffix,
+            "partner_id": user_partner.id,
+            "company_id": self.env.company.id,
+            "company_ids": [Command.set([self.env.company.id, company.id])],
+            "groups_id": [Command.set([
+                self.env.ref("base.group_user").id,
+                self.env.ref("base.group_multi_company").id,
+            ])],
+        })
+        self.assertEqual(set(user.sudo().company_ids.ids), {self.env.company.id, company.id})
+        source = self.env["res.partner"].sudo().create({
+            "name": "CCSEC Secondary Company Source " + suffix,
+            "company_id": company.id,
+        })
+        run_key = uuid.uuid4().hex
+        scoped_runtime = self.runtime.with_user(user).with_context(
+            allowed_company_ids=[self.env.company.id, company.id],
+        )
+        result = scoped_runtime._search_records({
+            "model": "res.partner",
+            "domain": [("id", "=", source.id)],
+            "result_mode": "local",
+            "columns": [{"key": "name", "label": "Name", "type": "char", "source": "name"}],
+        }, {}, run_key=run_key)
+        header = self.headers.sudo().search([("result_ref", "=", result["result_ref"])], limit=1)
+        row = self.rows.sudo().search([("result_set_id", "=", header.id)], limit=1)
+        self.assertTrue(row)
+        self.assertIn(company.id, header.company_ids_json)
+        user.write({"company_ids": [Command.unlink(company.id)]})
+        with self.assertRaises(AgentInternalAccessError):
+            self.rows.with_user(user).browse(row.id).read(["char_01"])
+
+    def test_dataset_source_manifest_authorization_scaling(self):
+        """Measure manifest bytes, ORM query count, wall time, and CPU at three row scales."""
+        self._grant_agent_read("res.partner")
+        suffix = uuid.uuid4().hex
+        sizes = (10, 250, 2000)
+        partners = self.env["res.partner"].sudo().create([
+            {"name": "CCSEC PERF " + suffix + " %05d" % index, "company_id": False}
+            for index in range(max(sizes))
+        ])
+        user_partner = self.env["res.partner"].sudo().create({"name": "CCSEC Perf User " + suffix})
+        user = self.env["res.users"].sudo().create({
+            "name": "CCSEC Perf User",
+            "login": "ccsec-perf-" + suffix,
+            "partner_id": user_partner.id,
+            "groups_id": [Command.set([self.env.ref("base.group_user").id])],
+        })
+        measurements = []
+        for size in sizes:
+            subset = partners[:size]
+            run_key = uuid.uuid4().hex
+            result = self.runtime.with_user(user)._search_records({
+                "model": "res.partner",
+                "domain": [("id", "in", subset.ids)],
+                "order": "id asc",
+                "result_mode": "local",
+                "columns": [{"key": "name", "label": "Name", "type": "char", "source": "name"}],
+            }, {}, run_key=run_key)
+            header = self.headers.with_user(user)._get_header_internal(result["result_ref"], run_key=run_key)
+            manifest = header.authorization_manifest_json
+            manifest_bytes = len(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+            self.env.cr.execute(
+                "SELECT pg_column_size(authorization_manifest_json) FROM wd_agent_result_set WHERE id = %s",
+                [header.id],
+            )
+            stored_manifest_bytes = self.env.cr.fetchone()[0]
+            query_start = self.env.cr.sql_log_count
+            tracing_started_here = not tracemalloc.is_tracing()
+            if tracing_started_here:
+                tracemalloc.start()
+            tracemalloc.reset_peak()
+            memory_before, _peak_before = tracemalloc.get_traced_memory()
+            wall_started = time.perf_counter()
+            cpu_started = time.process_time()
+            self.assertTrue(self.headers.with_user(user)._check_source_authorization(header, _fresh=True))
+            wall_ms = (time.perf_counter() - wall_started) * 1000
+            cpu_ms = (time.process_time() - cpu_started) * 1000
+            memory_after, peak_after = tracemalloc.get_traced_memory()
+            peak_memory_delta = max(0, peak_after - max(memory_before, memory_after))
+            if tracing_started_here:
+                tracemalloc.stop()
+            queries = self.env.cr.sql_log_count - query_start
+            self.assertEqual(header.row_count, size)
+            measurements.append({
+                "rows": size,
+                "manifest_json_bytes": manifest_bytes,
+                "manifest_storage_bytes": stored_manifest_bytes,
+                "orm_sql_statements": queries,
+                "wall_ms": round(wall_ms, 3),
+                "cpu_ms": round(cpu_ms, 3),
+                "peak_python_memory_delta_bytes": peak_memory_delta,
+            })
+        _logger.info("CCSEC01_DATASET_AUTHORIZATION_SCALING %s", measurements)
+        self.assertEqual([item["rows"] for item in measurements], list(sizes))
+        self.assertLess(measurements[0]["manifest_json_bytes"], measurements[1]["manifest_json_bytes"])
+        self.assertLess(measurements[1]["manifest_json_bytes"], measurements[2]["manifest_json_bytes"])
+
+    def test_forged_stale_company_context_blocks_materialized_dataset(self):
+        self._grant_agent_read("res.partner")
+        main_company = self.env.company
+        user_partner = self.env["res.partner"].sudo().create({"name": "CCSEC Company User"})
+        user = self.env["res.users"].sudo().create({
+            "name": "CCSEC Company User",
+            "login": "ccsec-company-" + uuid.uuid4().hex,
+            "partner_id": user_partner.id,
+            "company_id": main_company.id,
+            "company_ids": [Command.set([main_company.id])],
+            "groups_id": [Command.set([
+                self.env.ref("base.group_user").id,
+                self.env.ref("base.group_multi_company").id,
+            ])],
+        })
+        source_partner = self.env["res.partner"].sudo().create({
+            "name": "CCSEC Company Source",
+            "company_id": main_company.id,
+        })
+        run_key = uuid.uuid4().hex
+        scoped_runtime = self.runtime.with_user(user).with_context(
+            allowed_company_ids=[main_company.id],
+        )
+        result = scoped_runtime._search_records({
+            "model": "res.partner",
+            "domain": [("id", "=", source_partner.id)],
+            "result_mode": "local",
+            "columns": [{
+                "key": "name", "label": "Name", "type": "char", "source": "name",
+            }],
+        }, {}, run_key=run_key)
+        header = self.headers.with_user(user).with_context(
+            allowed_company_ids=[main_company.id],
+        )._get_header_internal(result["result_ref"], run_key=run_key)
+        self.assertIn(main_company.id, header.authorization_manifest_json["company_ids"])
+        # Simulate an old/forged context naming a company not currently allowed
+        # for this user. It must not make the already materialized snapshot
+        # readable under a stale company scope.
+        with self.assertRaises(AccessError):
+            self.headers.with_user(user).with_context(
+                allowed_company_ids=[main_company.id + 999999],
+            )._get_header_internal(result["result_ref"], run_key=run_key)
 

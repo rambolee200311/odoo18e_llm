@@ -1,0 +1,504 @@
+time="2026-12-17T17:12:01+08:00" level=warning msg="Found orphan containers (cc01-l1-l2-run-09, cc01-l1-l2-run-08, cc01-l1-l2-run-07, cc01-l1-l2-run-06, cc01-l1-l2-run-05, cc01-l1-l2-run-04, cc01-l1-l2-run-03, cc01-test-debug, cc01-one-shot, bee-kei-target-ui, bee-kei-source-ui) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container bee-smart-ipcc03-l2-odoo-run-9c925fee2bf1 Creating 
+ Container bee-smart-ipcc03-l2-odoo-run-9c925fee2bf1 Created 
+Docker Odoo config ready for database=odoo18e_llm, db_host=host.docker.internal:5555
+Only runtime paths, bind address, log target and cron worker count are adapted.
+2026-12-17 09:12:05,179 7 INFO odoo18e_llm odoo.addons.queue_job.post_load: Apply Request._get_session_and_dbname monkey patch to capture db from request with multiple databases 
+2026-12-17 09:12:05,575 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-17 09:12:06,078 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_agent_capability_revoked_while_responses_waits_blocks_returned_function ... 
+2026-12-17 09:12:06,497 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:06.496+00:00","event":"task_started","run_id":"d721dea06bb746e9a52eb206780ea604","thread_id":68129,"message_id":1884,"model":"ccsec01-fake-wait-model"} 
+2026-12-17 09:12:06,513 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:06.513+00:00","event":"knowledge_manifest_resolved","run_id":"d721dea06bb746e9a52eb206780ea604","thread_id":68129,"message_id":1884,"manifest_sha256":"8d3c2cbdbd3468460d77b53765022be74cb02391da371d09337aebebbf306bff","knowledge_block_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","manifest":{"schema":"wd_agent_knowledge_manifest_v1","run_id":"d721dea06bb746e9a52eb206780ea604","thread_id":68129,"message_id":1884,"resolved_at":"2026-12-17T09:12:06.511+00:00","selection_mode":"auto","resolution_status":"empty","documents":[],"warnings":[],"knowledge_block_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","manifest_sha256":"8d3c2cbdbd3468460d77b53765022be74cb02391da371d09337aebebbf306bff"},"message_manifest_write_ok":true,"message_manifest_write_exception":null} 
+2026-12-17 09:12:06,544 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:06.544+00:00","event":"task_terminated","run_id":"d721dea06bb746e9a52eb206780ea604","thread_id":68129,"message_id":1884,"model":"ccsec01-fake-wait-model","reason":"runtime_exception","exception_type":"TypeError","exception":"'types.SimpleNamespace' object is not iterable","responses_requests":1,"function_calls":0,"elapsed_ms":63} 
+2026-12-17 09:12:06,544 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.agent_runtime: BeeSmart Agent provider/runtime failure (TypeError) 
+2026-12-17 09:12:06,580 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: ====================================================================== 
+2026-12-17 09:12:06,580 7 ERROR odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: ERROR: TestConcurrentFreshAuthorization.test_agent_capability_revoked_while_responses_waits_blocks_returned_function
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent/tests/test_agent_capabilities.py", line 224, in test_agent_capability_revoked_while_responses_waits_blocks_returned_function
+    events = list(self.env["wd.agent.runtime"].with_user(user).run_turn(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 717, in run_turn
+    raise UserError(f"OpenAI 请求未完成（{type(exc).__name__}）。") from None
+odoo.exceptions.UserError: OpenAI 请求未完成（TypeError）。
+ 
+2026-12-17 09:12:06,581 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_fresh_cursor_capability_check_latency_is_recorded ... 
+2026-12-17 09:12:06,620 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: CCSEC01_AUTH_CHECK_PERF {'sample_count': 20, 'same_cursor_median_ms': 0.388, 'fresh_cursor_median_ms': 0.767, 'same_cursor_p95_ms': 0.455, 'fresh_cursor_p95_ms': 0.874} 
+2026-12-17 09:12:06,620 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_new_cursor_observes_agent_capability_revocation ... 
+2026-12-17 09:12:06,645 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2, 'denial_reason': 'capability_not_granted'} 
+2026-12-17 09:12:06,670 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_new_cursor_observes_object_access_revocation_during_repeatable_read ... 
+2026-12-17 09:12:06,687 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 0, 'user_id': 2, 'source_model': 'res.currency', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:06,689 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_revoked_capability_blocks_reuse_of_existing_provider_conversation ... 
+2026-12-17 09:12:06,750 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2075, 'denial_reason': 'capability_not_granted'} 
+2026-12-17 09:12:06,796 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_missing_preloaded_worker_image_is_reported_explicitly ... 
+2026-12-17 09:12:06,797 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_podman_environment_does_not_inherit_secrets_or_remote_connection ... 
+2026-12-17 09:12:06,798 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_worker_cleanup_failure_preserves_only_confirmed_success ... 
+2026-12-17 09:12:06,799 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_worker_command_uses_rootless_one_shot_isolation_and_optional_limits ... 
+2026-12-17 09:12:06,799 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_worker_config_requires_non_root_preloaded_image_and_finite_timeout ... 
+2026-12-17 09:12:06,814 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_result_reference_scope_and_script_errors_do_not_leave_partial_output ... 
+2026-12-17 09:12:06,995 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:06.995+00:00","event":"local_script_operation_failed","run_id":"ab2ce2b299184a1c932858d64a75ea35","operation_seq":1,"operation":"dataset_schema","error_type":"result_unavailable"} 
+2026-12-17 09:12:07,047 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.047+00:00","event":"local_script_failed","run_id":"ab2ce2b299184a1c932858d64a75ea35","error_type":"script_execution_failed","elapsed_ms":223} 
+2026-12-17 09:12:07,229 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.228+00:00","event":"local_script_container_cleanup_status_unknown","run_id":"ab2ce2b299184a1c932858d64a75ea35","container_name":"wd-agent-worker-051658b6014d4ca98448367a7c354c79"} 
+2026-12-17 09:12:07,229 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.229+00:00","event":"local_script_failed","run_id":"ab2ce2b299184a1c932858d64a75ea35","error_type":"script_execution_failed","elapsed_ms":181} 
+2026-12-17 09:12:07,230 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_run_turn_executes_real_worker_and_cannot_read_another_owners_dataset ... 
+2026-12-17 09:12:07,238 7 ERROR odoo18e_llm odoo.sql_db: bad query: b'INSERT INTO "res_partner" ("active", "color", "create_date", "create_uid", "is_company", "lang", "message_bounce", "name", "plan_to_change_bike", "plan_to_change_car", "type", "tz", "user_id", "write_date", "write_uid") VALUES (true, 0, \'2026-12-17 09:12:06.798163\', 1, false, \'en_US\', 0, \'CCSEC01 Worker Authorized Source\', false, false, \'contact\', NULL, NULL, \'2026-12-17 09:12:06.798163\', 1) RETURNING "id"'
+ERROR: null value in column "autopost_bills" of relation "res_partner" violates not-null constraint
+DETAIL:  Failing row contains (79384, null, 2026-12-17 09:12:06.798163, CCSEC01 Worker Authorized Source, null, null, null, null, null, null, 0, null, 1, 1, null, null, en_US, null, null, null, null, null, contact, null, null, null, null, null, null, null, null, null, null, null, null, null, t, null, f, null, 2026-12-17 09:12:06.798163, null, 0, null, null, null, null, null, null, null, null, null, null, null, f, f, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null).
+ 
+2026-12-17 09:12:07,242 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: ====================================================================== 
+2026-12-17 09:12:07,242 7 ERROR odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: ERROR: TestWdAgentLocalScriptExecutor.test_run_turn_executes_real_worker_and_cannot_read_another_owners_dataset
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent/tests/test_local_script_executor.py", line 76, in test_run_turn_executes_real_worker_and_cannot_read_another_owners_dataset
+    source = self.env["res.partner"].sudo().create({"name": "CCSEC01 Worker Authorized Source"})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-23>", line 2, in create
+  File "/workspace/odoo/api.py", line 495, in _model_create_multi
+    return create(self, [arg])
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/res_partner.py", line 806, in create
+    partners = super().create(vals_list)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-54>", line 2, in create
+  File "/workspace/odoo/api.py", line 496, in _model_create_multi
+    return create(self, arg)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/mail/models/mail_thread.py", line 278, in create
+    threads = super(MailThread, self).create(vals_list)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-0>", line 2, in create
+  File "/workspace/odoo/api.py", line 496, in _model_create_multi
+    return create(self, arg)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/models.py", line 5017, in create
+    records = self._create(data_list)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/models.py", line 5201, in _create
+    cr.execute(SQL(
+  File "/workspace/odoo/sql_db.py", line 354, in execute
+    res = self._obj.execute(query, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.NotNullViolation: null value in column "autopost_bills" of relation "res_partner" violates not-null constraint
+DETAIL:  Failing row contains (79384, null, 2026-12-17 09:12:06.798163, CCSEC01 Worker Authorized Source, null, null, null, null, null, null, 0, null, 1, 1, null, null, en_US, null, null, null, null, null, contact, null, null, null, null, null, null, null, null, null, null, null, null, null, t, null, f, null, 2026-12-17 09:12:06.798163, null, 0, null, null, null, null, null, null, null, null, null, null, null, f, f, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null).
+
+ 
+2026-12-17 09:12:07,243 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_script_over_64k_is_passed_to_the_existing_worker_without_a_new_length_cap ... 
+2026-12-17 09:12:07,252 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.252+00:00","event":"local_script_completed","run_id":"774bb8b9490f427b813f8dcccac4a1e0","result_ref":"[REDACTED]","input_refs":1,"input_rows_read":0,"input_pages_read":0,"output_rows":1,"worker_rpc_count":0,"elapsed_ms":7} 
+2026-12-17 09:12:07,252 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_script_reads_local_rows_computes_result_and_generates_native_view ... 
+2026-12-17 09:12:07,353 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.353+00:00","event":"local_script_dataset_page","run_id":"531cc1b062184ce8a9915657c886c9bc","result_ref":"[REDACTED]","offset":0,"limit":2,"rows_returned":2,"elapsed_ms":1} 
+2026-12-17 09:12:07,355 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.355+00:00","event":"local_script_dataset_page","run_id":"531cc1b062184ce8a9915657c886c9bc","result_ref":"[REDACTED]","offset":2,"limit":2,"rows_returned":1,"elapsed_ms":1} 
+2026-12-17 09:12:07,408 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.408+00:00","event":"local_script_completed","run_id":"531cc1b062184ce8a9915657c886c9bc","result_ref":"[REDACTED]","input_refs":1,"input_rows_read":3,"input_pages_read":2,"output_rows":3,"worker_rpc_count":6,"elapsed_ms":151} 
+2026-12-17 09:12:07,495 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_tool_schema_exposes_only_dataset_result_view_function ... 
+2026-12-17 09:12:07,501 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_worker_cannot_read_application_config_write_files_or_use_network ... 
+2026-12-17 09:12:07,639 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.639+00:00","event":"local_script_completed","run_id":"ce5e8b45527541489c9e91a6d343ab9f","result_ref":"[REDACTED]","input_refs":1,"input_rows_read":0,"input_pages_read":0,"output_rows":1,"worker_rpc_count":3,"elapsed_ms":134} 
+2026-12-17 09:12:07,640 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_worker_resource_limits_and_wall_timeout ... 
+2026-12-17 09:12:07,764 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:07.763+00:00","event":"local_script_completed","run_id":"e9939f3e1e594f2e8a095cd44b6e4b45","result_ref":"[REDACTED]","input_refs":1,"input_rows_read":0,"input_pages_read":0,"output_rows":1,"worker_rpc_count":3,"elapsed_ms":119} 
+2026-12-17 09:12:11,923 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:11.923+00:00","event":"local_script_container_stop_pending_native_timeout","run_id":"e9939f3e1e594f2e8a095cd44b6e4b45","container_name":"wd-agent-worker-ec615be1393f47fd8edfc54c05ea9fcd"} 
+2026-12-17 09:12:11,924 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:11.924+00:00","event":"local_script_failed","run_id":"e9939f3e1e594f2e8a095cd44b6e4b45","error_type":"script_timeout","elapsed_ms":4159} 
+2026-12-17 09:12:11,977 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_acl_revocation_after_dataset_materialization_blocks_old_result ... 
+2026-12-17 09:12:12,206 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2355, 'user_id': 2076, 'source_model': 'ir.sequence', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:12,206 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.row', 'resource_id': 207004, 'header_id': 2355, 'user_id': 2076, 'denial_reason': 'header_missing_expired_or_not_owned'} 
+2026-12-17 09:12:12,210 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_calculation_type_and_non_finite_errors_are_structured ... 
+2026-12-17 09:12:12,229 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_complete_projection_uses_stable_pages_larger_than_one_batch ... 
+2026-12-17 09:12:12,566 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_empty_local_dataset_keeps_source_and_field_authorization_requirements ... 
+2026-12-17 09:12:12,581 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_field_group_revocation_after_dataset_materialization_blocks_old_column ... 
+2026-12-17 09:12:12,682 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2361, 'user_id': 2077, 'source_model': 'res.partner', 'denial_reason': 'AccessError'} 
+2026-12-17 09:12:12,682 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.row', 'resource_id': 208251, 'header_id': 2361, 'user_id': 2077, 'denial_reason': 'header_missing_expired_or_not_owned'} 
+2026-12-17 09:12:12,683 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_forged_stale_company_context_blocks_materialized_dataset ... 
+2026-12-17 09:12:12,785 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_global_record_rule_tightening_after_dataset_materialization_blocks_old_result ... 
+2026-12-17 09:12:12,881 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_CONFIGURATION_ERROR group lookup failed (AccessError) 
+Traceback (most recent call last):
+  File "/workspace/odoo/tools/cache.py", line 103, in lookup
+    r = d[key]
+        ~^^^^^
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/tools/lru.py", line 33, in __getitem__
+    a = self.d[obj]
+        ~~~~~~^^^^^
+KeyError: ('res.users', <function Users._get_group_ids at 0xffffa11e0220>, 2079)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 156, in _get_agent_capabilities
+    if target_user.has_group(group_xmlid):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/res_users.py", line 1203, in has_group
+    result = self._has_group(group_ext_id)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/res_users.py", line 1219, in _has_group
+    return group_id in (self._get_group_ids() if self.id else self.groups_id._origin._ids)
+                        ^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/tools/cache.py", line 110, in lookup
+    value = d[key] = self.method(*args, **kwargs)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/res_users.py", line 1225, in _get_group_ids
+    return self.groups_id._ids
+           ^^^^^^^^^^^^^^
+  File "/workspace/odoo/fields.py", line 3059, in __get__
+    return super().__get__(records, owner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/fields.py", line 1266, in __get__
+    recs._fetch_field(self)
+  File "/workspace/odoo/models.py", line 4100, in _fetch_field
+    self.fetch(fnames)
+  File "/workspace/odoo/models.py", line 4124, in fetch
+    self.check_access('read')
+  File "/workspace/odoo/models.py", line 4422, in check_access
+    raise result[1]()
+odoo.exceptions.AccessError: Uh-oh! Looks like you have stumbled upon some top-secret records.
+
+Sorry, CCSEC Rule User (id=2079) doesn't have 'read' access to:
+- User (res.users)
+
+If you really, really need access, perhaps you can win over your friendly administrator with a batch of freshly baked cookies.
+2026-12-17 09:12:12,886 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: ====================================================================== 
+2026-12-17 09:12:12,886 7 ERROR odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: ERROR: TestWdAgentResultProjection.test_global_record_rule_tightening_after_dataset_materialization_blocks_old_result
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent/tests/test_result_projection.py", line 862, in test_global_record_rule_tightening_after_dataset_materialization_blocks_old_result
+    self.rows.with_user(user).browse(row.id).read(["char_01"])
+  File "/workspace/bee_addons/wd_agent/models/result_set.py", line 836, in read
+    self._check_direct_row_access(self)
+  File "/workspace/bee_addons/wd_agent/models/result_set.py", line 782, in _check_direct_row_access
+    active_header_ids = set(self._active_header_ids_for_user())
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/result_set.py", line 745, in _active_header_ids_for_user
+    result_sets._check_source_authorization(header)
+  File "/workspace/bee_addons/wd_agent/models/result_set.py", line 371, in _check_source_authorization
+    return self.env["wd.agent.access"]._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 197, in _run_fresh_authorization_check
+    return getattr(self.env[model_name], method_name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/result_set.py", line 397, in _check_source_authorization
+    if not self.env["wd.agent.access"]._has_agent_capability("agent.use"):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 167, in _has_agent_capability
+    return capability in self._get_agent_capabilities(user)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 162, in _get_agent_capabilities
+    raise AgentCapabilityConfigurationError("group_lookup_failed") from None
+odoo.addons.wd_agent.models.agent_access.AgentCapabilityConfigurationError: Agent capability configuration is unavailable.
+ 
+2026-12-17 09:12:12,886 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_invalid_projection_schema_and_unsupported_fanout_fail_cleanly ... 
+2026-12-17 09:12:12,889 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_local_projection_resolves_many2one_path_and_computes_values ... 
+2026-12-17 09:12:12,939 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_many2one_record_rule_denial_preserves_projection_context ... 
+2026-12-17 09:12:13,084 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_materialization_failure_logs_redacted_exception_phase_and_batch_position ... 
+2026-12-17 09:12:13,105 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_model_read_and_many2one_projection_allow_when_target_has_no_read_rules ... 
+2026-12-17 09:12:13,202 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_references_are_current_user_and_run_scoped ... 
+2026-12-17 09:12:13,207 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner_scope', 'model': 'wd.agent.result.set', 'user_id': 1, 'denial_reason': 'no_header_matched_owner_run_and_expiry'} 
+2026-12-17 09:12:13,209 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner_scope', 'model': 'wd.agent.result.set', 'user_id': 1, 'denial_reason': 'no_header_matched_owner_run_and_expiry'} 
+2026-12-17 09:12:13,212 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_EXPIRED {'check_layer': 'local_data_workspace_ttl', 'model': 'wd.agent.result.set', 'user_id': 1, 'denial_reason': 'resource_expired'} 
+2026-12-17 09:12:13,220 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_EXPIRED {'check_layer': 'local_data_workspace_ttl', 'model': 'wd.agent.result.set', 'user_id': 1, 'denial_reason': 'resource_expired'} 
+2026-12-17 09:12:13,220 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T09:12:13.220+00:00","event":"local_script_failed","run_id":"77d70e8085d34e9da52cbf3a9dbb37b3","error_type":"stale_resource","elapsed_ms":1} 
+2026-12-17 09:12:13,221 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_related_archived_record_remains_readable_under_current_orm_rules ... 
+2026-12-17 09:12:13,271 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_removing_secondary_company_membership_blocks_old_dataset ... 
+2026-12-17 09:12:13,288 7 ERROR odoo18e_llm odoo.sql_db: bad query: b'INSERT INTO "res_company" ("active", "alias_domain_id", "create_date", "create_uid", "currency_id", "font", "layout_background", "name", "nomenclature_id", "paperformat_id", "partner_id", "sequence", "snailmail_color", "snailmail_cover", "snailmail_duplex", "write_date", "write_uid") VALUES (true, 1, \'2026-12-17 09:12:11.971993\', 1, 125, \'Lato\', \'Blank\', \'CCSEC Secondary 9e56454e467347feb3dc16d45d5f91f4\', 1, 1, 79400, 10, true, false, false, \'2026-12-17 09:12:11.971993\', 1) RETURNING "id"'
+ERROR: null value in column "fiscalyear_last_day" of relation "res_company" violates not-null constraint
+DETAIL:  Failing row contains (14, CCSEC Secondary 9e56454e467347feb3dc16d45d5f91f4, 79400, 125, 10, 2026-12-17 09:12:11.971993, null, null, 1, null, 1, 1, null, null, null, Lato, null, null, Blank, null, null, null, t, null, 2026-12-17 09:12:11.971993, null, 1, null, 1, null, null, null, null, null, t, f, f, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null).
+ 
+2026-12-17 09:12:13,291 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: ====================================================================== 
+2026-12-17 09:12:13,291 7 ERROR odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: ERROR: TestWdAgentResultProjection.test_removing_secondary_company_membership_blocks_old_dataset
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent/tests/test_result_projection.py", line 867, in test_removing_secondary_company_membership_blocks_old_dataset
+    company = self.env["res.company"].sudo().create({"name": "CCSEC Secondary " + suffix})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-99>", line 2, in create
+  File "/workspace/odoo/api.py", line 495, in _model_create_multi
+    return create(self, [arg])
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/partner_autocomplete/models/res_company.py", line 25, in create
+    res = super().create(vals_list)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-91>", line 2, in create
+  File "/workspace/odoo/api.py", line 496, in _model_create_multi
+    return create(self, arg)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/product/models/res_company.py", line 11, in create
+    companies = super().create(vals_list)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-40>", line 2, in create
+  File "/workspace/odoo/api.py", line 496, in _model_create_multi
+    return create(self, arg)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/resource/models/res_company.py", line 37, in create
+    companies = super().create(vals_list)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-35>", line 2, in create
+  File "/workspace/odoo/api.py", line 496, in _model_create_multi
+    return create(self, arg)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/web/models/models.py", line 1063, in create
+    companies = super().create(vals_list)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-27>", line 2, in create
+  File "/workspace/odoo/api.py", line 496, in _model_create_multi
+    return create(self, arg)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/res_company.py", line 315, in create
+    companies = super().create(vals_list)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<decorator-gen-0>", line 2, in create
+  File "/workspace/odoo/api.py", line 496, in _model_create_multi
+    return create(self, arg)
+           ^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/models.py", line 5017, in create
+    records = self._create(data_list)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/models.py", line 5201, in _create
+    cr.execute(SQL(
+  File "/workspace/odoo/sql_db.py", line 354, in execute
+    res = self._obj.execute(query, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.NotNullViolation: null value in column "fiscalyear_last_day" of relation "res_company" violates not-null constraint
+DETAIL:  Failing row contains (14, CCSEC Secondary 9e56454e467347feb3dc16d45d5f91f4, 79400, 125, 10, 2026-12-17 09:12:11.971993, null, null, 1, null, 1, 1, null, null, null, Lato, null, null, Blank, null, null, null, t, null, 2026-12-17 09:12:11.971993, null, 1, null, 1, null, null, null, null, null, t, f, f, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null).
+
+ 
+2026-12-17 09:12:13,291 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_result_view_has_fixed_header_domain_custom_labels_and_resources ... 
+2026-12-17 09:12:13,341 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_sample_query_and_tool_schemas_remain_compatible ... 
+2026-12-17 09:12:13,351 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_sample_results_cannot_be_promoted_to_complete_dataset_views ... 
+2026-12-17 09:12:13,370 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_source_manifest_captures_relation_domain_ids_and_revocation_blocks_old_rows ... 
+2026-12-17 09:12:13,450 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2371, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:13,459 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2371, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:13,459 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.row', 'resource_id': 208259, 'header_id': 2371, 'user_id': 2, 'denial_reason': 'header_missing_expired_or_not_owned'} 
+2026-12-17 09:12:13,466 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2371, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:13,467 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_transform_filters_calculates_sorts_and_preserves_null_and_input ... 
+2026-12-17 09:12:13,489 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_transform_inherits_parent_source_manifest_and_missing_manifest_fails_closed ... 
+2026-12-17 09:12:13,573 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2375, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:13,576 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_transform_null_propagates_and_zero_division_leaves_no_header ... 
+2026-12-17 09:12:13,633 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_cleanup_keeps_expired_legacy_action_as_a_stale_link_tombstone ... 
+2026-12-17 09:12:13,661 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_EXPIRED {'model': 'ir.actions.act_window', 'resource_id': 1829, 'user_id': 2} 
+2026-12-17 09:12:13,662 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_direct_dataset_reads_reject_expired_headers_and_rows ... 
+2026-12-17 09:12:13,681 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_header_cleanup_removes_only_registered_expired_resources ... 
+2026-12-17 09:12:13,775 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_header_schema_and_same_run_result_sets_are_independent ... 
+2026-12-17 09:12:13,782 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_integer_and_float_null_round_trip_is_distinct_from_zero ... 
+2026-12-17 09:12:13,787 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_models_have_no_relation_fields_or_database_foreign_keys ... 
+2026-12-17 09:12:13,794 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_owner_rules_and_read_only_access ... 
+2026-12-17 09:12:14,024 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_agent_action_context_deletion_uses_persisted_action_and_referer ... 
+2026-12-17 09:12:14,133 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_dataset_actions_remain_on_workspace_plan_a ... 
+2026-12-17 09:12:14,228 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_dataset_projection_checks_related_model_grant ... 
+2026-12-17 09:12:14,237 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_hosted_ci_export_upload_contains_only_authorized_orm_rows ... 
+2026-12-17 09:12:14,245 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_hosted_ci_output_text_does_not_open_arbitrary_paths_or_urls ... 
+2026-12-17 09:12:14,245 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_local_projection_checks_related_record_rules_before_display_name ... 
+2026-12-17 09:12:14,270 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_odoo_native_relation_domain_filters_but_read_and_group_can_disclose ... 
+2026-12-17 09:12:14,340 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_runtime_model_read_requires_both_agent_and_odoo_permissions ... 
+2026-12-17 09:12:14,392 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_dataset_action_referer_and_read_only_rpc_boundary ... 
+2026-12-17 09:12:14,613 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_dataset_action_referer_and_read_only_rpc_boundary: waiting for threads: [] 
+2026-12-17 09:12:14,613 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_dataset_csv_and_xlsx_export_recheck_revoked_source_access ... 
+2026-12-17 09:12:14,793 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2392, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:14,803 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2392, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:14,811 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2392, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 09:12:14,813 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_dataset_csv_and_xlsx_export_recheck_revoked_source_access: waiting for threads: [] 
+2026-12-17 09:12:14,813 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_migrated_legacy_source_action_stops_before_source_model_fallback ... 
+2026-12-17 09:12:14,913 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: CC-02 legacy direct Agent Action migration: {'actions_expired': [1839], 'views_disabled': [4566], 'already_expired': [1203, 1204, 1205, 1206, 1213, 1214, 1215, 1216, 1217, 1321, 1322, 1323, 1326], 'already_inactive': [3712, 3713, 3714, 3715, 3723, 3724, 3725, 3726, 3727, 3846, 3847, 3848, 3853], 'skipped': [{'action_id': 996, 'res_model': 'world.depot.inbound.order.products.pallet', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 981, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 984, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 983, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 982, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 980, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 997, 'res_model': 'world.depot.inbound.order.products.pallet', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 986, 'res_model': 'world.depot.outbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 987, 'res_model': 'world.depot.outbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 989, 'res_model': 'world.depot.outbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 998, 'res_model': 'world.depot.inbound.order.products.pallet', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 999, 'res_model': 'world.depot.inbound.order.products.pallet', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 985, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 975, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 979, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 978, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 990, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 995, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 991, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 992, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 994, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 993, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 988, 'res_model': 'world.depot.outbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 976, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 974, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 972, 'res_model': 'res.partner', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 973, 'res_model': 'res.partner', 'reason': 'agent_action_missing_header_registration'}], 'snapshot': [{'header_id': 650, 'action_id': 1203, 'res_model': 'res.partner', 'view_id': 3712, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3712, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 651, 'action_id': 1204, 'res_model': 'res.partner', 'view_id': 3713, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3713, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 652, 'action_id': 1205, 'res_model': 'res.partner', 'view_id': 3714, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3714, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 653, 'action_id': 1206, 'res_model': 'res.partner', 'view_id': 3715, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3715, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 677, 'action_id': 1213, 'res_model': 'res.partner', 'view_id': 3723, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3723, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 678, 'action_id': 1214, 'res_model': 'res.partner', 'view_id': 3724, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3724, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 679, 'action_id': 1215, 'res_model': 'res.partner', 'view_id': 3725, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3725, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 680, 'action_id': 1216, 'res_model': 'res.partner', 'view_id': 3726, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3726, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 681, 'action_id': 1217, 'res_model': 'stock.quant', 'view_id': 3727, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3727, 'model': 'stock.quant', 'active': False, 'priority': 1000}]}, {'header_id': 955, 'action_id': 1321, 'res_model': 'world.depot.inbound.order', 'view_id': 3846, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3846, 'model': 'world.depot.inbound.order', 'active': False, 'priority': 1000}]}, {'header_id': 956, 'action_id': 1322, 'res_model': 'world.depot.inbound.order', 'view_id': 3847, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3847, 'model': 'world.depot.inbound.order', 'active': False, 'priority': 1000}]}, {'header_id': 957, 'action_id': 1323, 'res_model': 'product.product', 'view_id': 3848, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3848, 'model': 'product.product', 'active': False, 'priority': 1000}]}, {'header_id': 960, 'action_id': 1326, 'res_model': 'product.product', 'view_id': 3853, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3853, 'model': 'product.product', 'active': False, 'priority': 1000}]}, {'header_id': 2393, 'action_id': 1839, 'res_model': 'res.partner', 'view_id': 4566, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 4566, 'model': 'res.partner', 'active': True, 'priority': 16}]}]} 
+2026-12-17 09:12:14,928 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_EXPIRED {'model': 'ir.actions.act_window', 'resource_id': 1839, 'user_id': 2} 
+2026-12-17 09:12:14,936 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_EXPIRED {'model': 'ir.actions.act_window', 'resource_id': 1839, 'user_id': 2} 
+2026-12-17 09:12:14,938 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_migrated_legacy_source_action_stops_before_source_model_fallback: waiting for threads: [] 
+2026-12-17 09:12:14,938 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_native_action_load_direct_url_rpc_and_dataset_owner_paths ... 
+2026-12-17 09:12:15,149 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'agent_resource_owner', 'model': 'ir.actions.act_window', 'resource_id': 1840, 'owner_id': 2, 'user_id': 2084, 'denial_reason': 'resource_owner_mismatch'} 
+2026-12-17 09:12:15,159 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'agent_resource_owner', 'model': 'ir.actions.act_window', 'resource_id': 1840, 'owner_id': 2, 'user_id': 2084, 'denial_reason': 'resource_owner_mismatch'} 
+2026-12-17 09:12:15,169 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.row', 'resource_id': 208283, 'owner_id': 2, 'user_id': 2084, 'denial_reason': 'result_owner_mismatch'} 
+2026-12-17 09:12:15,181 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.set', 'resource_id': 2394, 'owner_id': 2, 'user_id': 2084, 'denial_reason': 'result_owner_mismatch'} 
+2026-12-17 09:12:15,191 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_CONFIGURATION_ERROR {'check_layer': 'agent_resource_registration', 'model': 'ir.actions.act_window', 'resource_id': 1840, 'denial_reason': 'agent_action_missing_header_registration', 'user_id': 2} 
+2026-12-17 09:12:15,198 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_CONFIGURATION_ERROR {'check_layer': 'agent_resource_run', 'model': 'wd.agent.result.set', 'resource_id': 1840, 'denial_reason': 'registered_run_key_missing', 'user_id': 2} 
+2026-12-17 09:12:15,206 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_CONFIGURATION_ERROR {'check_layer': 'agent_resource_registration', 'model': 'ir.ui.view', 'resource_id': 1840, 'denial_reason': 'action_view_missing_header_registration', 'user_id': 2} 
+2026-12-17 09:12:15,212 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_EXPIRED {'model': 'ir.actions.act_window', 'resource_id': 1840, 'user_id': 2} 
+2026-12-17 09:12:15,213 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_native_action_load_direct_url_rpc_and_dataset_owner_paths: waiting for threads: [] 
+2026-12-17 09:12:15,213 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_private_thread_attachment_blocks_cross_user_http_and_rpc ... 
+2026-12-17 09:12:15,416 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_private_thread_attachment_blocks_cross_user_http_and_rpc: waiting for threads: [] 
+2026-12-17 09:12:15,417 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_send_http_uses_authenticated_user_and_rejects_spoofed_thread_owner ... 
+2026-12-17 09:12:15,568 7 ERROR odoo18e_llm odoo.addons.wd_agent.controllers.main: BeeSmart Agent request failed (AccessError) 
+2026-12-17 09:12:15,569 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_send_http_uses_authenticated_user_and_rejects_spoofed_thread_owner: waiting for threads: [] 
+2026-12-17 09:12:15,569 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_send_http_uses_session_identity_on_owned_thread_with_spoofed_business_context ... 
+2026-12-17 09:12:15,710 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: ====================================================================== 
+2026-12-17 09:12:15,710 7 ERROR odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: FAIL: TestWdAgentActionRpcHttp.test_send_http_uses_session_identity_on_owned_thread_with_spoofed_business_context
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent/tests/test_security_integration.py", line 494, in test_send_http_uses_session_identity_on_owned_thread_with_spoofed_business_context
+    self.assertIn('"status":"completed"', response.text)
+AssertionError: '"status":"completed"' not found in 'event: accepted\ndata: {"message_id": 1887}\n\nevent: message\ndata: {"message_id": 1888, "attachments": [], "action_url": false}\n\nevent: done\ndata: {"status": "completed"}\n\n'
+ 
+2026-12-17 09:12:15,710 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_send_http_uses_session_identity_on_owned_thread_with_spoofed_business_context: waiting for threads: [] 
+2026-12-17 09:12:15,751 7 ERROR odoo18e_llm odoo.modules.loading: Module wd_agent: 1 failures, 4 errors of 61 tests 
+2026-12-17 09:12:15,934 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-17 09:12:15,963 7 ERROR odoo18e_llm odoo.sql_db: bad query: b'INSERT INTO "wd_agent_api_access" ("api_code", "approved_security_contract_version", "create_date", "create_uid", "enabled", "write_date", "write_uid") VALUES (\'partner.lookup_address\', NULL, \'2026-12-17 09:12:15.955071\', 1, true, \'2026-12-17 09:12:15.955071\', 1) RETURNING "id"'
+ERROR: duplicate key value violates unique constraint "wd_agent_api_access_api_code_unique"
+DETAIL:  Key (api_code)=(partner.lookup_address) already exists.
+ 
+2026-12-17 09:12:16,375 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2093, 'denial_reason': 'capability_not_granted'} 
+2026-12-17 09:12:16,914 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2098, 'denial_reason': 'capability_not_granted'} 
+2026-12-17 09:12:18,532 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.inbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 4, in <module>
+    from . import inbound_order
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 10, in <module>
+    class InboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 202, in InboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 09:12:18,534 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.outbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 6, in <module>
+    from . import outbound_order
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 19, in <module>
+    class OutboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 235, in OutboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 09:12:18,538 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.my_api_user is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 20, in <module>
+    from . import my_api_user
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 10, in <module>
+    class DepotAPIUser(models.Model):
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 75, in DepotAPIUser
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 09:12:18,543 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.transfer_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 36, in <module>
+    from . import transfer_order
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 10, in <module>
+    class TransferOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 78, in TransferOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 09:12:19,156 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-17 09:12:19,613 7 ERROR odoo18e_llm odoo.modules.loading: At least one test failed when loading the modules. 
+2026-12-17 09:12:19,819 7 ERROR odoo18e_llm odoo.tests.result: 1 failed, 4 error(s) of 85 tests when loading database 'odoo18e_llm' 

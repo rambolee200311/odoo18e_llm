@@ -256,7 +256,7 @@ class WdAgentRuntime(models.AbstractModel):
         """逐轮运行 OpenAI Responses 工具调用并流式返回展示事件。"""
         if operation not in (None, "create_skill"):
             raise ValidationError("Unsupported Agent operation.")
-        self.env["wd.agent.access"]._check_agent_capability("agent.use")
+        self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
         self.env["wd.agent.budget"]._assert_submission_allowed(thread.company_id.id)
         create_skill = operation == "create_skill"
         run_id = uuid.uuid4().hex
@@ -346,27 +346,28 @@ class WdAgentRuntime(models.AbstractModel):
                 "exception": str(exc), "elapsed_ms": round((time.monotonic() - started_at) * 1000),
             })
             raise
-        conversation_id = thread.openai_conversation_id
-        if not conversation_id:
-            conversation_started_at = time.monotonic()
-            try:
-                conversation = client.conversations.create()
-            except Exception as exc:
-                usage_ledger.finish_run(
-                    run_id, "failed", round((time.monotonic() - started_at) * 1000),
-                    event="conversation_creation_failed",
-                )
-                log_runtime_event(_logger, {
-                    "event": "task_terminated", "run_id": run_id,
-                    "thread_id": thread_id, "message_id": message_id, "model": model,
-                    "reason": "conversation_creation_failed", "exception_type": type(exc).__name__,
-                    "exception": str(exc),
-                    "elapsed_ms": round((time.monotonic() - started_at) * 1000),
-                    "conversation_create_elapsed_ms": round((time.monotonic() - conversation_started_at) * 1000),
-                })
-                raise
-            conversation_id = conversation.id
-            thread.openai_conversation_id = conversation_id
+        # Keep provider-side Function results and old attachments out of a new
+        # task. The Odoo Thread still retains its delivered messages/files for
+        # the original owner to view; new tasks receive only current inputs.
+        conversation_started_at = time.monotonic()
+        try:
+            conversation = client.conversations.create()
+        except Exception as exc:
+            usage_ledger.finish_run(
+                run_id, "failed", round((time.monotonic() - started_at) * 1000),
+                event="conversation_creation_failed",
+            )
+            log_runtime_event(_logger, {
+                "event": "task_terminated", "run_id": run_id,
+                "thread_id": thread_id, "message_id": message_id, "model": model,
+                "reason": "conversation_creation_failed", "exception_type": type(exc).__name__,
+                "exception": str(exc),
+                "elapsed_ms": round((time.monotonic() - started_at) * 1000),
+                "conversation_create_elapsed_ms": round((time.monotonic() - conversation_started_at) * 1000),
+            })
+            raise
+        conversation_id = conversation.id
+        thread.openai_conversation_id = conversation_id
 
         uploaded_ids = []
         dataset_ids = []
@@ -419,14 +420,15 @@ class WdAgentRuntime(models.AbstractModel):
             "function_calls": 0,
         }
         collected_attachments = []
+        # Only retrieve Hosted CI files from containers returned by a Response
+        # during this Run. A persistent Provider Conversation may surface old
+        # container citations after their source authorization has changed.
+        hosted_ci_container_ids = set()
         emitted_text = []
         local_results = {}
         action_url = None
         try:
-            input_attachments = (
-                self._thread_user_attachments(thread)
-                if create_skill else self._input_attachments(thread, message)
-            )
+            input_attachments = self._current_user_attachments(message)
             for attachment in input_attachments:
                 file_id = self._upload_attachment(client, attachment)
                 uploaded_ids.append(file_id)
@@ -513,6 +515,9 @@ class WdAgentRuntime(models.AbstractModel):
                     title_filter=title_filter,
                     stream_text=not create_skill,
                 )
+                _function_count, _ci_call_count, response_container_ids = _response_usage_call_facts(response)
+                if response_container_ids:
+                    hosted_ci_container_ids.update(response_container_ids)
                 response_id = getattr(response, "id", None) or response_id
                 request_usage = response_usage(response)
                 usage_totals["input_tokens"] += request_usage["input_tokens"] or 0
@@ -522,7 +527,9 @@ class WdAgentRuntime(models.AbstractModel):
                 calls = [item for item in (getattr(response, "output", []) or []) if getattr(item, "type", None) == "function_call"]
                 usage_totals["function_calls"] += len(calls)
                 if not calls:
-                    collected_attachments.extend(self._download_output_files(client, response))
+                    collected_attachments.extend(self._download_output_files(
+                        client, response, allowed_container_ids=hosted_ci_container_ids,
+                    ))
                     break
 
                 pending_input = []
@@ -647,6 +654,9 @@ class WdAgentRuntime(models.AbstractModel):
             return
         except ResponsesIncompleteError as exc:
             incomplete_response = exc.response
+            _function_count, _ci_call_count, incomplete_container_ids = _response_usage_call_facts(incomplete_response)
+            if incomplete_container_ids:
+                hosted_ci_container_ids.update(incomplete_container_ids)
             incomplete_usage = response_usage(incomplete_response)
             for key, response_key in (
                 ("input_tokens", "input_tokens"),
@@ -657,7 +667,9 @@ class WdAgentRuntime(models.AbstractModel):
             response_id = getattr(incomplete_response, "id", None) or response_id
             incomplete_attachments = []
             try:
-                incomplete_attachments = self._download_output_files(client, incomplete_response)
+                incomplete_attachments = self._download_output_files(
+                    client, incomplete_response, allowed_container_ids=hosted_ci_container_ids,
+                )
             except Exception as download_exc:
                 log_runtime_event(_logger, {
                     "event": "responses_incomplete_output_download_failed",
@@ -754,6 +766,8 @@ class WdAgentRuntime(models.AbstractModel):
         knowledge_block_sha256, manifest_evidence, title_filter=None, stream_text=True,
     ):
         """读取 Responses SSE 事件，并返回已完成的 Response 对象。"""
+        if any(tool.get("type") == "code_interpreter" for tool in tools):
+            self.env["wd.agent.access"]._require_hosted_ci_enabled()
         tool_list = [tool for tool in tools if tool.get("type") != "code_interpreter"]
         if any(tool.get("type") == "code_interpreter" for tool in tools):
             container = {"type": "auto", "memory_limit": "1g"}
@@ -939,6 +953,9 @@ class WdAgentRuntime(models.AbstractModel):
         capabilities = self.env["wd.agent.access"]._get_agent_capabilities()
         if "agent.use" not in capabilities:
             return []
+        access = self.env["wd.agent.access"]
+        hosted_ci_enabled = access._hosted_ci_enabled()
+        workspace_enabled = access._local_data_workspace_enabled()
         tools = [
             {
                 "type": "function", "name": "discover_models",
@@ -1030,11 +1047,22 @@ class WdAgentRuntime(models.AbstractModel):
                 "strict": False,
             },
         ]
-        if include_ci:
+        if include_ci and hosted_ci_enabled:
             tools.append({"type": "code_interpreter", "container": {"type": "auto", "memory_limit": "1g"}})
         else:
             tools = [tool for tool in tools if tool.get("name") != "export_records"]
-        for descriptor in self.env["wd.agent.api.access"]._enabled_descriptors():
+        if not workspace_enabled:
+            tools = [tool for tool in tools if tool.get("name") not in {
+                "transform_result", "execute_local_script", "create_dataset_view",
+            }]
+            search_tool = next((tool for tool in tools if tool.get("name") == "search_records"), None)
+            if search_tool:
+                parameters = search_tool.get("parameters", {})
+                properties = parameters.get("properties", {})
+                if "result_mode" in properties:
+                    properties["result_mode"]["enum"] = ["sample"]
+                properties.pop("columns", None)
+        for descriptor in self.env["wd.agent.api.access"]._enabled_descriptors_fresh():
             tools.append({
                 "type": "function",
                 "name": descriptor["function_name"],
@@ -1047,7 +1075,14 @@ class WdAgentRuntime(models.AbstractModel):
     @api.model
     def _execute_tool(self, name, arguments, dataset_ids, uploaded_ids, client, local_results=None, run_key=None):
         # Exposure is advisory; every Function Dispatch performs its own live check.
-        self.env["wd.agent.access"]._check_agent_capability("agent.use")
+        self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+        access = self.env["wd.agent.access"]
+        if name == "export_records":
+            access._require_hosted_ci_enabled()
+        if name in {"transform_result", "execute_local_script", "create_dataset_view"}:
+            access._require_local_data_workspace_enabled()
+        if name == "search_records" and arguments.get("result_mode", "sample") == "local":
+            access._require_local_data_workspace_enabled()
         local_results = local_results if local_results is not None else {}
         if name in {"create_model_view", "create_recordset_view"}:
             raise SafeToolExecutionError(
@@ -1218,7 +1253,7 @@ class WdAgentRuntime(models.AbstractModel):
         if not isinstance(model_name, str) or model_name not in self.env.registry.models:
             raise SafeToolExecutionError("invalid_model", "The requested Odoo model is unavailable.")
         model = self.env[model_name]
-        self.env["wd.agent.access"]._check_model_operation(model_name, "read")
+        self.env["wd.agent.access"]._check_model_operation_fresh(model_name, "read")
         return model
 
     @api.model
@@ -1275,11 +1310,11 @@ class WdAgentRuntime(models.AbstractModel):
         if not isinstance(fields, list):
             raise ValidationError("Fields must be an array.")
         access = self.env["wd.agent.access"]
-        access._check_model_paths(model._name, fields)
-        access._check_domain_paths(model._name, domain)
+        access._check_model_paths_fresh(model._name, fields)
+        access._check_domain_paths_fresh(model._name, domain)
         requested_order = arguments.get("order") or "id asc"
         if isinstance(requested_order, str):
-            access._check_model_paths(
+            access._check_model_paths_fresh(
                 model._name,
                 [term.strip().split()[0] for term in requested_order.split(",") if term.strip()],
             )
@@ -1304,12 +1339,17 @@ class WdAgentRuntime(models.AbstractModel):
                 "condition": "the current user's search_count(domain) or search_read(domain, fields, order) raised AccessError",
             }
             raise
+        returned_ids = [row.get("id") for row in rows if isinstance(row, dict) and type(row.get("id")) is int]
         relation_fields = fields or (list(rows[0]) if rows else [])
-        self.env["wd.agent.access"]._check_relation_values(model._name, relation_fields, rows)
+        access._check_model_paths_fresh(model._name, relation_fields)
+        access._check_domain_paths_fresh(model._name, domain)
+        self.env["wd.agent.access"]._check_returned_records_fresh(model._name, returned_ids)
+        self.env["wd.agent.access"]._check_relation_values_fresh(model._name, relation_fields, rows)
         return {"model": model._name, "count": count, "offset": offset, "returned": len(rows), "is_truncated": offset + len(rows) < count, "records": rows}
 
     @api.model
     def _search_records_local(self, source_model, domain, arguments, local_results, run_key=None):
+        self.env["wd.agent.access"]._require_local_data_workspace_enabled()
         if not isinstance(local_results, dict):
             raise ValidationError("Local result references are unavailable outside a task execution.")
         if "columns" not in arguments or not arguments.get("columns"):
@@ -1337,6 +1377,17 @@ class WdAgentRuntime(models.AbstractModel):
         except ValueError as exc:
             raise SafeToolExecutionError("invalid_order", "The source record order is invalid.") from exc
 
+        manifest_paths = {column["source"] for column in columns if column.get("source")}
+        manifest_paths.update(self._domain_field_paths(domain))
+        manifest_paths.update(
+            term.strip().split()[0]
+            for term in source_order.split(",")
+            if term.strip() and term.strip().split()[0] != "id"
+        )
+        manifest = self._new_source_manifest(source_model, columns, manifest_paths)
+        manifest_ids = {model_name: set() for model_name in manifest["models"]}
+        manifest_relation_ids = {}
+
         result_sets = self.env["wd.agent.result.set"]
         started_at = time.monotonic()
         source_count = 0
@@ -1349,6 +1400,7 @@ class WdAgentRuntime(models.AbstractModel):
                 header = result_sets._create_internal(
                     run_key=run_key,
                     schema_json={"columns": columns, "order_by": order_by},
+                    authorization_manifest=manifest,
                 )
                 while True:
                     phase = "search_source_page"
@@ -1384,6 +1436,9 @@ class WdAgentRuntime(models.AbstractModel):
                     phase = "project_source_page"
                     rows = []
                     for record in records:
+                        self._collect_source_record_ids(
+                            record, manifest_paths, manifest_ids, manifest_relation_ids,
+                        )
                         logical_values = {}
                         slot_values = {}
                         for column in columns:
@@ -1403,6 +1458,32 @@ class WdAgentRuntime(models.AbstractModel):
                     batch_count += 1
                     if processed < _PAGE_SIZE:
                         break
+                # Reconfirm every related model/record through the current Agent
+                # Object Access and Odoo Environment before persisting provenance.
+                for model_name, record_ids in manifest_ids.items():
+                    if model_name == source_model._name:
+                        continue
+                    self.env["wd.agent.access"]._check_model_operation(
+                        model_name, "read", records=self.env[model_name].browse(sorted(record_ids)),
+                    )
+                manifest["models"] = {
+                    model_name: {
+                        "record_ids": sorted(manifest_ids[model_name]),
+                        "field_paths": source["field_paths"],
+                        "relations": [
+                            {
+                                "field": relation["field"],
+                                "model": relation["model"],
+                                "record_ids": sorted(manifest_relation_ids.get(
+                                    (model_name, relation["field"], relation["model"]), set(),
+                                )),
+                            }
+                            for relation in source.get("relations", [])
+                        ],
+                    }
+                    for model_name, source in manifest["models"].items()
+                }
+                result_sets._set_authorization_manifest_internal(header.id, manifest)
         except SafeToolExecutionError:
             raise
         except AccessError as exc:
@@ -1437,6 +1518,115 @@ class WdAgentRuntime(models.AbstractModel):
             "batch_count": batch_count,
             "elapsed_ms": round((time.monotonic() - started_at) * 1000),
         }
+
+    @api.model
+    def _domain_field_paths(self, domain):
+        paths = set()
+        stack = [domain]
+        while stack:
+            node = stack.pop()
+            if not isinstance(node, (list, tuple)):
+                continue
+            if len(node) == 3 and isinstance(node[0], str) and node[0] not in {"&", "|", "!"}:
+                path = node[0].replace("/", ".")
+                if path and path != "id":
+                    paths.add(path)
+            else:
+                stack.extend(node)
+        return paths
+
+    @api.model
+    def _new_source_manifest(self, source_model, columns, paths):
+        """Build a server-side model/field skeleton, including empty relations."""
+        manifest = {
+            "version": 1,
+            "kind": "source",
+            "company_ids": sorted(set(self.env.companies.ids)),
+            "models": {source_model._name: {"record_ids": [], "field_paths": [], "relations": []}},
+        }
+        field_paths = {source_model._name: set()}
+        for path in paths:
+            current_model = source_model
+            parts = [part for part in path.replace("/", ".").split(".") if part]
+            for part in parts:
+                field = current_model._fields.get(part)
+                if not field:
+                    raise SafeToolExecutionError(
+                        "invalid_field_path", "A source field used for filtering, ordering, or projection is unavailable.",
+                        {"field_path": path},
+                    )
+                if part != "id":
+                    field_paths.setdefault(current_model._name, set()).add(part)
+                if not field.relational or not field.comodel_name:
+                    break
+                next_model = self._model_for_read(field.comodel_name)
+                manifest["models"].setdefault(
+                    next_model._name, {"record_ids": [], "field_paths": [], "relations": []},
+                )
+                relation = {"field": part, "model": next_model._name, "record_ids": []}
+                existing_relations = manifest["models"][current_model._name].setdefault("relations", [])
+                if not any(item["field"] == part and item["model"] == next_model._name for item in existing_relations):
+                    existing_relations.append(relation)
+                field_paths.setdefault(next_model._name, set())
+                current_model = next_model
+        # A terminal Many2one projection materializes its display name. Bind
+        # the target model's actual rec_name field as well as the relation ID.
+        for column in columns:
+            source = column.get("source")
+            source_path = column.get("source_path") or []
+            if source and source_path and source_path[-1].get("kind") == "many2one" and source_path[-1].get("terminal"):
+                terminal_model = source_model
+                for step in source_path[:-1]:
+                    terminal_model = self.env[terminal_model._name]._fields[step["name"]].comodel_name
+                    terminal_model = self.env[terminal_model]
+                target_name = terminal_model._fields[source_path[-1]["name"]].comodel_name
+                target = self._model_for_read(target_name)
+                rec_name = target._rec_name or "name"
+                if rec_name not in target._fields:
+                    raise SafeToolExecutionError(
+                        "unsupported_relation_display_name",
+                        "The related model display name cannot be bound to a readable source field.",
+                        {"column": column["key"], "model": target._name},
+                    )
+                field_paths.setdefault(target._name, set()).add(rec_name)
+        for model_name, names in field_paths.items():
+            manifest["models"].setdefault(model_name, {"record_ids": [], "field_paths": [], "relations": []})
+            manifest["models"][model_name]["field_paths"] = sorted(names)
+            try:
+                self.env[model_name].check_field_access_rights("read", sorted(names))
+                self.env["wd.agent.access"]._check_model_operation(model_name, "read")
+            except AccessError as exc:
+                raise SafeToolExecutionError(
+                    "business_data_access_denied", "The current user cannot read a source model or field required by this Dataset.",
+                    permission_context={
+                        "check_layer": getattr(exc, "check_layer", "source_manifest_field_access"),
+                        "model": model_name, "field": None, "operation": "read",
+                        "denial_reason": getattr(exc, "denial_reason", type(exc).__name__),
+                        "condition": "Agent Object Access and current Odoo field/model read access must permit every recorded source path",
+                    },
+                ) from exc
+        return manifest
+
+    @api.model
+    def _collect_source_record_ids(self, record, paths, model_ids, relation_ids):
+        model_ids.setdefault(record._name, set()).add(record.id)
+        for path in paths:
+            current = record
+            current_model_name = record._name
+            for part in path.replace("/", ".").split("."):
+                if part == "id":
+                    break
+                field = current._fields.get(part)
+                if not field:
+                    break
+                if not field.relational or not field.comodel_name:
+                    break
+                related = current.mapped(part)
+                target_name = field.comodel_name
+                model_ids.setdefault(target_name, set()).update(related.ids)
+                relation_ids.setdefault((current_model_name, part, target_name), set()).update(related.ids)
+                current = related
+                current_model_name = target_name
 
     @api.model
     def _prepare_projection_columns(self, model, definitions):
@@ -1786,6 +1976,7 @@ class WdAgentRuntime(models.AbstractModel):
 
     @api.model
     def _transform_result(self, arguments, run_key=None):
+        self.env["wd.agent.access"]._require_local_data_workspace_enabled()
         if not isinstance(run_key, str) or not run_key:
             raise SafeToolExecutionError("invalid_run_context", "A current execution context is required.")
         result_ref = arguments.get("result_ref")
@@ -1817,6 +2008,9 @@ class WdAgentRuntime(models.AbstractModel):
                 output_header = result_sets._create_internal(
                     run_key=run_key,
                     schema_json={"columns": output_columns, "order_by": order_by},
+                    authorization_manifest=result_sets._merge_authorization_manifests(
+                        [header.authorization_manifest_json]
+                    ),
                 )
                 slot_names = list(dict.fromkeys(column["slot"] for column in columns))
                 offset = 0
@@ -1929,7 +2123,9 @@ class WdAgentRuntime(models.AbstractModel):
 
     @api.model
     def _export_records(self, arguments, client):
+        self.env["wd.agent.access"]._require_hosted_ci_enabled()
         model = self._model_for_read(arguments.get("model"))
+        access = self.env["wd.agent.access"]
         domain = arguments.get("domain")
         fields = arguments.get("fields")
         if not isinstance(domain, list) or not isinstance(fields, list):
@@ -1952,6 +2148,7 @@ class WdAgentRuntime(models.AbstractModel):
         digest = hashlib.sha256()
         total_bytes = 0
         first_rows = []
+        exported_ids = []
         provider_file = None
         with tempfile.SpooledTemporaryFile(max_size=2 * 1024 * 1024, mode="w+b") as payload:
             prefix = b'{"model":' + json.dumps(model._name).encode() + b',"record_count":' + str(expected_count).encode() + b',"records":['
@@ -1964,8 +2161,10 @@ class WdAgentRuntime(models.AbstractModel):
                 batch = model.search_read(domain, fields=fields, limit=_PAGE_SIZE, offset=offset, order=order)
                 if not batch:
                     raise UserError("分页提前结束；未将不完整数据作为文件交付。")
-                access._check_relation_values(model._name, fields, batch)
+                access._check_relation_values_fresh(model._name, fields, batch)
                 for row in batch:
+                    if type(row.get("id")) is int:
+                        exported_ids.append(row["id"])
                     encoded = json.dumps(row, ensure_ascii=False, separators=(",", ":"), default=str).encode("utf-8")
                     chunk = encoded if first else b"," + encoded
                     first = False
@@ -1981,6 +2180,9 @@ class WdAgentRuntime(models.AbstractModel):
             payload.write(suffix)
             digest.update(suffix)
             total_bytes += len(suffix)
+            access._check_domain_paths_fresh(model._name, domain)
+            access._check_model_paths_fresh(model._name, fields)
+            access._check_returned_records_fresh(model._name, exported_ids)
             payload.seek(0)
             provider_file = client.files.create(
                 file=("odoo_dataset.json", payload, "application/json"),
@@ -1997,29 +2199,11 @@ class WdAgentRuntime(models.AbstractModel):
         }
 
     @api.model
-    def _input_attachments(self, thread, message):
-        """传入本轮用户附件及最近一个 Excel 工作簿，保持源版本可追溯。"""
-        attachments = list(message.attachment_ids)
-        xlsx = thread.message_ids.filtered(
-            lambda item: item.role in {"user", "assistant"}
-        ).mapped("attachment_ids").filtered(lambda item: item.mimetype == _XLSX_MIME)
-        if xlsx:
-            latest = xlsx.sorted("id")[-1]
-            if latest not in attachments:
-                attachments.append(latest)
-        return attachments
-
-    @api.model
-    def _thread_user_attachments(self, thread):
-        """返回该 Thread 中当前用户仍可读取的用户上传附件。"""
-        attachments = []
-        for message in thread.message_ids.sorted("id"):
-            if message.role != "user":
-                continue
-            for attachment in message.attachment_ids:
-                if attachment not in attachments:
-                    attachments.append(attachment)
-        return attachments
+    def _current_user_attachments(self, message):
+        """Return only files submitted with the current user task."""
+        if message.role != "user":
+            return []
+        return list(message.attachment_ids)
 
     @api.model
     def _thread_manifest_knowledge(self, thread):
@@ -2106,6 +2290,7 @@ class WdAgentRuntime(models.AbstractModel):
         import base64
         from io import BytesIO
 
+        self.env["wd.agent.access"]._require_hosted_ci_enabled()
         attachment.check_access("read")
         content = base64.b64decode(attachment.datas or b"")
         if not content:
@@ -2464,9 +2649,16 @@ class WdAgentRuntime(models.AbstractModel):
         }
 
     @api.model
-    def _download_output_files(self, client, response):
+    def _download_output_files(self, client, response, *, allowed_container_ids=None):
         outputs = []
         seen = set()
+        allowed_container_ids = {str(value) for value in (allowed_container_ids or ())}
+        has_container_output = any(
+            getattr(item, "type", None) == "code_interpreter_call"
+            for item in (getattr(response, "output", []) or [])
+        )
+        if has_container_output:
+            self.env["wd.agent.access"]._require_hosted_ci_enabled()
         for item in getattr(response, "output", []) or []:
             if getattr(item, "type", None) != "message":
                 continue
@@ -2477,8 +2669,14 @@ class WdAgentRuntime(models.AbstractModel):
                     file_id = getattr(annotation, "file_id", None)
                     container_id = getattr(annotation, "container_id", None)
                     filename = PurePosixPath((getattr(annotation, "filename", "output") or "output").replace("\\", "/")).name
-                    if not file_id or not container_id or file_id in seen:
+                    if (
+                        not file_id
+                        or not container_id
+                        or str(container_id) not in allowed_container_ids
+                        or file_id in seen
+                    ):
                         continue
+                    self.env["wd.agent.access"]._require_hosted_ci_enabled()
                     seen.add(file_id)
                     stream = client.containers.files.content.with_streaming_response.retrieve(
                         file_id, container_id=container_id, timeout=120

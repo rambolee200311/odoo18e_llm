@@ -17,6 +17,8 @@
                 <field name="api_type"/>
                 <field name="model_name"/>
                 <field name="method_name"/>
+                <field name="security_contract_version"/>
+                <field name="authorized_group_ids" widget="many2many_tags"/>
                 <field name="enabled"/>
             </list>
         </field>
@@ -34,8 +36,17 @@
                         <field name="api_type" readonly="1"/>
                         <field name="model_name" readonly="1" invisible="api_type != 'model_method'"/>
                         <field name="method_name" readonly="1" invisible="api_type != 'model_method'"/>
+                        <field name="security_contract_version" readonly="1"/>
                         <field name="enabled"/>
+                        <field name="authorized_group_ids" widget="many2many_tags"/>
+                        <field name="approved_security_contract_version" readonly="1"/>
                     </group>
+                    <footer>
+                        <button name="action_approve_security_contract" type="object"
+                                string="Review and Approve Security Contract" class="btn-primary"
+                                groups="base.group_system"/>
+                        <button string="Close" special="cancel" class="btn-secondary"/>
+                    </footer>
                     <group string="Registered API Description">
                         <field name="description" readonly="1" nolabel="1"/>
                     </group>

@@ -1,9 +1,10 @@
 from datetime import timedelta
 import logging
 import uuid
+from types import SimpleNamespace
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.osv import expression
 from .view_generator_utils import AgentInternalAccessError
 
@@ -64,6 +65,12 @@ class WdAgentResultSet(models.Model):
     schema_json = fields.Json(required=True, default=list, copy=False)
     row_count = fields.Integer(required=True, default=0, copy=False)
     resource_refs_json = fields.Json(required=True, default=list, copy=False)
+    authorization_manifest_json = fields.Json(
+        default=False,
+        copy=False,
+        groups="base.group_system",
+        readonly=True,
+    )
     created_at = fields.Datetime(required=True, index=True, copy=False)
     expires_at = fields.Datetime(required=True, index=True, copy=False)
 
@@ -73,9 +80,21 @@ class WdAgentResultSet(models.Model):
 
     def _search(self, domain, offset=0, limit=None, order=None):
         if not self.env.su:
+            candidates = self.sudo().search([
+                ("owner_id", "=", self.env.uid),
+                ("expires_at", ">", fields.Datetime.now()),
+            ])
+            usable_ids = []
+            for header in candidates:
+                try:
+                    self._check_source_authorization(header)
+                except AgentInternalAccessError:
+                    continue
+                usable_ids.append(header.id)
             domain = expression.AND([domain or [], [
                 ("owner_id", "=", self.env.uid),
                 ("expires_at", ">", fields.Datetime.now()),
+                ("id", "in", usable_ids or [0]),
             ]])
         return super()._search(domain, offset=offset, limit=limit, order=order)
 
@@ -116,6 +135,7 @@ class WdAgentResultSet(models.Model):
                     denial_reason="resource_expired",
                     condition="the Dataset Header expiry must be later than the current time",
                 )
+            self._check_source_authorization(header)
         return True
 
     def read(self, fields=None, load="_classic_read"):
@@ -131,7 +151,8 @@ class WdAgentResultSet(models.Model):
         return super().export_data(fields_to_export)
 
     @api.model
-    def _create_internal(self, run_key=None, schema_json=None, result_ref=None):
+    def _create_internal(self, run_key=None, schema_json=None, result_ref=None,
+                         authorization_manifest=None):
         """Create a result header for the current user through the internal path."""
         if not run_key:
             run_key = uuid.uuid4().hex
@@ -146,22 +167,29 @@ class WdAgentResultSet(models.Model):
         else:
             schema_columns = schema_json if schema_json is not None else []
             stored_schema = {"columns": schema_columns}
+        stored_manifest = authorization_manifest or {
+            "version": 1,
+            "kind": "internal",
+            "company_ids": list(self.env.companies.ids),
+            "models": {},
+        }
         values = {
             "result_ref": result_ref or uuid.uuid4().hex,
             "owner_id": self.env.uid,
             "run_key": run_key,
-            "company_ids_json": self.env.companies.ids,
+            "company_ids_json": stored_manifest.get("company_ids", list(self.env.companies.ids)),
             # Odoo's Json converter maps every falsey value (including []) to SQL NULL.
             "schema_json": stored_schema,
             "row_count": 0,
             "resource_refs_json": {"resources": []},
+            "authorization_manifest_json": stored_manifest,
             "created_at": created_at,
             "expires_at": created_at + timedelta(days=_RESULT_TTL_DAYS),
         }
         return self.sudo().create(values)
 
     @api.model
-    def _get_header_internal(self, result_ref, run_key=None):
+    def _get_header_internal(self, result_ref, run_key=None, validate_source=True):
         """Resolve only the current user's unexpired result for this run."""
         if not isinstance(result_ref, str) or not result_ref:
             raise AgentInternalAccessError(
@@ -218,14 +246,313 @@ class WdAgentResultSet(models.Model):
                 denial_reason=denial_reason,
                 condition=condition,
             )
+        if validate_source:
+            self._check_source_authorization(header)
         return header
+
+    @api.model
+    def _merge_authorization_manifests(self, manifests):
+        """Return the server-side union of validated source manifests."""
+        models = {}
+        companies = set()
+        for manifest in manifests:
+            if not isinstance(manifest, dict) or manifest.get("version") != 1:
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=self._name,
+                    field="authorization_manifest_json", operation="read",
+                    check_layer="local_data_workspace_manifest_integrity",
+                    denial_reason="manifest_missing_or_unknown_version",
+                    condition="each input Header must contain a supported server-side authorization manifest",
+                )
+            if set(manifest) != {"version", "kind", "company_ids", "models"}:
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=self._name,
+                    field="authorization_manifest_json", operation="read",
+                    check_layer="local_data_workspace_manifest_integrity",
+                    denial_reason="manifest_has_unknown_or_missing_keys",
+                    condition="a version 1 manifest must contain exactly version, kind, company_ids, and models",
+                )
+            if manifest.get("kind") not in {"source", "derived", "internal"}:
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=self._name,
+                    field="authorization_manifest_json", operation="read",
+                    check_layer="local_data_workspace_manifest_integrity",
+                    denial_reason="manifest_kind_invalid",
+                    condition="manifest kind must be source, derived, or internal",
+                )
+            company_ids = manifest.get("company_ids")
+            if not isinstance(company_ids, list) or any(type(item) is not int or item <= 0 for item in company_ids):
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=self._name,
+                    field="authorization_manifest_json", operation="read",
+                    check_layer="local_data_workspace_manifest_integrity",
+                    denial_reason="manifest_company_ids_invalid",
+                    condition="manifest company_ids must be an array of positive Odoo IDs",
+                )
+            companies.update(company_ids)
+            source_models = manifest.get("models") or {}
+            if not isinstance(source_models, dict):
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=self._name,
+                    field="authorization_manifest_json", operation="read",
+                    check_layer="local_data_workspace_manifest_integrity",
+                    denial_reason="manifest_models_invalid",
+                    condition="manifest models must be a mapping of model names to exact record IDs and field paths",
+                )
+            for model_name, source in source_models.items():
+                if not isinstance(source, dict) or set(source) != {"record_ids", "field_paths", "relations"}:
+                    raise AgentInternalAccessError(
+                        "The result reference is unavailable.", model=self._name,
+                        field="authorization_manifest_json", operation="read",
+                        check_layer="local_data_workspace_manifest_integrity",
+                        denial_reason="manifest_source_invalid",
+                        condition="each source model entry must contain record_ids and field_paths arrays",
+                    )
+                current = models.setdefault(model_name, {
+                    "record_ids": set(), "field_paths": set(), "relations": {},
+                })
+                ids = source.get("record_ids")
+                paths = source.get("field_paths")
+                relations = source.get("relations")
+                if (not isinstance(ids, list) or any(type(item) is not int or item <= 0 for item in ids)
+                        or not isinstance(paths, list) or any(not isinstance(item, str) or not item for item in paths)
+                        or not isinstance(relations, list)):
+                    raise AgentInternalAccessError(
+                        "The result reference is unavailable.", model=self._name,
+                        field="authorization_manifest_json", operation="read",
+                        check_layer="local_data_workspace_manifest_integrity",
+                        denial_reason="manifest_source_shape_invalid",
+                        condition="source IDs, field paths, and relation edges must follow the version 1 manifest schema",
+                    )
+                current["record_ids"].update(ids)
+                current["field_paths"].update(paths)
+                for relation in relations:
+                    if (not isinstance(relation, dict) or set(relation) != {"field", "model", "record_ids"}
+                            or not isinstance(relation.get("field"), str)
+                            or not relation["field"] or not isinstance(relation.get("model"), str)
+                            or not isinstance(relation.get("record_ids"), list)
+                            or any(type(item) is not int or item <= 0 for item in relation["record_ids"])):
+                        raise AgentInternalAccessError(
+                            "The result reference is unavailable.", model=self._name,
+                            field="authorization_manifest_json", operation="read",
+                            check_layer="local_data_workspace_manifest_integrity",
+                            denial_reason="manifest_relation_shape_invalid",
+                            condition="relation edges must contain a field, target model and exact positive target record IDs",
+                        )
+                    key = (relation["field"], relation["model"])
+                    current["relations"].setdefault(key, set()).update(relation["record_ids"])
+        return {
+            "version": 1,
+            "kind": "derived" if models else "internal",
+            "company_ids": sorted(companies),
+            "models": {
+                name: {"record_ids": sorted(value["record_ids"]),
+                       "field_paths": sorted(value["field_paths"]),
+                       "relations": [
+                           {"field": field_name, "model": target_model, "record_ids": sorted(ids)}
+                           for (field_name, target_model), ids in sorted(value["relations"].items())
+                       ]}
+                for name, value in sorted(models.items())
+            },
+        }
+
+    @api.model
+    def _check_source_authorization(self, header, _fresh=False, _force_fresh=False):
+        """Recheck all current authorization for a Dataset before its values leave Odoo."""
+        if not _fresh:
+            # The outer request may be a long REPEATABLE READ transaction. Pass
+            # only the protected provenance snapshot into a new read-only
+            # cursor so revocations committed by another worker are visible.
+            snapshot = SimpleNamespace(
+                id=header.id,
+                authorization_manifest_json=header.authorization_manifest_json,
+                company_ids_json=header.company_ids_json,
+            )
+            return self.env["wd.agent.access"]._run_fresh_authorization_check(
+                self._name, "_check_source_authorization", snapshot, _fresh=True,
+                _force_fresh=_force_fresh,
+            )
+        if not self.env["wd.agent.access"]._local_data_workspace_enabled():
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.", model=self._name,
+                field="wd_agent.local_data_workspace_enabled", operation="read",
+                check_layer="local_data_workspace_configuration",
+                denial_reason="local_data_workspace_disabled",
+                condition="the system administrator must enable Local Data Workspace",
+            )
+        manifest = header.authorization_manifest_json
+        if (not isinstance(manifest, dict) or manifest.get("version") != 1
+                or manifest.get("kind") not in {"source", "derived", "internal"}
+                or not isinstance(manifest.get("models"), dict)
+                or not isinstance(manifest.get("company_ids"), list)
+                or any(type(item) is not int or item <= 0 for item in manifest.get("company_ids", []))
+                or set(manifest) != {"version", "kind", "company_ids", "models"}):
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.", model=self._name,
+                field="authorization_manifest_json", operation="read",
+                check_layer="local_data_workspace_manifest_integrity",
+                denial_reason="manifest_missing_malformed_or_unsupported",
+                condition="a supported version 1 authorization manifest is required for every Dataset",
+            )
+        if set(manifest["company_ids"]) != set(header.company_ids_json or []):
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.", model=self._name,
+                field="company_ids_json", operation="read",
+                check_layer="local_data_workspace_manifest_integrity",
+                denial_reason="company_scope_manifest_mismatch",
+                condition="Header company scope must equal the protected authorization manifest company scope",
+            )
+        if not self.env["wd.agent.access"]._has_agent_capability("agent.use"):
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.", model=self._name,
+                field="authorization_manifest_json", operation="read",
+                check_layer="agent_capability", denial_reason="agent_use_capability_missing",
+                condition="the current user must retain agent.use to read an Agent Dataset",
+            )
+        user_company_ids = set(self.env.user.company_ids.ids)
+        active_company_ids = set(self.env.companies.ids)
+        company_ids = manifest["company_ids"]
+        if (any(type(item) is not int or item <= 0 for item in company_ids)
+                or not set(company_ids).issubset(user_company_ids)
+                or not set(company_ids).issubset(active_company_ids)):
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.", model=self._name,
+                field="company_ids_json", operation="read",
+                check_layer="local_data_workspace_company_scope",
+                denial_reason="source_company_not_currently_authorized",
+                condition="all source companies must remain in both the user's current companies and active Odoo company context",
+            )
+        if manifest["kind"] == "internal":
+            if manifest["models"]:
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=self._name,
+                    field="authorization_manifest_json", operation="read",
+                    check_layer="local_data_workspace_manifest_integrity",
+                    denial_reason="internal_manifest_contains_business_sources",
+                    condition="internal datasets are only valid when they contain no business source models",
+                )
+            return True
+        if not manifest["models"]:
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.", model=self._name,
+                field="authorization_manifest_json", operation="read",
+                check_layer="local_data_workspace_manifest_integrity",
+                denial_reason="source_manifest_has_no_models",
+                condition="source and derived manifests must retain every ancestor source model, including empty query results",
+            )
+
+        access = self.env["wd.agent.access"]
+        for model_name, source in manifest["models"].items():
+            ids = source.get("record_ids") if isinstance(source, dict) else None
+            paths = source.get("field_paths") if isinstance(source, dict) else None
+            relations = source.get("relations") if isinstance(source, dict) else None
+            if (not isinstance(source, dict) or set(source) != {"record_ids", "field_paths", "relations"}
+                    or not isinstance(model_name, str) or model_name not in self.env.registry.models
+                    or not isinstance(ids, list) or any(type(item) is not int or item <= 0 for item in ids)
+                    or not isinstance(paths, list) or any(not isinstance(item, str) or not item for item in paths)
+                    or not isinstance(relations, list)):
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=self._name,
+                    field="authorization_manifest_json", operation="read",
+                    check_layer="local_data_workspace_manifest_integrity",
+                    denial_reason="source_model_entry_malformed",
+                    condition="every source entry must identify a registered model, exact IDs, field paths, and relation edges",
+                )
+            source_model = self.env[model_name]
+            for relation in relations:
+                if (not isinstance(relation, dict) or set(relation) != {"field", "model", "record_ids"}
+                        or not isinstance(relation.get("field"), str)
+                        or not isinstance(relation.get("model"), str) or relation["model"] not in manifest["models"]
+                        or not isinstance(relation.get("record_ids"), list)
+                        or any(type(item) is not int or item <= 0 for item in relation["record_ids"])):
+                    raise AgentInternalAccessError(
+                        "The result reference is unavailable.", model=self._name,
+                        field="authorization_manifest_json", operation="read",
+                        check_layer="local_data_workspace_manifest_integrity",
+                        denial_reason="source_relation_entry_malformed",
+                        condition="each relation target must be present as an independently authorized source model entry",
+                    )
+                field = source_model._fields.get(relation["field"])
+                if not field or not field.relational or field.comodel_name != relation["model"]:
+                    raise AgentInternalAccessError(
+                        "The result reference is unavailable.", model=self._name,
+                        field="authorization_manifest_json", operation="read",
+                        check_layer="local_data_workspace_manifest_integrity",
+                        denial_reason="source_relation_no_longer_matches_model_schema",
+                        condition="each recorded relation edge must match the active source model field definition",
+                    )
+                if not set(relation["record_ids"]).issubset(set(manifest["models"][relation["model"]].get("record_ids", []))):
+                    raise AgentInternalAccessError(
+                        "The result reference is unavailable.", model=self._name,
+                        field="authorization_manifest_json", operation="read",
+                        check_layer="local_data_workspace_manifest_integrity",
+                        denial_reason="relation_target_ids_missing_from_source_set",
+                        condition="relation edge IDs must be included in the target model's authorized record ID set",
+                    )
+            try:
+                access._check_model_operation(model_name, "read")
+                current_model = source_model
+                for path in paths:
+                    current_model = source_model
+                    for part in path.replace("/", ".").split("."):
+                        field = current_model._fields.get(part)
+                        if not field:
+                            raise AccessError("Source field is no longer available.")
+                        current_model.check_field_access_rights("read", [part])
+                        if field.relational and field.comodel_name:
+                            access._check_model_operation(field.comodel_name, "read")
+                            current_model = self.env[field.comodel_name]
+                if ids:
+                    for offset in range(0, len(ids), _ROW_BATCH_SIZE):
+                        batch_ids = ids[offset:offset + _ROW_BATCH_SIZE]
+                        access._check_model_operation(
+                            model_name, "read", records=source_model.browse(batch_ids),
+                        )
+                        # A record read through a permitted relational field may
+                        # be archived. `active_test` is a search convenience,
+                        # not an access rule; keep it from turning a valid
+                        # related-record read into a false revocation while
+                        # retaining the current user's ACLs and Record Rules.
+                        visible_ids = set(source_model.with_context(active_test=False).search(
+                            [("id", "in", batch_ids)],
+                        ).ids)
+                        if visible_ids != set(batch_ids):
+                            raise AccessError("One or more source records are no longer visible.")
+            except Exception as exc:
+                _logger.info("WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED %s", {
+                    "header_id": header.id, "user_id": self.env.uid,
+                    "source_model": model_name, "denial_reason": type(exc).__name__,
+                })
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=model_name,
+                    field=None, operation="read",
+                    check_layer="local_data_workspace_source_authorization",
+                    denial_reason="source_access_no_longer_authorized",
+                    condition="current Agent Object Access, ACL, field access, Record Rules and company scope must permit every recorded source ID and field path",
+                ) from exc
+        return True
+
+    def _set_authorization_manifest_internal(self, header_id, manifest):
+        header = self.sudo().browse(header_id).exists()
+        if not header or header.owner_id != self.env.uid:
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.", model=self._name,
+                field="owner_id", operation="write",
+                check_layer="local_data_workspace_owner_scope",
+                denial_reason="manifest_header_missing_or_not_owned",
+                condition="only the current Run owner may finalize the server-generated manifest",
+            )
+        if not isinstance(manifest, dict) or manifest.get("version") != 1:
+            raise ValidationError("A versioned authorization manifest is required.")
+        header.sudo().write({"authorization_manifest_json": manifest})
+        return True
 
     @api.model
     def _create_rows_internal(self, result_ref, rows, run_key=None):
         """Persist rows for one current-user result set without exposing row IDs."""
         if not isinstance(result_ref, str) or not isinstance(rows, list):
             raise ValidationError("A result reference and a row list are required.")
-        header = self._get_header_internal(result_ref, run_key=run_key)
+        header = self._get_header_internal(result_ref, run_key=run_key, validate_source=False)
 
         row_model = self.env["wd.agent.result.row"].sudo()
         slot_fields = {
@@ -415,10 +742,19 @@ class WdAgentResultRow(models.Model):
     _order = "sequence, id"
 
     def _active_header_ids_for_user(self):
-        return self.env["wd.agent.result.set"].sudo().search([
+        result_sets = self.env["wd.agent.result.set"]
+        candidates = result_sets.sudo().search([
             ("owner_id", "=", self.env.uid),
             ("expires_at", ">", fields.Datetime.now()),
-        ]).ids
+        ])
+        active_ids = []
+        for header in candidates:
+            try:
+                result_sets._check_source_authorization(header)
+            except AgentInternalAccessError:
+                continue
+            active_ids.append(header.id)
+        return active_ids
 
     def _search(self, domain, offset=0, limit=None, order=None):
         if not self.env.su:
@@ -487,6 +823,21 @@ class WdAgentResultRow(models.Model):
                 denial_reason=denial_reason,
                 condition=condition,
             )
+        headers = self.env["wd.agent.result.set"].sudo().browse(
+            list({row.result_set_id for row in rows})
+        ).exists()
+        header_by_id = {header.id: header for header in headers}
+        for row in rows:
+            header = header_by_id.get(row.result_set_id)
+            if not header:
+                raise AgentInternalAccessError(
+                    "The result reference is unavailable.", model=self._name,
+                    field="result_set_id", operation="read",
+                    check_layer="local_data_workspace_owner_scope",
+                    denial_reason="result_header_missing",
+                    condition="every Dataset Row must point to an existing authorized Header",
+                )
+            self.env["wd.agent.result.set"]._check_source_authorization(header)
         return True
 
     def read(self, fields=None, load="_classic_read"):

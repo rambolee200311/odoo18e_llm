@@ -1,0 +1,14 @@
+# BeeSmart Agent Project Context
+
+更新时间：2026-12-18（Asia/Shanghai）
+
+## 当前 CC 状态
+
+- **CC-SEC-01：CLOSED。** 用户已通过最终验收评审，接受 r47 的 132 项自动化测试通过结果及已批准核心安全边界验收结果。
+- Security Test Matrix 保持 **40 PASS / 22 PARTIAL / 1 NOT TESTED** 的真实状态。剩余限制转入后续部署及生产验收，不作为 CC-SEC-01 关闭阻断。
+- CC-SEC-01 关闭不构成生产发布批准。保留全部实施、最终测试及历史失败证据；不重跑完整测试、不新增安全测试矩阵、不扩大安全专项或重构权限架构。
+- 详细决议见 [最终验收与关闭评审](docs/implementation/security-boundary-hardening/CC-SEC-01-Final-Acceptance-Report.md)、[IHR](docs/implementation/security-boundary-hardening/CC-SEC-01-IHR-v0.1.md)、[ATR](docs/implementation/security-boundary-hardening/CC-SEC-01-ATR-v0.1.md) 和 [Security Test Matrix](docs/implementation/security-boundary-hardening/CC-SEC-01-Security-Test-Matrix.md)。
+
+## 后续工作方向
+
+恢复 CC-SEC-01 之前的原项目业务功能验证计划，以此前已批准的计划和范围为准。CC-SEC-01 关闭本身不启动新的业务测试任务，也不改变原验证计划的验收口径。

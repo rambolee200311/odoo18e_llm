@@ -9,7 +9,7 @@ from odoo.tests import tagged
 from ..controllers.main import _decode_generated_skill_draft
 
 
-@tagged("cc01")
+@tagged("cc01", "ccsec01")
 class TestWdAgentCreateSkill(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -23,6 +23,12 @@ class TestWdAgentCreateSkill(TransactionCase):
         )[:2]
         if len(cls.users) < 2:
             cls.skipTest("Two ordinary internal users are required for Create Skill access tests.")
+
+    def setUp(self):
+        super().setUp()
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.hosted_ci_runtime_enabled", "True",
+        )
 
     def _published_public_document(self, kind, name, body):
         document = self.env["wd.agent.knowledge.document"].with_user(self.admin).create({
@@ -144,7 +150,7 @@ class TestWdAgentCreateSkill(TransactionCase):
         self.assertEqual(resolved[0]["document"], private_skill)
         self.assertEqual(resolved[0]["version"], version_v1)
 
-    def test_create_skill_runtime_uses_existing_conversation_and_hides_json_stream(self):
+    def test_create_skill_runtime_starts_fresh_conversation_and_hides_json_stream(self):
         mapping = self._published_public_document("mapping", "Runtime Mapping", "Mapping context")
         public_skill = self._published_public_document("skill", "Runtime Public Skill", "Skill context")
         thread = self.env["wd.agent.thread"].with_user(self.admin).create({
@@ -188,7 +194,7 @@ class TestWdAgentCreateSkill(TransactionCase):
 
         client = SimpleNamespace(
             conversations=SimpleNamespace(
-                create=lambda: self.fail("Create Skill must reuse the Thread's Conversation."),
+                create=lambda: SimpleNamespace(id="conv-new-create-skill"),
             ),
             responses=FakeResponses(),
             files=SimpleNamespace(delete=lambda _file_id: None),
@@ -208,7 +214,8 @@ class TestWdAgentCreateSkill(TransactionCase):
             ))
 
         self.assertEqual(len(requests), 1)
-        self.assertEqual(requests[0]["conversation"], "conv-existing-create-skill")
+        self.assertEqual(requests[0]["conversation"], "conv-new-create-skill")
+        self.assertEqual(thread.openai_conversation_id, "conv-new-create-skill")
         self.assertIn("Create Skill", requests[0]["instructions"])
         self.assertIn(public_skill.code, requests[0]["instructions"])
         self.assertIn(mapping.code, requests[0]["instructions"])

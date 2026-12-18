@@ -24,6 +24,12 @@ class TestWdAgentLocalViewResults(TransactionCase):
             cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
         cls.runtime = cls.env["wd.agent.runtime"]
 
+    def setUp(self):
+        super().setUp()
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.local_data_workspace_enabled", "True",
+        )
+
     def test_complete_local_search_has_no_total_row_cap(self):
         candidates = self.env["res.partner"].create([
             {"name": "CC-local-result-cap-%03d" % index}

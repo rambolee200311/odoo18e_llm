@@ -32,6 +32,12 @@ class TestWdAgentViewPriority(TransactionCase):
             "groups_id": [Command.set([cls.env.ref("base.group_user").id])],
         })
 
+    def setUp(self):
+        super().setUp()
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.local_data_workspace_enabled", "True",
+        )
+
     def _dataset_view(self, suffix):
         run_key = f"cc02-view-priority-{uuid4().hex}"
         result_sets = self.env["wd.agent.result.set"].with_user(self.owner)

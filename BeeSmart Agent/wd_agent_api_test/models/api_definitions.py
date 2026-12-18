@@ -8,7 +8,7 @@ register_business_api(
     api_type="model_method",
     provider_module="wd_agent_api_test",
     model="res.partner",
-    method="api_lookup_address",
+    method="_agent_api_lookup_address",
     parameters={
         "type": "object",
         "properties": {"name": {"type": "string", "description": "Contact name to search with ilike."}},
@@ -17,6 +17,7 @@ register_business_api(
     },
     effects=("read",),
     transaction_boundary="odoo_savepoint",
+    security_contract_version="1",
 )
 
 
@@ -25,6 +26,12 @@ def _test_orm_service(env, arguments):
     if arguments["fail"]:
         raise ValueError("requested fixture failure")
     return {"id": state.id}
+
+
+def _test_current_user_acl(env, _arguments):
+    # The fixture model ACL is system-only; this must reach the native ORM as
+    # an explicitly authorized Agent API caller and be denied by Odoo itself.
+    return env["wd.agent.api.test.state"].search_read([], ["value"])
 
 
 register_business_api(
@@ -41,7 +48,22 @@ register_business_api(
     },
     effects=("create_test_fixture",),
     transaction_boundary="odoo_savepoint",
+    security_contract_version="1",
     handler=_test_orm_service,
+)
+
+
+register_business_api(
+    api_code="test.fixture.user_acl",
+    name="Current User ORM ACL Test Fixture",
+    description="Calls the current user's ORM on a system-only test model.",
+    api_type="orm_service",
+    provider_module="wd_agent_api_test",
+    parameters={"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+    effects=("read_test_fixture",),
+    transaction_boundary="odoo_savepoint",
+    security_contract_version="1",
+    handler=_test_current_user_acl,
 )
 
 
@@ -52,7 +74,7 @@ register_business_api(
     api_type="model_method",
     provider_module="wd_agent_api_test",
     model="wd.agent.api.test.state",
-    method="api_test_create_and_fail",
+    method="_agent_api_test_create_and_fail",
     parameters={
         "type": "object",
         "properties": {"value": {"type": "string"}, "fail": {"type": "boolean"}},
@@ -61,6 +83,7 @@ register_business_api(
     },
     effects=("create_test_fixture",),
     transaction_boundary="odoo_savepoint",
+    security_contract_version="1",
 )
 
 
@@ -82,6 +105,7 @@ register_business_api(
     parameters={"type": "object", "properties": {}, "required": [], "additionalProperties": False},
     effects=("fixed_local_stub",),
     transaction_boundary="odoo_savepoint_external_effect_not_rollbackable",
+    security_contract_version="1",
     handler=_test_http_stub,
     external_scope_check=_fixed_test_scope,
 )
@@ -124,5 +148,6 @@ register_business_api(
     },
     effects=("read_owned_test_fixture", "write_owned_test_fixture"),
     transaction_boundary="odoo_savepoint",
+    security_contract_version="1",
     handler=_test_controlled_sudo,
 )

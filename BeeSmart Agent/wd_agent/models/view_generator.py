@@ -503,6 +503,7 @@ class WdAgentViewGenerator(models.AbstractModel):
                 check_layer="agent_resource_run", denial_reason="registered_run_key_missing",
                 condition="a registered temporary resource must belong to a nonempty Run key",
             )
+        self.env["wd.agent.result.set"]._check_source_authorization(header)
         refs = (header.resource_refs_json or {}).get("resources", [])
         view_ids = {ref.get("id") for ref in refs if isinstance(ref, dict) and ref.get("model") == "ir.ui.view"}
         linked_view_ids = {view_id for view_id in (action.view_id.id, action.search_view_id.id) if view_id}

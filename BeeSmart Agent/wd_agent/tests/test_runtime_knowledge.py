@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import uuid
@@ -17,7 +18,7 @@ from ..models.agent_runtime import (
 )
 
 
-@tagged("cc01")
+@tagged("cc01", "ccsec01")
 class TestWdAgentRuntimeKnowledge(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -29,6 +30,9 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
 
     def setUp(self):
         super().setUp()
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.hosted_ci_runtime_enabled", "True")
+        params.set_param("wd_agent.local_data_workspace_enabled", "True")
         self.documents = self.env["wd.agent.knowledge.document"].with_user(self.admin)
         self.versions = self.env["wd.agent.knowledge.version"].with_user(self.admin)
         self.runtime = self.env["wd.agent.runtime"].with_user(self.admin)
@@ -392,7 +396,10 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
 
         class FakeClient:
             def __init__(self):
-                self.conversations = SimpleNamespace(create=lambda: SimpleNamespace(id="conv-test"))
+                self.conversation_id = f"conv-{uuid.uuid4().hex}"
+                self.conversations = SimpleNamespace(
+                    create=lambda: SimpleNamespace(id=self.conversation_id),
+                )
                 self.responses = SimpleNamespace(create=self.create_response)
                 self.files = SimpleNamespace(delete=lambda _file_id: None)
 
@@ -589,7 +596,7 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         self.assertEqual(task_event["incomplete_reason"], "max_output_tokens")
         self.assertEqual(task_event["usage"]["cached_input_tokens"], 9)
 
-    def test_user_continue_message_after_incomplete_reuses_native_thread_conversation(self):
+    def test_user_continue_message_after_incomplete_starts_fresh_conversation(self):
         message = self._message("Write a long synthetic explanation")
         thread = message.thread_id
         params = self.env["ir.config_parameter"].sudo()
@@ -624,10 +631,9 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         )
 
         class FakeConversations:
-            @staticmethod
-            def create():
+            def create(_self):
                 conversation_creations.append(True)
-                return SimpleNamespace(id="conv-incomplete-continue")
+                return SimpleNamespace(id=f"conv-incomplete-continue-{len(conversation_creations)}")
 
         class FakeResponses:
             @staticmethod
@@ -658,9 +664,10 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
 
         self.assertEqual(next(kind for kind, _data in first_events if kind == "incomplete"), "incomplete")
         self.assertEqual(second_events[-1][0], "complete")
-        self.assertEqual(len(conversation_creations), 1)
-        self.assertEqual(requests[0]["conversation"], "conv-incomplete-continue")
-        self.assertEqual(requests[1]["conversation"], requests[0]["conversation"])
+        self.assertEqual(len(conversation_creations), 2)
+        self.assertEqual(requests[0]["conversation"], "conv-incomplete-continue-1")
+        self.assertEqual(requests[1]["conversation"], "conv-incomplete-continue-2")
+        self.assertNotEqual(requests[1]["conversation"], requests[0]["conversation"])
         self.assertIn("继续", json.dumps(requests[1]["input"], ensure_ascii=False))
         self.assertNotIn("max_output_tokens", requests[0])
         self.assertNotIn("max_output_tokens", requests[1])
@@ -706,7 +713,7 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
         )
         self.assertTrue(any(item.get("event") == "function_call_completed" for item in events))
 
-    def test_followup_message_reuses_the_thread_conversation_and_has_its_own_manifest(self):
+    def test_followup_message_starts_fresh_conversation_and_has_its_own_manifest(self):
         first_message, first_requests, _, _ = self._run_fake_response()
         thread = first_message.thread_id
         first_manifest = json.loads(first_message.knowledge_manifest_json)
@@ -714,8 +721,8 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
             thread=thread, body="provider marker follow-up",
         )
         second_manifest = json.loads(second_message.knowledge_manifest_json)
-        self.assertEqual(first_requests[0]["conversation"], "conv-test")
-        self.assertEqual(second_requests[0]["conversation"], "conv-test")
+        self.assertNotEqual(first_requests[0]["conversation"], second_requests[0]["conversation"])
+        self.assertEqual(thread.openai_conversation_id, second_requests[0]["conversation"])
         self.assertNotEqual(first_message.id, second_message.id)
         self.assertNotEqual(first_manifest["message_id"], second_manifest["message_id"])
         self.assertEqual(second_stream[-1][0], "complete")
@@ -723,6 +730,86 @@ class TestWdAgentRuntimeKnowledge(TransactionCase):
             event.get("event") == "responses_request_started"
             and event.get("manifest_sha256") == second_manifest["manifest_sha256"]
             for event in second_events
+        ))
+
+    def test_new_run_does_not_replay_history_or_old_attachments_to_provider(self):
+        thread = self.env["wd.agent.thread"].with_user(self.admin).create({
+            "name": "History remains visible to owner",
+        })
+        thread.openai_conversation_id = "conv-old-with-internal-results"
+        old_attachment = self.env["ir.attachment"].with_user(self.admin).create({
+            "name": "old-internal-export.xlsx",
+            "mimetype": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "datas": base64.b64encode(b"old internal export sentinel"),
+        })
+        self.env["wd.agent.message"].with_user(self.admin).create({
+            "thread_id": thread.id,
+            "role": "user",
+            "body": "Earlier task with OLD-HISTORY-SENTINEL",
+            "attachment_ids": [(6, 0, [old_attachment.id])],
+            "context_snapshot": '{"secret":"OLD-CONTEXT-SENTINEL"}',
+        })
+        self.env["wd.agent.message"].with_user(self.admin).create({
+            "thread_id": thread.id,
+            "role": "assistant",
+            "body": "Previously delivered OLD-ASSISTANT-SENTINEL",
+        })
+        current = self.env["wd.agent.message"].with_user(self.admin).create({
+            "thread_id": thread.id,
+            "role": "user",
+            "body": "Current task only CURRENT-TASK-SENTINEL",
+        })
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.openai_api_key", "test-api-key")
+        params.set_param("wd_agent.model_id", "gpt-6-luna")
+
+        requests = []
+        uploads = []
+        completed_response = SimpleNamespace(
+            id="resp-history-isolation",
+            output=[SimpleNamespace(
+                type="message",
+                content=[SimpleNamespace(type="output_text", text="Current response")],
+            )],
+            usage=SimpleNamespace(
+                input_tokens=8, output_tokens=3,
+                input_tokens_details=SimpleNamespace(cached_tokens=0),
+            ),
+        )
+
+        class FakeResponses:
+            @staticmethod
+            def create(**payload):
+                requests.append(payload)
+                return [SimpleNamespace(type="response.completed", response=completed_response)]
+
+        client = SimpleNamespace(
+            conversations=SimpleNamespace(create=lambda: SimpleNamespace(id="conv-fresh-run")),
+            responses=FakeResponses(),
+            files=SimpleNamespace(
+                create=lambda **_kwargs: uploads.append("unexpected upload") or SimpleNamespace(id="file-old"),
+                delete=lambda _file_id: None,
+            ),
+        )
+        runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["log_runtime_event"])
+        with patch("openai.OpenAI", return_value=client), \
+             patch.object(runtime_module, "log_runtime_event", return_value=True), \
+             patch.object(runtime_module.WdAgentRuntime, "_download_output_files", return_value=[]):
+            list(self.runtime.run_turn(thread, current))
+
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(requests[0]["conversation"], "conv-fresh-run")
+        self.assertEqual(thread.openai_conversation_id, "conv-fresh-run")
+        serialized_request = json.dumps(requests[0], ensure_ascii=False)
+        self.assertIn("CURRENT-TASK-SENTINEL", serialized_request)
+        self.assertNotIn("OLD-HISTORY-SENTINEL", serialized_request)
+        self.assertNotIn("OLD-CONTEXT-SENTINEL", serialized_request)
+        self.assertNotIn("OLD-ASSISTANT-SENTINEL", serialized_request)
+        self.assertNotIn("file-old", serialized_request)
+        self.assertEqual(uploads, [])
+        self.assertEqual(old_attachment.name, "old-internal-export.xlsx")
+        self.assertTrue(any(
+            "OLD-ASSISTANT-SENTINEL" in body for body in thread.message_ids.mapped("body")
         ))
 
     def test_manifest_write_and_logger_failures_do_not_block_first_responses_request(self):

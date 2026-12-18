@@ -54,6 +54,7 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
     @api.model
     def execute(self, result_refs, script, run_key=None):
         """Execute Python against persisted result refs, never business models."""
+        self.env["wd.agent.access"]._require_local_data_workspace_enabled()
         if not isinstance(run_key, str) or not run_key:
             raise SafeToolExecutionError("invalid_run_context", "A current execution context is required.")
         if not isinstance(result_refs, list) or not result_refs or any(not isinstance(ref, str) or not ref for ref in result_refs):
@@ -201,6 +202,13 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
         header = state["headers"].get(result_ref)
         if not header:
             raise SafeToolExecutionError("result_unavailable", "The result reference is unavailable.")
+        # A Worker may hold a previously resolved Header while it performs a
+        # longer script. Re-resolve at each page boundary so expiry, ownership
+        # and Run scope are checked again after Worker startup.
+        header = self.env["wd.agent.result.set"]._get_header_internal(
+            result_ref, run_key=header.run_key, validate_source=False,
+        )
+        self.env["wd.agent.result.set"]._check_source_authorization(header)
         columns = self._public_dataset_schema(header)
         slots = [column.get("slot") for column in (header.schema_json or {}).get("columns", [])]
         if not columns or any(not isinstance(slot, str) for slot in slots):
@@ -253,6 +261,9 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
         header = self.env["wd.agent.result.set"]._create_internal(
             run_key=run_key,
             schema_json={"columns": normalized_columns, "order_by": normalized_order},
+            authorization_manifest=self.env["wd.agent.result.set"]._merge_authorization_manifests(
+                [item.authorization_manifest_json for item in state["headers"].values()]
+            ),
         )
         state["output_header"] = header
         state["columns"] = normalized_columns

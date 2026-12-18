@@ -9,7 +9,7 @@ class WdAgentAPITestState(models.Model):
     owner_id = fields.Many2one("res.users", index=True, ondelete="cascade")
 
     @api.model
-    def api_test_create_and_fail(self, value, fail):
+    def _agent_api_test_create_and_fail(self, value, fail):
         self.env["wd.agent.api.access"]._check_api_access(
             "test.fixture.model_method", {"value": value, "fail": fail},
         )

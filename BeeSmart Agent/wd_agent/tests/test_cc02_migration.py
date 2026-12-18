@@ -10,6 +10,12 @@ from ..models.view_generator_utils import AgentInternalAccessError
 
 @tagged("cc02")
 class TestWdAgentLegacyViewMigration(TransactionCase):
+    def setUp(self):
+        super().setUp()
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.local_data_workspace_enabled", "True",
+        )
+
     def _legacy_action(self, owner, marker):
         header = self.env["wd.agent.result.set"].with_user(owner)._create_internal(
             run_key=f"cc02-legacy-{marker}-{uuid4().hex}", schema_json={"columns": []},

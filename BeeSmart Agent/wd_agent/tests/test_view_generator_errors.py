@@ -12,6 +12,12 @@ class TestWdAgentViewGeneratorErrors(TransactionCase):
         cls.runtime = cls.env["wd.agent.runtime"]
         cls.generator = cls.env["wd.agent.view.generator"]
 
+    def setUp(self):
+        super().setUp()
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.local_data_workspace_enabled", "True",
+        )
+
     def _execute(self, function_name, arguments, local_results=None, run_key=None):
         return self.runtime._execute_tool(
             function_name, arguments, [], [], None, local_results or {}, run_key=run_key,

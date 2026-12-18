@@ -1,4 +1,11 @@
 from datetime import timedelta
+import base64
+import hashlib
+import hmac
+import json
+import time
+from types import SimpleNamespace
+from unittest.mock import patch
 from uuid import uuid4
 
 from odoo import Command, fields
@@ -8,9 +15,11 @@ from odoo.tests import tagged
 from odoo.tools.safe_eval import safe_eval
 
 from ..models.agent_runtime import SafeToolExecutionError
+from ..models.usage_ledger import WdAgentUsageLedger
+from ..models.view_generator_utils import AgentInternalAccessError
 
 
-@tagged("cc01", "cc02")
+@tagged("cc01", "cc02", "ccsec01")
 class TestWdAgentSecurityIntegration(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -71,6 +80,12 @@ class TestWdAgentSecurityIntegration(TransactionCase):
             cls.grant = cls.access.sudo().create({"model_id": cls.partner_model_id})
         cls.grant.write({"active": True, "perm_read": True})
 
+    def setUp(self):
+        super().setUp()
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.hosted_ci_runtime_enabled", "True")
+        params.set_param("wd_agent.local_data_workspace_enabled", "True")
+
     def test_runtime_model_read_requires_both_agent_and_odoo_permissions(self):
         self.grant.write({"perm_read": False})
         with self.assertRaisesRegex(AccessError, "Agent Object Access denies read"):
@@ -85,6 +100,206 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         )
         with self.assertRaisesRegex(AccessError, "Current Odoo user access denies read"):
             self.runtime.with_user(self.user_without_partner_read)._model_for_read("res.partner")
+
+    def test_history_message_retains_previously_delivered_value_after_source_grant_revoke(self):
+        """Characterize owner history separately from live Dataset authorization."""
+        user_env = self.env(user=self.user)
+        run_key = uuid4().hex
+        projected = self.runtime.with_user(self.user)._search_records({
+            "model": "res.partner",
+            "domain": [("id", "=", self.visible_partner.id)],
+            "order": "id asc",
+            "result_mode": "local",
+            "columns": [{"key": "name", "label": "Name", "type": "char", "source": "name"}],
+        }, {}, run_key=run_key)
+        secret = self.visible_partner.name
+        thread = user_env["wd.agent.thread"].create({"name": "CCSEC01 historical source revoke"})
+        message = user_env["wd.agent.message"].create({
+            "thread_id": thread.id,
+            "role": "assistant",
+            "body": "Previously delivered value: " + secret,
+            "context_snapshot": json.dumps({"previously_projected_value": secret}),
+        })
+        self.grant.write({"perm_read": False})
+
+        with self.assertRaises(AccessError):
+            self.runtime.with_user(self.user)._model_for_read("res.partner")
+        with self.assertRaises(AgentInternalAccessError):
+            self.env["wd.agent.result.set"].with_user(self.user)._get_header_internal(
+                projected["result_ref"], run_key=run_key,
+            )
+        history = message.with_user(self.user).read(["body", "context_snapshot"])[0]
+        self.assertIn(secret, history["body"])
+        self.assertIn(secret, history["context_snapshot"])
+
+    def test_hosted_ci_export_upload_contains_only_authorized_orm_rows(self):
+        uploaded = []
+
+        class FakeFiles:
+            def create(_self, *, file, purpose):
+                filename, stream, content_type = file
+                uploaded.append({
+                    "filename": filename,
+                    "content_type": content_type,
+                    "purpose": purpose,
+                    "bytes": stream.read(),
+                })
+                return SimpleNamespace(id="file-authorized-dataset")
+
+        client = SimpleNamespace(files=FakeFiles())
+        arguments = {
+            "model": "res.partner",
+            "domain": [("id", "=", self.visible_partner.id)],
+            "fields": ["name"],
+        }
+        allowed = self.runtime._export_records(arguments, client)
+        self.assertEqual(allowed["record_count"], 1)
+        self.assertEqual(allowed["provider_file_id"], "file-authorized-dataset")
+        self.assertEqual(len(uploaded), 1)
+        self.assertIn(self.visible_partner.name.encode("utf-8"), uploaded[0]["bytes"])
+        self.assertNotIn(self.hidden_partner.name.encode("utf-8"), uploaded[0]["bytes"])
+
+        original_read = self.grant.perm_read
+        try:
+            self.grant.write({"perm_read": False})
+            with self.assertRaises(AccessError):
+                self.runtime._export_records(arguments, client)
+            self.assertEqual(len(uploaded), 1, "A revoked source must be rejected before another Provider upload.")
+        finally:
+            self.grant.write({"perm_read": original_read})
+
+    def test_hosted_ci_output_text_does_not_open_arbitrary_paths_or_urls(self):
+        calls = []
+
+        def retrieve(file_id, *, container_id, timeout):
+            calls.append((file_id, container_id, timeout))
+            raise AssertionError("Untrusted text or URL citations must not trigger Provider file retrieval.")
+
+        client = SimpleNamespace(containers=SimpleNamespace(
+            files=SimpleNamespace(content=SimpleNamespace(
+                with_streaming_response=SimpleNamespace(retrieve=retrieve),
+            )),
+        ))
+        response = SimpleNamespace(output=[SimpleNamespace(
+            type="message",
+            content=[SimpleNamespace(
+                text="sandbox:/mnt/data/secret.xlsx file:///etc/passwd https://example.invalid/private",
+                annotations=[SimpleNamespace(
+                    type="url_citation", file_id="forged-file-id",
+                    container_id="forged-container-id", filename="/etc/passwd",
+                )],
+            )],
+        )])
+        self.assertEqual(self.runtime._download_output_files(client, response), [])
+        self.assertEqual(calls, [])
+
+    def test_hosted_ci_rejects_historical_container_file_citations(self):
+        calls = []
+
+        class Download:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            @staticmethod
+            def iter_bytes(chunk_size):
+                assert chunk_size == 64 * 1024
+                return iter([b"authorized current-run output"])
+
+        def retrieve(file_id, *, container_id, timeout):
+            calls.append((file_id, container_id, timeout))
+            return Download()
+
+        client = SimpleNamespace(containers=SimpleNamespace(
+            files=SimpleNamespace(content=SimpleNamespace(
+                with_streaming_response=SimpleNamespace(retrieve=retrieve),
+            )),
+        ))
+        response = SimpleNamespace(output=[
+            SimpleNamespace(
+                type="message",
+                content=[SimpleNamespace(annotations=[SimpleNamespace(
+                    type="container_file_citation", file_id="old-file", container_id="old-container",
+                    filename="old-secret.txt",
+                )])],
+            ),
+            SimpleNamespace(type="code_interpreter_call", container_id="current-container"),
+            SimpleNamespace(
+                type="message",
+                content=[SimpleNamespace(annotations=[SimpleNamespace(
+                    type="container_file_citation", file_id="current-file", container_id="current-container",
+                    filename="report.txt",
+                )])],
+            ),
+        ])
+
+        output = self.runtime._download_output_files(
+            client, response, allowed_container_ids={"current-container"},
+        )
+        self.assertEqual(calls, [("current-file", "current-container", 120)])
+        self.assertEqual(output, [{
+            "name": "report.txt", "mimetype": "application/octet-stream",
+            "content": b"authorized current-run output",
+        }])
+
+    def test_hist08_plain_action_and_url_text_is_not_executed(self):
+        """A route/URL in assistant text is data until a separate access path runs."""
+        visible_text = "Text only: https://example.invalid/private /odoo/action-999999"
+        response = SimpleNamespace(
+            id="resp-ccsec01-hist08",
+            output=[SimpleNamespace(
+                type="message",
+                content=[SimpleNamespace(type="output_text", text=visible_text)],
+            )],
+            usage=None,
+        )
+        provider_requests = []
+
+        class FakeClient:
+            def __init__(self, *_args, **_kwargs):
+                self.conversations = SimpleNamespace(
+                    create=lambda: SimpleNamespace(id="conv-ccsec01-hist08"),
+                )
+                self.files = SimpleNamespace(delete=lambda _file_id: None)
+                self.responses = SimpleNamespace(create=self.create_response)
+
+            def create_response(_self, **payload):
+                provider_requests.append(payload)
+                return iter([
+                    SimpleNamespace(type="response.output_text.delta", delta=visible_text),
+                    SimpleNamespace(type="response.completed", response=response),
+                ])
+
+        thread = self.env["wd.agent.thread"].create({"name": "HIST-08 plain route text"})
+        message = self.env["wd.agent.message"].create({
+            "thread_id": thread.id,
+            "role": "user",
+            "body": "Return the route as ordinary text.",
+        })
+        actions_before = self.env["ir.actions.act_window"].sudo().search_count([])
+        headers_before = self.env["wd.agent.result.set"].sudo().search_count([])
+        params = self.env["ir.config_parameter"].sudo()
+        original_api_key = params.get_param("wd_agent.openai_api_key")
+        original_model = params.get_param("wd_agent.model_id")
+        params.set_param("wd_agent.openai_api_key", "ccsec01-fake-key")
+        params.set_param("wd_agent.model_id", "ccsec01-fake-model")
+        try:
+            with patch("openai.OpenAI", FakeClient), patch.object(
+                WdAgentUsageLedger, "_refresh_run_aggregates", return_value=None,
+            ):
+                events = list(self.runtime.run_turn(thread, message))
+        finally:
+            params.set_param("wd_agent.openai_api_key", original_api_key or False)
+            params.set_param("wd_agent.model_id", original_model or False)
+
+        complete = next(payload for kind, payload in events if kind == "complete")
+        self.assertEqual(complete["text"], visible_text)
+        self.assertIsNone(complete["action_url"])
+        self.assertEqual(len(provider_requests), 1)
+        self.assertEqual(self.env["ir.actions.act_window"].sudo().search_count([]), actions_before)
+        self.assertEqual(self.env["wd.agent.result.set"].sudo().search_count([]), headers_before)
 
     def test_odoo_native_relation_domain_filters_but_read_and_group_can_disclose(self):
         partner = self.env["res.partner"].with_user(self.user)
@@ -277,8 +492,374 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         ))
 
 
-@tagged("cc01", "cc02")
+@tagged("cc01", "cc02", "ccsec01")
 class TestWdAgentActionRpcHttp(HttpCase):
+    def setUp(self):
+        super().setUp()
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.hosted_ci_runtime_enabled", "True")
+        params.set_param("wd_agent.local_data_workspace_enabled", "True")
+
+    def test_send_http_uses_authenticated_user_and_rejects_spoofed_thread_owner(self):
+        self.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = self.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            self.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
+
+        partner_model = self.env["res.partner"].sudo()
+        caller_partner = partner_model.create({"name": "CCSEC01 Send Caller " + uuid4().hex})
+        owner_partner = partner_model.create({"name": "CCSEC01 Send Owner " + uuid4().hex})
+        user_model = self.env["res.users"].sudo()
+        group_user = self.env.ref("base.group_user")
+        caller_password = "ccsec01-send-caller-test"
+        owner_password = "ccsec01-send-owner-test"
+        caller = user_model.create({
+            "name": "CCSEC01 Send Caller",
+            "login": "ccsec01-send-caller-" + uuid4().hex,
+            "password": caller_password,
+            "partner_id": caller_partner.id,
+            "groups_id": [Command.set([group_user.id])],
+        })
+        owner = user_model.create({
+            "name": "CCSEC01 Send Owner",
+            "login": "ccsec01-send-owner-" + uuid4().hex,
+            "password": owner_password,
+            "partner_id": owner_partner.id,
+            "groups_id": [Command.set([group_user.id])],
+        })
+        foreign_thread = self.env["wd.agent.thread"].with_user(owner).create({
+            "name": "CCSEC01 private thread",
+            "company_id": owner.company_id.id,
+        })
+        message_count_before = self.env["wd.agent.message"].sudo().search_count([
+            ("thread_id", "=", foreign_thread.id),
+        ])
+
+        self.authenticate(caller.login, caller_password)
+        csrf_secret = self.env["ir.config_parameter"].sudo().get_param("database.secret")
+        csrf_expiry = int(time.time() + 3600)
+        csrf_message = f"{self.session.sid}{csrf_expiry}".encode("utf-8")
+        csrf_hmac = hmac.new(csrf_secret.encode("ascii"), csrf_message, hashlib.sha1).hexdigest()
+        request_data = {
+            "csrf_token": f"{csrf_hmac}o{csrf_expiry}",
+            "thread_id": str(foreign_thread.id),
+            "message": "Attempt cross-owner request",
+            "knowledge_mode": "auto",
+            "uid": str(owner.id),
+            "user_id": str(owner.id),
+            "company_id": str(owner.company_id.id),
+            "business_context": json.dumps({
+                "uid": owner.id,
+                "user_id": owner.id,
+                "company_id": owner.company_id.id,
+                "allowed_company_ids": owner.company_ids.ids,
+            }),
+        }
+        runtime_calls = []
+
+        def forbidden_runtime_call(_runtime, *args, **kwargs):
+            runtime_calls.append((args, kwargs))
+            raise AssertionError("A cross-owner request must not enter Agent Runtime.")
+
+        with patch(
+            "odoo.addons.wd_agent.models.agent_runtime.WdAgentRuntime.run_turn",
+            new=forbidden_runtime_call,
+        ):
+            response = self.url_open("/wd_agent/send", data=request_data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("AccessError", response.text)
+        self.assertNotIn("CCSEC01 private thread", response.text)
+        self.assertEqual(runtime_calls, [])
+        self.assertEqual(
+            self.env["wd.agent.message"].sudo().search_count([
+                ("thread_id", "=", foreign_thread.id),
+            ]),
+            message_count_before,
+        )
+
+    def test_send_http_uses_session_identity_on_owned_thread_with_spoofed_business_context(self):
+        self.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = self.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            self.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
+
+        partner = self.env["res.partner"].sudo().create({"name": "CCSEC01 Own Thread " + uuid4().hex})
+        password = "ccsec01-own-thread-test"
+        user = self.env["res.users"].sudo().create({
+            "name": "CCSEC01 Own Thread User",
+            "login": "ccsec01-own-thread-" + uuid4().hex,
+            "password": password,
+            "partner_id": partner.id,
+            "groups_id": [Command.set([self.env.ref("base.group_user").id])],
+        })
+        thread = self.env["wd.agent.thread"].with_user(user).create({"name": "CCSEC01 owned thread"})
+        self.authenticate(user.login, password)
+        csrf_secret = self.env["ir.config_parameter"].sudo().get_param("database.secret")
+        csrf_expiry = int(time.time() + 3600)
+        csrf_message = f"{self.session.sid}{csrf_expiry}".encode("utf-8")
+        csrf_hmac = hmac.new(csrf_secret.encode("ascii"), csrf_message, hashlib.sha1).hexdigest()
+        request_data = {
+            "csrf_token": f"{csrf_hmac}o{csrf_expiry}",
+            "thread_id": str(thread.id),
+            "message": "Keep session identity",
+            "knowledge_mode": "auto",
+            "uid": "1",
+            "user_id": "1",
+            "company_id": "1",
+            "business_context": json.dumps({
+                "uid": 1, "user_id": 1, "company_id": 1,
+                "allowed_company_ids": [1], "arbitrary": "display-only value",
+            }),
+        }
+        runtime_calls = []
+
+        def fake_runtime(runtime, selected_thread, message, **kwargs):
+            runtime_calls.append({
+                "uid": runtime.env.uid,
+                "thread_owner": selected_thread.user_id.id,
+                "message_owner": message.thread_id.user_id.id,
+                "context_snapshot": message.context_snapshot,
+            })
+            yield ("complete", {
+                "status": "completed", "text": "done", "attachments": [],
+                "usage": {}, "elapsed_seconds": 0.01, "response_id": "resp-test",
+                "model": "local-fake", "action_url": None,
+            })
+
+        with patch(
+            "odoo.addons.wd_agent.models.agent_runtime.WdAgentRuntime.run_turn",
+            new=fake_runtime,
+        ):
+            response = self.url_open("/wd_agent/send", data=request_data)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('"status": "completed"', response.text)
+        self.assertEqual(len(runtime_calls), 1)
+        self.assertEqual(runtime_calls[0]["uid"], user.id)
+        self.assertEqual(runtime_calls[0]["thread_owner"], user.id)
+        self.assertEqual(runtime_calls[0]["message_owner"], user.id)
+        saved_context = json.loads(runtime_calls[0]["context_snapshot"])
+        self.assertNotIn("uid", saved_context)
+        self.assertNotIn("user_id", saved_context)
+        self.assertNotIn("company_id", saved_context)
+        self.assertNotIn("allowed_company_ids", saved_context)
+
+    def test_private_thread_attachment_blocks_cross_user_http_and_rpc(self):
+        self.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = self.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            self.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
+
+        partner_model = self.env["res.partner"].sudo()
+        reader_partner = partner_model.create({"name": "CCSEC01 Attachment Reader " + uuid4().hex})
+        owner_partner = partner_model.create({"name": "CCSEC01 Attachment Owner " + uuid4().hex})
+        user_model = self.env["res.users"].sudo()
+        group_user = self.env.ref("base.group_user")
+        reader_password = "ccsec01-attachment-reader-test"
+        owner_password = "ccsec01-attachment-owner-test"
+        reader = user_model.create({
+            "name": "CCSEC01 Attachment Reader",
+            "login": "ccsec01-attachment-reader-" + uuid4().hex,
+            "password": reader_password,
+            "partner_id": reader_partner.id,
+            "groups_id": [Command.set([group_user.id])],
+        })
+        owner = user_model.create({
+            "name": "CCSEC01 Attachment Owner",
+            "login": "ccsec01-attachment-owner-" + uuid4().hex,
+            "password": owner_password,
+            "partner_id": owner_partner.id,
+            "groups_id": [Command.set([group_user.id])],
+        })
+        owner_env = self.env(user=owner)
+        thread = owner_env["wd.agent.thread"].create({"name": "CCSEC01 private attachment thread"})
+        message = owner_env["wd.agent.message"].create({
+            "thread_id": thread.id,
+            "role": "assistant",
+            "body": "Private attachment fixture",
+        })
+        secret = "CCSEC01_ATTACHMENT_SECRET_" + uuid4().hex
+        attachment = owner_env["ir.attachment"].create({
+            "name": "ccsec01-private.txt",
+            "type": "binary",
+            "datas": base64.b64encode(secret.encode("utf-8")),
+            "mimetype": "text/plain",
+            "res_model": "wd.agent.message",
+            "res_id": message.id,
+            "public": False,
+        })
+        message.write({"attachment_ids": [(4, attachment.id)]})
+
+        self.authenticate(reader.login, reader_password)
+        for model_name, record_id, field_names in (
+            ("wd.agent.thread", thread.id, ["name", "user_id"]),
+            ("wd.agent.message", message.id, ["body", "context_snapshot"]),
+        ):
+            result = self.make_jsonrpc_request(
+                "/web/dataset/call_kw",
+                params={
+                    "model": model_name, "method": "search_read",
+                    "args": [[("id", "=", record_id)]],
+                    "kwargs": {"fields": field_names},
+                },
+            )
+            self.assertEqual(result, [], model_name)
+        for path in (
+            f"/web/content/{attachment.id}?download=true",
+            f"/web/image/{attachment.id}",
+        ):
+            response = self.url_open(path)
+            if path.startswith("/web/content/"):
+                self.assertGreaterEqual(response.status_code, 400, path)
+            self.assertNotIn(secret, response.text, path)
+            self.assertNotEqual(response.content, secret.encode("utf-8"), path)
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/dataset/call_kw",
+                params={
+                    "model": "ir.attachment", "method": "read",
+                    "args": [[attachment.id], ["name", "datas"]], "kwargs": {},
+                },
+            )
+
+        # The owner retains ordinary history access while they remain the owner.
+        self.authenticate(owner.login, owner_password)
+        owner_download = self.url_open(f"/web/content/{attachment.id}?download=true")
+        self.assertEqual(owner_download.status_code, 200)
+        self.assertEqual(owner_download.content, secret.encode("utf-8"))
+
+        # Reassigning the Thread removes the former owner's attachment access.
+        thread.sudo().write({"user_id": reader.id})
+        former_owner_download = self.url_open(f"/web/content/{attachment.id}?download=true")
+        self.assertGreaterEqual(former_owner_download.status_code, 400)
+        self.assertNotIn(secret, former_owner_download.text)
+
+    def test_dataset_csv_and_xlsx_export_recheck_revoked_source_access(self):
+        admin = self.env.ref("base.user_admin").sudo()
+        admin.password = "ccsec01-export-boundary-test"
+        self.authenticate(admin.login, "ccsec01-export-boundary-test")
+
+        self.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = self.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            self.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
+
+        partner = self.env["res.partner"].sudo().create({
+            "name": "CCSEC01_EXPORT_SECRET_" + uuid4().hex,
+        })
+        model_row = self.env["ir.model"]._get("res.partner")
+        access = self.env["wd.agent.access"].sudo()
+        grant = access.search([("model_id", "=", model_row.id)], limit=1)
+        prior_grant = ({
+            "active": grant.active,
+            "perm_read": grant.perm_read,
+            "perm_create": grant.perm_create,
+            "perm_write": grant.perm_write,
+            "perm_unlink": grant.perm_unlink,
+        } if grant else None)
+        if grant:
+            grant.write({"active": True, "perm_read": True})
+        else:
+            grant = access.create({"model_id": model_row.id, "active": True, "perm_read": True})
+
+        run_key = "ccsec01-export-" + uuid4().hex
+        owner = self.env["res.users"].sudo().browse(admin.id)
+        result_sets = self.env["wd.agent.result.set"].with_user(owner)
+        company_ids = owner.company_ids.ids
+        header = result_sets._create_internal(
+            run_key=run_key,
+            schema_json={"columns": [{
+                "key": "name", "label": "Name", "type": "char", "slot": "char_01",
+                "visible": True, "sortable": True, "searchable": True,
+            }]},
+            authorization_manifest={
+                "version": 1,
+                "kind": "source",
+                "company_ids": company_ids,
+                "models": {"res.partner": {
+                    "record_ids": [partner.id], "field_paths": ["name"], "relations": [],
+                }},
+            },
+        )
+        result_sets._create_rows_internal(
+            header.result_ref, [{"char_01": partner.name}], run_key=run_key,
+        )
+        row = self.env["wd.agent.result.row"].sudo().search(
+            [("result_set_id", "=", header.id)], limit=1,
+        )
+        result = self.env["wd.agent.view.generator"].with_user(owner).create_result_view(
+            name="CCSEC01 Export Authorization", view_type="list",
+            result_ref=header.result_ref, run_key=run_key,
+        )
+        action_id = result["action_id"]
+        export_payload = {
+            "model": "wd.agent.result.row",
+            "fields": [{"name": "char_01", "label": "Name"}],
+            "ids": [row.id], "domain": [], "import_compat": False,
+            "context": {"wd_agent_header_id": header.id, "wd_agent_action_id": action_id},
+        }
+        csrf_secret = self.env["ir.config_parameter"].sudo().get_param("database.secret")
+        self.assertTrue(csrf_secret)
+        csrf_expiry = int(time.time() + 3600)
+        csrf_message = f"{self.session.sid}{csrf_expiry}".encode("utf-8")
+        csrf_hmac = hmac.new(csrf_secret.encode("ascii"), csrf_message, hashlib.sha1).hexdigest()
+        request_data = {
+            "csrf_token": f"{csrf_hmac}o{csrf_expiry}",
+            "data": json.dumps(export_payload),
+        }
+        export_headers = {"Referer": f"{self.base_url()}/odoo/action-{action_id}"}
+
+        allowed = self.url_open(
+            "/web/export/csv", data=request_data, headers=export_headers,
+        )
+        self.assertEqual(allowed.status_code, 200)
+        self.assertIn(partner.name, allowed.text)
+
+        grant.write({"perm_read": False})
+        for path in ("/web/export/csv", "/web/export/xlsx"):
+            denied = self.url_open(path, data=request_data, headers=export_headers)
+            self.assertGreaterEqual(denied.status_code, 400, path)
+            self.assertNotIn(partner.name, denied.text, path)
+        with self.assertRaises(JsonRpcException):
+            self.make_jsonrpc_request(
+                "/web/dataset/call_kw",
+                params={
+                    "model": "wd.agent.result.row",
+                    "method": "export_data",
+                    "args": [[row.id], ["char_01"]],
+                    "kwargs": {"context": export_payload["context"]},
+                },
+                headers=export_headers,
+            )
+
+        persisted_rows = self.env["wd.agent.result.row"].sudo().search_count(
+            [("result_set_id", "=", header.id)],
+        )
+        self.assertEqual(persisted_rows, 1)
+        if prior_grant is not None:
+            grant.write(prior_grant)
+
     def test_migrated_legacy_source_action_stops_before_source_model_fallback(self):
         owner = self.env.ref("base.user_admin").sudo()
         owner.password = "cc02-legacy-action-test"

@@ -11,13 +11,18 @@ from ..models.view_generator_utils import AgentInternalAccessError
 from ..models import result_set as result_set_module
 
 
-@tagged("cc01", "cc02")
+@tagged("cc01", "cc02", "ccsec01")
 class TestWdAgentResultSetStorage(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.result_sets = cls.env["wd.agent.result.set"]
         cls.rows = cls.env["wd.agent.result.row"]
+
+    def setUp(self):
+        super().setUp()
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.local_data_workspace_enabled", "True")
 
     def _two_existing_internal_users(self):
         users = self.env["res.users"].sudo().search([
@@ -61,6 +66,31 @@ class TestWdAgentResultSetStorage(TransactionCase):
 
         with self.assertRaises(ValidationError):
             self.result_sets._create_rows_internal(first.result_ref, [{"result_set_id": second.id}])
+
+    def test_existing_dataset_is_denied_after_workspace_switch_is_disabled(self):
+        owner, _other_user = self._two_existing_internal_users()
+        owner_sets = self.result_sets.with_user(owner)
+        run_key = uuid4().hex
+        header = owner_sets._create_internal(
+            run_key=run_key,
+            schema_json={"columns": [{
+                "key": "secret", "type": "char", "slot": "char_01",
+                "visible": True, "sortable": False, "searchable": False,
+            }]},
+        )
+        owner_sets._create_rows_internal(
+            header.result_ref, [{"char_01": "temporary workspace value"}], run_key=run_key,
+        )
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.local_data_workspace_enabled", "False",
+        )
+
+        with self.assertRaises(AgentInternalAccessError) as caught:
+            owner_sets.browse(header.id).read(["result_ref"])
+        self.assertEqual(
+            caught.exception.permission_context["denial_reason"],
+            "local_data_workspace_disabled",
+        )
 
     def test_models_have_no_relation_fields_or_database_foreign_keys(self):
         relation_types = {"many2one", "one2many", "many2many"}

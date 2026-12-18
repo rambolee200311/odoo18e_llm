@@ -18,6 +18,14 @@
                             <field name="wd_agent_model" groups="base.group_system" placeholder="Enter the Model ID for your configured endpoint"/>
                         </setting>
                     </block>
+                    <block title="Runtime Capabilities">
+                        <setting string="Hosted Code Interpreter" help="Enable Hosted Code Interpreter requests and provider file transfer for Agent runs. Disabled by default.">
+                            <field name="wd_agent_hosted_ci_runtime_enabled" groups="base.group_system"/>
+                        </setting>
+                        <setting string="Local Data Workspace" help="Enable Agent temporary Datasets, local processing, and Dataset result views. Source authorization is still checked on every access.">
+                            <field name="wd_agent_local_data_workspace_enabled" groups="base.group_system"/>
+                        </setting>
+                    </block>
                 </app>
             </xpath>
         </field>

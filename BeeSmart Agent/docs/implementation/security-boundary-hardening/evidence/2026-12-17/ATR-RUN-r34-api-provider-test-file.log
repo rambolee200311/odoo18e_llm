@@ -1,0 +1,460 @@
+time="2026-12-17T18:17:44+08:00" level=warning msg="Found orphan containers (cc01-l1-l2-run-09, cc01-l1-l2-run-08, cc01-l1-l2-run-07, cc01-l1-l2-run-06, cc01-l1-l2-run-05, cc01-l1-l2-run-04, cc01-l1-l2-run-03, cc01-test-debug, cc01-one-shot, bee-kei-target-ui, bee-kei-source-ui) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container bee-smart-ipcc03-l2-odoo-run-db22d524bb9d Creating 
+ Container bee-smart-ipcc03-l2-odoo-run-db22d524bb9d Created 
+Docker Odoo config ready for database=odoo18e_llm, db_host=host.docker.internal:5555
+Only runtime paths, bind address, log target and cron worker count are adapted.
+2026-12-17 10:17:45,476 7 INFO odoo18e_llm odoo.addons.queue_job.post_load: Apply Request._get_session_and_dbname monkey patch to capture db from request with multiple databases 
+2026-12-17 10:17:46,280 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.inbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 4, in <module>
+    from . import inbound_order
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 10, in <module>
+    class InboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 202, in InboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 10:17:46,283 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.outbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 6, in <module>
+    from . import outbound_order
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 19, in <module>
+    class OutboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 235, in OutboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 10:17:46,288 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.my_api_user is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 20, in <module>
+    from . import my_api_user
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 10, in <module>
+    class DepotAPIUser(models.Model):
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 75, in DepotAPIUser
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 10:17:46,293 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.transfer_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 36, in <module>
+    from . import transfer_order
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 10, in <module>
+    class TransferOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 78, in TransferOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 10:17:46,802 7 ERROR odoo18e_llm odoo.sql_db: bad query: b'INSERT INTO "wd_agent_api_access" ("api_code", "approved_security_contract_version", "create_date", "create_uid", "enabled", "write_date", "write_uid") VALUES (\'partner.lookup_address\', NULL, \'2026-12-17 10:17:46.776257\', 1, true, \'2026-12-17 10:17:46.776257\', 1) RETURNING "id"'
+ERROR: duplicate key value violates unique constraint "wd_agent_api_access_api_code_unique"
+DETAIL:  Key (api_code)=(partner.lookup_address) already exists.
+ 
+2026-12-17 10:17:47,189 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_CONFIGURATION_ERROR {'reason': 'invalid_user_record', 'uid': 2265} 
+2026-12-17 10:17:47,190 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_api_authorization_uses_explicit_group_union_and_agent_capability
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 408, in test_api_authorization_uses_explicit_group_union_and_agent_capability
+    self._dispatch(self.partner_function, {"name": partner.name}, user=matching_user)["street"],
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1064, in _execute_tool
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 171, in _check_agent_capability
+    if not self._has_agent_capability(capability, user):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 167, in _has_agent_capability
+    return capability in self._get_agent_capabilities(user)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 137, in _get_agent_capabilities
+    raise AgentCapabilityConfigurationError("invalid_user_record")
+odoo.addons.wd_agent.models.agent_access.AgentCapabilityConfigurationError: Agent capability configuration is unavailable.
+ 
+2026-12-17 10:17:47,375 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_api_disabled_only_blocks_agent_api_entry_not_ordinary_odoo_methods
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 558, in test_api_disabled_only_blocks_agent_api_entry_not_ordinary_odoo_methods
+    no_match = self._dispatch(self.partner_function, {"name": f"missing-{uuid4().hex}"})
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1102, in _execute_tool
+    return self.env["wd.agent.api.access"]._dispatch_function(name, arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 378, in _dispatch_function
+    descriptor, clean_arguments = self._check_api_access_fresh(descriptor["api_code"], arguments)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 329, in _check_api_access_fresh
+    return self.env["wd.agent.access"]._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 323, in _check_api_access
+    self._require_api_caller_authorization(api_code, row, descriptor, user=user)
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 213, in _require_api_caller_authorization
+    raise BusinessAPIError(
+odoo.addons.wd_agent.models.business_api_access.BusinessAPIError: This Business API security contract changed and requires administrator review.
+ 
+2026-12-17 10:17:47,435 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_business_api_is_independent_of_agent_object_crud_grants
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 478, in test_business_api_is_independent_of_agent_object_crud_grants
+    result = self._dispatch(self.partner_function, {"name": partner.name})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1102, in _execute_tool
+    return self.env["wd.agent.api.access"]._dispatch_function(name, arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 378, in _dispatch_function
+    descriptor, clean_arguments = self._check_api_access_fresh(descriptor["api_code"], arguments)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 329, in _check_api_access_fresh
+    return self.env["wd.agent.access"]._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 323, in _check_api_access
+    self._require_api_caller_authorization(api_code, row, descriptor, user=user)
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 213, in _require_api_caller_authorization
+    raise BusinessAPIError(
+odoo.addons.wd_agent.models.business_api_access.BusinessAPIError: This Business API security contract changed and requires administrator review.
+ 
+2026-12-17 10:17:47,623 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_CONFIGURATION_ERROR {'reason': 'invalid_user_record', 'uid': 2268} 
+2026-12-17 10:17:47,624 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_controlled_sudo_api_authorizes_caller_records_and_read_write_scope
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 657, in test_controlled_sudo_api_authorizes_caller_records_and_read_write_scope
+    self._dispatch(self.sudo_function, {
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1064, in _execute_tool
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 171, in _check_agent_capability
+    if not self._has_agent_capability(capability, user):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 167, in _has_agent_capability
+    return capability in self._get_agent_capabilities(user)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 137, in _get_agent_capabilities
+    raise AgentCapabilityConfigurationError("invalid_user_record")
+odoo.addons.wd_agent.models.agent_access.AgentCapabilityConfigurationError: Agent capability configuration is unavailable.
+ 
+2026-12-17 10:17:47,703 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_CONFIGURATION_ERROR {'reason': 'invalid_user_record', 'uid': 2270} 
+2026-12-17 10:17:47,704 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_current_user_acl_denial_is_enforced_by_handler_orm
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 493, in test_current_user_acl_denial_is_enforced_by_handler_orm
+    self._dispatch(self.user_acl_function, {}, user=user)
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1064, in _execute_tool
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 171, in _check_agent_capability
+    if not self._has_agent_capability(capability, user):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 167, in _has_agent_capability
+    return capability in self._get_agent_capabilities(user)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 137, in _get_agent_capabilities
+    raise AgentCapabilityConfigurationError("invalid_user_record")
+odoo.addons.wd_agent.models.agent_access.AgentCapabilityConfigurationError: Agent capability configuration is unavailable.
+ 
+2026-12-17 10:17:47,717 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: FAIL: TestBusinessAPIAccess.test_enabled_function_is_exposed_and_disabling_it_preserves_other_functions
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 307, in test_enabled_function_is_exposed_and_disabling_it_preserves_other_functions
+    self.assertIn(self.partner_function, enabled_tools)
+AssertionError: 'business_api__partner_lookup_address' not found in {'create_dataset_view', 'discover_models', 'search_records', 'transform_result', 'execute_local_script', 'describe_model'}
+ 
+2026-12-17 10:17:47,738 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: FAIL: TestBusinessAPIAccess.test_enabled_legacy_api_with_empty_group_set_remains_denied
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 471, in test_enabled_legacy_api_with_empty_group_set_remains_denied
+    self.assertEqual(denied.exception.error_type, "business_api_caller_denied")
+AssertionError: 'business_api_security_contract_unapproved' != 'business_api_caller_denied'
+- business_api_security_contract_unapproved
++ business_api_caller_denied
+
+ 
+2026-12-17 10:17:47,749 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_function_schema_and_api_logs_do_not_include_address_values
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 323, in test_function_schema_and_api_logs_do_not_include_address_values
+    definition = tools[self.partner_function]
+                 ~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'business_api__partner_lookup_address'
+ 
+2026-12-17 10:17:47,809 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: FAIL: TestBusinessAPIAccess.test_old_function_list_is_rechecked_after_disable_and_restore
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 615, in test_old_function_list_is_rechecked_after_disable_and_restore
+    self.assertEqual(denied.exception.error_type, "business_api_disabled")
+AssertionError: 'business_api_security_contract_unapproved' != 'business_api_disabled'
+- business_api_security_contract_unapproved
++ business_api_disabled
+
+ 
+2026-12-17 10:17:47,828 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_orm_service_and_http_stub_are_fixed_and_savepoint_rolls_back
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 584, in test_orm_service_and_http_stub_are_fixed_and_savepoint_rolls_back
+    self._dispatch(self.service_function, {"value": "rollback", "fail": True})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1102, in _execute_tool
+    return self.env["wd.agent.api.access"]._dispatch_function(name, arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 378, in _dispatch_function
+    descriptor, clean_arguments = self._check_api_access_fresh(descriptor["api_code"], arguments)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 329, in _check_api_access_fresh
+    return self.env["wd.agent.access"]._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 305, in _check_api_access
+    raise BusinessAPIError(
+odoo.addons.wd_agent.models.business_api_access.BusinessAPIError: This Business API is disabled or has no enabled access record.
+ 
+2026-12-17 10:17:47,969 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_CONFIGURATION_ERROR {'reason': 'invalid_user_record', 'uid': 2271} 
+2026-12-17 10:17:47,970 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_record_rule_filters_actual_partner_query_without_prequery
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 518, in test_record_rule_filters_actual_partner_query_without_prequery
+    result = self._dispatch(self.partner_function, {"name": partner.name}, user=user)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1064, in _execute_tool
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 171, in _check_agent_capability
+    if not self._has_agent_capability(capability, user):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 167, in _has_agent_capability
+    return capability in self._get_agent_capabilities(user)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 137, in _get_agent_capabilities
+    raise AgentCapabilityConfigurationError("invalid_user_record")
+odoo.addons.wd_agent.models.agent_access.AgentCapabilityConfigurationError: Agent capability configuration is unavailable.
+ 
+2026-12-17 10:17:48,116 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_CONFIGURATION_ERROR {'reason': 'invalid_user_record', 'uid': 2272} 
+2026-12-17 10:17:48,116 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_record_rule_on_country_filters_country_read
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 547, in test_record_rule_on_country_filters_country_read
+    result = self._dispatch(self.partner_function, {"name": partner.name}, user=user)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1064, in _execute_tool
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 171, in _check_agent_capability
+    if not self._has_agent_capability(capability, user):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 167, in _has_agent_capability
+    return capability in self._get_agent_capabilities(user)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 137, in _get_agent_capabilities
+    raise AgentCapabilityConfigurationError("invalid_user_record")
+odoo.addons.wd_agent.models.agent_access.AgentCapabilityConfigurationError: Agent capability configuration is unavailable.
+ 
+2026-12-17 10:17:48,149 7 ERROR odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: ERROR: TestBusinessAPIAccess.test_schema_and_registration_reject_before_handler
+Traceback (most recent call last):
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 338, in test_schema_and_registration_reject_before_handler
+    self._dispatch(self.partner_function, {})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1102, in _execute_tool
+    return self.env["wd.agent.api.access"]._dispatch_function(name, arguments)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 378, in _dispatch_function
+    descriptor, clean_arguments = self._check_api_access_fresh(descriptor["api_code"], arguments)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 329, in _check_api_access_fresh
+    return self.env["wd.agent.access"]._run_fresh_authorization_check(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 323, in _check_api_access
+    self._require_api_caller_authorization(api_code, row, descriptor, user=user)
+  File "/workspace/bee_addons/wd_agent/models/business_api_access.py", line 213, in _require_api_caller_authorization
+    raise BusinessAPIError(
+odoo.addons.wd_agent.models.business_api_access.BusinessAPIError: This Business API security contract changed and requires administrator review.
+ 
+2026-12-17 10:17:48,922 7 ERROR odoo18e_llm odoo.service.server: /workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py: at least one error occurred in a test 
+TEST_EXIT_CODE=1
+LOCAL_8070_HTTP=200

@@ -1,0 +1,101 @@
+time="2026-12-17T18:24:15+08:00" level=warning msg="Found orphan containers (cc01-l1-l2-run-09, cc01-l1-l2-run-08, cc01-l1-l2-run-07, cc01-l1-l2-run-06, cc01-l1-l2-run-05, cc01-l1-l2-run-04, cc01-l1-l2-run-03, cc01-test-debug, cc01-one-shot, bee-kei-target-ui, bee-kei-source-ui) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container bee-smart-ipcc03-l2-odoo-run-e3e6b79f704e Creating 
+ Container bee-smart-ipcc03-l2-odoo-run-e3e6b79f704e Created 
+Docker Odoo config ready for database=odoo18e_llm, db_host=host.docker.internal:5555
+Only runtime paths, bind address, log target and cron worker count are adapted.
+2026-12-17 10:24:15,907 7 INFO ? odoo: Odoo version 18.0+e-20250619 
+2026-12-17 10:24:15,907 7 INFO ? odoo: Using configuration file at /tmp/odoo-ipcc03-l2.conf 
+2026-12-17 10:24:15,907 7 INFO ? odoo: addons paths: ['/workspace/odoo/addons', '/workspace/addons', '/workspace/queue', '/workspace/odoo-llm', '/workspace/office_engine', '/workspace/bee_addons'] 
+2026-12-17 10:24:15,908 7 INFO ? odoo: database: odoo@host.docker.internal:5555 
+2026-12-17 10:24:16,071 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltopdf to print a pdf version of the reports. 
+2026-12-17 10:24:16,071 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltoimage to generate images from html. 
+2026-12-17 10:24:16,180 7 INFO ? odoo.service.server: HTTP service (werkzeug) running on 3b147d9eda56:18069 
+2026-12-17 10:24:16,199 7 INFO odoo18e_llm odoo.tests.common: Importing test framework 
+2026-12-17 10:24:16,225 7 INFO odoo18e_llm odoo.modules.loading: loading 1 modules... 
+2026-12-17 10:24:16,228 7 INFO odoo18e_llm odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-17 10:24:16,239 7 INFO odoo18e_llm odoo.modules.loading: updating modules list 
+2026-12-17 10:24:16,243 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on [] to user __system__ #1 via n/a 
+2026-12-17 10:24:18,329 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_upgrade on ['BeeSmart Agent', 'BeeSmart Agent Business API Test Fixtures'] to user __system__ #1 via n/a 
+2026-12-17 10:24:18,329 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on ['BeeSmart Agent', 'BeeSmart Agent Business API Test Fixtures'] to user __system__ #1 via n/a 
+2026-12-17 10:24:20,440 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_install on [] to user __system__ #1 via n/a 
+2026-12-17 10:24:35,516 7 ERROR odoo18e_llm odoo.sql_db: bad query: b'SELECT "res_partner"."id", "res_partner"."name", "res_partner"."complete_name", "res_partner"."title", "res_partner"."parent_id", "res_partner"."ref", "res_partner"."lang", "res_partner"."tz", "res_partner"."user_id", "res_partner"."vat", "res_partner"."company_registry", "res_partner"."website", "res_partner"."comment", "res_partner"."active", "res_partner"."employee", "res_partner"."function", "res_partner"."type", "res_partner"."street", "res_partner"."street2", "res_partner"."zip", "res_partner"."city", "res_partner"."state_id", "res_partner"."country_id", "res_partner"."partner_latitude", "res_partner"."partner_longitude", "res_partner"."email", "res_partner"."phone", "res_partner"."mobile", "res_partner"."is_company", "res_partner"."industry_id", "res_partner"."company_id", "res_partner"."color", "res_partner"."partner_share", "res_partner"."commercial_partner_id", "res_partner"."commercial_company_name", "res_partner"."company_name", "res_partner"."create_uid", "res_partner"."create_date", "res_partner"."write_uid", "res_partner"."write_date" FROM "res_partner" WHERE ("res_partner"."id" IN (1))'
+ERROR: canceling statement due to lock timeout
+LINE 1: ...ner"."write_uid", "res_partner"."write_date" FROM "res_partn...
+                                                             ^
+ 
+2026-12-17 10:24:35,525 7 WARNING odoo18e_llm odoo.modules.loading: Transient module states were reset 
+2026-12-17 10:24:35,525 7 ERROR odoo18e_llm odoo.modules.registry: Failed to load registry 
+2026-12-17 10:24:35,525 7 CRITICAL odoo18e_llm odoo.service.server: Failed to initialize database `odoo18e_llm`. 
+Traceback (most recent call last):
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 457, in load_modules
+    modules.button_upgrade()
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/ir_module.py", line 75, in check_and_log
+    return method(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/ir_module.py", line 719, in button_upgrade
+    self.browse(to_install).button_install()
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/ir_module.py", line 75, in check_and_log
+    return method(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/ir_module.py", line 400, in button_install
+    company_countries = self.env['res.company'].search([]).country_id
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/fields.py", line 3059, in __get__
+    return super().__get__(records, owner)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/fields.py", line 1303, in __get__
+    self.compute_value(recs)
+  File "/workspace/odoo/fields.py", line 1485, in compute_value
+    records._compute_field_value(self)
+  File "/workspace/odoo/models.py", line 5280, in _compute_field_value
+    fields.determine(field.compute, self)
+  File "/workspace/odoo/fields.py", line 110, in determine
+    return needle(*args)
+           ^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/res_company.py", line 123, in _compute_address
+    address_data = company.partner_id.sudo().address_get(adr_pref=['contact'])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/addons/base/models/res_partner.py", line 1000, in address_get
+    if record.type in adr_pref and not result.get(record.type):
+       ^^^^^^^^^^^
+  File "/workspace/odoo/fields.py", line 1266, in __get__
+    recs._fetch_field(self)
+  File "/workspace/odoo/models.py", line 4100, in _fetch_field
+    self.fetch(fnames)
+  File "/workspace/odoo/models.py", line 4137, in fetch
+    fetched = self._fetch_query(query, fields_to_fetch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/models.py", line 4224, in _fetch_query
+    rows = self.env.execute_query(query.select(*sql_terms))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/odoo/api.py", line 978, in execute_query
+    self.cr.execute(query)
+  File "/workspace/odoo/sql_db.py", line 354, in execute
+    res = self._obj.execute(query, params)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.errors.LockNotAvailable: canceling statement due to lock timeout
+LINE 1: ...ner"."write_uid", "res_partner"."write_date" FROM "res_partn...
+                                                             ^
+
+2026-12-17 10:24:35,540 7 INFO odoo18e_llm odoo.service.server: Initiating shutdown 
+2026-12-17 10:24:35,540 7 INFO odoo18e_llm odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown. 
+2026-12-17 10:24:35,790 7 INFO odoo18e_llm odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 1 connections  
+TEST_EXIT_CODE=255
+LOCAL_8070_HTTP=302

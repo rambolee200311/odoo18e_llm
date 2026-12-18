@@ -5,8 +5,8 @@ class ResPartner(models.Model):
     _inherit = "res.partner"
 
     @api.model
-    def api_lookup_address(self, name):
-        """Test-only public entry; direct RPC calls still require the API grant."""
+    def _agent_api_lookup_address(self, name):
+        """Test-only private adapter; Odoo public RPC cannot invoke this entry."""
         self.env["wd.agent.api.access"]._check_api_access(
             "partner.lookup_address", {"name": name},
         )

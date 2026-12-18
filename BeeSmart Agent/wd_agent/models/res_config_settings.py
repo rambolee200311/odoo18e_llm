@@ -19,3 +19,15 @@ class ResConfigSettings(models.TransientModel):
         config_parameter="wd_agent.model_id",
         groups="base.group_system",
     )
+    wd_agent_hosted_ci_runtime_enabled = fields.Boolean(
+        string="Hosted Code Interpreter",
+        default=False,
+        config_parameter="wd_agent.hosted_ci_runtime_enabled",
+        groups="base.group_system",
+    )
+    wd_agent_local_data_workspace_enabled = fields.Boolean(
+        string="Local Data Workspace",
+        default=False,
+        config_parameter="wd_agent.local_data_workspace_enabled",
+        groups="base.group_system",
+    )

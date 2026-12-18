@@ -2,6 +2,8 @@ import logging
 
 from odoo import api, fields, models, _
 from odoo.exceptions import AccessError, ValidationError
+from odoo.modules.registry import Registry
+from odoo.tools import config
 
 
 _OPERATION_FIELDS = {
@@ -174,6 +176,136 @@ class WdAgentAccess(models.Model):
                 "denial_reason": "capability_not_granted",
             })
             raise AgentCapabilityAccessError(capability, selected_user.id if len(selected_user) == 1 else None)
+        return True
+
+    @api.model
+    def _hosted_ci_enabled(self):
+        value = self.env["ir.config_parameter"].sudo().get_param(
+            "wd_agent.hosted_ci_runtime_enabled", "False",
+        )
+        return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+    @api.model
+    def _require_hosted_ci_enabled(self):
+        if not self._hosted_ci_enabled():
+            raise AccessError(_("Hosted Code Interpreter is disabled by the system administrator."))
+        return True
+
+    @api.model
+    def _local_data_workspace_enabled(self):
+        value = self.env["ir.config_parameter"].sudo().get_param(
+            "wd_agent.local_data_workspace_enabled", "False",
+        )
+        return str(value).strip().lower() in {"1", "true", "yes", "on"}
+
+    @api.model
+    def _require_local_data_workspace_enabled(self):
+        if not self._local_data_workspace_enabled():
+            raise AccessError(_("Local Data Workspace is disabled by the system administrator."))
+        return True
+
+    @api.model
+    def _run_fresh_authorization_check(self, model_name, method_name, *args, _force_fresh=False, **kwargs):
+        """Run a read-only authorization check in a new Odoo transaction.
+
+        Odoo uses REPEATABLE READ. Invalidating ORM caches in a long-running
+        Responses/Worker transaction cannot reveal an authorization revocation
+        committed by another cursor after that transaction's first query.
+        Callers pass only immutable IDs/JSON values, never recordsets.
+        """
+        if not isinstance(model_name, str) or model_name not in self.env.registry.models:
+            raise ValidationError("The authorization check target is unavailable.")
+        # Odoo's standard TransactionCase fixtures are intentionally
+        # uncommitted and therefore invisible to a second cursor. Keep the
+        # ordinary component suite transactional; the dedicated concurrency
+        # test sets _force_fresh=True and exercises the production path.
+        if (self.env.registry.in_test_mode() or config.get("test_enable")) and not _force_fresh:
+            return getattr(self.env[model_name], method_name)(*args, **kwargs)
+        dbname = self.env.cr.dbname
+        uid = self.env.uid
+        context = dict(self.env.context)
+        su = self.env.su
+        with Registry(dbname).cursor() as cr:
+            fresh_env = api.Environment(cr, uid, context, su=su)
+            checker = getattr(fresh_env[model_name], method_name)
+            return checker(*args, **kwargs)
+
+    @api.model
+    def _check_agent_capability_fresh(self, capability, user_id=None, _force_fresh=False):
+        user_id = user_id or self.env.uid
+        return self._run_fresh_authorization_check(
+            self._name, "_check_agent_capability_by_user_id", capability, user_id,
+            _force_fresh=_force_fresh,
+        )
+
+    @api.model
+    def _check_agent_capability_by_user_id(self, capability, user_id):
+        user = self.env["res.users"].browse(user_id).exists()
+        return self._check_agent_capability(capability, user=user)
+
+    @api.model
+    def _check_model_operation_fresh(self, model_name, operation, records=None, field_name=None,
+                                     _force_fresh=False):
+        record_ids = records.ids if records is not None else None
+        return self._run_fresh_authorization_check(
+            self._name, "_check_model_operation_by_ids", model_name, operation,
+            record_ids, field_name, _force_fresh=_force_fresh,
+        )
+
+    @api.model
+    def _check_model_operation_by_ids(self, model_name, operation, record_ids=None, field_name=None):
+        records = self.env[model_name].browse(record_ids) if record_ids is not None else None
+        return self._check_model_operation(model_name, operation, records=records, field_name=field_name)
+
+    @api.model
+    def _check_model_paths_fresh(self, model_name, field_paths, _force_fresh=False):
+        return self._run_fresh_authorization_check(
+            self._name, "_check_model_paths", model_name, list(field_paths or []),
+            _force_fresh=_force_fresh,
+        )
+
+    @api.model
+    def _check_domain_paths_fresh(self, model_name, domain, _force_fresh=False):
+        return self._run_fresh_authorization_check(
+            self._name, "_check_domain_paths", model_name, domain,
+            _force_fresh=_force_fresh,
+        )
+
+    @api.model
+    def _check_relation_values_fresh(self, model_name, fields_to_check, rows, _force_fresh=False):
+        return self._run_fresh_authorization_check(
+            self._name, "_check_relation_values", model_name,
+            list(fields_to_check or []), rows,
+            _force_fresh=_force_fresh,
+        )
+
+    @api.model
+    def _check_returned_records_fresh(self, model_name, record_ids, _force_fresh=False):
+        """Reauthorize exact returned IDs before sample data leaves Odoo."""
+        ids = list(dict.fromkeys(record_ids or []))
+        return self._run_fresh_authorization_check(
+            self._name, "_check_returned_records_in_env", model_name, ids,
+            _force_fresh=_force_fresh,
+        )
+
+    @api.model
+    def _check_returned_records_in_env(self, model_name, ids):
+        model = self.env[model_name]
+        self._check_model_operation(
+            model_name, "read", records=model.browse(ids) if ids else None,
+        )
+        if not ids:
+            return True
+        visible_ids = set(model.with_context(active_test=False).search([("id", "in", ids)]).ids)
+        if visible_ids != set(ids):
+            raise AgentObjectAccessError(
+                "odoo_model_access_denied",
+                f"Current Odoo user access denies read on {model_name}.",
+                model_name=model_name, operation="read",
+                check_layer="odoo_record_rule_or_company_scope",
+                denial_reason="returned_records_not_visible_in_fresh_transaction",
+                permission_condition="each returned ID must remain visible through the current user's ORM after concurrent authorization changes",
+            )
         return True
 
     @api.model

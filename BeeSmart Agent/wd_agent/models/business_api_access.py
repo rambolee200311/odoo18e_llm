@@ -7,6 +7,7 @@ from .business_api_registry import (
     registered_api_for_function,
     registered_business_apis,
 )
+from .agent_access import AgentCapabilityAccessError
 from .view_generator_utils import SafeToolExecutionError
 
 _API_TYPE_LABELS = [
@@ -37,6 +38,13 @@ class WdAgentAPIAccess(models.Model):
         string="API Code",
     )
     enabled = fields.Boolean(default=False, index=True)
+    authorized_group_ids = fields.Many2many(
+        "res.groups", "wd_agent_api_access_group_rel", "access_id", "group_id",
+        string="Authorized Odoo Groups",
+        help="An Agent API caller must belong to at least one explicitly authorized group.",
+    )
+    security_contract_version = fields.Char(compute="_compute_registration_info", readonly=True)
+    approved_security_contract_version = fields.Char(readonly=True, copy=False, groups="base.group_system")
     api_name = fields.Char(compute="_compute_registration_info", string="API Name", readonly=True)
     description = fields.Text(compute="_compute_registration_info", readonly=True)
     api_type = fields.Selection(
@@ -84,6 +92,7 @@ class WdAgentAPIAccess(models.Model):
             record.api_name = descriptor.get("name", "")
             record.description = descriptor.get("description", "")
             record.api_type = descriptor.get("api_type") or False
+            record.security_contract_version = descriptor.get("security_contract_version") or False
             is_model_method = descriptor.get("api_type") == "model_method"
             record.model_name = descriptor.get("model") if is_model_method else False
             record.method_name = descriptor.get("method") if is_model_method else False
@@ -106,20 +115,167 @@ class WdAgentAPIAccess(models.Model):
             if not api_code:
                 raise ValidationError("API Code is required.")
             self._descriptor(api_code)
+            # Approval is a distinct, explicit administrator action.
+            vals["approved_security_contract_version"] = False
             if not vals.get("enabled"):
                 vals["enabled"] = False
         return super().create(vals_list)
 
     def write(self, vals):
+        if "approved_security_contract_version" in vals and not self.env.su:
+            raise AccessError("Business API security contract approval is managed by the approval action.")
         if "api_code" in vals:
             self._descriptor(vals["api_code"])
         return super().write(vals)
 
+    def action_approve_security_contract(self):
+        self.ensure_one()
+        if not self.env.user.has_group("base.group_system"):
+            raise AccessError("Only a system administrator can approve a Business API security contract.")
+        descriptor = self._descriptor(self.api_code)
+        if not self.enabled or not self.authorized_group_ids:
+            raise BusinessAPIError(
+                "business_api_approval_requires_authorization",
+                "Enable this API and choose at least one authorized group before approving its security contract.",
+                {"api_code": self.api_code},
+            )
+        self.sudo().write({"approved_security_contract_version": descriptor["security_contract_version"]})
+        return True
+
     @api.model
     def _enabled_descriptors(self):
         registrations = self._available_registrations()
-        enabled_codes = set(self.sudo().search([("enabled", "=", True)]).mapped("api_code"))
-        return [registrations[code] for code in sorted(enabled_codes) if code in registrations]
+        if not self.env["wd.agent.access"]._has_agent_capability("agent.use"):
+            return []
+        rows = self.sudo().search([
+            ("api_code", "in", sorted(registrations)), ("enabled", "=", True),
+        ]) if registrations else self.browse()
+        rows_by_code = {row.api_code: row for row in rows}
+        descriptors = []
+        for code in sorted(registrations):
+            row = rows_by_code.get(code)
+            if row and self._api_row_authorizes_user(row, registrations[code], self.env.user):
+                descriptors.append(registrations[code])
+        return descriptors
+
+    @api.model
+    def _enabled_descriptors_fresh(self):
+        return self.env["wd.agent.access"]._run_fresh_authorization_check(
+            self._name, "_enabled_descriptors",
+        )
+
+    @api.model
+    def _api_row_authorizes_user(self, row, descriptor, user):
+        """Evaluate current API state and Odoo group membership for exposure/dispatch."""
+        row.invalidate_recordset([
+            "enabled", "authorized_group_ids", "approved_security_contract_version",
+        ])
+        user_record = self.env["res.users"].browse(user.id).exists()
+        if not user_record:
+            return False
+        user_record.invalidate_recordset(["groups_id"])
+        user_admin_view = user_record.sudo()
+        if not row.enabled:
+            return False
+        if row.approved_security_contract_version != descriptor.get("security_contract_version"):
+            return False
+        if not row.authorized_group_ids:
+            return False
+        # Odoo stores implied memberships on users. Include the transitive
+        # relation explicitly so multi-group authorization is an effective
+        # permission union even for legacy or partially normalized users.
+        groups = user_admin_view.groups_id
+        effective_group_ids = set(groups.ids) | set(groups.mapped("trans_implied_ids").ids)
+        if not effective_group_ids.intersection(row.authorized_group_ids.ids):
+            return False
+        try:
+            self.env["wd.agent.access"]._check_agent_capability("agent.use", user=user_record)
+        except AgentCapabilityAccessError:
+            return False
+        return True
+
+    @api.model
+    def _require_api_caller_authorization(self, api_code, row, descriptor, user=None):
+        user = user or self.env.user
+        if not row.enabled:
+            raise BusinessAPIError(
+                "business_api_disabled",
+                "This Business API is disabled or has no enabled access record.",
+                {"api_code": api_code},
+                {
+                    "check_layer": "business_api_enabled_registry", "model": self._name,
+                    "field": "enabled", "operation": "invoke",
+                    "denial_reason": "api_not_enabled",
+                    "condition": "wd.agent.api.access must contain this api_code with enabled=true",
+                },
+            )
+        if row.approved_security_contract_version != descriptor.get("security_contract_version"):
+            raise BusinessAPIError(
+                "business_api_security_contract_unapproved",
+                "This Business API security contract changed and requires administrator review.",
+                {"api_code": api_code},
+                {
+                    "check_layer": "business_api_contract_approval", "model": self._name,
+                    "field": "approved_security_contract_version", "operation": "invoke",
+                    "denial_reason": "approved_contract_version_mismatch",
+                    "condition": "the saved administrator-approved contract version must equal the trusted registration version",
+                },
+            )
+        if not row.authorized_group_ids:
+            raise BusinessAPIError(
+                "business_api_caller_denied",
+                "This Business API has no authorized caller groups.",
+                {"api_code": api_code},
+                {
+                    "check_layer": "business_api_caller_group", "model": self._name,
+                    "field": "authorized_group_ids", "operation": "invoke",
+                    "denial_reason": "empty_authorized_group_set",
+                    "condition": "at least one Odoo group must be explicitly authorized for this API",
+                },
+            )
+        if not self._api_row_authorizes_user(row, descriptor, user):
+            capabilities = self.env["wd.agent.access"]._get_agent_capabilities(user=user)
+            if "agent.use" not in capabilities:
+                raise BusinessAPIError(
+                    "agent_capability_denied", "The current user is not authorized to use Agent APIs.",
+                    {"api_code": api_code},
+                    {
+                        "check_layer": "agent_capability", "model": None,
+                        "field": "agent.use", "operation": "invoke",
+                        "denial_reason": "agent_use_capability_missing",
+                        "condition": "the user's effective Agent capability set must contain agent.use",
+                    },
+                )
+            raise BusinessAPIError(
+                "business_api_caller_denied",
+                "The current user is not a member of an authorized Odoo group for this API.",
+                {"api_code": api_code},
+                {
+                    "check_layer": "business_api_caller_group", "model": self._name,
+                    "field": "authorized_group_ids", "operation": "invoke",
+                    "denial_reason": "no_authorized_group_matches_effective_user_groups",
+                    "condition": "the user's effective Odoo groups must intersect authorized_group_ids",
+                },
+            )
+        return True
+
+    @api.model
+    def _deactivate_provider_apis(self, provider_module):
+        """Clear persisted API authorization when a trusted provider is removed."""
+        codes = [
+            item["api_code"] for item in registered_business_apis()
+            if item["provider_module"] == provider_module
+        ]
+        if not codes:
+            return 0
+        rows = self.sudo().search([("api_code", "in", codes)])
+        if rows:
+            rows.write({
+                "enabled": False,
+                "authorized_group_ids": [(5, 0, 0)],
+                "approved_security_contract_version": False,
+            })
+        return len(rows)
 
     @api.model
     def _is_registered_function(self, function_name):
@@ -144,7 +300,7 @@ class WdAgentAPIAccess(models.Model):
         elif descriptor["api_type"] == "http_stub" and (
                 not callable(descriptor["handler"]) or not callable(descriptor["external_scope_check"])):
             raise BusinessAPIError("business_api_invalid_adapter", "The registered HTTP Stub is unavailable.")
-        row = self.sudo().search([("api_code", "=", api_code), ("enabled", "=", True)], limit=1)
+        row = self.sudo().search([("api_code", "=", api_code)], limit=1)
         if not row:
             raise BusinessAPIError(
                 "business_api_disabled",
@@ -159,8 +315,21 @@ class WdAgentAPIAccess(models.Model):
                     "condition": "wd.agent.api.access must contain this api_code with enabled=true",
                 },
             )
+        row.invalidate_recordset([
+            "enabled", "authorized_group_ids", "approved_security_contract_version",
+        ])
+        user = self.env.user
+        user.invalidate_recordset(["groups_id"])
+        self._require_api_caller_authorization(api_code, row, descriptor, user=user)
         clean_arguments = self._validate_arguments(descriptor["parameters"], arguments)
         return descriptor, clean_arguments
+
+    @api.model
+    def _check_api_access_fresh(self, api_code, arguments, _force_fresh=False):
+        return self.env["wd.agent.access"]._run_fresh_authorization_check(
+            self._name, "_check_api_access", api_code, arguments,
+            _force_fresh=_force_fresh,
+        )
 
     @api.model
     def _validate_arguments(self, schema, arguments):
@@ -177,11 +346,20 @@ class WdAgentAPIAccess(models.Model):
         unexpected = sorted(arguments.keys() - properties.keys())
         if unexpected:
             raise SafeToolExecutionError("unexpected_parameters", "Business API parameters are not accepted.", {"unexpected_parameters": unexpected})
-        types = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "object": dict, "array": list}
+        import math
+
+        types = {"string": str, "integer": int, "number": (int, float), "boolean": bool}
         for key, value in arguments.items():
             expected = properties[key].get("type")
             expected_type = types.get(expected)
-            if expected_type is None or not isinstance(value, expected_type) or (expected == "integer" and isinstance(value, bool)):
+            actual_type_valid = (
+                type(value) is bool if expected == "boolean" else
+                type(value) is int if expected == "integer" else
+                type(value) in (int, float) if expected == "number" else
+                type(value) is str if expected == "string" else False
+            )
+            if expected_type is None or not actual_type_valid or (
+                    expected == "number" and (not math.isfinite(value))):
                 raise SafeToolExecutionError(
                     "invalid_parameter_type",
                     f"Business API parameter '{key}' must be {expected or 'a supported type'}.",
@@ -197,7 +375,7 @@ class WdAgentAPIAccess(models.Model):
         descriptor = registered_api_for_function(function_name)
         if not descriptor:
             raise BusinessAPIError("business_api_not_registered", "This Business API Function is not registered.")
-        descriptor, clean_arguments = self._check_api_access(descriptor["api_code"], arguments)
+        descriptor, clean_arguments = self._check_api_access_fresh(descriptor["api_code"], arguments)
         try:
             with self.env.cr.savepoint():
                 api_type = descriptor["api_type"]

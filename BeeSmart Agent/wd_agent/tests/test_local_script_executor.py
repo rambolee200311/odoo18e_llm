@@ -2,6 +2,7 @@ import ast
 import json
 import os
 import uuid
+from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,11 +10,13 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.tests.common import TransactionCase
+from odoo.tests import tagged
 
 from odoo.addons.wd_agent.models import local_script_executor
 from odoo.addons.wd_agent.models.view_generator_utils import SafeToolExecutionError
 
 
+@tagged("ccsec01")
 class TestWdAgentLocalScriptExecutor(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -22,6 +25,12 @@ class TestWdAgentLocalScriptExecutor(TransactionCase):
         cls.headers = cls.env["wd.agent.result.set"]
         cls.rows = cls.env["wd.agent.result.row"]
         cls.runtime = cls.env["wd.agent.runtime"]
+
+    def setUp(self):
+        super().setUp()
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_param("wd_agent.local_data_workspace_enabled", "True")
+        params.set_param("wd_agent.hosted_ci_runtime_enabled", "True")
 
     def _make_source_result(self, rows=None, run_key=None):
         run_key = run_key or uuid.uuid4().hex
@@ -50,7 +59,160 @@ class TestWdAgentLocalScriptExecutor(TransactionCase):
         )
         return header, run_key
 
+    def _configure_test_worker_image(self):
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.worker_podman_binary", "/usr/bin/podman",
+        )
+        self.env["ir.config_parameter"].sudo().set_param(
+            "wd_agent.worker_image", "localhost/wd-agent-worker:ipcc03-l2-probe",
+        )
+
+    def test_run_turn_executes_real_worker_and_cannot_read_another_owners_dataset(self):
+        """Exercise Function Dispatch -> Odoo Dataset IPC -> the actual rootless Worker image."""
+        self.env.cr.execute("""
+            SELECT is_nullable FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'res_partner'
+              AND column_name = 'autopost_bills'
+        """)
+        legacy_partner_column = self.env.cr.fetchone()
+        if legacy_partner_column and legacy_partner_column[0] == "NO":
+            self.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
+        self._configure_test_worker_image()
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.openai_api_key", "ccsec01-fake-provider-key")
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.model_id", "ccsec01-fake-model")
+        self.env["ir.config_parameter"].sudo().set_param("wd_agent.openai_base_url", "")
+        access_model = self.env["wd.agent.access"].sudo()
+        model_row = self.env["ir.model"]._get("res.partner")
+        grant = access_model.search([("model_id", "=", model_row.id)], limit=1)
+        if not grant:
+            grant = access_model.create({"model_id": model_row.id})
+        grant.write({"active": True, "perm_read": True})
+
+        source = self.env["res.partner"].sudo().create({"name": "CCSEC01 Worker Authorized Source"})
+        suffix = uuid.uuid4().hex
+        foreign_partner = self.env["res.partner"].sudo().create({"name": "CCSEC01 Worker Foreign User " + suffix})
+        foreign_user = self.env["res.users"].sudo().create({
+            "name": "CCSEC01 Worker Foreign User",
+            "login": "ccsec01-worker-foreign-" + suffix,
+            "partner_id": foreign_partner.id,
+            "groups_id": [(6, 0, [self.env.ref("base.group_user").id])],
+        })
+        foreign_ref = "ccsec01-foreign-ref-" + suffix
+        foreign_run = "ccsec01-foreign-run-" + suffix
+        foreign_header = self.headers.with_user(foreign_user)._create_internal(
+            run_key=foreign_run,
+            result_ref=foreign_ref,
+            schema_json={"columns": [{
+                "key": "secret", "label": "Secret", "type": "char", "slot": "char_01",
+                "visible": True, "sortable": True, "searchable": True,
+            }]},
+        )
+        self.headers.with_user(foreign_user)._create_rows_internal(
+            foreign_ref, [{"char_01": "CCSEC01_FOREIGN_DATA_MUST_NOT_LEAK"}], run_key=foreign_run,
+        )
+
+        thread = self.env["wd.agent.thread"].create({"name": "CCSEC01 Odoo Run Worker Integration"})
+        message = self.env["wd.agent.message"].create({
+            "thread_id": thread.id, "role": "user", "body": "Execute the isolated dataset transform.",
+        })
+        streamed = []
+        input_result_refs = []
+        call_index = {"value": 0}
+
+        class FakeClient:
+            def __init__(self):
+                self.conversations = SimpleNamespace(create=lambda: SimpleNamespace(id="ccsec01-worker-conversation"))
+                self.files = SimpleNamespace(delete=lambda _file_id: None)
+
+        def function_call(response_id, name, call_id, arguments):
+            return SimpleNamespace(
+                id=response_id,
+                output=[SimpleNamespace(
+                    type="function_call", name=name, call_id=call_id,
+                    arguments=json.dumps(arguments, ensure_ascii=False),
+                )],
+                usage=None,
+            )
+
+        def fake_stream(_runtime, _client, **kwargs):
+            if False:
+                yield None
+            call_index["value"] += 1
+            streamed.append(kwargs)
+            if call_index["value"] == 1:
+                return function_call("resp-worker-search", "search_records", "call-worker-search", {
+                    "model": "res.partner",
+                    "domain": [["id", "=", source.id]],
+                    "order": "id asc",
+                    "result_mode": "local",
+                    "columns": [{"key": "name", "label": "Name", "type": "char", "source": "name"}],
+                })
+            if call_index["value"] == 2:
+                outputs = [json.loads(item["output"]) for item in kwargs["input_items"]
+                           if item.get("type") == "function_call_output"]
+                source_ref = outputs[-1]["result_ref"]
+                input_result_refs.append(source_ref)
+                script = """
+allowed_rows = list(dataset_rows(result_refs[0]))
+schema_denied = False
+try:
+    dataset_schema(%(foreign_ref)s)
+except Exception:
+    schema_denied = True
+foreign_rows = []
+row_read_denied = False
+try:
+    foreign_rows = list(dataset_rows(%(foreign_ref)s))
+except Exception:
+    row_read_denied = True
+start_result([
+    {"key": "authorized_rows", "label": "Authorized Rows", "type": "integer"},
+    {"key": "foreign_schema_denied", "label": "Foreign Schema Denied", "type": "boolean"},
+    {"key": "foreign_rows_denied", "label": "Foreign Rows Denied", "type": "boolean"},
+    {"key": "foreign_data", "label": "Foreign Data", "type": "char"},
+])
+write_rows([{
+    "authorized_rows": len(allowed_rows),
+    "foreign_schema_denied": schema_denied,
+    "foreign_rows_denied": row_read_denied,
+    "foreign_data": repr(foreign_rows),
+}])
+finish_result()
+""" % {"foreign_ref": json.dumps(foreign_ref)}
+                return function_call("resp-worker-execute", "execute_local_script", "call-worker-execute", {
+                    "result_refs": [source_ref], "script": script,
+                })
+            if call_index["value"] == 3:
+                return SimpleNamespace(id="resp-worker-final", output=[], usage=None)
+            raise AssertionError("Runtime unexpectedly made an additional Responses call.")
+
+        runtime_module = __import__("odoo.addons.wd_agent.models.agent_runtime", fromlist=["WdAgentRuntime"])
+        with patch("openai.OpenAI", return_value=FakeClient()), patch.object(
+            runtime_module.WdAgentRuntime, "_stream_response", new=fake_stream,
+        ):
+            events = list(self.runtime.run_turn(thread, message))
+
+        self.assertEqual(call_index["value"], 3)
+        self.assertEqual(len(input_result_refs), 1)
+        self.assertEqual(events[-1][0], "complete")
+        self.assertEqual(events[-1][1]["status"], "completed")
+        self.assertNotIn("CCSEC01_FOREIGN_DATA_MUST_NOT_LEAK", json.dumps(streamed[2]["input_items"]))
+        execution_output = json.loads(next(
+            item["output"] for item in streamed[2]["input_items"]
+            if item.get("type") == "function_call_output"
+        ))
+        self.assertEqual(execution_output["row_count"], 1)
+        output_header = self.headers.sudo().search([("result_ref", "=", execution_output["result_ref"])], limit=1)
+        self.assertTrue(output_header)
+        result_row = self.rows.sudo().search([("result_set_id", "=", output_header.id)], limit=1)
+        self.assertEqual(result_row.integer_01, 1)
+        self.assertTrue(result_row.boolean_02)
+        self.assertTrue(result_row.boolean_03)
+        self.assertNotIn("CCSEC01_FOREIGN_DATA_MUST_NOT_LEAK", result_row.char_04 or "")
+
     def test_script_reads_local_rows_computes_result_and_generates_native_view(self):
+        self._configure_test_worker_image()
         source, run_key = self._make_source_result()
         script = """
 rows = list(dataset_rows(result_refs[0], page_size=2))
@@ -163,6 +325,7 @@ finish_result()
         self.assertEqual(result["schema"][0]["key"], "status")
 
     def test_result_reference_scope_and_script_errors_do_not_leave_partial_output(self):
+        self._configure_test_worker_image()
         source, run_key = self._make_source_result()
         before = self.headers.search_count([("run_key", "=", run_key)])
         with self.assertRaises(SafeToolExecutionError) as unavailable:
@@ -180,7 +343,35 @@ raise RuntimeError("deliberate rollback check")
         self.assertEqual(failed.exception.error_type, "script_execution_failed")
         self.assertEqual(self.headers.search_count([("run_key", "=", run_key)]), before)
 
+    def test_worker_page_rejects_header_expired_after_worker_resolution(self):
+        run_key = uuid.uuid4().hex
+        header, _ = self._make_source_result(
+            rows=[{"char_01": "CCSEC01_EXPIRED_WORKER_DATA", "float_02": 1.0, "date_03": "2026-09-01"}],
+            run_key=run_key,
+        )
+        state = {
+            "allowed_refs": {header.result_ref},
+            "headers": {header.result_ref: header},
+            "dataset_rows": 0,
+            "dataset_pages": 0,
+            "rpc_count": 0,
+            "permission_context": None,
+        }
+        # Model the Header expiring after execute() resolves it but before the
+        # active Worker asks for its first or a later page.
+        header.sudo().write({"expires_at": fields.Datetime.now() - timedelta(seconds=1)})
+        response = self.executor._handle_worker_rpc({
+            "call_id": "ccsec01-expired-page",
+            "operation": "dataset_page",
+            "arguments": {"result_ref": header.result_ref, "offset": 0, "limit": 10},
+        }, [header.result_ref], run_key, state)
+        self.assertEqual(response.get("error", {}).get("type"), "result_unavailable")
+        self.assertNotIn("rows", response.get("value", {}))
+        self.assertEqual(state["dataset_rows"], 0)
+        self.assertEqual(state["permission_context"]["denial_reason"], "resource_expired")
+
     def test_worker_cannot_read_application_config_write_files_or_use_network(self):
+        self._configure_test_worker_image()
         source, run_key = self._make_source_result(rows=[])
         blocked_file = Path("/private/tmp/beesmart-agent-sandbox-probe-%s" % uuid.uuid4().hex)
         blocked_file.unlink(missing_ok=True)
@@ -238,6 +429,7 @@ finish_result()
             blocked_file.unlink(missing_ok=True)
 
     def test_worker_resource_limits_and_wall_timeout(self):
+        self._configure_test_worker_image()
         source, run_key = self._make_source_result(rows=[])
         script = """
 import resource

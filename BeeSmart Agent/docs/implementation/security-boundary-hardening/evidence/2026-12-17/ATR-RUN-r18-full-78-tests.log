@@ -1,0 +1,948 @@
+time="2026-12-17T16:50:20+08:00" level=warning msg="Found orphan containers (cc01-l1-l2-run-09, cc01-l1-l2-run-08, cc01-l1-l2-run-07, cc01-l1-l2-run-06, cc01-l1-l2-run-05, cc01-l1-l2-run-04, cc01-l1-l2-run-03, cc01-test-debug, cc01-one-shot, bee-kei-target-ui, bee-kei-source-ui) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container bee-smart-ipcc03-l2-odoo-run-bcfba9d079e7 Creating 
+ Container bee-smart-ipcc03-l2-odoo-run-bcfba9d079e7 Created 
+Docker Odoo config ready for database=odoo18e_llm, db_host=host.docker.internal:5555
+Only runtime paths, bind address, log target and cron worker count are adapted.
+2026-12-17 08:50:21,281 7 INFO ? odoo: Odoo version 18.0+e-20250619 
+2026-12-17 08:50:21,281 7 INFO ? odoo: Using configuration file at /tmp/odoo-ipcc03-l2.conf 
+2026-12-17 08:50:21,281 7 INFO ? odoo: addons paths: ['/workspace/odoo/addons', '/workspace/addons', '/workspace/queue', '/workspace/odoo-llm', '/workspace/office_engine', '/workspace/bee_addons'] 
+2026-12-17 08:50:21,281 7 INFO ? odoo: database: odoo@host.docker.internal:5555 
+2026-12-17 08:50:21,330 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltopdf to print a pdf version of the reports. 
+2026-12-17 08:50:21,330 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltoimage to generate images from html. 
+2026-12-17 08:50:21,398 7 INFO ? odoo.service.server: HTTP service (werkzeug) running on 8dbe20aa44d8:18069 
+2026-12-17 08:50:21,407 7 INFO odoo18e_llm odoo.tests.common: Importing test framework 
+2026-12-17 08:50:21,434 7 INFO odoo18e_llm odoo.modules.loading: loading 1 modules... 
+2026-12-17 08:50:21,436 7 INFO odoo18e_llm odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-17 08:50:21,446 7 INFO odoo18e_llm odoo.modules.loading: updating modules list 
+2026-12-17 08:50:21,449 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on [] to user __system__ #1 via n/a 
+2026-12-17 08:50:23,673 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_upgrade on ['BeeSmart Agent', 'BeeSmart Agent Business API Test Fixtures'] to user __system__ #1 via n/a 
+2026-12-17 08:50:23,673 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on ['BeeSmart Agent', 'BeeSmart Agent Business API Test Fixtures'] to user __system__ #1 via n/a 
+2026-12-17 08:50:24,236 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_install on [] to user __system__ #1 via n/a 
+2026-12-17 08:50:24,258 7 INFO odoo18e_llm odoo.modules.loading: loading 193 modules... 
+2026-12-17 08:50:24,266 7 WARNING odoo18e_llm odoo.addons.attachment_indexation.models.ir_attachment: Attachment indexation of PDF documents is unavailable because the 'pdfminer' Python library cannot be found on the system. You may install it from https://pypi.org/project/pdfminer.six/ (e.g. `pip3 install pdfminer.six`) 
+2026-12-17 08:50:24,478 7 INFO odoo18e_llm odoo.addons.queue_job.post_load: Apply Request._get_session_and_dbname monkey patch to capture db from request with multiple databases 
+2026-12-17 08:50:24,568 7 INFO odoo18e_llm odoo.modules.loading: Loading module wd_agent (68/193) 
+2026-12-17 08:50:24,658 7 INFO odoo18e_llm odoo.modules.registry: module wd_agent: creating or updating database tables 
+2026-12-17 08:50:24,797 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-17 08:50:24,797 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-17 08:50:24,798 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-17 08:50:24,807 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/security/ir.model.access.csv 
+2026-12-17 08:50:24,975 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/security/wd_agent_rules.xml 
+2026-12-17 08:50:25,040 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/data/view_generator_cron.xml 
+2026-12-17 08:50:25,046 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/wd_agent_views.xml 
+2026-12-17 08:50:25,052 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/object_access_views.xml 
+2026-12-17 08:50:25,078 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/business_api_access_views.xml 
+2026-12-17 08:50:25,090 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/knowledge_catalog_views.xml 
+2026-12-17 08:50:25,118 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/knowledge_transfer_views.xml 
+2026-12-17 08:50:25,127 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/pricing_views.xml 
+2026-12-17 08:50:25,144 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1490, 1491] 
+2026-12-17 08:50:25,150 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/analytics_views.xml 
+2026-12-17 08:50:25,167 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1492, 1493, 1494, 1495] 
+2026-12-17 08:50:25,187 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1496, 1497] 
+2026-12-17 08:50:25,208 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/res_config_settings_views.xml 
+2026-12-17 08:50:25,231 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: module wd_agent: no translation for language zh_CN 
+2026-12-17 08:50:25,266 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_fresh_cursor_capability_check_latency_is_recorded ... 
+2026-12-17 08:50:25,332 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: CCSEC01_AUTH_CHECK_PERF {'sample_count': 20, 'same_cursor_median_ms': 0.369, 'fresh_cursor_median_ms': 0.739, 'same_cursor_p95_ms': 0.432, 'fresh_cursor_p95_ms': 0.834} 
+2026-12-17 08:50:25,332 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_new_cursor_observes_agent_capability_revocation ... 
+2026-12-17 08:50:25,361 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2, 'denial_reason': 'capability_not_granted'} 
+2026-12-17 08:50:25,367 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff7eee3ca0, file '/workspace/bee_addons/wd_agent/models/agent_access.py', line 48, code __init__> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 284, in load_module_graph
+    test_results = loader.run_suite(suite, global_report=report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent/tests/test_agent_capabilities.py", line 175, in test_new_cursor_observes_agent_capability_revocation
+    access._check_agent_capability_fresh("agent.use", user_id=admin_id, _force_fresh=True)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 205, in _run_fresh_authorization_check
+    return checker(*args, **kwargs)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 178, in _check_agent_capability
+    raise AgentCapabilityAccessError(capability, selected_user.id if len(selected_user) == 1 else None)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 48, in __init__
+    super().__init__(_("The current user is not authorized for this Agent capability."))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-17 08:50:25,397 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_new_cursor_observes_object_access_revocation_during_repeatable_read ... 
+2026-12-17 08:50:25,412 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 0, 'user_id': 2, 'source_model': 'res.currency', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:25,414 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_agent_capabilities: Starting TestConcurrentFreshAuthorization.test_revoked_capability_blocks_reuse_of_existing_provider_conversation ... 
+2026-12-17 08:50:25,714 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2050, 'denial_reason': 'capability_not_granted'} 
+2026-12-17 08:50:25,714 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff7e7d0200, file '/workspace/bee_addons/wd_agent/models/agent_access.py', line 48, code __init__> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 284, in load_module_graph
+    test_results = loader.run_suite(suite, global_report=report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent/tests/test_agent_capabilities.py", line 153, in test_revoked_capability_blocks_reuse_of_existing_provider_conversation
+    list(runtime.run_turn(thread.with_user(user), message.with_user(user)))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 259, in run_turn
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 197, in _run_fresh_authorization_check
+    return getattr(self.env[model_name], method_name)(*args, **kwargs)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 178, in _check_agent_capability
+    raise AgentCapabilityAccessError(capability, selected_user.id if len(selected_user) == 1 else None)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 48, in __init__
+    super().__init__(_("The current user is not authorized for this Agent capability."))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-17 08:50:25,756 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed 
+2026-12-17 08:50:25,756 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_missing_preloaded_worker_image_is_reported_explicitly ... 
+2026-12-17 08:50:25,757 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_podman_environment_does_not_inherit_secrets_or_remote_connection ... 
+2026-12-17 08:50:25,757 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_worker_cleanup_failure_preserves_only_confirmed_success ... 
+2026-12-17 08:50:25,759 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_worker_command_uses_rootless_one_shot_isolation_and_optional_limits ... 
+2026-12-17 08:50:25,760 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_linux_worker_config_requires_non_root_preloaded_image_and_finite_timeout ... 
+2026-12-17 08:50:25,774 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_result_reference_scope_and_script_errors_do_not_leave_partial_output ... 
+2026-12-17 08:50:25,925 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:25.925+00:00","event":"local_script_operation_failed","run_id":"a0aefba2972849e9a83cb498abd0c885","operation_seq":1,"operation":"dataset_schema","error_type":"result_unavailable"} 
+2026-12-17 08:50:25,966 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:25.966+00:00","event":"local_script_failed","run_id":"a0aefba2972849e9a83cb498abd0c885","error_type":"script_execution_failed","elapsed_ms":184} 
+2026-12-17 08:50:26,103 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:26.103+00:00","event":"local_script_failed","run_id":"a0aefba2972849e9a83cb498abd0c885","error_type":"script_execution_failed","elapsed_ms":135} 
+2026-12-17 08:50:26,104 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_script_over_64k_is_passed_to_the_existing_worker_without_a_new_length_cap ... 
+2026-12-17 08:50:26,114 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:26.114+00:00","event":"local_script_completed","run_id":"a32abc402cd24eaea52964c8a15c4c59","result_ref":"[REDACTED]","input_refs":1,"input_rows_read":0,"input_pages_read":0,"output_rows":1,"worker_rpc_count":0,"elapsed_ms":8} 
+2026-12-17 08:50:26,115 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_script_reads_local_rows_computes_result_and_generates_native_view ... 
+2026-12-17 08:50:26,206 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:26.206+00:00","event":"local_script_dataset_page","run_id":"47775cc2b06d41ad99297924e21208dd","result_ref":"[REDACTED]","offset":0,"limit":2,"rows_returned":2,"elapsed_ms":1} 
+2026-12-17 08:50:26,208 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:26.208+00:00","event":"local_script_dataset_page","run_id":"47775cc2b06d41ad99297924e21208dd","result_ref":"[REDACTED]","offset":2,"limit":2,"rows_returned":1,"elapsed_ms":1} 
+2026-12-17 08:50:26,253 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:26.253+00:00","event":"local_script_completed","run_id":"47775cc2b06d41ad99297924e21208dd","result_ref":"[REDACTED]","input_refs":1,"input_rows_read":3,"input_pages_read":2,"output_rows":3,"worker_rpc_count":6,"elapsed_ms":134} 
+2026-12-17 08:50:26,335 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_tool_schema_exposes_only_dataset_result_view_function ... 
+2026-12-17 08:50:26,340 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_worker_cannot_read_application_config_write_files_or_use_network ... 
+2026-12-17 08:50:26,480 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:26.480+00:00","event":"local_script_completed","run_id":"4ce0ec804cde446eb1235215a052c752","result_ref":"[REDACTED]","input_refs":1,"input_rows_read":0,"input_pages_read":0,"output_rows":1,"worker_rpc_count":3,"elapsed_ms":135} 
+2026-12-17 08:50:26,482 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_local_script_executor: Starting TestWdAgentLocalScriptExecutor.test_worker_resource_limits_and_wall_timeout ... 
+2026-12-17 08:50:26,611 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:26.611+00:00","event":"local_script_completed","run_id":"8a868a34a2264f25ab299238094adc00","result_ref":"[REDACTED]","input_refs":1,"input_rows_read":0,"input_pages_read":0,"output_rows":1,"worker_rpc_count":3,"elapsed_ms":127} 
+2026-12-17 08:50:30,804 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:30.804+00:00","event":"local_script_container_stop_pending_native_timeout","run_id":"8a868a34a2264f25ab299238094adc00","container_name":"wd-agent-worker-eac10d020f8f48a680e75e75750ce7f3"} 
+2026-12-17 08:50:30,805 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:30.805+00:00","event":"local_script_failed","run_id":"8a868a34a2264f25ab299238094adc00","error_type":"script_timeout","elapsed_ms":4192} 
+2026-12-17 08:50:30,850 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed 
+2026-12-17 08:50:30,856 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_acl_revocation_after_dataset_materialization_blocks_old_result ... 
+2026-12-17 08:50:31,071 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: read, uid: 2051, model: ir.sequence 
+2026-12-17 08:50:31,073 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2306, 'user_id': 2051, 'source_model': 'ir.sequence', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:31,073 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.row', 'resource_id': 205712, 'header_id': 2306, 'user_id': 2051, 'denial_reason': 'header_missing_expired_or_not_owned'} 
+2026-12-17 08:50:31,076 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.model.access records with IDs: [1661] 
+2026-12-17 08:50:31,077 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted wd.agent.access records with IDs: [622] 
+2026-12-17 08:50:31,077 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_calculation_type_and_non_finite_errors_are_structured ... 
+2026-12-17 08:50:31,096 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_complete_projection_uses_stable_pages_larger_than_one_batch ... 
+2026-12-17 08:50:31,433 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_empty_local_dataset_keeps_source_and_field_authorization_requirements ... 
+2026-12-17 08:50:31,446 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_field_group_revocation_after_dataset_materialization_blocks_old_column ... 
+2026-12-17 08:50:31,522 7 INFO odoo18e_llm odoo.models: Access Denied by ACLs for operation: read, uid: 2052, model: res.partner, fields: signup_type 
+2026-12-17 08:50:31,525 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2312, 'user_id': 2052, 'source_model': 'res.partner', 'denial_reason': 'AccessError'} 
+2026-12-17 08:50:31,525 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.row', 'resource_id': 206959, 'header_id': 2312, 'user_id': 2052, 'denial_reason': 'header_missing_expired_or_not_owned'} 
+2026-12-17 08:50:31,526 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_forged_stale_company_context_blocks_materialized_dataset ... 
+2026-12-17 08:50:31,615 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_invalid_projection_schema_and_unsupported_fanout_fail_cleanly ... 
+2026-12-17 08:50:31,617 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_local_projection_resolves_many2one_path_and_computes_values ... 
+2026-12-17 08:50:31,665 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_many2one_record_rule_denial_preserves_projection_context ... 
+2026-12-17 08:50:31,791 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [3], uid: 2054, model: res.country 
+2026-12-17 08:50:31,802 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [3], uid: 2054, model: res.country 
+2026-12-17 08:50:31,806 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_materialization_failure_logs_redacted_exception_phase_and_batch_position ... 
+2026-12-17 08:50:31,822 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_model_read_and_many2one_projection_allow_when_target_has_no_read_rules ... 
+2026-12-17 08:50:31,899 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_references_are_current_user_and_run_scoped ... 
+2026-12-17 08:50:31,903 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner_scope', 'model': 'wd.agent.result.set', 'user_id': 1, 'denial_reason': 'no_header_matched_owner_run_and_expiry'} 
+2026-12-17 08:50:31,904 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner_scope', 'model': 'wd.agent.result.set', 'user_id': 1, 'denial_reason': 'no_header_matched_owner_run_and_expiry'} 
+2026-12-17 08:50:31,907 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_EXPIRED {'check_layer': 'local_data_workspace_ttl', 'model': 'wd.agent.result.set', 'user_id': 1, 'denial_reason': 'resource_expired'} 
+2026-12-17 08:50:31,913 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_EXPIRED {'check_layer': 'local_data_workspace_ttl', 'model': 'wd.agent.result.set', 'user_id': 1, 'denial_reason': 'resource_expired'} 
+2026-12-17 08:50:31,913 7 INFO odoo18e_llm odoo.addons.wd_agent.models.local_script_executor: WD_AGENT_RUNTIME {"logged_at":"2026-12-17T08:50:31.913+00:00","event":"local_script_failed","run_id":"17e03175618e4b2ca232d43e4b9031c5","error_type":"stale_resource","elapsed_ms":1} 
+2026-12-17 08:50:31,914 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_related_archived_record_remains_readable_under_current_orm_rules ... 
+2026-12-17 08:50:31,958 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_result_view_has_fixed_header_domain_custom_labels_and_resources ... 
+2026-12-17 08:50:32,000 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_sample_query_and_tool_schemas_remain_compatible ... 
+2026-12-17 08:50:32,009 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_sample_results_cannot_be_promoted_to_complete_dataset_views ... 
+2026-12-17 08:50:32,024 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_source_manifest_captures_relation_domain_ids_and_revocation_blocks_old_rows ... 
+2026-12-17 08:50:32,088 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2321, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:32,094 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2321, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:32,095 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.row', 'resource_id': 206966, 'header_id': 2321, 'user_id': 2, 'denial_reason': 'header_missing_expired_or_not_owned'} 
+2026-12-17 08:50:32,101 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2321, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:32,101 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_transform_filters_calculates_sorts_and_preserves_null_and_input ... 
+2026-12-17 08:50:32,120 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_transform_inherits_parent_source_manifest_and_missing_manifest_fails_closed ... 
+2026-12-17 08:50:32,196 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2325, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:32,198 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_projection: Starting TestWdAgentResultProjection.test_transform_null_propagates_and_zero_division_leaves_no_header ... 
+2026-12-17 08:50:32,259 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 5 checked, 5 removed 
+2026-12-17 08:50:32,259 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_cleanup_keeps_expired_legacy_action_as_a_stale_link_tombstone ... 
+2026-12-17 08:50:32,288 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_EXPIRED {'model': 'ir.actions.act_window', 'resource_id': 1814, 'user_id': 2} 
+2026-12-17 08:50:32,289 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_direct_dataset_reads_reject_expired_headers_and_rows ... 
+2026-12-17 08:50:32,309 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_header_cleanup_removes_only_registered_expired_resources ... 
+2026-12-17 08:50:32,379 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window records with IDs: [1815] 
+2026-12-17 08:50:32,390 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.ui.view records with IDs: [4532] 
+2026-12-17 08:50:32,394 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.ui.view records with IDs: [4533] 
+2026-12-17 08:50:32,397 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted wd.agent.result.row records with IDs: [206980] 
+2026-12-17 08:50:32,398 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted wd.agent.result.set records with IDs: [2332] 
+2026-12-17 08:50:32,400 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_header_schema_and_same_run_result_sets_are_independent ... 
+2026-12-17 08:50:32,407 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_integer_and_float_null_round_trip_is_distinct_from_zero ... 
+2026-12-17 08:50:32,412 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_models_have_no_relation_fields_or_database_foreign_keys ... 
+2026-12-17 08:50:32,418 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_result_set_storage: Starting TestWdAgentResultSetStorage.test_owner_rules_and_read_only_access ... 
+2026-12-17 08:50:32,453 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: create, uid: 2, model: wd.agent.result.set 
+2026-12-17 08:50:32,458 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: write, uid: 2, model: wd.agent.result.row 
+2026-12-17 08:50:32,461 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: unlink, uid: 2, model: wd.agent.result.row 
+2026-12-17 08:50:32,495 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed 
+2026-12-17 08:50:32,627 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_agent_action_context_deletion_uses_persisted_action_and_referer ... 
+2026-12-17 08:50:32,722 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_dataset_actions_remain_on_workspace_plan_a ... 
+2026-12-17 08:50:32,812 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_dataset_projection_checks_related_model_grant ... 
+2026-12-17 08:50:32,821 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_hosted_ci_export_upload_contains_only_authorized_orm_rows ... 
+2026-12-17 08:50:32,829 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_hosted_ci_output_text_does_not_open_arbitrary_paths_or_urls ... 
+2026-12-17 08:50:32,829 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_local_projection_checks_related_record_rules_before_display_name ... 
+2026-12-17 08:50:32,848 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [79357], uid: 2056, model: res.partner 
+2026-12-17 08:50:32,853 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_odoo_native_relation_domain_filters_but_read_and_group_can_disclose ... 
+2026-12-17 08:50:32,867 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [79357], uid: 2056, model: res.partner 
+2026-12-17 08:50:32,883 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [79357], uid: 2056, model: res.partner 
+2026-12-17 08:50:32,893 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [79357], uid: 2056, model: res.partner 
+2026-12-17 08:50:32,902 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [79357], uid: 2056, model: res.partner 
+2026-12-17 08:50:32,913 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [79357], uid: 2056, model: res.partner 
+2026-12-17 08:50:32,920 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [79357], uid: 2056, model: res.partner 
+2026-12-17 08:50:32,923 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentSecurityIntegration.test_runtime_model_read_requires_both_agent_and_odoo_permissions ... 
+2026-12-17 08:50:32,929 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: read, uid: 2057, model: res.partner 
+2026-12-17 08:50:32,967 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 1 checked, 1 removed 
+2026-12-17 08:50:32,973 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_dataset_action_referer_and_read_only_rpc_boundary ... 
+2026-12-17 08:50:33,015 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:info.nl@panexwd.eu from n/a 
+2026-12-17 08:50:33,093 7 INFO odoo18e_llm odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-12-17 08:50:33,101 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (_lsHerc1AUZ1Hw-I1ueyYzavIOia60q4VnLst30R0X) 
+2026-12-17 08:50:33,126 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,126 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 44 0.020 0.054
+2026-12-17 08:50:33,147 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,147 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 43 0.013 0.007
+2026-12-17 08:50:33,160 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: create, uid: 2, model: wd.agent.result.row 
+2026-12-17 08:50:33,165 7 WARNING odoo18e_llm odoo.http: You are not allowed to create 'BeeSmart Agent Temporary Result Row' (wd.agent.result.row) records.
+
+No group currently allows this operation.
+
+Contact your administrator to request access if necessary. 
+2026-12-17 08:50:33,165 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 19 0.009 0.008
+2026-12-17 08:50:33,179 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: write, uid: 2, model: wd.agent.result.row 
+2026-12-17 08:50:33,180 7 WARNING odoo18e_llm odoo.http: You are not allowed to modify 'BeeSmart Agent Temporary Result Row' (wd.agent.result.row) records.
+
+No group currently allows this operation.
+
+Contact your administrator to request access if necessary. 
+2026-12-17 08:50:33,180 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 18 0.010 0.004
+2026-12-17 08:50:33,191 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: unlink, uid: 2, model: wd.agent.result.row 
+2026-12-17 08:50:33,193 7 WARNING odoo18e_llm odoo.http: You are not allowed to delete 'BeeSmart Agent Temporary Result Row' (wd.agent.result.row) records.
+
+No group currently allows this operation.
+
+Contact your administrator to request access if necessary. 
+2026-12-17 08:50:33,193 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 18 0.007 0.004
+2026-12-17 08:50:33,211 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,211 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 17 0.010 0.004
+2026-12-17 08:50:33,211 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_dataset_action_referer_and_read_only_rpc_boundary: waiting for threads: [] 
+2026-12-17 08:50:33,212 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_dataset_csv_and_xlsx_export_recheck_revoked_source_access ... 
+2026-12-17 08:50:33,241 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:info.nl@panexwd.eu from n/a 
+2026-12-17 08:50:33,300 7 INFO odoo18e_llm odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-12-17 08:50:33,342 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (M6whe3_Dr8Y_aZAsHYWJbiKdTOezk5e2P9XRuP4b8G) 
+2026-12-17 08:50:33,381 7 INFO odoo18e_llm odoo.addons.web.controllers.export: User 2 exported 1 'wd.agent.result.row' records from 127.0.0.1. Fields: char_01. IDs sample: [206989] 
+2026-12-17 08:50:33,382 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,382 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/export/csv HTTP/1.1" 200 - 66 0.032 0.051
+2026-12-17 08:50:33,391 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2342, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:33,392 7 WARNING odoo18e_llm odoo.http: The result reference is unavailable. 
+2026-12-17 08:50:33,392 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/export/csv HTTP/1.1" 403 - 10 0.004 0.004
+2026-12-17 08:50:33,401 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2342, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:33,402 7 WARNING odoo18e_llm odoo.http: The result reference is unavailable. 
+2026-12-17 08:50:33,402 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/export/xlsx HTTP/1.1" 403 - 10 0.006 0.003
+2026-12-17 08:50:33,410 7 INFO odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_DATASET_SOURCE_AUTHORIZATION_DENIED {'header_id': 2342, 'user_id': 2, 'source_model': 'res.partner', 'denial_reason': 'AgentObjectAccessError'} 
+2026-12-17 08:50:33,416 7 WARNING odoo18e_llm odoo.http: The result reference is unavailable. 
+2026-12-17 08:50:33,416 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 10 0.004 0.008
+2026-12-17 08:50:33,416 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_dataset_csv_and_xlsx_export_recheck_revoked_source_access: waiting for threads: [] 
+2026-12-17 08:50:33,417 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_migrated_legacy_source_action_stops_before_source_model_fallback ... 
+2026-12-17 08:50:33,444 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:info.nl@panexwd.eu from n/a 
+2026-12-17 08:50:33,508 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: CC-02 legacy direct Agent Action migration: {'actions_expired': [1824], 'views_disabled': [4544], 'already_expired': [1203, 1204, 1205, 1206, 1213, 1214, 1215, 1216, 1217, 1321, 1322, 1323, 1326], 'already_inactive': [3712, 3713, 3714, 3715, 3723, 3724, 3725, 3726, 3727, 3846, 3847, 3848, 3853], 'skipped': [{'action_id': 996, 'res_model': 'world.depot.inbound.order.products.pallet', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 981, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 984, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 983, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 982, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 980, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 997, 'res_model': 'world.depot.inbound.order.products.pallet', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 986, 'res_model': 'world.depot.outbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 987, 'res_model': 'world.depot.outbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 989, 'res_model': 'world.depot.outbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 998, 'res_model': 'world.depot.inbound.order.products.pallet', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 999, 'res_model': 'world.depot.inbound.order.products.pallet', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 985, 'res_model': 'world.depot.inbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 975, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 979, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 978, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 990, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 995, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 991, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 992, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 994, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 993, 'res_model': 'stock.quant', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 988, 'res_model': 'world.depot.outbound.order', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 976, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 974, 'res_model': 'product.product', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 972, 'res_model': 'res.partner', 'reason': 'agent_action_missing_header_registration'}, {'action_id': 973, 'res_model': 'res.partner', 'reason': 'agent_action_missing_header_registration'}], 'snapshot': [{'header_id': 650, 'action_id': 1203, 'res_model': 'res.partner', 'view_id': 3712, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3712, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 651, 'action_id': 1204, 'res_model': 'res.partner', 'view_id': 3713, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3713, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 652, 'action_id': 1205, 'res_model': 'res.partner', 'view_id': 3714, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3714, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 653, 'action_id': 1206, 'res_model': 'res.partner', 'view_id': 3715, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3715, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 677, 'action_id': 1213, 'res_model': 'res.partner', 'view_id': 3723, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3723, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 678, 'action_id': 1214, 'res_model': 'res.partner', 'view_id': 3724, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3724, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 679, 'action_id': 1215, 'res_model': 'res.partner', 'view_id': 3725, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3725, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 680, 'action_id': 1216, 'res_model': 'res.partner', 'view_id': 3726, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3726, 'model': 'res.partner', 'active': False, 'priority': 1000}]}, {'header_id': 681, 'action_id': 1217, 'res_model': 'stock.quant', 'view_id': 3727, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3727, 'model': 'stock.quant', 'active': False, 'priority': 1000}]}, {'header_id': 955, 'action_id': 1321, 'res_model': 'world.depot.inbound.order', 'view_id': 3846, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3846, 'model': 'world.depot.inbound.order', 'active': False, 'priority': 1000}]}, {'header_id': 956, 'action_id': 1322, 'res_model': 'world.depot.inbound.order', 'view_id': 3847, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3847, 'model': 'world.depot.inbound.order', 'active': False, 'priority': 1000}]}, {'header_id': 957, 'action_id': 1323, 'res_model': 'product.product', 'view_id': 3848, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3848, 'model': 'product.product', 'active': False, 'priority': 1000}]}, {'header_id': 960, 'action_id': 1326, 'res_model': 'product.product', 'view_id': 3853, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 3853, 'model': 'product.product', 'active': False, 'priority': 1000}]}, {'header_id': 2343, 'action_id': 1824, 'res_model': 'res.partner', 'view_id': 4544, 'search_view_id': None, 'menu_ids': [], 'registered_views': [{'id': 4544, 'model': 'res.partner', 'active': True, 'priority': 16}]}]} 
+2026-12-17 08:50:33,510 7 INFO odoo18e_llm odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-12-17 08:50:33,516 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (zEtDILfmQ46_XhHUXnyE0Ur-kChg36ccguAWGwzYYX) 
+2026-12-17 08:50:33,522 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_EXPIRED {'model': 'ir.actions.act_window', 'resource_id': 1824, 'user_id': 2} 
+2026-12-17 08:50:33,522 7 WARNING odoo18e_llm odoo.http: The Agent view resource has expired. 
+2026-12-17 08:50:33,522 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 8 0.004 0.008
+2026-12-17 08:50:33,524 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (zEtDILfmQ46_XhHUXnyE0Ur-kChg36ccguAWGwzYYX) 
+2026-12-17 08:50:33,527 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_EXPIRED {'model': 'ir.actions.act_window', 'resource_id': 1824, 'user_id': 2} 
+2026-12-17 08:50:33,528 7 WARNING odoo18e_llm odoo.http: The Agent view resource has expired. 
+2026-12-17 08:50:33,528 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 4 0.002 0.003
+2026-12-17 08:50:33,529 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_migrated_legacy_source_action_stops_before_source_model_fallback: waiting for threads: [] 
+2026-12-17 08:50:33,529 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_native_action_load_direct_url_rpc_and_dataset_owner_paths ... 
+2026-12-17 08:50:33,676 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:info.nl@panexwd.eu from n/a 
+2026-12-17 08:50:33,679 7 INFO odoo18e_llm odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-12-17 08:50:33,690 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (467wNx-6aB2aL6H5R5nJXlkWxZZh_XdvCljIxEdQvk) 
+2026-12-17 08:50:33,715 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,715 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 40 0.023 0.013
+2026-12-17 08:50:33,732 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,732 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 27 0.011 0.004
+2026-12-17 08:50:33,738 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,738 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 8 0.003 0.003
+2026-12-17 08:50:33,740 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:cc01-action-other-f7629adb27b148aeba62375217d05fcd from n/a 
+2026-12-17 08:50:33,744 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2058 inserts device log (g41Naj8fewsPmHkmjW5X20Z3hRVMjVmI_UU86CZJAX) 
+2026-12-17 08:50:33,748 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'agent_resource_owner', 'model': 'ir.actions.act_window', 'resource_id': 1825, 'owner_id': 2, 'user_id': 2058, 'denial_reason': 'resource_owner_mismatch'} 
+2026-12-17 08:50:33,748 7 WARNING odoo18e_llm odoo.http: The Agent view resource is unavailable. 
+2026-12-17 08:50:33,748 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 3 0.002 0.003
+2026-12-17 08:50:33,750 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2058 inserts device log (g41Naj8fewsPmHkmjW5X20Z3hRVMjVmI_UU86CZJAX) 
+2026-12-17 08:50:33,752 7 WARNING odoo18e_llm odoo.http: The action “100590” does not exist 
+2026-12-17 08:50:33,752 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 5 0.001 0.002
+2026-12-17 08:50:33,754 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2058 inserts device log (g41Naj8fewsPmHkmjW5X20Z3hRVMjVmI_UU86CZJAX) 
+2026-12-17 08:50:33,757 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'agent_resource_owner', 'model': 'ir.actions.act_window', 'resource_id': 1825, 'owner_id': 2, 'user_id': 2058, 'denial_reason': 'resource_owner_mismatch'} 
+2026-12-17 08:50:33,757 7 WARNING odoo18e_llm odoo.http: The Agent view resource is unavailable. 
+2026-12-17 08:50:33,758 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 3 0.001 0.003
+2026-12-17 08:50:33,759 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2058 inserts device log (g41Naj8fewsPmHkmjW5X20Z3hRVMjVmI_UU86CZJAX) 
+2026-12-17 08:50:33,761 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: read, uid: 2058, model: ir.actions.act_window 
+2026-12-17 08:50:33,762 7 WARNING odoo18e_llm odoo.http: You are not allowed to access 'Action Window' (ir.actions.act_window) records.
+
+This operation is allowed for the following groups:
+	- Administration/Settings
+
+Contact your administrator to request access if necessary. 
+2026-12-17 08:50:33,762 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 6 0.002 0.002
+2026-12-17 08:50:33,764 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2058 inserts device log (g41Naj8fewsPmHkmjW5X20Z3hRVMjVmI_UU86CZJAX) 
+2026-12-17 08:50:33,765 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.row', 'resource_id': 206990, 'owner_id': 2, 'user_id': 2058, 'denial_reason': 'result_owner_mismatch'} 
+2026-12-17 08:50:33,766 7 WARNING odoo18e_llm odoo.http: The result reference is unavailable. 
+2026-12-17 08:50:33,766 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 3 0.001 0.002
+2026-12-17 08:50:33,767 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2058 inserts device log (g41Naj8fewsPmHkmjW5X20Z3hRVMjVmI_UU86CZJAX) 
+2026-12-17 08:50:33,771 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,771 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 9 0.002 0.002
+2026-12-17 08:50:33,776 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,776 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 7 0.002 0.002
+2026-12-17 08:50:33,778 7 WARNING odoo18e_llm odoo.addons.wd_agent.models.result_set: WD_AGENT_RESOURCE_ACCESS_DENIED {'check_layer': 'local_data_workspace_owner', 'model': 'wd.agent.result.set', 'resource_id': 2344, 'owner_id': 2, 'user_id': 2058, 'denial_reason': 'result_owner_mismatch'} 
+2026-12-17 08:50:33,778 7 WARNING odoo18e_llm odoo.http: The result reference is unavailable. 
+2026-12-17 08:50:33,778 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 2 0.001 0.001
+2026-12-17 08:50:33,781 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:info.nl@panexwd.eu from n/a 
+2026-12-17 08:50:33,784 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (BRQAUFQbS6BGBBdg44RTxl4qQTzWQeAl2qHAyW_78N) 
+2026-12-17 08:50:33,787 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_CONFIGURATION_ERROR {'check_layer': 'agent_resource_registration', 'model': 'ir.actions.act_window', 'resource_id': 1825, 'denial_reason': 'agent_action_missing_header_registration', 'user_id': 2} 
+2026-12-17 08:50:33,788 7 WARNING odoo18e_llm odoo.http: The Agent view resource is unavailable. 
+2026-12-17 08:50:33,788 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 4 0.002 0.003
+2026-12-17 08:50:33,790 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (BRQAUFQbS6BGBBdg44RTxl4qQTzWQeAl2qHAyW_78N) 
+2026-12-17 08:50:33,793 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_CONFIGURATION_ERROR {'check_layer': 'agent_resource_run', 'model': 'wd.agent.result.set', 'resource_id': 1825, 'denial_reason': 'registered_run_key_missing', 'user_id': 2} 
+2026-12-17 08:50:33,793 7 WARNING odoo18e_llm odoo.http: The Agent view resource is unavailable. 
+2026-12-17 08:50:33,793 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 3 0.002 0.003
+2026-12-17 08:50:33,796 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (BRQAUFQbS6BGBBdg44RTxl4qQTzWQeAl2qHAyW_78N) 
+2026-12-17 08:50:33,801 7 ERROR odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_CONFIGURATION_ERROR {'check_layer': 'agent_resource_registration', 'model': 'ir.ui.view', 'resource_id': 1825, 'denial_reason': 'action_view_missing_header_registration', 'user_id': 2} 
+2026-12-17 08:50:33,802 7 WARNING odoo18e_llm odoo.http: The Agent view resource is unavailable. 
+2026-12-17 08:50:33,802 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 9 0.004 0.004
+2026-12-17 08:50:33,804 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (BRQAUFQbS6BGBBdg44RTxl4qQTzWQeAl2qHAyW_78N) 
+2026-12-17 08:50:33,806 7 INFO odoo18e_llm odoo.addons.wd_agent.models.view_generator: WD_AGENT_RESOURCE_EXPIRED {'model': 'ir.actions.act_window', 'resource_id': 1825, 'user_id': 2} 
+2026-12-17 08:50:33,807 7 WARNING odoo18e_llm odoo.http: The Agent view resource has expired. 
+2026-12-17 08:50:33,807 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/action/load HTTP/1.1" 200 - 3 0.001 0.003
+2026-12-17 08:50:33,807 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_native_action_load_direct_url_rpc_and_dataset_owner_paths: waiting for threads: [] 
+2026-12-17 08:50:33,808 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_private_thread_attachment_blocks_cross_user_http_and_rpc ... 
+2026-12-17 08:50:33,948 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:ccsec01-attachment-reader-28f16862f9de4045ab085657cf741fc6 from n/a 
+2026-12-17 08:50:33,950 7 INFO odoo18e_llm odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-12-17 08:50:33,956 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2059 inserts device log (lFWP7UbmTTQgQAV18qp4ew3qaz81TotQugjWcn0MCR) 
+2026-12-17 08:50:33,962 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [20211], uid: 2059, model: ir.attachment 
+2026-12-17 08:50:33,964 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "GET /web/content/20211?download=true HTTP/1.1" 404 - 20 0.006 0.008
+2026-12-17 08:50:33,966 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2059 inserts device log (lFWP7UbmTTQgQAV18qp4ew3qaz81TotQugjWcn0MCR) 
+2026-12-17 08:50:33,968 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [20211], uid: 2059, model: ir.attachment 
+2026-12-17 08:50:33,970 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,971 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "GET /web/image/20211 HTTP/1.1" 200 - 12 0.002 0.004
+2026-12-17 08:50:33,983 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [20211], uid: 2059, model: ir.attachment 
+2026-12-17 08:50:33,985 7 WARNING odoo18e_llm odoo.http: Uh-oh! Looks like you have stumbled upon some top-secret records.
+
+Sorry, CCSEC01 Attachment Reader (id=2059) doesn't have 'read' access to:
+- Attachment (ir.attachment)
+
+If you really, really need access, perhaps you can win over your friendly administrator with a batch of freshly baked cookies. 
+2026-12-17 08:50:33,985 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "POST /web/dataset/call_kw HTTP/1.1" 200 - 9 0.002 0.002
+2026-12-17 08:50:33,988 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:ccsec01-attachment-owner-286108c3277143e0a6288da44c350425 from n/a 
+2026-12-17 08:50:33,990 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2060 inserts device log (fbFFSnuveab9sLqaFq8McYvvBE6iAF6DN6jJQIcIjc) 
+2026-12-17 08:50:33,996 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:33,996 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:33] "GET /web/content/20211?download=true HTTP/1.1" 200 - 13 0.004 0.003
+2026-12-17 08:50:33,996 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_private_thread_attachment_blocks_cross_user_http_and_rpc: waiting for threads: [] 
+2026-12-17 08:50:33,997 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration: Starting TestWdAgentActionRpcHttp.test_send_http_uses_authenticated_user_and_rejects_spoofed_thread_owner ... 
+2026-12-17 08:50:34,134 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:ccsec01-send-caller-c3a178576f0b49d6a0e253df3b9380a6 from n/a 
+2026-12-17 08:50:34,138 7 INFO odoo18e_llm odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-12-17 08:50:34,144 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2061 inserts device log (vp1e00c8sEu6xVQq8T0Ni2OrL-1UHrjOLMZ3siY_Ny) 
+2026-12-17 08:50:34,146 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:34,149 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: write on record ids: [68128], uid: 2061, model: wd.agent.thread 
+2026-12-17 08:50:34,151 7 ERROR odoo18e_llm odoo.addons.wd_agent.controllers.main: BeeSmart Agent request failed (AccessError) 
+2026-12-17 08:50:34,151 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:34] "POST /wd_agent/send HTTP/1.1" 200 - 18 0.004 0.009
+2026-12-17 08:50:34,152 7 INFO odoo18e_llm odoo.addons.wd_agent.tests.test_security_integration.TestWdAgentActionRpcHttp.test_send_http_uses_authenticated_user_and_rejects_spoofed_thread_owner: waiting for threads: [] 
+2026-12-17 08:50:34,187 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 6 checked, 6 removed 
+2026-12-17 08:50:34,211 7 INFO odoo18e_llm odoo.modules.loading: Module wd_agent loaded in 9.64s (incl. 8.93s test), 959 queries (+5875 test, +959 other) 
+2026-12-17 08:50:34,294 7 INFO odoo18e_llm odoo.modules.loading: Loading module wd_agent_api_test (77/193) 
+2026-12-17 08:50:34,357 7 INFO odoo18e_llm odoo.modules.registry: module wd_agent_api_test: creating or updating database tables 
+2026-12-17 08:50:34,440 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-17 08:50:34,440 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-17 08:50:34,442 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-17 08:50:34,445 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent_api_test/security/ir.model.access.csv 
+2026-12-17 08:50:34,458 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: module wd_agent_api_test: no translation for language zh_CN 
+2026-12-17 08:50:34,465 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_access_record_is_default_deny_registered_only_and_unique ... 
+2026-12-17 08:50:34,474 7 ERROR odoo18e_llm odoo.sql_db: bad query: b'INSERT INTO "wd_agent_api_access" ("api_code", "approved_security_contract_version", "create_date", "create_uid", "enabled", "write_date", "write_uid") VALUES (\'partner.lookup_address\', NULL, \'2026-12-17 08:50:34.464286\', 1, true, \'2026-12-17 08:50:34.464286\', 1) RETURNING "id"'
+ERROR: duplicate key value violates unique constraint "wd_agent_api_access_api_code_unique"
+DETAIL:  Key (api_code)=(partner.lookup_address) already exists.
+ 
+2026-12-17 08:50:34,474 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_admin_only_configuration_acl ... 
+2026-12-17 08:50:34,575 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: read, uid: 2063, model: wd.agent.api.access 
+2026-12-17 08:50:34,580 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: write, uid: 2063, model: wd.agent.api.access 
+2026-12-17 08:50:34,581 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_api_authorization_uses_explicit_group_union_and_agent_capability ... 
+2026-12-17 08:50:34,912 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2066, 'denial_reason': 'capability_not_granted'} 
+2026-12-17 08:50:34,912 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff7dada0a0, file '/workspace/bee_addons/wd_agent/models/agent_access.py', line 48, code __init__> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 284, in load_module_graph
+    test_results = loader.run_suite(suite, global_report=report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 349, in test_api_authorization_uses_explicit_group_union_and_agent_capability
+    self._dispatch(self.partner_function, {"name": partner.name}, user=no_agent_user)
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1050, in _execute_tool
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 197, in _run_fresh_authorization_check
+    return getattr(self.env[model_name], method_name)(*args, **kwargs)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 178, in _check_agent_capability
+    raise AgentCapabilityAccessError(capability, selected_user.id if len(selected_user) == 1 else None)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 48, in __init__
+    super().__init__(_("The current user is not authorized for this Agent capability."))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-17 08:50:34,913 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_api_authorized_group_can_be_inherited_through_odoo_group_implication ... 
+2026-12-17 08:50:35,071 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_api_disabled_only_blocks_agent_api_entry_not_ordinary_odoo_methods ... 
+2026-12-17 08:50:35,178 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_business_api_is_independent_of_agent_object_crud_grants ... 
+2026-12-17 08:50:35,229 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_contract_change_and_provider_uninstall_clear_approval_and_groups ... 
+2026-12-17 08:50:35,257 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_controlled_sudo_api_authorizes_caller_records_and_read_write_scope ... 
+2026-12-17 08:50:35,418 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: read, uid: 2069, model: wd.agent.api.test.state 
+2026-12-17 08:50:35,501 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2071, 'denial_reason': 'capability_not_granted'} 
+2026-12-17 08:50:35,501 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff7d7f8d60, file '/workspace/bee_addons/wd_agent/models/agent_access.py', line 48, code __init__> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 284, in load_module_graph
+    test_results = loader.run_suite(suite, global_report=report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 613, in test_controlled_sudo_api_authorizes_caller_records_and_read_write_scope
+    self._dispatch(self.sudo_function, {
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 80, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1050, in _execute_tool
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 210, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 197, in _run_fresh_authorization_check
+    return getattr(self.env[model_name], method_name)(*args, **kwargs)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 218, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 178, in _check_agent_capability
+    raise AgentCapabilityAccessError(capability, selected_user.id if len(selected_user) == 1 else None)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 48, in __init__
+    super().__init__(_("The current user is not authorized for this Agent capability."))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-17 08:50:35,502 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_current_user_acl_denial_is_enforced_by_handler_orm ... 
+2026-12-17 08:50:35,590 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: read, uid: 2072, model: wd.agent.api.test.state 
+2026-12-17 08:50:35,594 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_enabled_function_is_exposed_and_disabling_it_preserves_other_functions ... 
+2026-12-17 08:50:35,625 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_enabled_legacy_api_with_empty_group_set_remains_denied ... 
+2026-12-17 08:50:35,644 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_function_schema_and_api_logs_do_not_include_address_values ... 
+2026-12-17 08:50:35,654 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_new_cursor_observes_business_api_authorization_revocation ... 
+2026-12-17 08:50:35,700 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted wd.agent.api.access records with IDs: [343] 
+2026-12-17 08:50:35,701 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_old_function_list_is_rechecked_after_disable_and_restore ... 
+2026-12-17 08:50:35,764 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_orm_service_and_http_stub_are_fixed_and_savepoint_rolls_back ... 
+2026-12-17 08:50:35,839 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_record_rule_filters_actual_partner_query_without_prequery ... 
+2026-12-17 08:50:35,970 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_record_rule_on_country_filters_country_read ... 
+2026-12-17 08:50:36,105 7 INFO odoo18e_llm odoo.addons.base.models.ir_rule: Access Denied by record rules for operation: read on record ids: [233], uid: 2074, model: res.country 
+2026-12-17 08:50:36,108 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_registered_api_details_are_readonly_and_derived_from_trusted_registry ... 
+2026-12-17 08:50:36,115 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_runtime_scalar_validator_rejects_boolean_coercion_and_nonfinite_numbers ... 
+2026-12-17 08:50:36,117 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_schema_and_registration_reject_before_handler ... 
+2026-12-17 08:50:36,158 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_unregistered_schema_shapes_are_rejected_at_registration ... 
+2026-12-17 08:50:36,194 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 10 checked, 10 removed 
+2026-12-17 08:50:36,200 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIPrivateAdapterHttp.test_private_business_api_adapter_is_not_callable_over_generic_jsonrpc ... 
+2026-12-17 08:50:36,235 7 INFO odoo18e_llm odoo.addons.base.models.res_users: Login successful for db:odoo18e_llm login:info.nl@panexwd.eu from n/a 
+2026-12-17 08:50:36,238 7 INFO odoo18e_llm odoo.addons.base.models.ir_http: Generating routing map for key None 
+2026-12-17 08:50:36,243 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (dXAa4EzwMks62oUIJe38LxYS8j1KkW4-yPp9CTElYw) 
+2026-12-17 08:50:36,245 7 WARNING odoo18e_llm odoo.http: Private methods (such as 'res.partner._agent_api_lookup_address') cannot be called remotely. 
+2026-12-17 08:50:36,245 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:36] "POST /web/dataset/call_kw HTTP/1.1" 200 - 3 0.001 0.006
+2026-12-17 08:50:36,247 7 INFO odoo18e_llm odoo.addons.base.models.res_device: User 2 inserts device log (dXAa4EzwMks62oUIJe38LxYS8j1KkW4-yPp9CTElYw) 
+2026-12-17 08:50:36,255 7 INFO odoo18e_llm odoo.tests.common: Skipping signal changes during tests 
+2026-12-17 08:50:36,255 7 INFO odoo18e_llm werkzeug: 127.0.0.1 - - [17/Dec/2026 08:50:36] "POST /web/dataset/call_kw HTTP/1.1" 200 - 11 0.006 0.003
+2026-12-17 08:50:36,255 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access.TestBusinessAPIPrivateAdapterHttp.test_private_business_api_adapter_is_not_callable_over_generic_jsonrpc: waiting for threads: [<Thread(odoo.service.http.request.281472798986656, started 281472798986656)>] 
+2026-12-17 08:50:36,324 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 0 checked, 0 removed 
+2026-12-17 08:50:36,332 7 INFO odoo18e_llm odoo.modules.loading: Module wd_agent_api_test loaded in 2.04s (incl. 1.86s test), 111 queries (+3321 test, +111 other) 
+2026-12-17 08:50:36,442 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff7d134eb0, file '/workspace/office_engine/office_engine_odoo/models/llm_thread.py', line 14, code <module>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/__init__.py", line 2, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/models/__init__.py", line 4, in <module>
+    from . import llm_thread
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/models/llm_thread.py", line 14, in <module>
+    _REJECT_MESSAGE = _(
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-17 08:50:36,789 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.inbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 4, in <module>
+    from . import inbound_order
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 10, in <module>
+    class InboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 202, in InboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 08:50:36,791 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.outbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 6, in <module>
+    from . import outbound_order
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 19, in <module>
+    class OutboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 235, in OutboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 08:50:36,795 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.my_api_user is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 20, in <module>
+    from . import my_api_user
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 10, in <module>
+    class DepotAPIUser(models.Model):
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 75, in DepotAPIUser
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 08:50:36,800 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.transfer_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 36, in <module>
+    from . import transfer_order
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 10, in <module>
+    class TransferOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 78, in TransferOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-17 08:50:36,903 7 INFO odoo18e_llm odoo.modules.loading: 193 modules loaded in 12.64s, 1070 queries (+10266 extra) 
+2026-12-17 08:50:36,906 7 INFO odoo18e_llm odoo.modules.loading: loading 193 modules... 
+2026-12-17 08:50:36,906 7 INFO odoo18e_llm odoo.modules.loading: 193 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-17 08:50:36,908 7 INFO odoo18e_llm odoo.modules.loading: loading 193 modules... 
+2026-12-17 08:50:36,908 7 INFO odoo18e_llm odoo.modules.loading: 193 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-17 08:50:37,000 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,001 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,001 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,001 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,002 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,002 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,003 7 WARNING odoo18e_llm odoo.fields: pickup.container.line.container_type: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,014 7 WARNING odoo18e_llm odoo.fields: Field stock.location.is_bonded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,015 7 WARNING odoo18e_llm odoo.fields: Field stock.picking.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,015 7 WARNING odoo18e_llm odoo.fields: Field stock.package.destination.pallet_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field statement.period.state: unknown parameter 'track_visibility', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.quantity: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.weight_total: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_inbound_handling: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_scanning: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.owner: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,018 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pick_type: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.adr: unknown parameter 'stock', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.info.is_loaded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.product.lot_id with unknown comodel_name 'stock.production.lot' 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.line.product: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,019 7 WARNING odoo18e_llm odoo.fields: Field sunrise.stock.report.line.lifecycle_start_datetime: unknown parameter 'oldname', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,020 7 WARNING odoo18e_llm odoo.fields: Field portbase.webhook.log.process_status: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,020 7 WARNING odoo18e_llm odoo.fields: Field statement.period.handover_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,020 7 WARNING odoo18e_llm odoo.fields: Field statement.period.clearance_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,021 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.ata: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,021 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_a: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,021 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_id: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,085 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,085 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,085 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,086 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,086 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,086 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,088 7 WARNING odoo18e_llm odoo.fields: pickup.container.line.container_type: selection attribute will be ignored as the field is related 
+2026-12-17 08:50:37,098 7 WARNING odoo18e_llm odoo.fields: Field stock.location.is_bonded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,099 7 WARNING odoo18e_llm odoo.fields: Field stock.picking.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,099 7 WARNING odoo18e_llm odoo.fields: Field stock.package.destination.pallet_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field statement.period.state: unknown parameter 'track_visibility', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.quantity: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.weight_total: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_inbound_handling: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_scanning: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,101 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.owner: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pick_type: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.adr: unknown parameter 'stock', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.info.is_loaded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.line.product: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,102 7 WARNING odoo18e_llm odoo.fields: Field sunrise.stock.report.line.lifecycle_start_datetime: unknown parameter 'oldname', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,103 7 WARNING odoo18e_llm odoo.fields: Field portbase.webhook.log.process_status: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,103 7 WARNING odoo18e_llm odoo.fields: Field statement.period.handover_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,103 7 WARNING odoo18e_llm odoo.fields: Field statement.period.clearance_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,103 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.ata: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,103 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_a: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,104 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_id: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-17 08:50:37,283 7 INFO odoo18e_llm odoo.modules.registry: verifying fields for every extended model 
+2026-12-17 08:50:37,415 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-17 08:50:37,415 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-17 08:50:37,416 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-17 08:50:37,875 7 INFO odoo18e_llm odoo.modules.loading: Modules loaded. 
+2026-12-17 08:50:38,082 7 INFO odoo18e_llm odoo.modules.registry: Registry changed, signaling through the database 
+2026-12-17 08:50:38,083 7 INFO odoo18e_llm odoo.modules.registry: Registry loaded in 16.684s 
+2026-12-17 08:50:38,083 7 INFO odoo18e_llm odoo.service.server: Starting post tests 
+2026-12-17 08:50:38,084 7 INFO odoo18e_llm odoo.service.server: 0 post-tests in 0.00s, 0 queries 
+2026-12-17 08:50:38,084 7 INFO odoo18e_llm odoo.tests.stats: wd_agent: 68 tests 8.93s 5875 queries 
+2026-12-17 08:50:38,084 7 INFO odoo18e_llm odoo.tests.stats: wd_agent_api_test: 26 tests 1.86s 3321 queries 
+2026-12-17 08:50:38,084 7 INFO odoo18e_llm odoo.tests.result: 0 failed, 0 error(s) of 78 tests when loading database 'odoo18e_llm' 
+2026-12-17 08:50:38,084 7 INFO odoo18e_llm odoo.service.server: Initiating shutdown 
+2026-12-17 08:50:38,084 7 INFO odoo18e_llm odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown. 
+2026-12-17 08:50:38,263 7 INFO odoo18e_llm odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 4 connections  
