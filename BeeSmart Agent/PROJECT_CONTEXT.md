@@ -14,4 +14,4 @@
 恢复 CC-SEC-01 之前的原项目业务功能验证计划，以此前已批准的计划和范围为准。CC-SEC-01 关闭本身不启动新的业务测试任务，也不改变原验证计划的验收口径。
 
 - **`.51` 消息时间戳修复：CLOSED。** 用户已批准关闭；定向安全回归 43 项通过。消息事务边界下的窄异常恢复窗口（Runtime/业务操作已提交，而助手消息短事务创建失败）纳入后续 **CC-PERF-01** 评估。本次不建设队列或通用异常恢复机制。
-- `.51` 离线包构建及 Ubuntu 差异升级是独立的发布验收任务，完成状态和制品哈希见 `deployment/` 下的版本验收记录；不构成生产部署批准。
+- `.51` 离线发布验收：正式包 `deployment/dist/BeeSmart-Agent-18.0.1.0.51-linux-amd64-offline-cc-sec-01-20261218.tar.gz` SHA256 `9f198b4b11a92c8644d1a61cad4f715985013fe066ce54e0bbf15ff4c0605816`；复用 Ubuntu 现有 `.50` 隔离测试库完成 `--upgrade --skip-backup --apply` 与同版本无变化验证。验收报告及备份/回滚限制见 `deployment/BeeSmart-Agent-Offline-Package-Acceptance-18.0.1.0.51-2026-12-18.md`。不构成生产部署批准。
