@@ -4,7 +4,7 @@
 |---|---|
 | 适用角色 | 普通用户、Private Skill 所有者、系统管理员 |
 | 适用范围 | 当前 Knowledge Catalog、Skill 生命周期及 Public Knowledge 文件导入/导出 |
-| 当前代码候选 | `wd_agent 18.0.1.0.41`；本地测试分支工作区尚未提交 |
+| 当前代码候选 | `wd_agent 18.0.1.0.41`；CC-BSA-KEI-01 关闭提交 `1bab8a2`，尚未选为正式 Release Candidate |
 | UI 验证状态 | CC-BSA-KEI-01 已关闭：本地双库单项/批量导出 ZIP 已检查；目标导入/发布由用户完成并核实持久化状态；历史恢复及普通用户知识包操作可见性已核验 |
 
 ## 1. 用户可以做什么

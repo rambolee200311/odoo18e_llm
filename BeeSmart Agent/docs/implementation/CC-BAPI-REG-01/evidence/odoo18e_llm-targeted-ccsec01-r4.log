@@ -1,0 +1,137 @@
+time="2026-12-18T16:34:48+08:00" level=warning msg="Found orphan containers (cc01-l1-l2-run-09, cc01-l1-l2-run-08, cc01-l1-l2-run-07, cc01-l1-l2-run-06, cc01-l1-l2-run-05, cc01-l1-l2-run-04, cc01-l1-l2-run-03, cc01-test-debug, cc01-one-shot, bee-kei-target-ui, bee-kei-source-ui) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container bee-smart-ipcc03-l2-odoo-run-c72d5db24a5e Creating 
+ Container bee-smart-ipcc03-l2-odoo-run-c72d5db24a5e Created 
+Docker Odoo config ready for database=odoo18e_llm, db_host=host.docker.internal:5555
+Only runtime paths, bind address, log target and cron worker count are adapted.
+2026-12-18 08:34:48,493 7 INFO ? odoo: Odoo version 18.0+e-20250619 
+2026-12-18 08:34:48,493 7 INFO ? odoo: Using configuration file at /tmp/odoo-ipcc03-l2.conf 
+2026-12-18 08:34:48,493 7 INFO ? odoo: addons paths: ['/workspace/odoo/addons', '/workspace/addons', '/workspace/queue', '/workspace/odoo-llm', '/workspace/office_engine', '/workspace/bee_addons'] 
+2026-12-18 08:34:48,493 7 INFO ? odoo: database: odoo@host.docker.internal:5555 
+2026-12-18 08:34:48,546 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltopdf to print a pdf version of the reports. 
+2026-12-18 08:34:48,546 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltoimage to generate images from html. 
+2026-12-18 08:34:48,615 7 INFO ? odoo.service.server: HTTP service (werkzeug) running on 8a6b3c4e835e:18069 
+2026-12-18 08:34:48,623 7 INFO odoo18e_llm odoo.tests.common: Importing test framework 
+2026-12-18 08:34:48,649 7 INFO odoo18e_llm odoo.modules.loading: loading 1 modules... 
+2026-12-18 08:34:48,652 7 INFO odoo18e_llm odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-18 08:34:48,663 7 INFO odoo18e_llm odoo.modules.loading: updating modules list 
+2026-12-18 08:34:48,666 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on [] to user __system__ #1 via n/a 
+2026-12-18 08:34:50,912 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_upgrade on ['BeeSmart Agent', 'BeeSmart Agent Business API Test Fixtures'] to user __system__ #1 via n/a 
+2026-12-18 08:34:50,912 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on ['BeeSmart Agent', 'BeeSmart Agent Business API Test Fixtures'] to user __system__ #1 via n/a 
+2026-12-18 08:34:52,730 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_install on [] to user __system__ #1 via n/a 
+2026-12-18 08:34:52,812 7 INFO odoo18e_llm odoo.modules.loading: loading 193 modules... 
+2026-12-18 08:34:52,836 7 WARNING odoo18e_llm odoo.addons.attachment_indexation.models.ir_attachment: Attachment indexation of PDF documents is unavailable because the 'pdfminer' Python library cannot be found on the system. You may install it from https://pypi.org/project/pdfminer.six/ (e.g. `pip3 install pdfminer.six`) 
+2026-12-18 08:34:53,068 7 INFO odoo18e_llm odoo.addons.queue_job.post_load: Apply Request._get_session_and_dbname monkey patch to capture db from request with multiple databases 
+2026-12-18 08:34:53,151 7 INFO odoo18e_llm odoo.modules.loading: Loading module wd_agent (68/193) 
+2026-12-18 08:34:53,235 7 INFO odoo18e_llm odoo.modules.registry: module wd_agent: creating or updating database tables 
+2026-12-18 08:34:53,413 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-18 08:34:53,413 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-18 08:34:53,415 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-18 08:34:53,423 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/security/ir.model.access.csv 
+2026-12-18 08:34:53,582 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/security/wd_agent_rules.xml 
+2026-12-18 08:34:53,646 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/data/view_generator_cron.xml 
+2026-12-18 08:34:53,653 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/wd_agent_views.xml 
+2026-12-18 08:34:53,662 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/object_access_views.xml 
+2026-12-18 08:34:53,689 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/business_api_registry_views.xml 
+2026-12-18 08:34:53,700 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/business_api_access_views.xml 
+2026-12-18 08:34:53,711 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/knowledge_catalog_views.xml 
+2026-12-18 08:34:53,738 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/knowledge_transfer_views.xml 
+2026-12-18 08:34:53,749 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/pricing_views.xml 
+2026-12-18 08:34:53,765 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1730, 1731] 
+2026-12-18 08:34:53,771 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/analytics_views.xml 
+2026-12-18 08:34:53,787 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1732, 1733, 1734, 1735] 
+2026-12-18 08:34:53,805 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1736, 1737] 
+2026-12-18 08:34:53,822 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/res_config_settings_views.xml 
+2026-12-18 08:34:53,845 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: module wd_agent: no translation for language zh_CN 
+2026-12-18 08:34:53,872 7 INFO odoo18e_llm odoo.modules.loading: Module wd_agent loaded in 0.72s, 1005 queries (+1005 other) 
+2026-12-18 08:34:54,118 7 INFO odoo18e_llm odoo.modules.loading: Loading module wd_agent_api_test (77/193) 
+2026-12-18 08:34:54,183 7 INFO odoo18e_llm odoo.modules.registry: module wd_agent_api_test: creating or updating database tables 
+2026-12-18 08:34:54,307 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-18 08:34:54,307 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-18 08:34:54,308 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-18 08:34:54,311 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent_api_test/security/ir.model.access.csv 
+2026-12-18 08:34:54,322 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: module wd_agent_api_test: no translation for language zh_CN 
+2026-12-18 08:34:54,337 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_access_record_is_default_deny_registered_only_and_unique ... 
+2026-12-18 08:34:54,349 7 INFO odoo18e_llm odoo.addons.wd_agent.models.business_api_registry_model: Business API Registry synchronization completed: definitions=6 records=7 
+2026-12-18 08:34:54,356 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_admin_only_configuration_acl ... 
+2026-12-18 08:34:54,364 7 INFO odoo18e_llm odoo.addons.wd_agent.models.business_api_registry_model: Business API Registry synchronization completed: definitions=6 records=7 
+2026-12-18 08:34:54,477 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: read, uid: 2669, model: wd.agent.api.access 
+2026-12-18 08:34:54,481 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_agent_object_access_cannot_expose_registry_or_access_even_if_granted ... 
+2026-12-18 08:34:54,489 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_api_authorization_uses_explicit_group_union_and_agent_capability ... 
+2026-12-18 08:34:54,571 7 INFO odoo18e_llm odoo.addons.wd_agent.models.business_api_registry_model: Business API Registry synchronization completed: definitions=6 records=7 
+2026-12-18 08:34:54,786 7 INFO odoo18e_llm odoo.addons.wd_agent.models.agent_access: WD_AGENT_CAPABILITY_DENIED {'capability': 'agent.use', 'user_id': 2672, 'denial_reason': 'capability_not_granted'} 
+2026-12-18 08:34:54,792 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff7a47a180, file '/workspace/bee_addons/wd_agent/models/agent_access.py', line 49, code __init__> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 284, in load_module_graph
+    test_results = loader.run_suite(suite, global_report=report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 549, in test_api_authorization_uses_explicit_group_union_and_agent_capability
+    self._dispatch(self.partner_function, {"name": partner.name}, user=no_agent_user)
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 76, in _dispatch
+    return runtime._execute_tool(function, arguments, [], [], None, {}, "cc02-test-run")
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 1078, in _execute_tool
+    self.env["wd.agent.access"]._check_agent_capability_fresh("agent.use", user_id=self.env.uid)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 237, in _check_agent_capability_fresh
+    return self._run_fresh_authorization_check(
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 224, in _run_fresh_authorization_check
+    return getattr(self.env[model_name], method_name)(*args, **kwargs)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 245, in _check_agent_capability_by_user_id
+    return self._check_agent_capability(capability, user=user)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 179, in _check_agent_capability
+    raise AgentCapabilityAccessError(capability, selected_user.id if len(selected_user) == 1 else None)
+  File "/workspace/bee_addons/wd_agent/models/agent_access.py", line 49, in __init__
+    super().__init__(_("The current user is not authorized for this Agent capability."))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 08:34:54,793 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_api_authorized_group_can_be_inherited_through_odoo_group_implication ... 
+2026-12-18 08:34:54,921 7 INFO odoo18e_llm odoo.addons.wd_agent.models.business_api_registry_model: Business API Registry synchronization completed: definitions=6 records=7 
+2026-12-18 08:34:54,989 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_api_disabled_only_blocks_agent_api_entry_not_ordinary_odoo_methods ... 
+2026-12-18 08:34:54,996 7 INFO odoo18e_llm odoo.addons.wd_agent.models.business_api_registry_model: Business API Registry synchronization completed: definitions=6 records=7 
+2026-12-18 08:34:55,025 7 INFO odoo18e_llm odoo.addons.wd_agent.models.business_api_registry_model: Business API Registry synchronization completed: definitions=6 records=7 
+2026-12-18 08:34:55,085 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_business_api_handler_cannot_change_management_even_as_admin ... 
+2026-12-18 08:34:55,094 7 INFO odoo18e_llm odoo.addons.wd_agent.models.business_api_registry_model: Business API Registry synchronization completed: definitions=6 records=7 
+2026-12-18 08:34:55,126 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_business_api_is_independent_of_agent_object_crud_grants ... 
+2026-12-18 08:34:55,133 7 INFO odoo18e_llm odoo.addons.wd_agent.models.business_api_registry_model: Business API Registry synchronization completed: definitions=6 records=7 
+2026-12-18 08:34:55,173 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIAccess.test_concurrent_registry_sync_is_idempotent_across_cursors ... 
+
+SERVICE_RESTORE_HTTP=200

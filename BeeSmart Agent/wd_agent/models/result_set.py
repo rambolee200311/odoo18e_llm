@@ -1,11 +1,14 @@
 from datetime import timedelta
+import json
 import logging
 import uuid
+from itertools import islice
 from types import SimpleNamespace
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.osv import expression
+from .business_api_registry import business_api_handler_is_executing
 from .view_generator_utils import AgentInternalAccessError
 
 
@@ -189,6 +192,71 @@ class WdAgentResultSet(models.Model):
         return self.sudo().create(values)
 
     @api.model
+    def _create_business_api_dataset_internal(self, *, scope, columns, rows, run_key, summary):
+        """Persist trusted API rows as a current-user Dataset inside Dispatcher scope."""
+        if not business_api_handler_is_executing():
+            raise AccessError("Business API Datasets may only be created by the trusted Dispatcher.")
+        self.env["wd.agent.access"]._run_fresh_authorization_check(
+            "wd.agent.access", "_require_local_data_workspace_enabled",
+        )
+        self.env["wd.agent.access"]._check_agent_capability("agent.use")
+        self.env["wd.agent.api.registry"]._validate_dataset_scope_structure(scope)
+        if not isinstance(run_key, str) or not run_key:
+            raise ValidationError("A current Run is required for Business API Dataset delivery.")
+        if not isinstance(columns, list) or not columns or len(columns) > 32:
+            raise ValidationError("A Business API Dataset must have between 1 and 32 columns.")
+        if not isinstance(summary, dict):
+            raise ValidationError("A Business API Dataset summary must be an object.")
+
+        manifest = {
+            "version": 2,
+            "kind": "business_api",
+            "company_ids": list(scope["company_ids"]),
+            "models": {},
+            "business_api_scopes": [scope],
+        }
+        schema_json = {
+            "columns": columns,
+            "source": {
+                "kind": "business_api",
+                "api_code": scope["api_code"],
+                "query": scope["arguments"],
+                "summary": summary,
+            },
+        }
+        public_columns = [
+            {key: column[key] for key in ("key", "label", "type", "visible", "sortable", "searchable") if key in column}
+            for column in columns
+        ]
+        result_ref = uuid.uuid4().hex
+        with self.env.cr.savepoint():
+            header = self._create_internal(
+                run_key=run_key,
+                schema_json=schema_json,
+                result_ref=result_ref,
+                authorization_manifest=manifest,
+            )
+            iterator = iter(rows)
+            while True:
+                batch = list(islice(iterator, _ROW_BATCH_SIZE))
+                if not batch:
+                    break
+                self._create_rows_internal(result_ref, batch, run_key=run_key)
+            header.invalidate_recordset(["row_count"])
+            if header.row_count != self.env["wd.agent.result.row"].sudo().search_count([
+                ("result_set_id", "=", header.id), ("owner_id", "=", self.env.uid),
+            ]):
+                raise ValidationError("The complete Business API Dataset could not be persisted.")
+        return {
+            "result_ref": result_ref,
+            "row_count": header.row_count,
+            "schema": public_columns,
+            "source": {"api_code": scope["api_code"], "query": scope["arguments"]},
+            "summary": summary,
+            "delivery": "local_data_workspace",
+        }
+
+    @api.model
     def _get_header_internal(self, result_ref, run_key=None, validate_source=True):
         """Resolve only the current user's unexpired result for this run."""
         if not isinstance(result_ref, str) or not result_ref:
@@ -255,8 +323,9 @@ class WdAgentResultSet(models.Model):
         """Return the server-side union of validated source manifests."""
         models = {}
         companies = set()
+        business_api_scopes = {}
         for manifest in manifests:
-            if not isinstance(manifest, dict) or manifest.get("version") != 1:
+            if not isinstance(manifest, dict) or manifest.get("version") not in {1, 2}:
                 raise AgentInternalAccessError(
                     "The result reference is unavailable.", model=self._name,
                     field="authorization_manifest_json", operation="read",
@@ -264,21 +333,28 @@ class WdAgentResultSet(models.Model):
                     denial_reason="manifest_missing_or_unknown_version",
                     condition="each input Header must contain a supported server-side authorization manifest",
                 )
-            if set(manifest) != {"version", "kind", "company_ids", "models"}:
+            manifest_version = manifest.get("version")
+            expected_keys = {"version", "kind", "company_ids", "models"}
+            if manifest_version == 2:
+                expected_keys.add("business_api_scopes")
+            if set(manifest) != expected_keys:
                 raise AgentInternalAccessError(
                     "The result reference is unavailable.", model=self._name,
                     field="authorization_manifest_json", operation="read",
                     check_layer="local_data_workspace_manifest_integrity",
                     denial_reason="manifest_has_unknown_or_missing_keys",
-                    condition="a version 1 manifest must contain exactly version, kind, company_ids, and models",
+                    condition="the authorization manifest must contain exactly the keys for its declared version",
                 )
-            if manifest.get("kind") not in {"source", "derived", "internal"}:
+            allowed_kinds = {"source", "derived", "internal"} if manifest_version == 1 else {
+                "business_api", "derived", "internal",
+            }
+            if manifest.get("kind") not in allowed_kinds:
                 raise AgentInternalAccessError(
                     "The result reference is unavailable.", model=self._name,
                     field="authorization_manifest_json", operation="read",
                     check_layer="local_data_workspace_manifest_integrity",
                     denial_reason="manifest_kind_invalid",
-                    condition="manifest kind must be source, derived, or internal",
+                    condition="manifest kind must be valid for its authorization manifest version",
                 )
             company_ids = manifest.get("company_ids")
             if not isinstance(company_ids, list) or any(type(item) is not int or item <= 0 for item in company_ids):
@@ -290,6 +366,20 @@ class WdAgentResultSet(models.Model):
                     condition="manifest company_ids must be an array of positive Odoo IDs",
                 )
             companies.update(company_ids)
+            if manifest_version == 2:
+                scopes = manifest.get("business_api_scopes")
+                if not isinstance(scopes, list):
+                    raise AgentInternalAccessError(
+                        "The result reference is unavailable.", model=self._name,
+                        field="authorization_manifest_json", operation="read",
+                        check_layer="local_data_workspace_manifest_integrity",
+                        denial_reason="business_api_scopes_invalid",
+                        condition="version 2 business_api_scopes must be an array",
+                    )
+                for scope in scopes:
+                    self.env["wd.agent.api.registry"]._validate_dataset_scope_structure(scope)
+                    key = json.dumps(scope, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                    business_api_scopes[key] = scope
             source_models = manifest.get("models") or {}
             if not isinstance(source_models, dict):
                 raise AgentInternalAccessError(
@@ -341,9 +431,9 @@ class WdAgentResultSet(models.Model):
                         )
                     key = (relation["field"], relation["model"])
                     current["relations"].setdefault(key, set()).update(relation["record_ids"])
-        return {
-            "version": 1,
-            "kind": "derived" if models else "internal",
+        result = {
+            "version": 2 if business_api_scopes else 1,
+            "kind": "derived" if models or business_api_scopes else "internal",
             "company_ids": sorted(companies),
             "models": {
                 name: {"record_ids": sorted(value["record_ids"]),
@@ -355,6 +445,9 @@ class WdAgentResultSet(models.Model):
                 for name, value in sorted(models.items())
             },
         }
+        if business_api_scopes:
+            result["business_api_scopes"] = [business_api_scopes[key] for key in sorted(business_api_scopes)]
+        return result
 
     @api.model
     def _check_source_authorization(self, header, _fresh=False, _force_fresh=False):
@@ -381,18 +474,26 @@ class WdAgentResultSet(models.Model):
                 condition="the system administrator must enable Local Data Workspace",
             )
         manifest = header.authorization_manifest_json
-        if (not isinstance(manifest, dict) or manifest.get("version") != 1
-                or manifest.get("kind") not in {"source", "derived", "internal"}
+        manifest_version = manifest.get("version") if isinstance(manifest, dict) else None
+        expected_keys = {"version", "kind", "company_ids", "models"}
+        if manifest_version == 2:
+            expected_keys.add("business_api_scopes")
+        valid_kinds = {"source", "derived", "internal"} if manifest_version == 1 else {
+            "business_api", "derived", "internal",
+        }
+        if (not isinstance(manifest, dict) or manifest_version not in {1, 2}
+                or manifest.get("kind") not in valid_kinds
                 or not isinstance(manifest.get("models"), dict)
                 or not isinstance(manifest.get("company_ids"), list)
                 or any(type(item) is not int or item <= 0 for item in manifest.get("company_ids", []))
-                or set(manifest) != {"version", "kind", "company_ids", "models"}):
+                or set(manifest) != expected_keys
+                or (manifest_version == 2 and not isinstance(manifest.get("business_api_scopes"), list))):
             raise AgentInternalAccessError(
                 "The result reference is unavailable.", model=self._name,
                 field="authorization_manifest_json", operation="read",
                 check_layer="local_data_workspace_manifest_integrity",
                 denial_reason="manifest_missing_malformed_or_unsupported",
-                condition="a supported version 1 authorization manifest is required for every Dataset",
+                condition="a supported version 1 or 2 authorization manifest is required for every Dataset",
             )
         if set(manifest["company_ids"]) != set(header.company_ids_json or []):
             raise AgentInternalAccessError(
@@ -422,23 +523,24 @@ class WdAgentResultSet(models.Model):
                 denial_reason="source_company_not_currently_authorized",
                 condition="all source companies must remain in both the user's current companies and active Odoo company context",
             )
+        business_api_scopes = manifest.get("business_api_scopes", [])
         if manifest["kind"] == "internal":
-            if manifest["models"]:
+            if manifest["models"] or business_api_scopes:
                 raise AgentInternalAccessError(
                     "The result reference is unavailable.", model=self._name,
                     field="authorization_manifest_json", operation="read",
                     check_layer="local_data_workspace_manifest_integrity",
                     denial_reason="internal_manifest_contains_business_sources",
-                    condition="internal datasets are only valid when they contain no business source models",
+                    condition="internal datasets are only valid when they contain no business API or model sources",
                 )
             return True
-        if not manifest["models"]:
+        if not manifest["models"] and not business_api_scopes:
             raise AgentInternalAccessError(
                 "The result reference is unavailable.", model=self._name,
                 field="authorization_manifest_json", operation="read",
                 check_layer="local_data_workspace_manifest_integrity",
                 denial_reason="source_manifest_has_no_models",
-                condition="source and derived manifests must retain every ancestor source model, including empty query results",
+                condition="source and derived manifests must retain at least one API scope or model source, including empty query results",
             )
 
         access = self.env["wd.agent.access"]
@@ -530,6 +632,16 @@ class WdAgentResultSet(models.Model):
                     denial_reason="source_access_no_longer_authorized",
                     condition="current Agent Object Access, ACL, field access, Record Rules and company scope must permit every recorded source ID and field path",
                 ) from exc
+        if manifest["kind"] == "business_api" and (manifest_version != 2 or len(business_api_scopes) != 1 or manifest["models"]):
+            raise AgentInternalAccessError(
+                "The result reference is unavailable.", model=self._name,
+                field="authorization_manifest_json", operation="read",
+                check_layer="local_data_workspace_manifest_integrity",
+                denial_reason="business_api_manifest_shape_invalid",
+                condition="a base Business API Dataset must contain exactly one trusted API scope and no inferred ORM source models",
+            )
+        for scope in business_api_scopes:
+            self.env["wd.agent.api.registry"]._check_dataset_scope_manifest(scope)
         return True
 
     def _set_authorization_manifest_internal(self, header_id, manifest):

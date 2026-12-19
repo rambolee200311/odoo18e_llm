@@ -275,9 +275,9 @@ class TestWdAgentKnowledgeTransfer(TransactionCase):
             "shared_user_ids": [(6, 0, [self.regular_user.id])],
         })
         access_model = self.env["wd.agent.access"].sudo()
-        api_access_model = self.env["wd.agent.api.access"].sudo()
+        api_registry_model = self.env["wd.agent.api.registry"].sudo()
         agent_access_before = access_model.search([]).read(["model_id", "perm_read", "perm_create", "perm_write", "perm_unlink", "active"])
-        api_access_before = api_access_model.search([]).read(["api_code", "enabled"])
+        api_registry_before = api_registry_model.search([]).read(["api_code", "enabled"])
         access_xmlids = self.env["ir.model.data"].sudo().search([
             ("module", "=", "wd_agent"), ("model", "=", "ir.model.access"),
         ]).mapped("res_id")
@@ -298,7 +298,7 @@ class TestWdAgentKnowledgeTransfer(TransactionCase):
         self.assertEqual(private_skill.owner_id, self.admin)
         self.assertEqual(private_skill.shared_user_ids, self.regular_user)
         self.assertEqual(access_model.search([]).read(["model_id", "perm_read", "perm_create", "perm_write", "perm_unlink", "active"]), agent_access_before)
-        self.assertEqual(api_access_model.search([]).read(["api_code", "enabled"]), api_access_before)
+        self.assertEqual(api_registry_model.search([]).read(["api_code", "enabled"]), api_registry_before)
         self.assertEqual(
             self.env["ir.model.access"].sudo().browse(access_xmlids).exists().read([
                 "model_id", "group_id", "perm_read", "perm_write", "perm_create", "perm_unlink",

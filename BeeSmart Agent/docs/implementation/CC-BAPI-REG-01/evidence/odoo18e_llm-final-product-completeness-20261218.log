@@ -1,0 +1,1959 @@
+time="2026-12-18T18:38:21+08:00" level=warning msg="Found orphan containers (cc01-l1-l2-run-09, cc01-l1-l2-run-08, cc01-l1-l2-run-07, cc01-l1-l2-run-06, cc01-l1-l2-run-05, cc01-l1-l2-run-04, cc01-l1-l2-run-03, cc01-test-debug, cc01-one-shot, bee-kei-target-ui, bee-kei-source-ui) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container bee-smart-ipcc03-l2-odoo-run-e79f8aeb6a25 Creating 
+ Container bee-smart-ipcc03-l2-odoo-run-e79f8aeb6a25 Created 
+Docker Odoo config ready for database=odoo18e_llm, db_host=host.docker.internal:5555
+Only runtime paths, bind address, log target and cron worker count are adapted.
+2026-12-18 10:38:21,566 7 INFO ? odoo: Odoo version 18.0+e-20250619 
+2026-12-18 10:38:21,567 7 INFO ? odoo: Using configuration file at /tmp/odoo-ipcc03-l2.conf 
+2026-12-18 10:38:21,567 7 INFO ? odoo: addons paths: ['/workspace/odoo/addons', '/workspace/addons', '/workspace/queue', '/workspace/odoo-llm', '/workspace/office_engine', '/workspace/bee_addons'] 
+2026-12-18 10:38:21,567 7 INFO ? odoo: database: odoo@host.docker.internal:5555 
+2026-12-18 10:38:21,621 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltopdf to print a pdf version of the reports. 
+2026-12-18 10:38:21,622 7 INFO ? odoo.addons.base.models.ir_actions_report: You need Wkhtmltoimage to generate images from html. 
+2026-12-18 10:38:21,692 7 INFO ? odoo.service.server: HTTP service (werkzeug) running on 462d2fa066a7:8092 
+2026-12-18 10:38:21,701 7 INFO odoo18e_llm odoo.tests.common: Importing test framework 
+2026-12-18 10:38:21,729 7 INFO odoo18e_llm odoo.modules.loading: loading 1 modules... 
+2026-12-18 10:38:21,732 7 INFO odoo18e_llm odoo.modules.loading: 1 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-18 10:38:21,742 7 INFO odoo18e_llm odoo.modules.loading: updating modules list 
+2026-12-18 10:38:21,745 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on [] to user __system__ #1 via n/a 
+2026-12-18 10:38:23,958 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_upgrade on ['BeeSmart Agent', 'BeeSmart Agent Business API Test Fixtures'] to user __system__ #1 via n/a 
+2026-12-18 10:38:23,958 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.update_list on ['BeeSmart Agent', 'BeeSmart Agent Business API Test Fixtures'] to user __system__ #1 via n/a 
+2026-12-18 10:38:24,530 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: ALLOW access to module.button_install on [] to user __system__ #1 via n/a 
+2026-12-18 10:38:24,553 7 INFO odoo18e_llm odoo.modules.loading: loading 193 modules... 
+2026-12-18 10:38:24,565 7 WARNING odoo18e_llm odoo.addons.attachment_indexation.models.ir_attachment: Attachment indexation of PDF documents is unavailable because the 'pdfminer' Python library cannot be found on the system. You may install it from https://pypi.org/project/pdfminer.six/ (e.g. `pip3 install pdfminer.six`) 
+2026-12-18 10:38:24,788 7 INFO odoo18e_llm odoo.addons.queue_job.post_load: Apply Request._get_session_and_dbname monkey patch to capture db from request with multiple databases 
+2026-12-18 10:38:24,880 7 INFO odoo18e_llm odoo.modules.loading: Loading module wd_agent (68/193) 
+2026-12-18 10:38:24,994 7 INFO odoo18e_llm odoo.modules.registry: module wd_agent: creating or updating database tables 
+2026-12-18 10:38:25,132 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-18 10:38:25,132 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-18 10:38:25,133 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-18 10:38:25,142 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/security/ir.model.access.csv 
+2026-12-18 10:38:25,308 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/security/wd_agent_rules.xml 
+2026-12-18 10:38:25,375 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/data/view_generator_cron.xml 
+2026-12-18 10:38:25,381 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/wd_agent_views.xml 
+2026-12-18 10:38:25,391 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/object_access_views.xml 
+2026-12-18 10:38:25,420 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/business_api_registry_views.xml 
+2026-12-18 10:38:25,438 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/knowledge_catalog_views.xml 
+2026-12-18 10:38:25,466 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/knowledge_transfer_views.xml 
+2026-12-18 10:38:25,476 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/pricing_views.xml 
+2026-12-18 10:38:25,493 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1850, 1851] 
+2026-12-18 10:38:25,499 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/analytics_views.xml 
+2026-12-18 10:38:25,515 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1852, 1853, 1854, 1855] 
+2026-12-18 10:38:25,529 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted ir.actions.act_window.view records with IDs: [1856, 1857] 
+2026-12-18 10:38:25,546 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent/views/res_config_settings_views.xml 
+2026-12-18 10:38:25,566 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: module wd_agent: no translation for language zh_CN 
+2026-12-18 10:38:25,598 7 INFO odoo18e_llm odoo.modules.loading: Module wd_agent loaded in 0.72s, 993 queries (+993 other) 
+2026-12-18 10:38:25,862 7 INFO odoo18e_llm odoo.modules.loading: Loading module wd_agent_api_test (77/193) 
+2026-12-18 10:38:25,928 7 INFO odoo18e_llm odoo.modules.registry: module wd_agent_api_test: creating or updating database tables 
+2026-12-18 10:38:26,001 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-18 10:38:26,001 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-18 10:38:26,002 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-18 10:38:26,005 7 INFO odoo18e_llm odoo.modules.loading: loading wd_agent_api_test/security/ir.model.access.csv 
+2026-12-18 10:38:26,015 7 INFO odoo18e_llm odoo.addons.base.models.ir_module: module wd_agent_api_test: no translation for language zh_CN 
+2026-12-18 10:38:26,021 7 INFO odoo18e_llm odoo.modules.loading: Module wd_agent_api_test loaded in 0.16s, 111 queries (+111 other) 
+2026-12-18 10:38:26,167 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff93af0040, file '/workspace/office_engine/office_engine_odoo/models/llm_thread.py', line 14, code <module>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/__init__.py", line 2, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/models/__init__.py", line 4, in <module>
+    from . import llm_thread
+  File "<frozen importlib._bootstrap>", line 1232, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/workspace/office_engine/office_engine_odoo/models/llm_thread.py", line 14, in <module>
+    _REJECT_MESSAGE = _(
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:26,538 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.inbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 4, in <module>
+    from . import inbound_order
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 10, in <module>
+    class InboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/inbound_order.py", line 202, in InboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-18 10:38:26,540 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.outbound_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 6, in <module>
+    from . import outbound_order
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 19, in <module>
+    class OutboundOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/outbound_order.py", line 235, in OutboundOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-18 10:38:26,545 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.my_api_user is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 20, in <module>
+    from . import my_api_user
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 10, in <module>
+    class DepotAPIUser(models.Model):
+  File "/workspace/addons/worlddepot/models/my_api_user.py", line 75, in DepotAPIUser
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-18 10:38:26,551 7 WARNING odoo18e_llm py.warnings: /workspace/odoo/api.py:482: DeprecationWarning: The model odoo.addons.worlddepot.models.transfer_order is not overriding the create method in batch
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1361, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module)
+  File "/opt/python/3.11/lib/python3.11/site-packages/decorator.py", line 232, in fun
+    return caller(func, *(extras + args), **kw)
+  File "/workspace/odoo/tools/func.py", line 97, in locked
+    return func(inst, *args, **kwargs)
+  File "/workspace/odoo/modules/registry.py", line 129, in new
+    odoo.modules.load_modules(registry, force_demo, status, update_module)
+  File "/workspace/odoo/modules/loading.py", line 480, in load_modules
+    processed_modules += load_marked_modules(env, graph,
+  File "/workspace/odoo/modules/loading.py", line 365, in load_marked_modules
+    loaded, processed = load_module_graph(
+  File "/workspace/odoo/modules/loading.py", line 186, in load_module_graph
+    load_openerp_module(package.name)
+  File "/workspace/odoo/modules/module.py", line 384, in load_openerp_module
+    __import__(qualname)
+  File "/workspace/addons/worlddepot/__init__.py", line 4, in <module>
+    from . import models
+  File "/workspace/addons/worlddepot/models/__init__.py", line 36, in <module>
+    from . import transfer_order
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 10, in <module>
+    class TransferOrder(models.Model):
+  File "/workspace/addons/worlddepot/models/transfer_order.py", line 78, in TransferOrder
+    @api.model
+  File "/workspace/odoo/api.py", line 429, in model
+    return model_create_single(method)
+  File "/workspace/odoo/api.py", line 482, in model_create_single
+    warnings.warn(
+ 
+2026-12-18 10:38:26,616 7 INFO odoo18e_llm odoo.modules.loading: 193 modules loaded in 2.06s, 1104 queries (+1104 extra) 
+2026-12-18 10:38:26,619 7 INFO odoo18e_llm odoo.modules.loading: loading 193 modules... 
+2026-12-18 10:38:26,619 7 INFO odoo18e_llm odoo.modules.loading: 193 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-18 10:38:26,621 7 INFO odoo18e_llm odoo.modules.loading: loading 193 modules... 
+2026-12-18 10:38:26,621 7 INFO odoo18e_llm odoo.modules.loading: 193 modules loaded in 0.00s, 0 queries (+0 extra) 
+2026-12-18 10:38:26,764 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,764 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,764 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,765 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,765 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,765 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,767 7 WARNING odoo18e_llm odoo.fields: pickup.container.line.container_type: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,778 7 WARNING odoo18e_llm odoo.fields: Field stock.location.is_bonded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,779 7 WARNING odoo18e_llm odoo.fields: Field stock.picking.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,779 7 WARNING odoo18e_llm odoo.fields: Field stock.package.destination.pallet_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field statement.period.state: unknown parameter 'track_visibility', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.quantity: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.weight_total: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_inbound_handling: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_scanning: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,782 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.owner: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pick_type: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.adr: unknown parameter 'stock', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.info.is_loaded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.product.lot_id with unknown comodel_name 'stock.production.lot' 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.line.product: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,783 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,784 7 WARNING odoo18e_llm odoo.fields: Field sunrise.stock.report.line.lifecycle_start_datetime: unknown parameter 'oldname', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,785 7 WARNING odoo18e_llm odoo.fields: Field portbase.webhook.log.process_status: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,785 7 WARNING odoo18e_llm odoo.fields: Field statement.period.handover_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,785 7 WARNING odoo18e_llm odoo.fields: Field statement.period.clearance_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,785 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.ata: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,785 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_a: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,785 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_id: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,855 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,855 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,855 7 WARNING odoo18e_llm odoo.fields: operation.order.clearance.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,856 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.statement_period_id_state: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,856 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.quotation_tab_category: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,856 7 WARNING odoo18e_llm odoo.fields: operation.order.handover.charge.line.charge_item_operation_type: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,858 7 WARNING odoo18e_llm odoo.fields: pickup.container.line.container_type: selection attribute will be ignored as the field is related 
+2026-12-18 10:38:26,869 7 WARNING odoo18e_llm odoo.fields: Field stock.location.is_bonded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,869 7 WARNING odoo18e_llm odoo.fields: Field stock.picking.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,870 7 WARNING odoo18e_llm odoo.fields: Field stock.package.destination.pallet_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,872 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,872 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,872 7 WARNING odoo18e_llm odoo.fields: Field statement.period.state: unknown parameter 'track_visibility', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.quantity: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.weight_total: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_inbound_handling: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_handling_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.is_scanning: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_price: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.product.inbound_scanning_charge: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.products.pallet.project_name: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.inbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.owner: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pick_type: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.project_name: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.product.adr: unknown parameter 'stock', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,873 7 WARNING odoo18e_llm odoo.fields: Field world.depot.outbound.order.pack.info.is_loaded: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,874 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.warehouse: unknown parameter 'stored', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,874 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.line.product: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,874 7 WARNING odoo18e_llm odoo.fields: Field world.depot.transfer.order.docs.doc_type: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,874 7 WARNING odoo18e_llm odoo.fields: Field sunrise.stock.report.line.lifecycle_start_datetime: unknown parameter 'oldname', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,875 7 WARNING odoo18e_llm odoo.fields: Field portbase.webhook.log.process_status: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,875 7 WARNING odoo18e_llm odoo.fields: Field statement.period.handover_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,875 7 WARNING odoo18e_llm odoo.fields: Field statement.period.clearance_order_lines: unknown parameter 'ondelete', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,875 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.ata: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,875 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_a: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:26,875 7 WARNING odoo18e_llm odoo.fields: Field waybill.arrival.wizard.terminal_id: unknown parameter 'tracking', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+2026-12-18 10:38:27,027 7 INFO odoo18e_llm odoo.modules.loading: Model wd.agent.api.access is declared but cannot be loaded! (Perhaps a module was partially removed or renamed) 
+2026-12-18 10:38:27,054 7 INFO odoo18e_llm odoo.modules.registry: verifying fields for every extended model 
+2026-12-18 10:38:27,197 7 INFO odoo18e_llm odoo.modules.registry: Models have no table: column.filter.field.info. 
+2026-12-18 10:38:27,197 7 INFO odoo18e_llm odoo.modules.registry: Recreate table of model column.filter.field.info. 
+2026-12-18 10:38:27,198 7 ERROR odoo18e_llm odoo.modules.registry: Model column.filter.field.info has no table. 
+2026-12-18 10:38:27,662 7 INFO odoo18e_llm odoo.modules.loading: Modules loaded. 
+2026-12-18 10:38:27,869 7 INFO odoo18e_llm odoo.modules.registry: Registry changed, signaling through the database 
+2026-12-18 10:38:27,869 7 INFO odoo18e_llm odoo.modules.registry: Registry loaded in 6.177s 
+2026-12-18 10:38:27,869 7 INFO odoo18e_llm odoo.service.server: Starting post tests 
+2026-12-18 10:38:27,872 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_agent_cannot_manage_registry_as_admin_even_with_object_access_grant ... 
+2026-12-18 10:38:27,928 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_analysis_reads_related_source_without_executing_business_method ... 
+2026-12-18 10:38:27,965 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_api_code_default_deny_and_immutable_contract_fields ... 
+2026-12-18 10:38:27,987 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_code_and_generated_function_name_are_unique_and_bounded ... 
+2026-12-18 10:38:28,003 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_dispatch_denies_disabled_api_and_reports_clear_error ... 
+2026-12-18 10:38:28,014 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_enabled_api_dispatch_returns_declared_shape ... 
+2026-12-18 10:38:28,029 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_existing_api_can_be_reanalyzed_without_overwriting_or_changing_enablement ... 
+2026-12-18 10:38:28,049 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_function_discovery_uses_only_enabled_definitions_and_full_guidance ... 
+2026-12-18 10:38:28,069 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_invalid_or_arbitrary_methods_and_schemas_are_rejected ... 
+2026-12-18 10:38:28,083 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff93682880, file '/workspace/bee_addons/wd_agent/models/business_api_registry_model.py', line 60, code _schema_from_text> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 277, in test_invalid_or_arbitrary_methods_and_schemas_are_rejected
+    row.write({"parameters_schema": json.dumps({"type": "array", "items": {"type": "string"}})})
+  File "/workspace/bee_addons/wd_agent/models/business_api_registry_model.py", line 277, in write
+    _schema_from_text(vals["parameters_schema"], input_schema=True)
+  File "/workspace/bee_addons/wd_agent/models/business_api_registry_model.py", line 60, in _schema_from_text
+    raise ValidationError(_("Input Schema must describe a JSON object."))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,086 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff93680660, file '/workspace/bee_addons/wd_agent/models/business_api_registry_model.py', line 67, code check_refs> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 279, in test_invalid_or_arbitrary_methods_and_schemas_are_rejected
+    row.write({"output_schema": json.dumps({"$ref": "https://example.invalid/schema.json"})})
+  File "/workspace/bee_addons/wd_agent/models/business_api_registry_model.py", line 279, in write
+    _schema_from_text(vals["output_schema"])
+  File "/workspace/bee_addons/wd_agent/models/business_api_registry_model.py", line 75, in _schema_from_text
+    check_refs(schema)
+  File "/workspace/bee_addons/wd_agent/models/business_api_registry_model.py", line 67, in check_refs
+    raise ValidationError(_("Only local JSON Schema references are supported."))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,086 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_management_models_and_analysis_are_admin_only_and_agent_protected ... 
+2026-12-18 10:38:28,288 7 INFO odoo18e_llm odoo.addons.base.models.ir_model: Access Denied by ACLs for operation: read, uid: 2725, model: wd.agent.api.registry 
+2026-12-18 10:38:28,298 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_native_import_export_ignores_imported_grant_and_derived_values ... 
+2026-12-18 10:38:28,575 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_nested_json_schema_input_output_and_handler_validation ... 
+2026-12-18 10:38:28,604 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_one_trusted_method_can_have_independent_api_codes ... 
+2026-12-18 10:38:28,617 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_provider_addon_name_must_follow_installed_module_identifier_rules ... 
+2026-12-18 10:38:28,618 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_run_function_call_logs_trace_identity_and_redacted_shapes ... 
+2026-12-18 10:38:28,741 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91bdbd30, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 173, in fake_stream
+    ledger.start_response(_kwargs["run_id"], _kwargs["request_seq"], _kwargs["model"])
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 280, in start_response
+    return self._write_independently("start_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 277, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,746 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91bdbc60, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 320, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 351, in write
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 353, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._record_finalized(response),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 319, in _record_finalized
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 320, in <genexpr>
+    (_as_decimal(line.get("amount_usd_decimal") or "0", _("Cost amount"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,758 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91bda5a0, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 360, in write
+    self._refresh_run_aggregates(env, run, alert_response=response)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,777 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91bda5a0, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 630, in run_turn
+    usage_ledger.record_function_elapsed(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 389, in record_function_elapsed
+    return self._write_independently("record_function_elapsed", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 386, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,782 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91bda5a0, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 641, in run_turn
+    usage_ledger.record_function_elapsed(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 389, in record_function_elapsed
+    return self._write_independently("record_function_elapsed", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 386, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,791 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04450, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 173, in fake_stream
+    ledger.start_response(_kwargs["run_id"], _kwargs["request_seq"], _kwargs["model"])
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 280, in start_response
+    return self._write_independently("start_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 277, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,792 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04450, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 173, in fake_stream
+    ledger.start_response(_kwargs["run_id"], _kwargs["request_seq"], _kwargs["model"])
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 280, in start_response
+    return self._write_independently("start_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 277, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,796 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04380, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 320, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 351, in write
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 353, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._record_finalized(response),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 319, in _record_finalized
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 320, in <genexpr>
+    (_as_decimal(line.get("amount_usd_decimal") or "0", _("Cost amount"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,805 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c045f0, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 360, in write
+    self._refresh_run_aggregates(env, run, alert_response=response)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,805 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c045f0, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 360, in write
+    self._refresh_run_aggregates(env, run, alert_response=response)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,811 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04380, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 647, in run_turn
+    usage_ledger.finish_run(run_id, "completed", round(elapsed_seconds * 1000))
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 411, in finish_run
+    return self._write_independently("finish_run", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 408, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,811 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04380, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 198, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    success_logs = self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 647, in run_turn
+    usage_ledger.finish_run(run_id, "completed", round(elapsed_seconds * 1000))
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 411, in finish_run
+    return self._write_independently("finish_run", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 408, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,897 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04a00, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 173, in fake_stream
+    ledger.start_response(_kwargs["run_id"], _kwargs["request_seq"], _kwargs["model"])
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 280, in start_response
+    return self._write_independently("start_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 277, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,905 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04790, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 320, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 351, in write
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 353, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._record_finalized(response),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 319, in _record_finalized
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 320, in <genexpr>
+    (_as_decimal(line.get("amount_usd_decimal") or "0", _("Cost amount"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,916 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04790, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 360, in write
+    self._refresh_run_aggregates(env, run, alert_response=response)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,924 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91bda5a0, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 630, in run_turn
+    usage_ledger.record_function_elapsed(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 389, in record_function_elapsed
+    return self._write_independently("record_function_elapsed", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 386, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,927 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91bda5a0, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 641, in run_turn
+    usage_ledger.record_function_elapsed(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 389, in record_function_elapsed
+    return self._write_independently("record_function_elapsed", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 386, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,936 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04860, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 173, in fake_stream
+    ledger.start_response(_kwargs["run_id"], _kwargs["request_seq"], _kwargs["model"])
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 280, in start_response
+    return self._write_independently("start_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 277, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,936 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04860, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 173, in fake_stream
+    ledger.start_response(_kwargs["run_id"], _kwargs["request_seq"], _kwargs["model"])
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 280, in start_response
+    return self._write_independently("start_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 277, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,940 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04a00, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 320, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 351, in write
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 353, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._record_finalized(response),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 319, in _record_finalized
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 320, in <genexpr>
+    (_as_decimal(line.get("amount_usd_decimal") or "0", _("Cost amount"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,949 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04790, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 360, in write
+    self._refresh_run_aggregates(env, run, alert_response=response)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,949 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04790, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 499, in run_turn
+    response = yield from self._stream_response(
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 174, in fake_stream
+    ledger.finish_response(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 363, in finish_response
+    return self._write_independently("finish_response", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 360, in write
+    self._refresh_run_aggregates(env, run, alert_response=response)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,955 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04a00, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 647, in run_turn
+    usage_ledger.finish_run(run_id, "completed", round(elapsed_seconds * 1000))
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 411, in finish_run
+    return self._write_independently("finish_run", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 408, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,955 7 WARNING odoo18e_llm odoo.tools.translate: no translation language detected, skipping translation <frame at 0xffff91c04a00, file '/workspace/bee_addons/wd_agent/models/pricing.py', line 380, code <genexpr>> 
+Stack (most recent call last):
+  File "/workspace/odoo-bin", line 8, in <module>
+    odoo.cli.main()
+  File "/workspace/odoo/cli/command.py", line 66, in main
+    o.run(args)
+  File "/workspace/odoo/cli/server.py", line 182, in run
+    main(args)
+  File "/workspace/odoo/cli/server.py", line 175, in main
+    rc = odoo.service.server.start(preload=preload, stop=stop)
+  File "/workspace/odoo/service/server.py", line 1457, in start
+    rc = server.run(preload, stop)
+  File "/workspace/odoo/service/server.py", line 622, in run
+    rc = preload_registries(preload)
+  File "/workspace/odoo/service/server.py", line 1388, in preload_registries
+    result = loader.run_suite(post_install_suite, global_report=registry._assertion_report)
+  File "/workspace/odoo/tests/loader.py", line 118, in run_suite
+    suite(results)
+  File "/opt/python/3.11/lib/python3.11/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/suite.py", line 47, in run
+    test(result)
+  File "/opt/python/3.11/lib/python3.11/unittest/case.py", line 678, in __call__
+    return self.run(*args, **kwds)
+  File "/workspace/odoo/tests/common.py", line 346, in run
+    super().run(result)
+  File "/workspace/odoo/tests/case.py", line 216, in run
+    self._callTestMethod(testMethod)
+  File "/workspace/odoo/tests/case.py", line 184, in _callTestMethod
+    method()
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 212, in test_run_function_call_logs_trace_identity_and_redacted_shapes
+    self._run_fake_api_call(row, {"name": "Sensitive Customer Name"})
+  File "/workspace/bee_addons/wd_agent_api_test/tests/test_business_api_access.py", line 188, in _run_fake_api_call
+    events = list(self.runtime.run_turn(thread, message))
+  File "/workspace/bee_addons/wd_agent/models/agent_runtime.py", line 647, in run_turn
+    usage_ledger.finish_run(run_id, "completed", round(elapsed_seconds * 1000))
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 411, in finish_run
+    return self._write_independently("finish_run", run_id, write)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 189, in _write_independently
+    result = callback(ledger_env)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 408, in write
+    self._refresh_run_aggregates(env, run)
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 536, in _refresh_run_aggregates
+    self._nonblocking_cost_operation(
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 553, in _nonblocking_cost_operation
+    callback()
+  File "/workspace/bee_addons/wd_agent/models/usage_ledger.py", line 538, in <lambda>
+    lambda: env["wd.agent.usage.cost.service"]._refresh_run_summary(run),
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 379, in _refresh_run_summary
+    subtotal = _decimal_sum(
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 45, in _decimal_sum
+    return sum(values, _ZERO)
+  File "/workspace/bee_addons/wd_agent/models/pricing.py", line 380, in <genexpr>
+    (_as_decimal(snapshot.known_subtotal_usd_decimal or "0", _("Known subtotal"))
+  File "/workspace/odoo/tools/translate.py", line 621, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/workspace/odoo/tools/translate.py", line 610, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/workspace/odoo/tools/translate.py", line 601, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+2026-12-18 10:38:28,963 7 INFO odoo18e_llm odoo.models.unlink: User #1 deleted wd.agent.usage.run records with IDs: [709, 708] 
+2026-12-18 10:38:28,964 7 INFO odoo18e_llm odoo.addons.wd_agent_api_test.tests.test_business_api_access: Starting TestBusinessAPIRegistry.test_runtime_instruction_covers_autonomous_selection_and_skill_boundary ... 
+2026-12-18 10:38:28,980 7 INFO odoo18e_llm odoo.addons.base.models.ir_attachment: filestore gc 1 checked, 1 removed 
+2026-12-18 10:38:28,980 7 INFO odoo18e_llm odoo.service.server: 16 post-tests in 1.11s, 1312 queries 
+2026-12-18 10:38:28,980 7 INFO odoo18e_llm odoo.tests.stats: wd_agent_api_test: 18 tests 1.11s 1312 queries 
+2026-12-18 10:38:28,980 7 INFO odoo18e_llm odoo.tests.result: 0 failed, 0 error(s) of 16 tests when loading database 'odoo18e_llm' 
+2026-12-18 10:38:28,980 7 INFO odoo18e_llm odoo.service.server: Initiating shutdown 
+2026-12-18 10:38:28,980 7 INFO odoo18e_llm odoo.service.server: Hit CTRL-C again or send a second signal to force the shutdown. 
+2026-12-18 10:38:29,285 7 INFO odoo18e_llm odoo.sql_db: ConnectionPool(read/write;used=0/count=0/max=64): Closed 2 connections  

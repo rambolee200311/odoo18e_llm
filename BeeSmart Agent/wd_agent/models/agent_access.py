@@ -27,7 +27,9 @@ _PROTECTED_MODELS = frozenset({
     "ir.actions.server",
     "base.automation",
     "wd.agent.access",
-    "wd.agent.api.access",
+    "wd.agent.api.registry",
+    "wd.agent.api.method.wizard",
+    "wd.agent.api.analysis.wizard",
 })
 
 _CAPABILITY_GROUPS = {

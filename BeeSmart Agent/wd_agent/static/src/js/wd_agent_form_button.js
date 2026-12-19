@@ -23,6 +23,6 @@ patch(FormController.prototype, {
     },
 
     get showWdAgentButton() {
-        return !["wd.agent.access", "wd.agent.api.access"].includes(this.props.resModel);
+        return !["wd.agent.access", "wd.agent.api.registry", "wd.agent.api.method.wizard", "wd.agent.api.analysis.wizard"].includes(this.props.resModel);
     },
 });

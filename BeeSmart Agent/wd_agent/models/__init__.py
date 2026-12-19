@@ -13,4 +13,4 @@ from . import local_script_executor
 from . import knowledge_catalog
 from . import knowledge_transfer
 from . import agent_access
-from . import business_api_access
+from . import business_api_registry_model

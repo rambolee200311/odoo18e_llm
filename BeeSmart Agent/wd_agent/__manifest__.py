@@ -1,10 +1,10 @@
 {
     "name": "BeeSmart Agent",
-    "version": "18.0.1.0.51",
+    "version": "18.0.1.0.53",
     "summary": "Odoo-native intelligent business execution and extension platform",
     "license": "LGPL-3",
     "depends": ["base", "web", "onlyoffice_odoo"],
-    "external_dependencies": {"python": ["openai"]},
+    "external_dependencies": {"python": ["openai", "jsonschema"]},
     "post_init_hook": "post_init_hook",
     "data": [
         "security/ir.model.access.csv",
@@ -12,7 +12,7 @@
         "data/view_generator_cron.xml",
         "views/wd_agent_views.xml",
         "views/object_access_views.xml",
-        "views/business_api_access_views.xml",
+        "views/business_api_registry_views.xml",
         "views/knowledge_catalog_views.xml",
         "views/knowledge_transfer_views.xml",
         "views/pricing_views.xml",

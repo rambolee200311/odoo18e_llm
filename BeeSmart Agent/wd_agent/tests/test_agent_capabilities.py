@@ -17,7 +17,7 @@ from ..models.agent_access import (
     AgentObjectAccessError,
     WdAgentAccess,
 )
-from ..models.business_api_access import BusinessAPIError
+from ..models.business_api_registry import BusinessAPIError
 from ..models.agent_runtime import WdAgentRuntime
 from ..models import agent_access as agent_access_module
 from ..models.knowledge_catalog import _is_knowledge_admin
@@ -119,7 +119,7 @@ class TestWdAgentCapabilities(TransactionCase):
         names = {item.get("name") for item in defaults}
         self.assertNotIn("code_interpreter", {item.get("type") for item in defaults})
         self.assertNotIn("export_records", names)
-        self.assertTrue({"transform_result", "execute_local_script", "create_dataset_view"}.isdisjoint(names))
+        self.assertTrue({"transform_result", "execute_local_script", "create_dataset_view", "export_dataset_xlsx"}.isdisjoint(names))
         search = next(item for item in defaults if item.get("name") == "search_records")
         self.assertEqual(
             search["parameters"]["properties"]["result_mode"]["enum"], ["sample"],
@@ -133,6 +133,7 @@ class TestWdAgentCapabilities(TransactionCase):
         self.assertIn("export_records", hosted_names)
         self.assertNotIn("transform_result", hosted_names)
         self.assertNotIn("execute_local_script", hosted_names)
+        self.assertNotIn("export_dataset_xlsx", hosted_names)
 
         params.set_param("wd_agent.hosted_ci_runtime_enabled", "False")
         params.set_param("wd_agent.local_data_workspace_enabled", "True")
@@ -140,7 +141,7 @@ class TestWdAgentCapabilities(TransactionCase):
         workspace_names = {item.get("name") for item in workspace_only}
         self.assertNotIn("code_interpreter", {item.get("type") for item in workspace_only})
         self.assertNotIn("export_records", workspace_names)
-        self.assertTrue({"transform_result", "execute_local_script", "create_dataset_view"}.issubset(workspace_names))
+        self.assertTrue({"transform_result", "execute_local_script", "create_dataset_view", "export_dataset_xlsx"}.issubset(workspace_names))
         search = next(item for item in workspace_only if item.get("name") == "search_records")
         self.assertEqual(
             search["parameters"]["properties"]["result_mode"]["enum"], ["sample", "local"],

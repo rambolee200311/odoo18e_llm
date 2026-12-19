@@ -7,9 +7,6 @@ class ResPartner(models.Model):
     @api.model
     def _agent_api_lookup_address(self, name):
         """Test-only private adapter; Odoo public RPC cannot invoke this entry."""
-        self.env["wd.agent.api.access"]._check_api_access(
-            "partner.lookup_address", {"name": name},
-        )
         return self._api_lookup_address_impl(name)
 
     def _api_lookup_address_impl(self, name):
