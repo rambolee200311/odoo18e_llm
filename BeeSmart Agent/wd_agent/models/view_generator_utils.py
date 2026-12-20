@@ -97,6 +97,8 @@ def build_result_list_arch(columns, order, displayed_keys=None):
         if key not in displayed_keys and column["slot"] not in sorted_slots:
             continue
         attributes = {"name": column["slot"], "string": column["label"]}
+        if column.get("type") == "url":
+            attributes["widget"] = "url"
         if key not in displayed_keys:
             attributes["invisible"] = "1"
         ET.SubElement(root, "field", attributes)

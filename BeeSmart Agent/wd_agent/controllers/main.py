@@ -186,11 +186,18 @@ class WdAgentController(http.Controller):
         dbname = request.cr.dbname
         uid = request.env.uid
         context = dict(request.env.context)
+        runtime_browser_origin = request.httprequest.headers.get("Origin", "")
+        runtime_request_origin = request.httprequest.host_url
 
         def stream():
             request_started_at = time.monotonic()
             with Registry(dbname).cursor() as cr:
-                env = api.Environment(cr, uid, context)
+                runtime_context = {
+                    **context,
+                    "_wd_agent_runtime_browser_origin": runtime_browser_origin,
+                    "_wd_agent_runtime_request_origin": runtime_request_origin,
+                }
+                env = api.Environment(cr, uid, runtime_context)
                 try:
                     thread = env["wd.agent.thread"].browse(thread_id).exists()
                     if not thread:

@@ -80,6 +80,22 @@ class TestBusinessAPIRegistry(TransactionCase):
         else:
             self.access.create(values)
 
+    def test_method_picker_lists_and_validates_trusted_methods(self):
+        api = self._make_api("_agent_api_test_alternative")
+        wizard = self.env["wd.agent.api.method.wizard"].with_user(self.admin).create({
+            "registry_id": api.id,
+            "method_name": "_agent_api_test_alternative",
+        })
+        self.assertIn("_agent_api_test_alternative", wizard.available_methods.splitlines())
+        wizard.write({"method_name": "_agent_api_untrusted"})
+        with self.assertRaises(ValidationError):
+            wizard.action_apply()
+        wizard.write({"method_name": "_agent_api_test_alternative"})
+        wizard.action_apply()
+        self.assertEqual(api.method_name, "_agent_api_test_alternative")
+        view = self.env.ref("wd_agent.view_wd_agent_api_method_wizard_form")
+        self.assertIn("available_methods", view.arch_db)
+
     def test_api_code_default_deny_and_immutable_contract_fields(self):
         row = self._make_api("_agent_api_test_alternative")
         self.assertFalse(row.enabled)

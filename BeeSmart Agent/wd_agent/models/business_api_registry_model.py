@@ -1156,15 +1156,15 @@ class WdAgentAPIMethodWizard(models.TransientModel):
     _description = "Choose Trusted Business API Adapter Method"
 
     registry_id = fields.Many2one("wd.agent.api.registry", required=True, readonly=True, ondelete="cascade")
-    method_name = fields.Selection(selection="_selection_method_names", required=True)
+    method_name = fields.Char(required=True)
+    available_methods = fields.Text(compute="_compute_available_methods")
 
-    @api.model
-    def _selection_method_names(self):
-        if not self.env.user.has_group("base.group_system"):
-            return []
-        registry_id = self.env.context.get("default_registry_id")
-        registry = self.env["wd.agent.api.registry"].browse(registry_id).exists() if registry_id else self.env["wd.agent.api.registry"]
-        return self.env["wd.agent.api.registry"]._candidate_methods(registry.model_name) if registry else []
+    @api.depends("registry_id")
+    def _compute_available_methods(self):
+        registry_model = self.env["wd.agent.api.registry"]
+        for wizard in self:
+            candidates = registry_model._candidate_methods(wizard.registry_id.model_name) if wizard.registry_id else []
+            wizard.available_methods = "\n".join(method for method, _label in candidates)
 
     @api.model_create_multi
     def create(self, vals_list):

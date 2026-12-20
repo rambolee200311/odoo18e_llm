@@ -1,0 +1,34 @@
+Action URL v0.2 offline package check
+Date: 2026-12-20
+Current wd_agent manifest: 18.0.1.0.60
+Configured release / available base artifact: 18.0.1.0.51
+Base artifact: BeeSmart-Agent-18.0.1.0.51-linux-amd64-offline-cc-sec-01-20261218.tar.gz
+New .60 artifact before check: absent
+
+Inspected package inputs:
+- The .51 archive contains mappings/inbound_order.md, mappings/outbound_order.md, and mappings/stock.md, but none has a wd_agent_actions block.
+- The current source versions of all three files contain a wd_agent_actions block.
+- The official package source-copy path copies the full wd_agent directory and excludes only __pycache__, *.pyc, .DS_Store, and ._*.
+
+Attempted existing quick-repack command:
+python3 'BeeSmart Agent/deployment/deployment_tool.py' prepare --config 'BeeSmart Agent/deployment/deployment.conf' --repack --base-package 'BeeSmart Agent/deployment/dist/BeeSmart-Agent-18.0.1.0.51-linux-amd64-offline-cc-sec-01-20261218.tar.gz' --source-dir 'BeeSmart Agent/wd_agent' --output 'BeeSmart Agent/deployment/dist/BeeSmart-Agent-18.0.1.0.60-linux-amd64-offline-action-url-20261220.tar.gz'
+
+Result: BLOCKED; no output archive was created.
+Builder message: Quick repack refused because dependency or Worker build inputs changed: package README installation instructions, requirements-python312.txt. Use the full build mode (prepare.sh --build).
+
+Difference verified: current requirements-python312.txt includes jsonschema==4.26.0; the .51 archive lists only openai==2.54.0. Current host architecture is arm64; the existing full builder rejects non-amd64 hosts. No attempt was made to bypass this guard, build a partial package, install it, or access a remote builder.
+
+Follow-up authorized by user: use the existing Ubuntu host ubuntu@3.79.7.8 as the Linux amd64 package builder. The host is Ubuntu 24.04.5 amd64 with Python 3.12.3. `/usr/bin/python3` has no pip; no system package was installed. Reused the existing `/home/ubuntu/beesmart-cc03/venv-18.0.1.0.33/bin/python` (pip 24.0) only as the wheel downloader, targeting CPython 3.12. Build files were staged under `/tmp/bsa-action-url-release-18.0.1.0.60-20261220`.
+
+Full build command:
+`python3 deployment_tool.py prepare --config deployment.conf --build --source-dir ../wd_agent --pip-python /home/ubuntu/beesmart-cc03/venv-18.0.1.0.33/bin/python --podman /usr/bin/podman --worker-user ubuntu --runtime-dir /run/user/1000 --dbus-address unix:path=/run/user/1000/bus --source-commit 5f7d95e --source-dirty-state dirty`
+
+Result: `PACKAGE_BUILD=PASS`; Ubuntu 24.04 amd64 / Python 3.12.3, 21 wheel files, 94 `.deb` files, and Worker `localhost/wd-agent-worker:18.0.1.0.60`. The built package README still said upgrades did not support `--skip-backup`; source inspection confirmed that contradicted the existing installer and `.51` acceptance evidence. Corrected only the release README generator and production operations guide, then used the existing `prepare --repack --include-deployment-tools` against the just-built `.60` full package. Repack result: `REPACK_RESULT=PASS`, elapsed 8.422 seconds; the repack preserved the already-verified Deb, Wheel and Worker artifacts.
+
+Final artifact: `BeeSmart-Agent-18.0.1.0.60-linux-amd64-offline.tar.gz`; SHA-256 `603a8c84f2d28575d24d1ed04295f09abc023db2989fab71608fb34acdb0426f`; size 95,072,002 bytes. `verify.sh --checksums-only` returned `PACKAGE_CHECKSUMS=PASS`; independent archive inspection verified all 239 checksummed files, version `18.0.1.0.60`, source-tree SHA-256 `ca7613e61cf393aa0c52b7ca06b2423d17a6a0121de18149b1a5cc3fd4a03be2`, dirty source marker, both pinned direct requirements (`openai==2.54.0`, `jsonschema==4.26.0`) in the requirements and lock files, and exact inclusion of all three current `wd_agent_actions` Mappings.
+
+Release source configuration was aligned with the artifact: `deployment.conf` now names version `18.0.1.0.60` and Worker tag `localhost/wd-agent-worker:18.0.1.0.60`; the packaged configuration already had these same values.
+
+Knowledge Transfer artifact: `BeeSmart-Agent-18.0.1.0.60-Mappings-Knowledge-Transfer.zip`; SHA-256 `5b5f0a4bdc543125038f698d70bb95a1ba14a2451d6ebbcafd750d5dad208eef`. Generated from the shipped Mapping Markdown and `_static_knowledge_specs()` metadata using the existing Knowledge Transfer schema v1, manifest keys, object paths and content hash rules. ZIP integrity, manifest/object set, current-source byte equality and SHA-256 values passed. No Odoo Catalog records were written or published by this task; existing-system administrators must import the ZIP as Drafts and explicitly publish it.
+
+No package installation, Odoo process change or database change was performed on the Ubuntu host. The build created/updated the task-versioned rootless Podman Worker image tag; the final offline package contains its OCI archive. No production release was performed.

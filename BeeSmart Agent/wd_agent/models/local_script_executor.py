@@ -39,6 +39,7 @@ _CPU_LIMIT_PATTERN = re.compile(r"(?:[1-9][0-9]*|[0-9]+\.[0-9]+)\Z")
 _RESULT_KEY_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 _SLOT_PREFIX = {
     "char": "char",
+    "url": "char",
     "integer": "integer",
     "float": "float",
     "date": "date",
@@ -320,7 +321,9 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
             values = {}
             for column in columns:
                 value = self._coerce_output_value(row[column["key"]], column)
-                values[column["slot"]] = runtime._coerce_result_value(value, column["type"], column)
+                values[column["slot"]] = runtime._coerce_result_value(
+                    value, column["type"], column, enforce_text_limit=True,
+                )
             slot_rows.append(values)
         with self._query_budget():
             self.env["wd.agent.result.set"]._create_rows_internal(

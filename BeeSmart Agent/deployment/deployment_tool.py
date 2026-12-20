@@ -1624,7 +1624,7 @@ def _package_readme(version: str) -> str:
 ## 文件说明
 
 - `detect.sh`：比较系统包版本，以 URI-only 模式模拟缺少的 `.deb`；不下载，发现外部归档 URI 时阻止安装，并检查配置指定的 Rootless Podman 用户会话。
-- `install.sh`：首次安装先显示计划，确认后完整部署；更新已安装模块时先执行 `./install.sh --upgrade` 审阅差异，再执行 `./install.sh --upgrade --apply`。升级前自动备份，版本相同且组件哈希未变时报告 `UPGRADE_RESULT=NO_CHANGES`，不备份、不重启。
+- `install.sh`：首次安装先显示计划，确认后完整部署；更新已安装模块时先执行 `./install.sh --upgrade` 审阅差异，再执行 `./install.sh --upgrade --apply`。升级默认自动备份；只有显式指定 `--upgrade --skip-backup --apply` 才跳过备份。版本相同且组件哈希未变时报告 `UPGRADE_RESULT=NO_CHANGES`，不备份、不重启。
 - `verify.sh`：核验模块、依赖、宝塔启动的 Odoo 进程环境，并通过现有 Local Script Executor 调用 Worker。
 - `rollback.sh`：按备份恢复源码、配置、Worker 和本次新增的用户会话状态；数据库恢复另行确认。
 - `source/wd_agent`、`wheelhouse/`、`system-debs/`：模块源码和离线依赖。
@@ -1641,7 +1641,7 @@ def _package_readme(version: str) -> str:
 
 安装时会实时显示编号阶段、开始时间、执行结果和耗时；子进程的 stdout/stderr 实时转发。无输出阶段每 30 秒显示运行状态和已耗时。日志写入 `/var/log/beesmart-agent/install-YYYYMMDD-HHMMSS.log`，仅 root 可读写；日志输出会遮蔽密码、API Key、Bearer Token 等敏感值。失败时显示阶段、错误、退出码和日志路径；结束时列出阶段耗时及总耗时。
 
-默认变更操作会备份数据库、Filestore、配置及回滚所需文件。升级不支持 `--skip-backup`。首次安装只有在已有可恢复的外部实例镜像时，才使用 `./install.sh --apply --skip-backup`；须输入 `INSTALL <数据库名> WITHOUT BACKUP`。该模式只写入很小的状态标记，不创建完整应用备份；安装失败或需回退时，`rollback.sh` 不支持该次部署，管理员须从外部镜像及其数据卷恢复。
+默认变更操作会备份数据库、Filestore、配置及回滚所需文件。首次安装可以显式使用 `./install.sh --apply --skip-backup`；已有系统升级可以显式使用 `./install.sh --upgrade --skip-backup --apply`。两种模式分别要求输入 `INSTALL <数据库名> WITHOUT BACKUP` 或 `UPGRADE <数据库名> WITHOUT BACKUP`。跳过备份时不创建完整应用备份，计划和日志会标明脚本回滚不适用；失败或需回退时，管理员须从外部实例镜像及其数据卷恢复。默认升级仍会备份；相同版本且没有组件变化时无需备份或重启。
 
 ## Odoo 和 Worker 配置
 

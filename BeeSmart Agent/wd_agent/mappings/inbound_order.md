@@ -18,3 +18,14 @@
 - 源码计算父行 `quantity = Σ(托盘子行.quantity × 父行.pallets)`；父行 `weight_total = Σ(子行.weight × 子行.quantity × 父行.pallets)`。不要再把父行汇总值与子行展开量重复相加。
 - 父行产品为空不代表订单无产品，托盘子行仍可能包含产品和每托数量。托盘数与产品件数是不同口径。
 - 订单日期、计划到货日期、Picking 验证时间和库存当前状态是不同事实；日期、状态或订单类型范围由任务决定。
+
+## Record Navigation Action Mapping
+
+The following existing Window Actions are navigation metadata for URLs only. Choose the scenario that matches the record's project. Action IDs do not grant record access.
+
+```wd_agent_actions
+[
+  {"model": "world.depot.inbound.order", "scenario": "non-SUNRISE inbound orders", "action_xmlid": "worlddepot.action_inbound_order"},
+  {"model": "world.depot.inbound.order", "scenario": "SUNRISE inbound orders", "action_xmlid": "stock_barcode_lite.action_stock_barcode_lite_sunrise_inbound_order"}
+]
+```
