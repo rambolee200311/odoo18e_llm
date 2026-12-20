@@ -1,9 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="view_wd_agent_object_access_search" model="ir.ui.view">
+        <field name="name">wd.agent.access.search</field>
+        <field name="model">wd.agent.access</field>
+        <field name="arch" type="xml">
+            <search string="Object Access Rights">
+                <field name="model_id"/>
+                <field name="technical_name"/>
+            </search>
+        </field>
+    </record>
+
     <record id="action_wd_agent_object_access_rights" model="ir.actions.act_window">
         <field name="name">Object Access Rights</field>
         <field name="res_model">wd.agent.access</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_wd_agent_object_access_search"/>
         <field name="context">{'active_test': False}</field>
         <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>
     </record>
@@ -14,6 +26,7 @@
         <field name="arch" type="xml">
             <list string="Object Access Rights" default_order="model_id, id">
                 <field name="model_id"/>
+                <field name="technical_name"/>
                 <field name="perm_read"/>
                 <field name="perm_create"/>
                 <field name="perm_write"/>
@@ -31,6 +44,7 @@
                 <sheet>
                     <group>
                         <field name="model_id" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="technical_name"/>
                         <field name="name" invisible="1"/>
                         <field name="active"/>
                     </group>

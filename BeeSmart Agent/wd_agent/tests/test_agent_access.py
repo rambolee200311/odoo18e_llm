@@ -87,6 +87,28 @@ class TestWdAgentObjectAccess(TransactionCase):
         )
         self.assertEqual(rows[0]["name"], grant.name)
 
+    def test_technical_name_is_related_readonly_searchable_and_visible(self):
+        field = self.access_model._fields["technical_name"]
+        self.assertEqual(field.related, ("model_id", "model"))
+        self.assertTrue(field.readonly)
+        self.assertTrue(field.store)
+        self.assertTrue(field.index)
+        grant = self._grant(perm_read=True)
+        self.assertEqual(grant.technical_name, "res.partner")
+
+        list_arch = self.env.ref("wd_agent.view_wd_agent_object_access_list").arch_db
+        form_arch = self.env.ref("wd_agent.view_wd_agent_object_access_form").arch_db
+        search_arch = self.env.ref("wd_agent.view_wd_agent_object_access_search").arch_db
+        self.assertLess(list_arch.index('name="model_id"'), list_arch.index('name="technical_name"'))
+        self.assertLess(form_arch.index('name="model_id"'), form_arch.index('name="technical_name"'))
+        self.assertIn('name="technical_name"', search_arch)
+
+        searched = self.access_model.search_read(
+            [("technical_name", "=", "res.partner")], ["model_id", "technical_name"],
+            order="technical_name, id",
+        )
+        self.assertTrue(any(row["model_id"][0] == grant.model_id.id for row in searched))
+
     def test_agent_and_odoo_permission_four_way_matrix_for_each_crud_operation(self):
         for operation, field_name in (
             ("read", "perm_read"),

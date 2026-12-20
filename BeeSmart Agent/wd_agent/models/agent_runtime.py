@@ -7,7 +7,7 @@ import time
 import tempfile
 import traceback
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path, PurePosixPath
 
 from odoo import api, models
@@ -2020,7 +2020,12 @@ class WdAgentRuntime(models.AbstractModel):
         started_at = time.monotonic()
         try:
             with self.env.cr.savepoint():
-                header = result_sets._get_header_internal(result_ref, run_key=run_key)
+                # Row search performs a fresh source-scope authorization for
+                # the current user. Resolve identity/run/TTL here without a
+                # second full source scan in the same controlled transform.
+                header = result_sets._get_header_internal(
+                    result_ref, run_key=run_key, validate_source=False,
+                )
                 stored_schema = header.schema_json or {}
                 columns = stored_schema.get("columns", []) if isinstance(stored_schema, dict) else []
                 if not isinstance(columns, list) or not columns:
@@ -2053,8 +2058,21 @@ class WdAgentRuntime(models.AbstractModel):
                 batch_count = 0
                 while offset < row_count:
                     try:
+                        # Re-resolve the Header at every page boundary so a
+                        # long transform still observes owner, Run and TTL
+                        # changes. The user-context search below freshly
+                        # checks source authorization and applies ACLs and
+                        # record rules. Fetch only those exact authorized IDs
+                        # under sudo to avoid repeating the same source scan
+                        # in read() after search() already authorized this
+                        # page; generic Dataset slots still receive field ACL
+                        # validation before the internal fetch.
+                        header = result_sets._get_header_internal(
+                            result_ref, run_key=run_key, validate_source=False,
+                        )
+                        row_model.check_field_access_rights("read", slot_names)
                         source_rows = row_model.search(base_domain, order=order, offset=offset, limit=_PAGE_SIZE)
-                        source_values = source_rows.read(slot_names)
+                        source_values = row_model.sudo().browse(source_rows.ids).read(slot_names)
                     except AccessError as exc:
                         raise SafeToolExecutionError(
                             "result_access_denied", "The current user cannot read the requested local result.",
@@ -2329,7 +2347,12 @@ class WdAgentRuntime(models.AbstractModel):
                             elif column["type"] in {"integer", "float"}:
                                 worksheet.write_number(worksheet_row, column_index, value)
                             elif column["type"] in {"date", "datetime"}:
-                                parsed = datetime.fromisoformat(value)
+                                if isinstance(value, datetime):
+                                    parsed = value
+                                elif isinstance(value, date):
+                                    parsed = datetime.combine(value, datetime.min.time())
+                                else:
+                                    parsed = datetime.fromisoformat(value)
                                 if column["type"] == "date":
                                     parsed = datetime.combine(parsed.date(), datetime.min.time())
                                     worksheet.write_datetime(worksheet_row, column_index, parsed, date_format)

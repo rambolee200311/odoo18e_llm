@@ -102,6 +102,13 @@ class WdAgentAccess(models.Model):
     _order = "model_id, id"
 
     name = fields.Char(related="model_id.name", string="Name", required=True, readonly=True)
+    technical_name = fields.Char(
+        related="model_id.model",
+        string="Technical Name",
+        readonly=True,
+        store=True,
+        index=True,
+    )
     model_id = fields.Many2one(
         "ir.model",
         string="Model",

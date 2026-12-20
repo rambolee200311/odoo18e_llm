@@ -1,3 +1,5 @@
+import contextvars
+from contextlib import contextmanager
 from datetime import timedelta
 import json
 import logging
@@ -15,6 +17,9 @@ from .view_generator_utils import AgentInternalAccessError
 _RESULT_TTL_DAYS = 30
 _logger = logging.getLogger(__name__)
 _ROW_BATCH_SIZE = 500
+_RESULT_ROW_AUTHORIZATION_SCOPE = contextvars.ContextVar(
+    "wd_agent_result_row_authorization_scope", default=None,
+)
 _RESOURCE_PREFIXES = {
     "ir.actions.act_window": "[BeeSmart Agent Action]",
     "ir.ui.view": "[BeeSmart Agent View]",
@@ -853,12 +858,99 @@ class WdAgentResultRow(models.Model):
     _log_access = False
     _order = "sequence, id"
 
-    def _active_header_ids_for_user(self):
+    @contextmanager
+    def _within_authorized_header_operation(self, header_ids):
+        """Share one fresh Header check only across a synchronous ORM operation."""
+        if self.env.su:
+            yield
+            return
+        if (not isinstance(header_ids, (set, frozenset, list, tuple))
+                or any(type(header_id) is not int or header_id <= 0 for header_id in header_ids)):
+            raise ValidationError("An internal Dataset operation needs exact positive Header IDs.")
+        token = _RESULT_ROW_AUTHORIZATION_SCOPE.set((self.env.uid, frozenset(header_ids)))
+        try:
+            yield
+        finally:
+            _RESULT_ROW_AUTHORIZATION_SCOPE.reset(token)
+
+    def _operation_authorized_header_ids(self):
+        scope = _RESULT_ROW_AUTHORIZATION_SCOPE.get()
+        if scope and scope[0] == self.env.uid and not self.env.su:
+            return scope[1]
+        return None
+
+    @api.model
+    def _candidate_header_ids_from_domain(self, domain):
+        """Return a safe upper bound for Header IDs constrained by a row domain.
+
+        The returned set is used only to narrow authorization work and is
+        always added as an extra AND condition to the original row domain.
+        Unknown, negated, or unbounded expressions fall back to checking every
+        current Header owned by the user.
+        """
+        if not isinstance(domain, (list, tuple)):
+            return None
+
+        def intersect(left, right):
+            if left is None:
+                return right
+            if right is None:
+                return left
+            return left & right
+
+        def parse_expression(index):
+            if index >= len(domain):
+                return None, index
+            token = domain[index]
+            if token == "&" or token == "|":
+                left, next_index = parse_expression(index + 1)
+                right, next_index = parse_expression(next_index)
+                if token == "&":
+                    return intersect(left, right), next_index
+                if left is None or right is None:
+                    return None, next_index
+                return left | right, next_index
+            if token == "!":
+                _inner, next_index = parse_expression(index + 1)
+                return None, next_index
+            if (isinstance(token, (list, tuple)) and len(token) == 3
+                    and token[0] == "result_set_id"):
+                operator, value = token[1], token[2]
+                if operator == "=" and type(value) is int and value > 0:
+                    return {value}, index + 1
+                if operator == "in" and isinstance(value, (list, tuple, set)):
+                    if all(type(item) is int and item > 0 for item in value):
+                        return set(value), index + 1
+            return None, index + 1
+
+        candidates = None
+        index = 0
+        while index < len(domain):
+            expression_ids, index = parse_expression(index)
+            candidates = intersect(candidates, expression_ids)
+        return candidates
+
+    def _active_header_ids_for_user(self, candidate_header_ids=None):
         result_sets = self.env["wd.agent.result.set"]
-        candidates = result_sets.sudo().search([
+        operation_header_ids = self._operation_authorized_header_ids()
+        if operation_header_ids is not None:
+            candidates_in_scope = set(operation_header_ids)
+            if candidate_header_ids is not None:
+                candidates_in_scope.intersection_update(candidate_header_ids)
+            if not candidates_in_scope:
+                return []
+            return result_sets.sudo().search([
+                ("owner_id", "=", self.env.uid),
+                ("expires_at", ">", fields.Datetime.now()),
+                ("id", "in", sorted(candidates_in_scope)),
+            ]).ids
+        domain = [
             ("owner_id", "=", self.env.uid),
             ("expires_at", ">", fields.Datetime.now()),
-        ])
+        ]
+        if candidate_header_ids is not None:
+            domain.append(("id", "in", sorted(candidate_header_ids)))
+        candidates = result_sets.sudo().search(domain)
         active_ids = []
         for header in candidates:
             try:
@@ -870,11 +962,37 @@ class WdAgentResultRow(models.Model):
 
     def _search(self, domain, offset=0, limit=None, order=None):
         if not self.env.su:
+            candidate_header_ids = self._candidate_header_ids_from_domain(domain or [])
+            authorized_header_ids = self._active_header_ids_for_user(candidate_header_ids)
             domain = expression.AND([domain or [], [
                 ("owner_id", "=", self.env.uid),
-                ("result_set_id", "in", self._active_header_ids_for_user() or [0]),
+                ("result_set_id", "in", authorized_header_ids or [0]),
             ]])
         return super()._search(domain, offset=offset, limit=limit, order=order)
+
+    @api.model
+    @api.readonly
+    def search_read(self, domain, fields=None, offset=0, limit=None, order=None):
+        if self.env.su or self._operation_authorized_header_ids() is not None:
+            return super().search_read(domain, fields=fields, offset=offset, limit=limit, order=order)
+        candidate_header_ids = self._candidate_header_ids_from_domain(domain or [])
+        authorized_header_ids = self._active_header_ids_for_user(candidate_header_ids)
+        with self._within_authorized_header_operation(authorized_header_ids):
+            return super().search_read(domain, fields=fields, offset=offset, limit=limit, order=order)
+
+    @api.model
+    @api.readonly
+    def web_search_read(self, domain, specification, offset=0, limit=None, order=None, count_limit=None):
+        if self.env.su or self._operation_authorized_header_ids() is not None:
+            return super().web_search_read(
+                domain, specification, offset=offset, limit=limit, order=order, count_limit=count_limit,
+            )
+        candidate_header_ids = self._candidate_header_ids_from_domain(domain or [])
+        authorized_header_ids = self._active_header_ids_for_user(candidate_header_ids)
+        with self._within_authorized_header_operation(authorized_header_ids):
+            return super().web_search_read(
+                domain, specification, offset=offset, limit=limit, order=order, count_limit=count_limit,
+            )
 
     def _check_direct_row_access(self, records):
         if self.env.su or not records:
@@ -899,7 +1017,8 @@ class WdAgentResultRow(models.Model):
                 denial_reason="result_owner_mismatch",
                 condition="the current Odoo user must match the Dataset Row owner_id",
             )
-        active_header_ids = set(self._active_header_ids_for_user())
+        candidate_header_ids = {row.result_set_id for row in rows}
+        active_header_ids = set(self._active_header_ids_for_user(candidate_header_ids))
         if any(row.result_set_id not in active_header_ids for row in rows):
             denied = next(row for row in rows if row.result_set_id not in active_header_ids)
             expired_header = self.env["wd.agent.result.set"].sudo().search([
@@ -935,21 +1054,11 @@ class WdAgentResultRow(models.Model):
                 denial_reason=denial_reason,
                 condition=condition,
             )
-        headers = self.env["wd.agent.result.set"].sudo().browse(
-            list({row.result_set_id for row in rows})
-        ).exists()
-        header_by_id = {header.id: header for header in headers}
-        for row in rows:
-            header = header_by_id.get(row.result_set_id)
-            if not header:
-                raise AgentInternalAccessError(
-                    "The result reference is unavailable.", model=self._name,
-                    field="result_set_id", operation="read",
-                    check_layer="local_data_workspace_owner_scope",
-                    denial_reason="result_header_missing",
-                    condition="every Dataset Row must point to an existing authorized Header",
-                )
-            self.env["wd.agent.result.set"]._check_source_authorization(header)
+        # `_active_header_ids_for_user()` has already loaded only existing,
+        # unexpired Headers for this owner and freshly checked each source
+        # manifest. Membership above applies that result to every row in this
+        # batch. Rechecking the same Header once per row makes a page of N rows
+        # perform N identical full source-scope scans.
         return True
 
     def read(self, fields=None, load="_classic_read"):

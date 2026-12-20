@@ -87,7 +87,16 @@ class AgentAwareDataSet(DataSet):
             request.env["wd.agent.view.generator"]._check_agent_rpc_request(
                 model, method, args, call_kwargs,
             )
-        result = super().call_kw(model, method, args, kwargs, path=path)
+        if action and action["is_dataset"] and method in _AGENT_READ_METHODS:
+            # `_resolve_agent_action` has just freshly checked this persisted
+            # Header, owner, TTL and source manifest. Reuse that decision only
+            # during this synchronous ORM RPC; the next page/RPC rechecks.
+            with request.env["wd.agent.result.row"]._within_authorized_header_operation(
+                {action["header_id"]},
+            ):
+                result = super().call_kw(model, method, args, kwargs, path=path)
+        else:
+            result = super().call_kw(model, method, args, kwargs, path=path)
         if model in _ACTION_MODELS and method in {"search", "search_read", "web_search_read", "web_read"}:
             _check_action_ids(_action_ids_from_result(result))
         if action and method in _AGENT_READ_METHODS:

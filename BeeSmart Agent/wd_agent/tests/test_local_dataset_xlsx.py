@@ -1,6 +1,7 @@
 import io
 import uuid
 import zipfile
+from datetime import date, datetime
 
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
@@ -17,16 +18,18 @@ class TestLocalDatasetXlsx(TransactionCase):
         columns = [
             {"key": "product", "label": "Product", "type": "char", "slot": "char_01", "visible": True, "sortable": True, "searchable": True},
             {"key": "quantity", "label": "Quantity", "type": "float", "slot": "float_02", "visible": True, "sortable": True, "searchable": True},
+            {"key": "inventory_date", "label": "Inventory Date", "type": "date", "slot": "date_03", "visible": True, "sortable": True, "searchable": True},
+            {"key": "recorded_at", "label": "Recorded At", "type": "datetime", "slot": "datetime_04", "visible": True, "sortable": True, "searchable": True},
         ]
         result_sets = self.env["wd.agent.result.set"].with_user(admin)
         header = result_sets._create_internal(run_key=run_key, schema_json={"columns": columns})
         result_sets._create_rows_internal(header.result_ref, [
-            {"char_01": "XLSX-DETAIL-A", "float_02": 3.5},
-            {"char_01": "XLSX-DETAIL-B", "float_02": 4.0},
+            {"char_01": "XLSX-DETAIL-A", "float_02": 3.5, "date_03": date(2026, 12, 1), "datetime_04": datetime(2026, 12, 1, 8, 30)},
+            {"char_01": "XLSX-DETAIL-B", "float_02": 4.0, "date_03": date(2026, 12, 2), "datetime_04": datetime(2026, 12, 2, 9, 45)},
         ], run_key=run_key)
         summary = result_sets._create_internal(run_key=run_key, schema_json={"columns": columns})
         result_sets._create_rows_internal(summary.result_ref, [
-            {"char_01": "Total", "float_02": 7.5},
+            {"char_01": "Total", "float_02": 7.5, "date_03": date(2026, 12, 2), "datetime_04": datetime(2026, 12, 2, 9, 45)},
         ], run_key=run_key)
 
         attachments = []
@@ -55,3 +58,5 @@ class TestLocalDatasetXlsx(TransactionCase):
             detail_xml = workbook.read("xl/worksheets/sheet1.xml").decode("utf-8")
             self.assertIn("XLSX-DETAIL-A", detail_xml)
             self.assertIn("XLSX-DETAIL-B", detail_xml)
+            self.assertIn('r="C2"', detail_xml)
+            self.assertIn('r="D2"', detail_xml)

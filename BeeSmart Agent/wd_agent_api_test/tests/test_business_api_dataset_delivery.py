@@ -1,5 +1,6 @@
 import json
 import uuid
+from unittest.mock import patch
 
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import tagged
@@ -105,6 +106,95 @@ class TestBusinessAPIDatasetDelivery(TransactionCase):
         self.assertEqual([row.float_02 for row in stored_rows], [2.5, 0.0])
         self.assertEqual([row.boolean_03 for row in stored_rows], [True, False])
 
+        # A single ORM row-read batch authorizes each eligible Header once,
+        # independently of how many rows in that batch point to it.
+        additional_rows = [{
+            "char_01": f"ROW-{index}", "float_02": float(index), "boolean_03": bool(index % 2),
+        } for index in range(100)]
+        self.env["wd.agent.result.set"].with_user(self.admin)._create_rows_internal(
+            header.result_ref, additional_rows, run_key=run_key,
+        )
+        all_row_ids = self.env["wd.agent.result.row"].sudo().search(
+            [("result_set_id", "=", header.id)], order="sequence asc",
+        ).ids
+        rows_to_read = self.env["wd.agent.result.row"].with_user(self.admin).browse(all_row_ids)
+        result_set_model = self.env["wd.agent.result.set"].with_user(self.admin)
+        self.assertEqual(
+            rows_to_read._candidate_header_ids_from_domain([("result_set_id", "=", header.id)]),
+            {header.id},
+        )
+        self.assertIsNone(rows_to_read._candidate_header_ids_from_domain([
+            "|", ("result_set_id", "=", header.id), ("owner_id", "=", self.admin.id),
+        ]))
+        original_check = result_set_model._check_source_authorization
+        authorization_checks = []
+
+        def counted_check(recordset, checked_header, _fresh=False, _force_fresh=False):
+            # The public entry delegates into a fresh cursor, where the same
+            # method runs with _fresh=True. Count the actual authorization
+            # evaluation, not both Python frames around that single check.
+            if _fresh:
+                authorization_checks.append(checked_header.id)
+            return original_check(checked_header, _fresh=_fresh, _force_fresh=_force_fresh)
+
+        with patch.object(type(result_set_model), "_check_source_authorization", new=counted_check):
+            values = rows_to_read.read(["char_01"])
+        self.assertEqual(len(values), 102)
+        self.assertEqual(values[:2][0]["char_01"], "ROW-SECRET-A")
+        self.assertEqual(values[:2][1]["char_01"], "ROW-SECRET-B")
+        self.assertEqual(authorization_checks, [header.id])
+
+        # One UI page is a composite web_search_read call (search_fetch,
+        # web_read and sometimes search_count). It rechecks the Header once
+        # for the whole page, while a controller that already authorized the
+        # Agent Action can pass that decision through only for this call.
+        authorization_checks.clear()
+        page_specification = {"char_01": {}, "float_02": {}, "boolean_03": {}}
+        with patch.object(type(result_set_model), "_check_source_authorization", new=counted_check):
+            page = rows_to_read.web_search_read(
+                [("result_set_id", "=", header.id)], page_specification, limit=50,
+                order="sequence asc, id asc",
+            )
+        self.assertEqual(len(page["records"]), 50)
+        self.assertEqual(authorization_checks, [header.id])
+
+        authorization_checks.clear()
+        with patch.object(type(result_set_model), "_check_source_authorization", new=counted_check):
+            result_set_model._check_source_authorization(header)
+            authorization_checks.clear()
+            with rows_to_read._within_authorized_header_operation({header.id}):
+                page = rows_to_read.web_search_read(
+                    [("result_set_id", "=", header.id)], page_specification, limit=50,
+                    order="sequence asc, id asc",
+                )
+        self.assertEqual(len(page["records"]), 50)
+        self.assertEqual(authorization_checks, [])
+
+        runtime = self.env["wd.agent.runtime"].with_user(self.admin)
+        checks_during_transform = []
+        original_transform_check = result_set_model._check_source_authorization
+
+        def counted_transform_check(recordset, checked_header, _fresh=False, _force_fresh=False):
+            if _fresh:
+                checks_during_transform.append(checked_header.id)
+            return original_transform_check(checked_header, _fresh=_fresh, _force_fresh=_force_fresh)
+
+        with patch.object(
+            type(result_set_model), "_check_source_authorization", new=counted_transform_check,
+        ):
+            transformed = runtime._transform_result({"result_ref": result["result_ref"]}, run_key=run_key)
+        self.assertEqual(transformed["row_count"], 102)
+        self.assertEqual(transformed["batch_count"], 1)
+        # One source-scope check for search_count and one for this page search;
+        # the internal read of those exact, already-authorized row IDs must
+        # not trigger a duplicate full-source scan.
+        self.assertEqual(checks_during_transform.count(header.id), 2)
+        derived_header = result_sets._get_header_internal(transformed["result_ref"], run_key=run_key)
+        derived_rows = self.env["wd.agent.result.row"].with_user(self.admin).search(
+            [("result_set_id", "=", derived_header.id)], order="sequence asc",
+        )
+        self.assertEqual(len(derived_rows), 102)
+
         merged = result_sets._merge_authorization_manifests([manifest])
         self.assertEqual(merged["version"], 2)
         self.assertEqual(merged["kind"], "derived")
@@ -113,6 +203,12 @@ class TestBusinessAPIDatasetDelivery(TransactionCase):
         api.action_disable()
         with self.assertRaises(AgentInternalAccessError):
             result_sets._get_header_internal(result["result_ref"], run_key=run_key)
+        with self.assertRaises(AgentInternalAccessError):
+            result_sets._get_header_internal(transformed["result_ref"], run_key=run_key)
+        with self.assertRaises(AgentInternalAccessError):
+            stored_rows.read(["char_01"])
+        with self.assertRaises(AgentInternalAccessError):
+            derived_rows.read(["char_01"])
 
     def test_business_api_dataset_can_be_computed_by_the_local_worker(self):
         api = self._make_dataset_api()
