@@ -185,7 +185,7 @@ class TestWdAgentObjectAccess(TransactionCase):
         with self.assertRaises(AccessError):
             ordinary_access.browse(grant.id).write({"perm_read": True})
 
-        # Odoo's RPC method resolver rejects private methods before invocation.
+        # Odoo 的 RPC 方法解析器会在调用前拒绝私有方法。
         with self.assertRaises(AccessError):
             get_public_method(self.access_model, "_check_model_operation")
 

@@ -236,15 +236,15 @@ class WdAgentBudget(models.Model):
                 summary = budget._financial_summary()
                 if summary["consumed"] >= summary["limit"]:
                     raise BudgetSubmissionBlocked(_(
-                        "本月 Agent 已知消费已达到预算，已暂停新任务提交。"
-                        "管理员追加预算且剩余金额大于 0 后即可继续。"
+                        "The Agent's known spend has reached this month's budget, so new task submissions are paused. "
+                        "An administrator can add budget; submissions resume when the remaining amount is greater than zero."
                     ))
                 return True
         except BudgetSubmissionBlocked:
             raise
         except Exception as exc:
-            # Metering gaps or an unavailable alert/summary calculation must not become
-            # an undocumented task limit. Usage writing remains independently best-effort.
+# 用量计量缺口或告警/摘要计算暂不可用，不能变成未声明的任务限制；
+# 用量记录仍按独立的尽力写入策略处理。
             log_runtime_event(_logger, {
                 "event": "budget_submission_check_unavailable",
                 "user_id": self.env.uid,

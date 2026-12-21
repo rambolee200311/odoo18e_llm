@@ -263,7 +263,7 @@ class WdAgentUsageCostLine(models.Model):
     source_url = fields.Char()
     effective_date = fields.Date()
     amount_usd_decimal = fields.Char()
-    # Display projection; exact amount_usd_decimal is the source for all aggregation.
+    # 该字段仅用于显示投影；所有金额汇总必须以精确的 `amount_usd_decimal` 为准。
     amount_usd = fields.Float(digits=(32, 16))
     ci_session_claim_id = fields.Many2one(
         "wd.agent.usage.ci.session", index=True, ondelete="restrict", groups="base.group_system",
@@ -459,15 +459,15 @@ class WdAgentUsageCostService(models.AbstractModel):
                     response, "cache_write", cache_write, True, "tokens", model_key, usage_date,
                 ))
             else:
-                # The provider's input breakdown is inconsistent; do not price it twice.
+        # Provider 返回的输入用量拆分不一致，不能将同一输入重复计费。
                 lines.extend([
                     self._pending_line("input_uncached", "Uncached Input Tokens"),
                     self._pending_line("input_cached", "Cached Input Tokens"),
                     self._pending_line("cache_write", "Cache Write Input Tokens"),
                 ])
         else:
-            # Input includes both cache reads and writes. Without both breakdown values,
-            # the ordinary-input remainder cannot be derived without risking double billing.
+        # Input 总量同时包含缓存读写。若缺少任一缓存拆分值，无法可靠推导普通输入，
+        # 以免重复计费。
             lines.append(self._pending_line("input_uncached", "Uncached Input Tokens"))
             if cached_known:
                 lines.append(self._priced_line(
@@ -509,7 +509,7 @@ class WdAgentUsageCostService(models.AbstractModel):
                 "amount_usd_decimal": "0", "amount_usd": 0.0,
             })
         else:
-            # Calls without an observed container do not imply a billable session.
+        # 未观测到容器的调用不能推定为可计费的会话。
             lines.append(self._pending_line("hosted_ci_session", "Hosted CI Session"))
         return lines
 
@@ -588,8 +588,8 @@ class WdAgentUsageCostService(models.AbstractModel):
                         "first_response_id": response.id,
                     })
             except Exception:
-                # A concurrent Response may have claimed the same container. The unique
-                # index is the idempotency boundary; resolve the winning owner after rollback.
+        # 并发 Response 可能已认领同一容器。唯一索引是幂等边界；
+        # 回滚后重新读取最终获胜的归属记录。
                 claim = claims.search([
                     ("provider", "=", "hosted_ci"),
                     ("container_ref_sha256", "=", digest),

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- 管理界面分组只控制入口可见性；实际读写范围仍由模型 ACL 与这些 Record Rules 服务端强制。 -->
     <record id="wd_agent_thread_own_rule" model="ir.rule">
         <field name="name">Agent threads: own threads</field>
         <field name="model_id" ref="model_wd_agent_thread"/>
@@ -111,7 +112,7 @@
     <record id="wd_agent_knowledge_document_active_rule" model="ir.rule">
         <field name="name">Knowledge documents: public, owned or shared active documents</field>
         <field name="model_id" ref="model_wd_agent_knowledge_document"/>
-        <field name="domain_force">['|', '&amp;', ('visibility', '=', 'public'), ('active', '=', True), '&amp;', ('visibility', '=', 'private'), '|', ('owner_id', '=', user.id), '&amp;', ('shared_user_ids', 'in', user.id), ('active', '=', True)]</field>
+        <field name="domain_force">['|', '&amp;', '&amp;', ('visibility', '=', 'public'), ('active', '=', True), ('current_published_version_id', '!=', False), '&amp;', ('visibility', '=', 'private'), '|', ('owner_id', '=', user.id), '&amp;', ('shared_user_ids', 'in', user.id), ('active', '=', True)]</field>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
     </record>
     <record id="wd_agent_knowledge_document_admin_rule" model="ir.rule">

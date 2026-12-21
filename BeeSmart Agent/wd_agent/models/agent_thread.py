@@ -66,6 +66,6 @@ class WdAgentThread(models.Model):
                 values = {"name": title, "title_state": "auto"}
             else:
                 values = {"title_state": "attempted"}
-            # Bypass the public write override only for this internal transition.
+# 仅此内部状态转换绕过公开写入覆盖逻辑；普通调用仍受原有校验约束。
             super(WdAgentThread, self).write(values)
             return values["title_state"] == "auto"

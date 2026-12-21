@@ -31,8 +31,8 @@ class TestWdAgentCapabilities(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # Reuse an existing non-admin account; do not create a partner or use
-        # compatibility SQL for the legacy res_partner schema in this DB.
+        # 复用已有的非管理员账号；不要为旧版 res_partner 结构另建 Partner，
+        # 也不要在测试中直接使用 SQL 兼容数据库结构。
         cls.user = cls.env.ref("base.user_demo", raise_if_not_found=False)
         if not cls.user:
             cls.user = cls.env["res.users"].search([
@@ -46,7 +46,7 @@ class TestWdAgentCapabilities(TransactionCase):
 
     def test_capability_union_includes_direct_and_implied_group_grants(self):
         admin = self.env.ref("base.user_admin")
-        self.assertTrue(admin.has_group("base.group_user"))  # implied by base.group_system
+        self.assertTrue(admin.has_group("base.group_user"))  # 由 base.group_system 隐含授予
         capabilities = self.access._get_agent_capabilities(user=admin)
         self.assertIsInstance(capabilities, frozenset)
         self.assertEqual(capabilities, frozenset({
@@ -385,8 +385,7 @@ class TestConcurrentFreshAuthorization(TransactionCase):
             response_calls.append(kwargs)
             run_ids.append(kwargs["run_id"])
             if len(response_calls) == 1:
-                # This independent committed transaction models another worker
-                # revoking the capability while the Provider Response is in flight.
+                # 此独立提交事务模拟 Provider Response 执行期间，另一个 Worker 撤销 Capability。
                 with Registry(dbname).cursor() as revoke_cr:
                     revoke_env = api.Environment(revoke_cr, 1, {})
                     revoke_env["res.users"].sudo().browse(user_id).write({"groups_id": [(5, 0, 0)]})
@@ -502,8 +501,7 @@ class TestConcurrentFreshAuthorization(TransactionCase):
                     revoke_env["wd.agent.access"].sudo().browse(grant_id).write({"perm_read": False})
 
                 reader_env.invalidate_all()
-                # Demonstrate the actual REPEATABLE READ failure mode: the
-                # old cursor still sees the committed grant from its snapshot.
+                # 验证真实的 REPEATABLE READ 场景：旧游标仍会从既有快照看到已提交的授权。
                 self.assertTrue(access._check_model_operation(model_name, "read", records=currencies))
                 with self.assertRaises(AgentObjectAccessError):
                     access._check_model_operation_fresh(

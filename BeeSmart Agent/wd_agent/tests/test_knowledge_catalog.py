@@ -107,6 +107,25 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         version.invalidate_recordset(["display_name"])
         self.assertEqual(version.display_name, "Contact Business Mapping v1")
 
+    def test_document_exposes_only_current_published_markdown_on_catalog_form(self):
+        document = self._document(name="Published Mapping")
+        first = self._draft(document, "# Published v1\nOriginal body")
+        first.action_publish()
+        document.invalidate_recordset(["current_published_markdown"])
+        self.assertEqual(document.current_published_markdown, first.markdown_body)
+
+        second = self._draft(document, "# Draft v2\nNot yet published")
+        document.invalidate_recordset(["current_published_markdown"])
+        self.assertEqual(document.current_published_markdown, first.markdown_body)
+        second.action_publish()
+        document.invalidate_recordset(["current_published_markdown"])
+        self.assertEqual(document.current_published_markdown, second.markdown_body)
+
+        view = self.env.ref("wd_agent.view_wd_agent_knowledge_document_form")
+        self.assertIn('page string="Published Markdown"', view.arch_db)
+        self.assertIn('name="current_published_markdown"', view.arch_db)
+        self.assertIn('readonly="1"', view.arch_db)
+
     def test_draft_hash_and_deleted_draft_number_reuse(self):
         document = self._document()
         body = "## 中文标题\r\n保留 CRLF\n最后一行\n"
@@ -260,6 +279,8 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
             })
 
     def test_internal_user_reads_only_active_current_public_versions(self):
+        unpublished = self._document(name="Unpublished public draft")
+        unpublished_draft = self._draft(unpublished, "not visible until publish")
         active = self._document()
         old = self._draft(active, "old")
         old.action_publish()
@@ -273,6 +294,8 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         user_documents = self.documents.with_user(self.regular_user)
         user_versions = self.versions.with_user(self.regular_user)
         self.assertEqual(user_documents.search([("id", "=", active.id)]).ids, [active.id])
+        self.assertFalse(user_documents.search([("id", "=", unpublished.id)]))
+        self.assertFalse(user_versions.search([("id", "=", unpublished_draft.id)]))
         self.assertFalse(user_documents.search([("id", "=", inactive.id)]))
         self.assertEqual(user_versions.search([("document_id", "=", active.id)]).ids, [current.id])
         self.assertFalse(user_versions.search([("id", "in", [old.id, inactive_version.id])]))

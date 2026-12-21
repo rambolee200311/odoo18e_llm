@@ -5,6 +5,7 @@ from odoo.exceptions import AccessError, ValidationError
 
 
 class AgentInternalAccessError(AccessError):
+    # 结构化拒绝上下文供服务端日志与调用链诊断使用，不代替 ORM ACL/Record Rules。
     """Access denial from an owner-scoped internal Agent operation."""
 
     def __init__(self, message, *, model, field, operation, check_layer,
@@ -32,6 +33,7 @@ class AgentInternalAccessError(AccessError):
 
 
 class SafeToolExecutionError(ValidationError):
+    # 仅经过安全筛选的信息可返回给模型；底层异常和业务记录内容不应直接外泄。
     """A tool error whose structured message is safe to return to the model."""
 
     def __init__(self, error_type, message, details=None, permission_context=None):

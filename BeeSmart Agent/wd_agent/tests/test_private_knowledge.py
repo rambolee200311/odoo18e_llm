@@ -86,8 +86,8 @@ class TestWdAgentPrivateKnowledge(TransactionCase):
         self.assertEqual(version.public_skill_ids, public_skill)
         self.assertTrue(version.associations_snapshotted)
 
-        # Private owners cannot read the administrator-only source_refs_json field.
-        # Creating the next draft must not fail while copying that hidden metadata.
+        # Private Skill Owner 无权读取仅管理员可读的 source_refs_json 字段。
+        # 复制该受保护元数据时，创建下一版 Draft 不应失败。
         owner_draft_action = self.env["wd.agent.knowledge.document"].with_user(owner).browse(
             private.id,
         ).action_create_draft()
@@ -141,7 +141,7 @@ class TestWdAgentPrivateKnowledge(TransactionCase):
         private.write({"aliases": "CMR"})
         self._publish_private(owner, private, "private CMR body")
 
-        # A forged/manual ID is screened by the same current-user record-rule query as the UI.
+        # 伪造或手工填写的 ID 必须经过与界面相同的当前用户 Record Rule 查询。
         allowed_ids, diagnostics = _validate_knowledge_selection(self.env(user=other), [private.id])
         self.assertFalse(allowed_ids)
         self.assertEqual(diagnostics[0]["type"], "manual_selection_unavailable")

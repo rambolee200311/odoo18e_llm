@@ -30,6 +30,7 @@ def function_name_for_api(api_code):
 
 def begin_business_api_handler_execution():
     """Mark trusted adapter execution in a context-local, non-user-controlled flag."""
+    # 该标记仅供可信 Handler 执行期间识别；LLM 参数和普通 RPC Context 无法设置它。
     return _API_HANDLER_EXECUTION.set(True)
 
 

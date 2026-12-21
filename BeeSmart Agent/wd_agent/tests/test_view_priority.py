@@ -20,7 +20,7 @@ class TestWdAgentViewPriority(TransactionCase):
         """)
         legacy_partner_column = cls.env.cr.fetchone()
         if legacy_partner_column and legacy_partner_column[0] == "NO":
-            # Test-only compatibility for the existing shared DB schema.
+            # 仅为既有共享测试库结构提供的测试兼容处理。
             cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
         partner = cls.env["res.partner"].sudo().create({
             "name": "CC-02 View Priority Owner " + uuid4().hex[:8],

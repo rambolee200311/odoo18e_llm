@@ -26,8 +26,7 @@ class TestWdAgentKnowledgeTransfer(TransactionCase):
         """)
         legacy_partner_column = cls.env.cr.fetchone()
         if legacy_partner_column and legacy_partner_column[0] == "NO":
-            # Compatibility for an obsolete column left by another installed
-            # module in the shared test database; this DDL is transaction-only.
+            # 兼容共享测试库中其他已安装模块遗留的废弃列；此 DDL 仅在测试事务内生效。
             cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
         cls.admin = cls.env.ref("base.user_admin")
         cls.group_user = cls.env.ref("base.group_user")

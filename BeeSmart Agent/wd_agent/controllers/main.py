@@ -4,7 +4,7 @@ import base64
 import time
 from pathlib import PurePosixPath
 
-from odoo import api, fields, http
+from odoo import _, api, fields, http
 from odoo.http import Response, request
 from odoo.modules.registry import Registry
 
@@ -39,7 +39,7 @@ def _validate_knowledge_selection(env, document_ids):
     warnings = []
     for document_id in document_ids:
         if document_id not in visible_set:
-            # Do not disclose whether an inaccessible ID exists.
+# 对无权访问的 ID 统一返回相同结果，避免泄露记录是否存在。
             warning_type = "manual_selection_unavailable"
         elif document_id not in active_ids:
             warning_type = "manual_selection_inactive"
@@ -51,32 +51,44 @@ def _validate_knowledge_selection(env, document_ids):
     return visible_ids, warnings
 
 
-def _decode_generated_skill_draft(text):
+def _decode_generated_skill_draft(text, *, skill_mode="private"):
     """Decode the data contract returned by the dedicated Create Skill operation."""
     if not isinstance(text, str) or not text.strip():
         raise ValueError("The model returned no Skill Draft data.")
     generated = json.loads(text)
     if not isinstance(generated, dict):
         raise ValueError("The model response is not a Skill Draft object.")
-    expected_fields = {
-        "name", "description", "markdown_content", "public_skill_codes", "mapping_codes",
-    }
+    if skill_mode == "private":
+        expected_fields = {
+            "name", "description", "markdown_content", "public_skill_codes", "mapping_codes",
+        }
+    elif skill_mode == "public_draft":
+        expected_fields = {"name", "description", "markdown_content", "aliases", "mapping_codes"}
+    else:
+        raise ValueError("Unsupported Skill generation mode.")
     if set(generated) != expected_fields:
         raise ValueError("The model response does not match the Skill Draft data contract.")
     for key in ("name", "description", "markdown_content"):
         if not isinstance(generated.get(key), str) or not generated[key].strip():
             raise ValueError(f"The Skill Draft is missing {key}.")
-    for key in ("public_skill_codes", "mapping_codes"):
+    list_fields = ("public_skill_codes", "mapping_codes") if skill_mode == "private" else ("aliases", "mapping_codes")
+    for key in list_fields:
         values = generated.get(key)
         if not isinstance(values, list) or any(not isinstance(value, str) or not value.strip() for value in values):
             raise ValueError(f"The Skill Draft field {key} must be a list of Catalog codes.")
-    return {
+    result = {
         "name": generated["name"].strip(),
         "description": generated["description"].strip(),
         "markdown_content": generated["markdown_content"],
-        "public_skill_codes": list(dict.fromkeys(code.strip() for code in generated["public_skill_codes"])),
         "mapping_codes": list(dict.fromkeys(code.strip() for code in generated["mapping_codes"])),
     }
+    if skill_mode == "private":
+        result["public_skill_codes"] = list(
+            dict.fromkeys(code.strip() for code in generated["public_skill_codes"])
+        )
+    else:
+        result["aliases"] = list(dict.fromkeys(value.strip() for value in generated["aliases"]))
+    return result
 
 
 def _persist_assistant_message(dbname, uid, context, values, attachments=()):
@@ -107,17 +119,25 @@ def _persist_assistant_message(dbname, uid, context, values, attachments=()):
         }
 
 
-def _persist_skill_draft_and_assistant(dbname, uid, context, generated, values):
-    """Create the Private Skill draft and its reply atomically after Runtime ends."""
+def _persist_skill_draft_and_assistant(
+    dbname, uid, context, generated, values, *, skill_mode="private", target_document_id=None,
+    expected_current_version_id=None,
+):
+    """Create the selected Skill draft and reply atomically after Runtime ends."""
     with Registry(dbname).cursor() as cr:
         env = api.Environment(cr, uid, context)
         with cr.savepoint():
-            document, version, unresolved = (
-                env["wd.agent.knowledge.document"]._create_generated_private_skill_draft(generated)
-            )
+            catalog = env["wd.agent.knowledge.document"]
+            if skill_mode == "private":
+                document, version, unresolved = catalog._create_generated_private_skill_draft(generated)
+            else:
+                document, version, unresolved = catalog._create_generated_public_skill_draft(
+                    generated, document_id=target_document_id,
+                    expected_current_version_id=expected_current_version_id,
+                )
             message = env["wd.agent.message"].create({
                 **values,
-                "body": f"Private Skill Draft 已创建：{document.name}",
+                "body": f"{'Public' if skill_mode == 'public_draft' else 'Private'} Skill Draft 已创建：{document.name}",
             })
         result = {
             "assistant": {
@@ -147,7 +167,19 @@ class WdAgentController(http.Controller):
             return Response("Invalid thread id", status=400)
         operation = post.get("operation") or "send"
         if operation == "create_skill":
-            return self._create_skill_response(thread_id)
+            skill_mode = post.get("skill_mode") or "private"
+            target_document_id = post.get("target_document_id") or False
+            skill_request = (post.get("skill_request") or "").strip()
+            if len(skill_request) > 30000:
+                return Response("Skill requirements are too long", status=400)
+            if skill_mode not in {"private", "public_draft"}:
+                return Response("Invalid Skill generation mode", status=400)
+            if target_document_id:
+                try:
+                    target_document_id = int(target_document_id)
+                except (TypeError, ValueError):
+                    return Response("Invalid Public Skill selection", status=400)
+            return self._create_skill_response(thread_id, skill_mode, target_document_id, skill_request)
         if operation != "send":
             return Response("Invalid operation", status=400)
         body = (post.get("message") or "").strip()
@@ -191,6 +223,7 @@ class WdAgentController(http.Controller):
 
         def stream():
             request_started_at = time.monotonic()
+            expected_current_version_id = False
             with Registry(dbname).cursor() as cr:
                 runtime_context = {
                     **context,
@@ -201,11 +234,11 @@ class WdAgentController(http.Controller):
                 try:
                     thread = env["wd.agent.thread"].browse(thread_id).exists()
                     if not thread:
-                        yield _event("error", {"message": "Thread not found or not accessible."})
+                        yield _event("error", {"message": _("Thread not found or not accessible.")})
                         return
                     thread.check_access("write")
                     if thread.company_id not in env.user.company_ids:
-                        yield _event("error", {"message": "Thread company is not available to this user."})
+                        yield _event("error", {"message": _("Thread company is not available to this user.")})
                         return
                     try:
                         env["wd.agent.budget"]._assert_submission_allowed(thread.company_id.id)
@@ -281,7 +314,7 @@ class WdAgentController(http.Controller):
                             {
                                 "thread_id": thread.id,
                                 "role": "assistant",
-                                "body": f"请求未完成（{type(exc).__name__}）。",
+                                "body": _("Request incomplete (%(exception_type)s).", exception_type=type(exc).__name__),
                             },
                         )
                         yield _event("message", assistant)
@@ -301,17 +334,18 @@ class WdAgentController(http.Controller):
                             "response_status": "incomplete",
                             "incomplete_reason": outcome.get("incomplete_reason"),
                         })
-                    # Keep Runtime's existing commit decision for business operations;
-                    # record the reply only after that transaction has ended.
+# 业务操作仍由 Runtime 按原有语义决定提交或回滚；
+# 当前请求事务结束后，才在独立短事务中记录助手回复。
                     cr.commit()
                     assistant = _persist_assistant_message(
                         dbname, uid, context,
                         {
                             "thread_id": thread.id,
                             "role": "assistant",
-                            "body": outcome["text"] or (
-                                "文件已生成并附在此消息中。" if outcome["attachments"] else "任务已完成。"
-                            ),
+                                "body": outcome["text"] or (
+                                    _("The file was created and attached to this message.")
+                                    if outcome["attachments"] else _("Task completed.")
+                                ),
                             "provider_response_id": outcome.get("response_id"),
                             "model_id": outcome.get("model"),
                             "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
@@ -324,7 +358,9 @@ class WdAgentController(http.Controller):
                 except Exception as exc:
                     cr.rollback()
                     _logger.error("BeeSmart Agent request failed (%s)", type(exc).__name__)
-                    yield _event("error", {"message": f"请求未完成（{type(exc).__name__}）。"})
+                    yield _event("error", {
+                        "message": _("Request incomplete (%(exception_type)s).", exception_type=type(exc).__name__),
+                    })
 
         return Response(
             stream(),
@@ -336,7 +372,9 @@ class WdAgentController(http.Controller):
             },
         )
 
-    def _create_skill_response(self, thread_id):
+    def _create_skill_response(
+        self, thread_id, skill_mode="private", target_document_id=False, skill_request="",
+    ):
         """Run the dedicated Thread-header operation through the existing Responses/SSE path."""
         dbname = request.cr.dbname
         uid = request.env.uid
@@ -349,14 +387,25 @@ class WdAgentController(http.Controller):
                 try:
                     thread = env["wd.agent.thread"].browse(thread_id).exists()
                     if not thread:
-                        yield _event("error", {"message": "Thread not found or not accessible."})
+                        yield _event("error", {"message": _("Thread not found or not accessible.")})
                         yield _event("done", {"status": "failed"})
                         return
                     thread.check_access("write")
                     if thread.company_id not in env.user.company_ids:
-                        yield _event("error", {"message": "Thread company is not available to this user."})
+                        yield _event("error", {"message": _("Thread company is not available to this user.")})
                         yield _event("done", {"status": "failed"})
                         return
+                    if skill_mode == "public_draft":
+                        env["wd.agent.access"]._check_agent_capability_fresh(
+                            "knowledge.manage", user_id=uid,
+                        )
+                        if target_document_id:
+                            target = env["wd.agent.knowledge.document"].browse(target_document_id).exists()
+                            if (not target or target.kind != "skill" or target.visibility != "public"
+                                    or not target.current_published_version_id):
+                                raise ValueError("Regeneration requires an existing published Public Skill.")
+                            target._check_can_manage()
+                            expected_current_version_id = target.current_published_version_id.id
                     try:
                         env["wd.agent.budget"]._assert_submission_allowed(thread.company_id.id)
                     except BudgetSubmissionBlocked as exc:
@@ -367,7 +416,14 @@ class WdAgentController(http.Controller):
                     message = env["wd.agent.message"].create({
                         "thread_id": thread.id,
                         "role": "user",
-                        "body": "Create a reusable Private Skill from this Thread.",
+                        "body": (
+                            (
+                                "Create a Public Skill draft from the business requirements in this Thread."
+                                if not target_document_id else
+                                "Regenerate a Public Skill draft from this Thread and the selected current version."
+                            ) + (f"\n\nBusiness need:\n{skill_request}" if skill_request else "")
+                            if skill_mode == "public_draft" else "Create a reusable Private Skill from this Thread."
+                        ),
                         "knowledge_mode": "auto",
                         "context_snapshot": "{}",
                     })
@@ -382,7 +438,13 @@ class WdAgentController(http.Controller):
                     incomplete = None
                     try:
                         runtime = env["wd.agent.runtime"]
-                        for kind, data in runtime.run_turn(thread, message, operation="create_skill"):
+                        runtime_kwargs = {"operation": "create_skill"}
+                        if skill_mode == "public_draft":
+                            runtime_kwargs.update({
+                                "skill_generation_mode": "public_draft",
+                                "target_document_id": target_document_id or None,
+                            })
+                        for kind, data in runtime.run_turn(thread, message, **runtime_kwargs):
                             if kind == "complete":
                                 final = data
                             elif kind == "incomplete":
@@ -403,7 +465,7 @@ class WdAgentController(http.Controller):
                         assistant = _persist_assistant_message(dbname, uid, context, {
                             "thread_id": thread.id,
                             "role": "assistant",
-                            "body": f"Create Skill 未完成（{type(exc).__name__}）。",
+                            "body": _("Create Skill incomplete (%(exception_type)s).", exception_type=type(exc).__name__),
                         })
                         yield _event("message", assistant)
                         yield _event("error", {"message": assistant["body"]})
@@ -415,7 +477,7 @@ class WdAgentController(http.Controller):
                         assistant = _persist_assistant_message(dbname, uid, context, {
                             "thread_id": thread.id,
                             "role": "assistant",
-                            "body": "Create Skill 未返回完整草稿；没有创建知识记录。",
+                            "body": _("Create Skill did not return a complete Draft. No knowledge record was created."),
                             "provider_response_id": (incomplete or {}).get("response_id"),
                             "model_id": (incomplete or {}).get("model"),
                         })
@@ -425,13 +487,13 @@ class WdAgentController(http.Controller):
                         return
 
                     try:
-                        generated = _decode_generated_skill_draft(final.get("text"))
+                        generated = _decode_generated_skill_draft(final.get("text"), skill_mode=skill_mode)
                     except (TypeError, ValueError, json.JSONDecodeError) as exc:
                         cr.commit()
                         assistant = _persist_assistant_message(dbname, uid, context, {
                             "thread_id": thread.id,
                             "role": "assistant",
-                            "body": "Create Skill 未返回可保存的完整草稿；没有创建知识记录。",
+                            "body": _("Create Skill did not return a complete, saveable Draft. No knowledge record was created."),
                             "provider_response_id": final.get("response_id"),
                             "model_id": final.get("model"),
                         })
@@ -459,14 +521,18 @@ class WdAgentController(http.Controller):
                                 "provider_response_id": final.get("response_id"),
                                 "model_id": final.get("model"),
                                 "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
-                            },
+                            }, skill_mode=skill_mode, target_document_id=target_document_id or None,
+                            expected_current_version_id=expected_current_version_id or None,
                         )
                     except Exception as exc:
                         cr.commit()
                         assistant = _persist_assistant_message(dbname, uid, context, {
                             "thread_id": thread.id,
                             "role": "assistant",
-                            "body": f"Create Skill 草稿保存失败（{type(exc).__name__}）；没有保留不完整记录。",
+                            "body": _(
+                                "Saving the Create Skill Draft failed (%(exception_type)s). No incomplete record was retained.",
+                                exception_type=type(exc).__name__,
+                            ),
                             "provider_response_id": final.get("response_id"),
                             "model_id": final.get("model"),
                             "usage_json": json.dumps(usage_payload, ensure_ascii=False, default=str),
@@ -478,10 +544,10 @@ class WdAgentController(http.Controller):
 
                     action = {
                         "type": "ir.actions.act_window",
-                        "name": "Private Skill",
-                        "res_model": "wd.agent.knowledge.document",
+                        "name": _("Public Skill Draft") if skill_mode == "public_draft" else _("Private Skill Draft"),
+                        "res_model": "wd.agent.knowledge.version" if skill_mode == "public_draft" else "wd.agent.knowledge.document",
                         "view_mode": "form",
-                        "res_id": skill_result["document_id"],
+                        "res_id": skill_result["version_id"] if skill_mode == "public_draft" else skill_result["document_id"],
                         "target": "current",
                     }
                     yield _event("message", skill_result["assistant"])
@@ -490,17 +556,21 @@ class WdAgentController(http.Controller):
                         "document_id": skill_result["document_id"],
                         "version_id": skill_result["version_id"],
                         "version_no": skill_result["version_no"],
+                        "skill_mode": skill_mode,
                         "unresolved_references": skill_result["unresolved_references"],
                     })
-                    if skill_result["unresolved_references"]["public_skill_codes"] or skill_result["unresolved_references"]["mapping_codes"]:
+                    if (skill_result["unresolved_references"].get("public_skill_codes")
+                            or skill_result["unresolved_references"].get("mapping_codes")):
                         yield _event("warning", {
-                            "message": "部分建议引用无法关联；请在 Skill 表单中检查并编辑引用。",
+                            "message": _("Some suggested references could not be linked. Review and edit them in the Skill form."),
                         })
                     yield _event("done", {"status": "completed"})
                 except Exception as exc:
                     cr.rollback()
                     _logger.error("BeeSmart Agent Create Skill request failed (%s)", type(exc).__name__)
-                    yield _event("error", {"message": f"Create Skill 未完成（{type(exc).__name__}）。"})
+                    yield _event("error", {
+                        "message": _("Create Skill incomplete (%(exception_type)s).", exception_type=type(exc).__name__),
+                    })
                     yield _event("done", {"status": "failed"})
 
         return Response(

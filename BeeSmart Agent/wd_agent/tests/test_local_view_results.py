@@ -19,8 +19,8 @@ class TestWdAgentLocalViewResults(TransactionCase):
         """)
         legacy_partner_column = cls.env.cr.fetchone()
         if legacy_partner_column and legacy_partner_column[0] == "NO":
-            # Compatibility for this older shared test database only. The DDL
-            # runs in the test transaction and is rolled back after the suite.
+            # 仅兼容较旧共享测试库结构；下面的 DDL 在测试事务结束时回滚。
+            #
             cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
         cls.runtime = cls.env["wd.agent.runtime"]
 

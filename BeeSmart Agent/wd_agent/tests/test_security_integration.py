@@ -28,10 +28,10 @@ class TestWdAgentSecurityIntegration(TransactionCase):
         super().setUpClass()
         cls.token = uuid4().hex[:10]
         partner_model = cls.env["res.partner"].sudo()
-        # This shared test database retains a NOT NULL column from an older
-        # accounting schema that is absent from the current Registry. Give ORM
-        # fixture inserts the only value present in existing rows; the DDL stays
-        # inside the TransactionCase and is rolled back with the test.
+        # 共享测试库保留了旧会计结构中的 NOT NULL 列，
+        # 当前 Registry 已无此列。ORM 测试夹具使用
+        # 现存记录中唯一可用的值；DDL 限定在
+        # TransactionCase 内，并随测试一同回滚。
         cls.env.cr.execute("""
             SELECT is_nullable FROM information_schema.columns
             WHERE table_schema = current_schema()
@@ -429,15 +429,15 @@ class TestWdAgentSecurityIntegration(TransactionCase):
             }, referer_path=f"/odoo/action-{action.id}",
         )
         self.assertTrue(stored_context)
-        # The action URL and its persisted resource_refs still identify Agent origin
-        # after all Agent Context markers have been removed from the request.
+        # 即使请求中移除所有 Agent Context 标记，Action URL 和已持久化的 resource_refs
+        # 仍可识别 Agent 来源。
         resolved_without_context = self.env["wd.agent.view.generator"]._resolve_agent_action(
             "wd.agent.result.row", client_context={}, referer_path=f"/odoo/action-{action.id}",
         )
         self.assertEqual(resolved_without_context["action_id"], action.id)
-        # Odoo emits unrelated background RPCs with the current page Referer.
-        # A referer-only locator must not classify those as reads of this
-        # action's business model; an explicit mismatching Agent marker fails.
+        # Odoo 会在无关后台 RPC 中也附带当前页面 Referer。
+        # 仅凭 Referer 不得把这些请求识别为对该
+        # Action 业务模型的读取；显式 Agent 标记与模型不匹配时必须拒绝。
         self.assertIsNone(self.env["wd.agent.view.generator"]._resolve_agent_action(
             "res.users", client_context={}, referer_path=f"/odoo/action-{action.id}",
         ))
@@ -764,7 +764,7 @@ class TestWdAgentActionRpcHttp(HttpCase):
             try:
                 self.url_open("/wd_agent/send", data=request_data)
             except Exception:
-                # A closed streaming response may surface as a client transport error.
+                # 流式响应已关闭时，客户端可能只观察到传输错误。
                 pass
         disconnected_user_message = self.env["wd.agent.message"].sudo().search([
             ("thread_id", "=", thread.id), ("role", "=", "user"),
@@ -855,13 +855,13 @@ class TestWdAgentActionRpcHttp(HttpCase):
                 },
             )
 
-        # The owner retains ordinary history access while they remain the owner.
+        # 只要 Owner 关系未变，原用户仍可正常查看历史消息。
         self.authenticate(owner.login, owner_password)
         owner_download = self.url_open(f"/web/content/{attachment.id}?download=true")
         self.assertEqual(owner_download.status_code, 200)
         self.assertEqual(owner_download.content, secret.encode("utf-8"))
 
-        # Reassigning the Thread removes the former owner's attachment access.
+        # Thread 转交后，原 Owner 不再拥有附件访问权。
         thread.sudo().write({"user_id": reader.id})
         former_owner_download = self.url_open(f"/web/content/{attachment.id}?download=true")
         self.assertGreaterEqual(former_owner_download.status_code, 400)
@@ -1131,8 +1131,8 @@ class TestWdAgentActionRpcHttp(HttpCase):
         owner_group.sudo().write({"users": [Command.link(other.id)]})
         self.assertIn(other, owner_group.users)
 
-        # Odoo's direct URL opens the SPA shell; its native Action Load request
-        # must authorize the persisted owner before returning the Action.
+        # Odoo 直接 URL 先打开 SPA 外壳；返回 Action 前，原生 Action Load 请求
+        # 必须核验已持久化的 Owner。
         self.authenticate(owner.login, owner_password)
         owner_action = self.make_jsonrpc_request(
             "/web/action/load",
@@ -1228,8 +1228,8 @@ class TestWdAgentActionRpcHttp(HttpCase):
                 },
             )
 
-        # The owner must still prove the exact Action/View/Header linkage and a
-        # current resource lifetime. A valid Action ID alone is insufficient.
+        # Owner 仍须证明 Action、View、Header 精确关联且资源仍在有效期内；
+        # 仅有有效 Action ID 不足以授权。
         self.authenticate(owner.login, owner_password)
         original_refs = header.sudo().resource_refs_json
         action_refs = [

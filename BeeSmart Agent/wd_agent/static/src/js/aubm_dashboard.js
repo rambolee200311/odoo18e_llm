@@ -3,7 +3,9 @@
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { _t } from "@web/core/l10n/translation";
 
+// 分析范围与数据权限由服务端校验；组件仅管理筛选状态和展示返回的聚合值。
 export class WdAgentAnalyticsDashboard extends Component {
     static template = "wd_agent.WdAgentAnalyticsDashboard";
     static props = ["*"];
@@ -47,7 +49,7 @@ export class WdAgentAnalyticsDashboard extends Component {
             this.state.filters.skill_id = dashboard.filters.skill_id || "";
             this.state.filters.skill_version_id = dashboard.filters.skill_version_id || "";
         } catch (error) {
-            this.notification.add("无法载入 Agent Analytics。请检查当前用户的数据权限或筛选条件。", { type: "danger" });
+            this.notification.add(_t("Unable to load Agent Analytics. Check the current user's data access and filters."), { type: "danger" });
         } finally {
             this.state.loading = false;
         }
@@ -131,12 +133,12 @@ export class WdAgentAnalyticsDashboard extends Component {
 
     get metricLabel() {
         return {
-            spend: "Known spend (USD)",
-            responses: "Responses",
-            input_tokens: "Input tokens",
-            function_calls: "Function calls",
-            hosted_ci_sessions: "Hosted CI sessions",
-        }[this.state.dashboard?.chart?.metric] || "Metric";
+            spend: _t("Known spend (USD)"),
+            responses: _t("Responses"),
+            input_tokens: _t("Input tokens"),
+            function_calls: _t("Function calls"),
+            hosted_ci_sessions: _t("Hosted CI sessions"),
+        }[this.state.dashboard?.chart?.metric] || _t("Metric");
     }
 
     async openNative(viewType) {
@@ -151,7 +153,7 @@ export class WdAgentAnalyticsDashboard extends Component {
                 : [[false, "list"], [false, "form"]];
         await this.action.doAction({
             type: "ir.actions.act_window",
-            name: "Agent Usage",
+            name: _t("Agent Usage"),
             res_model: "wd.agent.usage.run",
             views,
             target: "current",
@@ -173,12 +175,12 @@ export class WdAgentAnalyticsDashboard extends Component {
 
     statusLabel(status) {
         return {
-            running: "Running",
-            completed: "Completed",
-            incomplete: "Incomplete",
-            failed: "Failed",
-            interrupted: "Interrupted",
-            unknown: "Unknown",
+            running: _t("Running"),
+            completed: _t("Completed"),
+            incomplete: _t("Incomplete"),
+            failed: _t("Failed"),
+            interrupted: _t("Interrupted"),
+            unknown: _t("Unknown"),
         }[status] || status;
     }
 }

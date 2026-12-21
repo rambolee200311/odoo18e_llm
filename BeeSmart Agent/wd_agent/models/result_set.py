@@ -186,7 +186,7 @@ class WdAgentResultSet(models.Model):
             "owner_id": self.env.uid,
             "run_key": run_key,
             "company_ids_json": stored_manifest.get("company_ids", list(self.env.companies.ids)),
-            # Odoo's Json converter maps every falsey value (including []) to SQL NULL.
+            # Odoo 的 Json 转换器会把所有假值（包括空数组）映射为 SQL NULL。
             "schema_json": stored_schema,
             "row_count": 0,
             "resource_refs_json": {"resources": []},
@@ -458,9 +458,8 @@ class WdAgentResultSet(models.Model):
     def _check_source_authorization(self, header, _fresh=False, _force_fresh=False):
         """Recheck all current authorization for a Dataset before its values leave Odoo."""
         if not _fresh:
-            # The outer request may be a long REPEATABLE READ transaction. Pass
-            # only the protected provenance snapshot into a new read-only
-            # cursor so revocations committed by another worker are visible.
+            # 外层请求可能处于较长的 REPEATABLE READ 事务中。新建只读游标时，
+            # 仅传入受保护的来源快照，使其他 Worker 已提交的撤权能够被观察到。
             snapshot = SimpleNamespace(
                 id=header.id,
                 authorization_manifest_json=header.authorization_manifest_json,
@@ -615,11 +614,8 @@ class WdAgentResultSet(models.Model):
                         access._check_model_operation(
                             model_name, "read", records=source_model.browse(batch_ids),
                         )
-                        # A record read through a permitted relational field may
-                        # be archived. `active_test` is a search convenience,
-                        # not an access rule; keep it from turning a valid
-                        # related-record read into a false revocation while
-                        # retaining the current user's ACLs and Record Rules.
+                # 通过已授权关联字段读取的记录可能已归档。`active_test` 只是搜索便利条件，
+                # 不是访问规则；不能因此把有效关联误判为撤权，同时仍保留当前用户 ACL 和 Record Rules。
                         visible_ids = set(source_model.with_context(active_test=False).search(
                             [("id", "in", batch_ids)],
                         ).ids)
@@ -762,10 +758,8 @@ class WdAgentResultSet(models.Model):
                 ):
                     legacy_source_actions.append(action)
             if legacy_source_actions:
-                # Keep the expired Header/Action registration as a small stale
-                # link tombstone. Deleting it would make old URLs lose the
-                # server-side Agent marker and could let native view fallback
-                # resolve the original business model.
+        # 过期的 Header/Action 注册仍作为轻量失效链接标记保留。
+        # 若删除，旧 URL 会失去服务端 Agent 标记，可能回退到原业务模型的默认视图。
                 continue
 
             for item in action_refs:
@@ -847,8 +841,8 @@ class WdAgentResultSet(models.Model):
 
     @api.model
     def _cleanup_owner_group(self, owner_id):
-        # Owner-specific groups may contain legitimate users through Odoo
-        # templates or implied grants. Resource cleanup never edits groups.
+        # Owner 专属组可能通过 Odoo 模板或隐含授权包含合法用户；
+        # 清理资源时不得修改这些用户组。
         return True
 
 
@@ -1054,11 +1048,9 @@ class WdAgentResultRow(models.Model):
                 denial_reason=denial_reason,
                 condition=condition,
             )
-        # `_active_header_ids_for_user()` has already loaded only existing,
-        # unexpired Headers for this owner and freshly checked each source
-        # manifest. Membership above applies that result to every row in this
-        # batch. Rechecking the same Header once per row makes a page of N rows
-        # perform N identical full source-scope scans.
+            # `_active_header_ids_for_user()` 已筛出该 Owner 当前存在且未过期的 Header，
+            # 并重新核验各来源清单。上方成员关系检查将该结果应用于整批行；
+            # 若逐行重复核验，同一页 N 行就会重复扫描 N 次完整来源范围。
         return True
 
     def read(self, fields=None, load="_classic_read"):

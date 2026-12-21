@@ -70,7 +70,7 @@ def _write_frame(stream, payload):
 def main():
     protocol_in = _sys.stdin.buffer
     protocol_out = _sys.stdout.buffer
-    # Script print output is discarded; stdout remains the parent protocol.
+    # 丢弃脚本的 print 输出，确保 stdout 始终只承载父进程协议。
     _sys.stdout = _sys.stderr
 
     request = _read_frame(protocol_in)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Draft 元数据和正文随版本暂存，只有显式发布才成为 Auto 模式可用知识。 -->
     <record id="action_wd_agent_my_skills" model="ir.actions.act_window">
         <field name="name">My Skills</field>
         <field name="res_model">wd.agent.knowledge.document</field>
@@ -48,7 +49,8 @@
                     </group>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Knowledge title"/></h1>
+                        <h1><field name="name" placeholder="Knowledge title"
+                                   readonly="visibility == 'public' and kind == 'skill' and current_published_version_id"/></h1>
                     </div>
                     <group>
                         <group>
@@ -63,14 +65,17 @@
                         <group>
                             <field name="source_path" groups="base.group_system"/>
                             <field name="scope" string="Description"
-                                   readonly="visibility == 'private' and owner_id != uid"/>
-                            <field name="aliases" widget="text" readonly="visibility == 'private' and owner_id != uid"/>
-                            <field name="model_hints" widget="text" readonly="visibility == 'private' and owner_id != uid"/>
+                                   readonly="(visibility == 'private' and owner_id != uid) or (visibility == 'public' and kind == 'skill' and current_published_version_id)"/>
+                            <field name="aliases" widget="text"
+                                   readonly="(visibility == 'private' and owner_id != uid) or (visibility == 'public' and kind == 'skill' and current_published_version_id)"/>
+                            <field name="model_hints" widget="text"
+                                   readonly="(visibility == 'private' and owner_id != uid) or (visibility == 'public' and kind == 'skill' and current_published_version_id)"/>
                         </group>
                     </group>
                     <group string="Related Public Business Mappings" invisible="kind != 'skill'">
                         <field name="mapping_ids" widget="many2many_tags" domain="[('kind', '=', 'mapping'), ('visibility', '=', 'public')]"
-                               options="{'no_create': True}" readonly="visibility == 'private' and owner_id != uid"/>
+                               options="{'no_create': True}"
+                               readonly="(visibility == 'private' and owner_id != uid) or (visibility == 'public' and kind == 'skill' and current_published_version_id)"/>
                     </group>
                     <group string="Referenced Public Skills" invisible="kind != 'skill' or visibility != 'private'">
                         <field name="public_skill_ids" widget="many2many_tags"
@@ -83,6 +88,10 @@
                                options="{'no_create': True}" readonly="owner_id != uid"/>
                     </group>
                     <notebook>
+                        <page string="Published Markdown" invisible="not current_published_version_id">
+                            <field name="current_published_markdown" nolabel="1" widget="text" readonly="1"
+                                   placeholder="No published Markdown version yet."/>
+                        </page>
                         <page string="Versions">
                             <field name="version_ids" readonly="1" context="{'active_test': False}">
                                 <list create="false" delete="false" default_order="version_no desc">
@@ -175,6 +184,21 @@
                     </group>
                     <field name="change_summary" placeholder="Change summary"
                            readonly="state != 'draft' or (document_visibility == 'private' and document_owner_id != uid)"/>
+                    <group string="Public Skill Draft Catalog Metadata"
+                           invisible="document_visibility != 'public' or document_kind != 'skill' or state != 'draft'">
+                        <group>
+                            <field name="draft_name"/>
+                            <field name="draft_scope" string="Description"/>
+                            <field name="draft_aliases" widget="text" placeholder="One Auto Alias per line"/>
+                            <field name="draft_model_hints" widget="text" placeholder="One Odoo model per line"/>
+                        </group>
+                        <group>
+                            <field name="mapping_ids" widget="many2many_tags"
+                                   string="Related Public Business Mappings"
+                                   domain="[('kind', '=', 'mapping'), ('visibility', '=', 'public'), ('active', '=', True)]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
                     <field name="source_refs_json" widget="text" readonly="state != 'draft'" groups="base.group_system" placeholder="JSON object containing source path, revision, or diff summary."/>
                     <separator string="Markdown"/>
                     <field name="markdown_body" nolabel="1"

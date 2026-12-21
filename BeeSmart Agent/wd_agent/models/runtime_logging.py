@@ -88,8 +88,8 @@ def log_runtime_event(logger, event):
         flush_logger_handlers(logger)
         return True
     except Exception:
-        # Diagnostics must never change Agent execution behavior. Emit a small
-        # fallback message if possible without retrying the payload itself.
+        # 诊断日志失败不得改变 Agent 执行结果。若可行则记录精简兜底信息，
+        # 但不要重试写入原始载荷。
         try:
             logger.error("WD_AGENT_RUNTIME_LOG_WRITE_FAILED")
         except Exception:

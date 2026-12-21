@@ -76,7 +76,7 @@ class WdAgentKnowledgeTransferWizard(models.TransientModel):
     def _open_action(self, wizard):
         return {
             "type": "ir.actions.act_window",
-            "name": "Knowledge Export and Import",
+            "name": self.env._("Knowledge Export and Import"),
             "res_model": self._name,
             "view_mode": "form",
             "res_id": wizard.id,
@@ -248,7 +248,7 @@ class WdAgentKnowledgeTransferWizard(models.TransientModel):
         if raw_item["kind"] == "mapping" and raw_item["mapping_codes"]:
             raise ValidationError(f"Business Mapping {raw_item['code']} cannot reference another Mapping.")
         if raw_item["kind"] == "skill" and not raw_item["mapping_codes"]:
-            # A skill may legitimately have no Mapping, so this is intentionally valid.
+        # Skill 可以合法地不关联任何 Mapping，因此空关联在此处有效。
             pass
         path = self._safe_archive_path(raw_item["markdown_path"])
         if path != _object_path(raw_item["code"]):
@@ -344,9 +344,8 @@ class WdAgentKnowledgeTransferWizard(models.TransientModel):
             for item in parsed:
                 if item.get("_error"):
                     continue
-                # Resolve package references by code and verify their declared kind before
-                # previewing. References outside the package may resolve to existing public
-                # Mappings in the target database.
+        # 预览前按稳定 code 解析包内引用，并核对声明类型。
+        # 包外引用仅允许解析到目标环境已存在的公共 Mapping。
                 for code in item["mapping_codes"]:
                     packaged_item = package_items_by_code.get(code)
                     if packaged_item:

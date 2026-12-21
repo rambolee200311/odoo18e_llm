@@ -50,10 +50,9 @@ def migrate(cr, version):
     for xmlid in _LEGACY_XMLIDS:
         _unlink_legacy_xmlid(env, xmlid)
 
-    # The Access model is removed from Python's active Odoo registry. Retire
-    # its Object Access grants. Odoo refuses to unlink module-owned ir.model
-    # metadata during a module upgrade, so do not manually delete that core
-    # catalog row; remove only the obsolete external identifier.
+# Access 模型已从当前 Python Registry 移除，因此迁退其 Object Access 授权。
+# Odoo 升级时不允许解除模块拥有的 ir.model 元数据；不要删除核心目录记录，
+# 只移除已经废弃的外部标识。
     legacy_model = env["ir.model"].sudo().search([("model", "=", "wd.agent.api.access")], limit=1)
     if legacy_model:
         env["wd.agent.access"].sudo().search([("model_id", "=", legacy_model.id)]).unlink()

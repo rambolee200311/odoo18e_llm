@@ -13,8 +13,8 @@ _OPERATION_FIELDS = {
     "unlink": "perm_unlink",
 }
 
-# These are security/configuration surfaces, not business data. A grant row
-# must never make them Agent-readable or Agent-writable objects.
+# 这些模型承载权限和系统配置，不是业务数据；普通 Object Access 授权
+# 永远不能让 Agent 读取或修改这些管理对象。
 _PROTECTED_MODELS = frozenset({
     "res.users",
     "res.groups",
@@ -97,8 +97,8 @@ class WdAgentAccess(models.Model):
     _name = "wd.agent.access"
     _description = "BeeSmart Agent Object Access Rights"
     _rec_name = "name"
-    # `ir.model.name` is translated. Keep the related display name computed
-    # so this table does not store translated values in a varchar column.
+# `ir.model.name` 会随界面语言翻译。关联显示名称必须动态计算，
+# 避免把某种语言的名称写入数据库文本字段。
     _order = "model_id, id"
 
     name = fields.Char(related="model_id.name", string="Name", required=True, readonly=True)
@@ -224,10 +224,9 @@ class WdAgentAccess(models.Model):
         """
         if not isinstance(model_name, str) or model_name not in self.env.registry.models:
             raise ValidationError("The authorization check target is unavailable.")
-        # Odoo's standard TransactionCase fixtures are intentionally
-        # uncommitted and therefore invisible to a second cursor. Keep the
-        # ordinary component suite transactional; the dedicated concurrency
-        # test sets _force_fresh=True and exercises the production path.
+# Odoo 标准 TransactionCase 测试数据不会提交，因此其他游标不可见。
+# 一般组件测试保持事务隔离；并发专用用例显式设置 `_force_fresh=True`，
+# 覆盖生产环境使用的新游标路径。
         if (self.env.registry.in_test_mode() or config.get("test_enable")) and not _force_fresh:
             return getattr(self.env[model_name], method_name)(*args, **kwargs)
         dbname = self.env.cr.dbname
@@ -377,8 +376,8 @@ class WdAgentAccess(models.Model):
         else:
             if getattr(records, "_name", None) != model_name:
                 raise ValidationError("Object Access records must match the requested model.")
-            # Re-browse through the caller's environment so a privileged
-            # recordset cannot bypass the current user's Record Rules.
+# 必须回到调用者的 Environment 重新取记录，避免带有提权环境的
+# Recordset 绕过当前用户的 Record Rules。
             target = model.browse(records.ids)
         try:
             target.check_access(operation)

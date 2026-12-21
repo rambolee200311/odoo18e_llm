@@ -9,9 +9,8 @@ from odoo.http import request
 
 
 _AGENT_READ_METHODS = {"web_search_read", "web_read_group", "web_read"}
-# Odoo's standard Export dialog reads saved export presets as UI metadata.
-# This request uses the current page context, but it is not a read of the
-# Agent Action's business model; the actual export endpoint is checked below.
+# Odoo 标准导出对话框会读取已保存的导出预设；这只是页面元数据，
+# 不代表读取 Agent Action 所指向的业务模型。真正的导出请求在下方单独校验。
 _STANDARD_ACTION_SUPPORT_RPCS = {("ir.exports", "search_read")}
 _ACTION_MODELS = {"ir.actions.actions", "ir.actions.act_window"}
 
@@ -88,9 +87,8 @@ class AgentAwareDataSet(DataSet):
                 model, method, args, call_kwargs,
             )
         if action and action["is_dataset"] and method in _AGENT_READ_METHODS:
-            # `_resolve_agent_action` has just freshly checked this persisted
-            # Header, owner, TTL and source manifest. Reuse that decision only
-            # during this synchronous ORM RPC; the next page/RPC rechecks.
+# `_resolve_agent_action` 刚刚重新核验了持久化 Header、Owner、TTL 和来源清单。
+# 仅在本次同步 ORM RPC 内复用该结果；下一次页面或 RPC 请求仍须重新核验。
             with request.env["wd.agent.result.row"]._within_authorized_header_operation(
                 {action["header_id"]},
             ):
@@ -111,9 +109,8 @@ class AgentAwareAction(Action):
 
     @http.route()
     def load(self, action_id, context=None):
-        # Reject expired Agent Actions before Odoo resolves their source-model
-        # view. A post-load check alone permits a retired direct-model Action
-        # to reach native default-view resolution before being rejected.
+# 必须在 Odoo 解析来源模型视图前拒绝过期的 Agent Action。
+# 若只在视图载入后检查，已撤销的直接模型 Action 仍可能先进入原生默认视图解析。
         _check_action_ids(action_id)
         result = super().load(action_id, context=context)
         if isinstance(result, dict) and result.get("type") == "ir.actions.act_window":

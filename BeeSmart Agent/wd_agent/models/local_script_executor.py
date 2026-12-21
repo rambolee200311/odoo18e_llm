@@ -203,9 +203,8 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
         header = state["headers"].get(result_ref)
         if not header:
             raise SafeToolExecutionError("result_unavailable", "The result reference is unavailable.")
-        # A Worker may hold a previously resolved Header while it performs a
-        # longer script. Re-resolve at each page boundary so expiry, ownership
-        # and Run scope are checked again after Worker startup.
+        # Worker 执行较长脚本时可能持有之前解析的 Header；每到分页边界都重新解析，
+        # 确保 Worker 启动后仍检查资源过期时间、Owner 和 Run 范围。
         header = self.env["wd.agent.result.set"]._get_header_internal(
             result_ref, run_key=header.run_key, validate_source=False,
         )
@@ -596,8 +595,8 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
                 {"podman_exit_code": podman_return_code, "worker_exit_code": container.get("exit_code")},
             )
         if not container.get("exists") and podman_return_code != 0:
-            # --rm may already have removed a container that exited unsuccessfully.
-            # Absence alone cannot prove the Worker exited cleanly.
+        # 容器可能在异常退出后已被 `--rm` 自动删除；容器不存在本身
+        # 不能证明 Worker 正常完成。
             raise SafeToolExecutionError(
                 "script_worker_failed",
                 "Podman reported a non-zero exit and the Worker exit status is unavailable.",
@@ -968,8 +967,8 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
             "(deny file-write*)",
         ]
         executable_paths = {str(python_executable)}
-        # The python.org macOS launcher redirects the resolved executable to
-        # Python.app. Permit that exact bundled binary, not arbitrary commands.
+        # python.org 的 macOS 启动器会把可执行路径解析到 Python.app；
+        # 只放行该发行版的实际解释器，不放行任意命令。
         python_app = Path(sys.base_prefix) / "Resources" / "Python.app" / "Contents" / "MacOS" / "Python"
         if python_app.is_file():
             executable_paths.add(str(python_app.resolve()))
@@ -980,9 +979,8 @@ class WdAgentLocalScriptExecutor(models.AbstractModel):
             quoted = self._seatbelt_quote(root)
             profile.append(f"(allow file-read* file-map-executable (subpath {quoted}))")
 
-        # macOS needs metadata access to walk each exact runtime/worker path.
-        # The contents remain unavailable except for the explicitly allowed
-        # Python roots and the worker file.
+        # macOS 需要读取元数据才能遍历指定的运行时和 Worker 路径。
+        # 除明确放行的 Python 根目录和 Worker 文件外，其他文件内容仍不可访问。
         metadata_paths = set()
         for target in [worker_path, python_executable, *[Path(root) for root in roots], *[Path(path) for path in executable_paths]]:
             current = target if target.is_dir() else target.parent

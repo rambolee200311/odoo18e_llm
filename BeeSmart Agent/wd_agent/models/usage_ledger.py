@@ -20,7 +20,7 @@ class WdAgentUsageRun(models.Model):
     run_id = fields.Char(required=True, index=True, copy=False)
     user_id = fields.Many2one("res.users", required=True, index=True, ondelete="restrict")
     company_id = fields.Many2one("res.company", required=True, index=True, ondelete="restrict")
-    # Thread and Message are logical references. They intentionally have no FK.
+    # Thread 与 Message 是逻辑引用，刻意不建立外键以保留独立账本生命周期。
     thread_id = fields.Integer(required=True, index=True, copy=False)
     message_id = fields.Integer(required=True, index=True, copy=False)
     task_kind = fields.Selection(
@@ -102,7 +102,7 @@ class WdAgentUsageRun(models.Model):
         index=True,
     )
     cost_known_subtotal_usd_decimal = fields.Char(default="0")
-    # A display/query projection only. The exact decimal string remains authoritative.
+    # 此字段仅用于显示和查询；精确十进制字符串仍是权威金额来源。
     cost_known_subtotal_usd = fields.Float(digits=(32, 16))
 
     _sql_constraints = [
@@ -160,7 +160,7 @@ class WdAgentUsageResponse(models.Model):
     function_elapsed_complete = fields.Boolean(default=False)
     hosted_ci_call_count = fields.Integer()
     hosted_ci_call_count_known = fields.Boolean(default=False)
-    # JSON array of opaque Provider container references, when actually returned.
+    # Provider 实际返回时记录为不透明容器引用的 JSON 数组。
     hosted_ci_container_refs_json = fields.Text()
     hosted_ci_session_count_known = fields.Boolean(default=False)
     latest_cost_snapshot_id = fields.Many2one(
@@ -298,7 +298,7 @@ class WdAgentUsageLedger(models.AbstractModel):
                 raise LookupError("Pending Usage Response is unavailable.")
             if (response.response_status in {"completed", "incomplete", "failed"}
                     and response.response_status != response_status):
-                # A repeated callback must not replace an already observed terminal Provider result.
+                # 重复回调不得覆盖已经观测到的 Provider 终态结果。
                 return True
             values = {
                 "response_status": response_status,

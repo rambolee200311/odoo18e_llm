@@ -2,6 +2,7 @@ from odoo import fields, models
 
 
 class ResConfigSettings(models.TransientModel):
+    # 密钥和独立能力开关只由系统管理员配置，运行时仍在服务端逐次读取并检查。
     _inherit = "res.config.settings"
 
     wd_agent_openai_api_key = fields.Char(

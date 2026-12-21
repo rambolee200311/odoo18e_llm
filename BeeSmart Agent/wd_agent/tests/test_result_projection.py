@@ -32,8 +32,7 @@ class TestWdAgentResultProjection(TransactionCase):
         """)
         legacy_partner_column = cls.env.cr.fetchone()
         if legacy_partner_column and legacy_partner_column[0] == "NO":
-            # Compatibility for this older shared test database only. The DDL
-            # runs in the test transaction and is rolled back after the suite.
+            # 仅兼容较旧共享测试库结构；下面的 DDL 在测试事务结束时回滚。
             cls.env.cr.execute("ALTER TABLE res_partner ALTER COLUMN autopost_bills SET DEFAULT 'ask'")
         cls.runtime = cls.env["wd.agent.runtime"]
         cls.headers = cls.env["wd.agent.result.set"]
@@ -181,7 +180,7 @@ class TestWdAgentResultProjection(TransactionCase):
         grant.sudo().write({"active": False})
         with self.assertRaises(AgentInternalAccessError):
             self.headers.with_user(owner)._get_header_internal(result["result_ref"], run_key=run_key)
-        # A direct browse/read path must not return the old materialized value.
+        # 直接 browse/read 路径不得返回旧的物化值。
         with self.assertRaises(AgentInternalAccessError):
             self.rows.with_user(owner).browse(result_row.id).read(["char_01"])
         self.assertFalse(self.rows.with_user(owner).search([("result_set_id", "=", header.id)]))
@@ -632,8 +631,8 @@ class TestWdAgentResultProjection(TransactionCase):
         self.assertEqual(event["batch_index"], 1)
         self.assertEqual(event["offset"], 0)
         self.assertEqual(event["exception_type"], "RuntimeError")
-        # The structured event intentionally omits exception text altogether;
-        # only safe type and stack-frame metadata are logged.
+        # 结构化事件刻意完全省略异常文本；
+        # 日志只保留安全的异常类型和栈帧元数据。
         self.assertNotIn("exception_message", event)
         self.assertNotIn("secret-value", repr(event))
         self.assertNotIn("Private Person", repr(event))
@@ -1049,9 +1048,9 @@ class TestWdAgentResultProjection(TransactionCase):
             allowed_company_ids=[main_company.id],
         )._get_header_internal(result["result_ref"], run_key=run_key)
         self.assertIn(main_company.id, header.authorization_manifest_json["company_ids"])
-        # Simulate an old/forged context naming a company not currently allowed
-        # for this user. It must not make the already materialized snapshot
-        # readable under a stale company scope.
+        # 模拟旧版或伪造 Context 指定当前用户无权访问的公司；
+        # 不得因此使已物化快照
+        # 在过期公司范围下变得可读。
         with self.assertRaises(AccessError):
             self.headers.with_user(user).with_context(
                 allowed_company_ids=[main_company.id + 999999],

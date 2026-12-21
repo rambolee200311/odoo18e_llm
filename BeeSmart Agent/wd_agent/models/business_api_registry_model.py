@@ -871,8 +871,8 @@ class WdAgentAPIRegistry(models.Model):
                 if descriptor["result_delivery_mode"] == "dataset":
                     if not isinstance(run_key, str) or not run_key:
                         raise BusinessAPIError("invalid_run_context", "A current Run is required for Dataset delivery.")
-                    # Recheck the API and its source-data scope in a fresh Odoo
-                    # transaction before any returned rows become a Dataset.
+        # 在返回行物化为 Dataset 前，使用新的 Odoo 事务重新核验 API
+        # 是否启用及当前用户的来源数据范围。
                     descriptor = self._check_dispatch_authorization_fresh(function_name, arguments)
                     scope = self._fresh_dataset_authorization_scope(descriptor["id"], arguments)
                     columns = _dataset_columns_from_schema(descriptor["output_schema"], descriptor["result_items_pointer"])
@@ -1015,6 +1015,7 @@ class WdAgentAPIRegistry(models.Model):
         if not provider_root or not source_path or not Path(source_path).resolve().is_relative_to(Path(provider_root).resolve()):
             return None
         annotations = self._source_annotations(source)
+        # Docstring 只随管理员触发的源码分析提供给分析模型，不参与常规 Function 描述生成。
         return {
             "model": model_name,
             "method": method_name,

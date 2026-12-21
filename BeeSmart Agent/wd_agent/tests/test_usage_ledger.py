@@ -290,8 +290,8 @@ class TestWdAgentUsageLedger(TransactionCase):
     def test_abrupt_worker_exit_leaves_durable_pending_run_and_response(self):
         run_id = self._new_run()
         self.env["wd.agent.usage.ledger"].start_response(run_id, 1, "gpt-6-luna")
-        # This is the persisted boundary immediately before the Provider call. No terminal update
-        # simulates a process ending before it can report the outcome.
+        # 这是 Provider 调用前已持久化的边界；不写入终态
+        # 用于模拟进程来不及报告结果即结束。
         run = self._read_run(run_id)
         response = self._read_responses(run_id)[0]
         self.assertEqual(run["task_status"], "running")

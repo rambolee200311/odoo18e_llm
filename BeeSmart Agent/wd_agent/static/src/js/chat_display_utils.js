@@ -1,7 +1,9 @@
 /** @odoo-module **/
 
 import { deserializeDateTime, formatDateTime } from "@web/core/l10n/dates";
+import { _t } from "@web/core/l10n/translation";
 
+// Odoo 统一负责日期时区格式化；消息时间按用户时区显示到分钟。
 export function getAvatarInitials(name) {
     const parts = String(name || "").trim().split(/\s+/u).filter(Boolean);
     if (!parts.length) {
@@ -30,11 +32,11 @@ export function formatMessageTimestamp(value, timezone) {
 
 export function getKnowledgeModeLabel(mode) {
     return ({
-        auto: "Auto",
-        manual: "Manual",
-        auto_plus_manual: "Auto + Manual",
-        all: "All",
-    })[mode] || mode || "Auto";
+        auto: _t("Auto"),
+        manual: _t("Manual"),
+        auto_plus_manual: _t("Auto + Manual"),
+        all: _t("All"),
+    })[mode] || mode || _t("Auto");
 }
 
 export function shouldSendOnEnter(event) {

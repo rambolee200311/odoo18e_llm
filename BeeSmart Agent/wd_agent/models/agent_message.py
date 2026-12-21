@@ -1,6 +1,7 @@
 from odoo import fields, models
 
 
+# Message 是 Thread 的持久化历史；附件只通过关联表挂接，读取仍受 Thread Owner 约束。
 class WdAgentMessage(models.Model):
     _name = "wd.agent.message"
     _description = "BeeSmart Agent Message"

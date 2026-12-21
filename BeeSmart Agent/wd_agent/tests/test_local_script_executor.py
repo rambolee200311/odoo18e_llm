@@ -357,8 +357,8 @@ raise RuntimeError("deliberate rollback check")
             "rpc_count": 0,
             "permission_context": None,
         }
-        # Model the Header expiring after execute() resolves it but before the
-        # active Worker asks for its first or a later page.
+        # 模拟 execute() 解析 Header 后、Worker 请求首个或后续分页前 Header 过期。
+
         header.sudo().write({"expires_at": fields.Datetime.now() - timedelta(seconds=1)})
         response = self.executor._handle_worker_rpc({
             "call_id": "ccsec01-expired-page",

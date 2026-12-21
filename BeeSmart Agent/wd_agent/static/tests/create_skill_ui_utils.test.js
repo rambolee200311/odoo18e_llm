@@ -31,5 +31,5 @@ test("opening a committed Draft failure reports that it was created", async () =
     expect(opened).toBe(false);
     expect(messages.length).toBe(1);
     expect(messages[0].type).toBe("warning");
-    expect(messages[0].message).toBe("Private Skill 草稿已创建，但无法自动打开表单；请在 My Skills 中查看。");
+    expect(messages[0].message).toBe("The Skill Draft was created, but its form could not be opened. Find it in the Knowledge Catalog or My Skills.");
 });

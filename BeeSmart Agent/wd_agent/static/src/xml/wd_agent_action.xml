@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
+    <!-- 聊天界面展示已持久化的 Thread/Message 状态；SSE 事件只更新当前请求过程。 -->
     <t t-name="wd_agent.WdAgentAction">
         <div class="o_wd_agent">
             <aside class="o_wd_agent_sidebar">
@@ -31,7 +32,7 @@
                                     t-on-click="() => this.state.editingThreadName = false">Cancel</button>
                         </t>
                         <t t-else="">
-                            <strong t-esc="activeThread?.name || 'New conversation'"/>
+                            <strong t-esc="activeThreadTitle"/>
                             <button t-if="activeThread" type="button" class="btn btn-link btn-sm"
                                     title="Rename Thread" aria-label="Rename Thread" t-on-click="startThreadRename">
                                 <i class="fa fa-pencil"/>
@@ -40,12 +41,32 @@
                     </div>
                     <div class="o_wd_agent_header_actions">
                         <button t-if="activeThread" type="button" class="btn btn-secondary btn-sm"
-                                t-on-click="createSkill" t-att-disabled="state.busy"
+                                t-on-click="() => this.createSkill('private')" t-att-disabled="state.busy"
                                 title="Create a Private Skill Draft from this Thread">
                             <i class="fa fa-lightbulb-o me-1"/>Create Skill
                         </button>
+                        <t t-if="activeThread &amp;&amp; state.canManagePublicSkills">
+                            <button type="button" class="btn btn-primary btn-sm"
+                                    t-on-click="() => this.createSkill('public_draft', false)" t-att-disabled="state.busy"
+                                    title="Create a new Public Skill Draft from this Thread">
+                                <i class="fa fa-book me-1"/>Create Public Draft
+                            </button>
+                            <select class="form-select form-select-sm o_wd_agent_skill_regeneration_select"
+                                    t-model="state.regenerateSkillDocumentId" t-att-disabled="state.busy"
+                                    aria-label="Select a published Public Skill to regenerate">
+                                <option value="">Select existing Skill to regenerate</option>
+                                <option t-foreach="state.publicSkills" t-as="skill" t-key="skill.id"
+                                        t-att-value="skill.id"><t t-esc="skill.name"/></option>
+                            </select>
+                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                    t-on-click="() => this.createSkill('public_draft', state.regenerateSkillDocumentId)"
+                                    t-att-disabled="state.busy || !state.regenerateSkillDocumentId"
+                                    title="Generate a new Draft based on the selected current Public Skill version">
+                                <i class="fa fa-refresh me-1"/>Regenerate
+                            </button>
+                        </t>
                         <span t-if="state.busy" class="text-muted">
-                            <t t-esc="state.operation === 'create_skill' ? 'Creating Skill…' : 'Working…'"/>
+                            <t t-esc="operationLabel"/>
                         </span>
                     </div>
                 </header>
@@ -60,7 +81,7 @@
                                          t-att-alt="currentUser.name" t-on-error="onUserAvatarError"/>
                                     <span t-else="" class="o_wd_agent_avatar o_wd_agent_avatar_initials"
                                           aria-hidden="true" t-esc="currentUserInitials"/>
-                                    <span t-esc="currentUser.name || currentUser.login || 'User'"/>
+                                    <span t-esc="currentUserDisplayName"/>
                                 </t>
                                 <t t-else="">
                                     <img class="o_wd_agent_avatar"
@@ -102,9 +123,9 @@
                     </article>
                 </section>
                 <div t-if="state.deliveryUnconfirmed" class="alert alert-warning mx-3 mb-2">
-                    <span>发送结果暂未确认。请核对会话中的消息，再决定是否重试。</span>
+                    <span>Message delivery is not yet confirmed. Check the conversation before deciding whether to retry.</span>
                     <button type="button" class="btn btn-link btn-sm" t-on-click="confirmDeliveryCheck"
-                            t-att-disabled="state.busy">重新核对</button>
+                            t-att-disabled="state.busy">Check again</button>
                 </div>
                 <form class="o_wd_agent_composer" t-on-submit="sendMessage">
                     <textarea placeholder="Describe a business task…" t-att-value="state.text" t-on-input="onTextInput"

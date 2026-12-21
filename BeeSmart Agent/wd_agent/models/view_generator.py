@@ -331,11 +331,9 @@ class WdAgentViewGenerator(models.AbstractModel):
             return None
         if action.name and action.name.startswith(_ACTION_PREFIX):
             self._check_agent_action_access(action.id)
-        # The current Odoo page Referer accompanies unrelated background RPCs
-        # too (for example user preferences or installed addon data stores).
-        # Only interpret a Referer-only locator as an Agent action when the
-        # requested model is the action's own model. Explicit Agent Context
-        # still fails closed on a model mismatch below.
+            # 当前 Odoo 页面 Referer 也会随用户偏好、已安装模块数据等无关后台 RPC 一起发送。
+            # 仅当请求模型与 Action 自身模型相同时，才把单独的 Referer 识别为 Agent Action；
+            # 若显式 Agent Context 中模型不匹配，下方仍按拒绝处理。
         if action.res_model != model_name and not is_agent_hint:
             return None
 
@@ -356,8 +354,8 @@ class WdAgentViewGenerator(models.AbstractModel):
 
         result_sets = self.env["wd.agent.result.set"].sudo()
         header = result_sets.browse(stored_header_id).exists() if stored_header_id else result_sets.browse([])
-        # Existing Agent actions created before the context marker was added
-        # are resolved from the already persisted resource_refs registry.
+        # 对添加 Context 标记前创建的旧 Agent Action，使用已持久化的 `resource_refs`
+        # 注册信息进行解析。
         if not header and not stored_header_id and action.name and action.name.startswith(
             f"{_ACTION_PREFIX} {self.env.uid} "
         ):

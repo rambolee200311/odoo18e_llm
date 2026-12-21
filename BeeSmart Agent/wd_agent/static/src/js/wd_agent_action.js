@@ -5,6 +5,7 @@ import { AttachmentList } from "@mail/core/common/attachment_list";
 import { user } from "@web/core/user";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { _t } from "@web/core/l10n/translation";
 import { getAttachmentExtension, getOnlyofficePreviewUrl, isOnlyofficePreviewable } from "./attachment_preview_utils";
 import { getCreateSkillOutcome, openPersistedSkillDraft } from "./create_skill_ui_utils";
 import {
@@ -50,12 +51,16 @@ export class WdAgentAction extends Component {
             editingThreadName: false, threadNameDraft: "",
             onlyofficeFormats: [],
             userAvatarFailed: false,
+            canManagePublicSkills: false,
+            publicSkills: [],
+            regenerateSkillDocumentId: "",
         });
         this.contextSnapshot = this._captureBusinessContext(this.props.action || {});
         this.pendingDeliveryCheck = null;
         onWillStart(async () => {
             await this._loadOnlyofficeFormats();
             await this._loadKnowledgeDocuments();
+            await this._loadPublicSkillGenerationOptions();
             await this._loadThreads();
         });
     }
@@ -68,6 +73,18 @@ export class WdAgentAction extends Component {
 
     get currentUserInitials() {
         return getAvatarInitials(this.currentUser.name || this.currentUser.login);
+    }
+
+    get currentUserDisplayName() {
+        return this.currentUser.name || this.currentUser.login || _t("User");
+    }
+
+    get activeThreadTitle() {
+        return this.activeThread?.name || _t("New conversation");
+    }
+
+    get operationLabel() {
+        return this.state.operation === "create_skill" ? _t("Creating Skill…") : _t("Working…");
     }
 
     onUserAvatarError() {
@@ -105,7 +122,20 @@ export class WdAgentAction extends Component {
             );
         } catch {
             this.state.knowledgeDocuments = [];
-            this.notification.add("无法载入可用的 Business Skill。", { type: "warning" });
+            this.notification.add(_t("Unable to load available Business Skills."), { type: "warning" });
+        }
+    }
+
+    async _loadPublicSkillGenerationOptions() {
+        try {
+            const options = await this.orm.call(
+                "wd.agent.knowledge.document", "public_skill_generation_options", []
+            );
+            this.state.canManagePublicSkills = Boolean(options?.can_manage_public);
+            this.state.publicSkills = options?.public_skills || [];
+        } catch {
+            this.state.canManagePublicSkills = false;
+            this.state.publicSkills = [];
         }
     }
 
@@ -150,14 +180,14 @@ export class WdAgentAction extends Component {
                 await this.selectThread(this.state.threads[0].id);
             }
         } catch (error) {
-            this.notification.add("无法载入 Agent 会话。", { type: "danger" });
+            this.notification.add(_t("Unable to load Agent conversations."), { type: "danger" });
         } finally {
             this.state.loading = false;
         }
     }
 
     async createThread() {
-        const [threadId] = await this.orm.create("wd.agent.thread", [{ name: "New Agent Thread" }]);
+        const [threadId] = await this.orm.create("wd.agent.thread", [{ name: _t("New Agent Thread") }]);
         this.state.activeThreadId = threadId;
         this.state.messages = [];
         await this._loadThreads();
@@ -233,7 +263,7 @@ export class WdAgentAction extends Component {
         const threadId = this.state.activeThreadId;
         const name = this.state.threadNameDraft.trim();
         if (!threadId || !name) {
-            this.notification.add("Thread 名称不能为空。", { type: "warning" });
+            this.notification.add(_t("Thread name cannot be empty."), { type: "warning" });
             return;
         }
         try {
@@ -241,9 +271,9 @@ export class WdAgentAction extends Component {
             const thread = this.state.threads.find((item) => item.id === threadId);
             if (thread) thread.name = name;
             this.state.editingThreadName = false;
-            this.notification.add("Thread 名称已更新。", { type: "success" });
+            this.notification.add(_t("Thread name updated."), { type: "success" });
         } catch {
-            this.notification.add("无法更新 Thread 名称。", { type: "danger" });
+            this.notification.add(_t("Unable to update the Thread name."), { type: "danger" });
         }
     }
 
@@ -319,6 +349,7 @@ export class WdAgentAction extends Component {
             });
             if (!response.ok || !response.body) throw new Error("send_failed");
             const resultStatus = await this._readSse(response.body, async (accepted) => {
+                // 服务端仅在用户消息及附件提交后发送 accepted，再按真实消息 ID 重新载入。
                 acceptedMessageId = accepted.message_id;
                 await this.selectThread(threadId);
             });
@@ -329,6 +360,7 @@ export class WdAgentAction extends Component {
             await this._loadThreads();
             await this.selectThread(this.state.activeThreadId);
         } catch {
+            // 网络中断不代表服务器回滚；重新读取 Thread，防止重复发送已持久化消息。
             let persisted = Boolean(acceptedMessageId);
             let recheckSucceeded = false;
             if (threadId) {
@@ -339,11 +371,11 @@ export class WdAgentAction extends Component {
                         acceptedMessageId, baselineMessageIds, sentText, sentFiles,
                     );
                 } catch {
-                    // Keep the delivery status unresolved if the confirmation read also fails.
+                    // 若核对读取也失败，则保留“送达状态未确认”。
                 }
             }
             if (persisted) {
-                this.notification.add("连接中断，但用户消息已保存；会话已重新核对。", { type: "warning" });
+                this.notification.add(_t("Connection interrupted, but the user message was saved and the conversation was reconciled."), { type: "warning" });
             } else {
                 this.state.text = sentText;
                 this.state.files = sentFiles;
@@ -356,8 +388,8 @@ export class WdAgentAction extends Component {
                 };
                 this.notification.add(
                     recheckSucceeded
-                        ? "连接中断，暂未确认消息是否保存。请先核对会话，再决定是否重试。"
-                        : "连接中断且会话核对失败。请先重新核对会话，再决定是否重试。",
+                        ? _t("Connection interrupted; message persistence is not yet confirmed. Check the conversation before deciding whether to retry.")
+                        : _t("Connection interrupted and the conversation check failed. Recheck the conversation before deciding whether to retry."),
                     { type: "warning" }
                 );
             }
@@ -399,24 +431,31 @@ export class WdAgentAction extends Component {
                 if (this.state.files.map((file) => file.name).sort().join("\0") === expectedNames.join("\0")) {
                     this.state.files = [];
                 }
-                this.notification.add("已在会话中找到这条消息；请不要重复发送。", { type: "warning" });
+                this.notification.add(_t("The message was found in the conversation; do not send it again."), { type: "warning" });
             } else {
-                this.notification.add("当前会话未找到匹配消息。你可以按需重新发送。", { type: "info" });
+                this.notification.add(_t("No matching message was found in the current conversation. Resend only if appropriate."), { type: "info" });
             }
             this.state.deliveryUnconfirmed = false;
             this.pendingDeliveryCheck = null;
         } catch {
-            this.notification.add("会话核对仍未完成，请稍后重试。", { type: "warning" });
+            this.notification.add(_t("The conversation check is still incomplete. Try again later."), { type: "warning" });
         }
     }
 
-    async createSkill() {
+    async createSkill(skillMode = "private", selectedDocumentId = false) {
         if (this.state.busy || !this.state.activeThreadId) return;
         const threadId = this.state.activeThreadId;
+        const targetDocumentId = skillMode === "public_draft"
+            ? Number(selectedDocumentId) || null
+            : null;
+        const skillRequest = skillMode === "public_draft" ? (this.state.text || "").trim() : "";
         const form = new FormData();
         form.append("csrf_token", odoo.csrf_token);
         form.append("thread_id", String(this.state.activeThreadId));
         form.append("operation", "create_skill");
+        form.append("skill_mode", skillMode);
+        if (targetDocumentId) form.append("target_document_id", String(targetDocumentId));
+        if (skillRequest) form.append("skill_request", skillRequest);
 
         this.state.busy = true;
         this.state.operation = "create_skill";
@@ -434,12 +473,12 @@ export class WdAgentAction extends Component {
                     await this.selectThread(threadId);
                 });
             } catch {
-                // The stream may fail after the controller has committed the Draft and
-                // emitted skill_draft. That event is sent only after the database commit.
+                // 控制器提交 Draft 并发送事件后，流仍可能中断；
+                // skill_draft 事件仅会在数据库提交后发送。
                 try {
                     await this.selectThread(threadId);
                 } catch {
-                    // Keep the existing unconfirmed outcome if the Thread cannot be reloaded.
+                    // Thread 无法重新载入时，继续保留未确认状态。
                 }
             }
 
@@ -448,19 +487,19 @@ export class WdAgentAction extends Component {
             const draftAction = this.state.pendingSkillAction;
             const outcome = getCreateSkillOutcome(streamStatus, draftAction);
             if (outcome === "failed" || outcome === "incomplete") {
-                // The SSE error event already contains the backend's specific message.
+                // SSE error 事件已包含后端返回的具体消息。
                 return;
             }
             if (outcome === "missing_draft") {
-                this.notification.add(
-                    "服务端报告 Create Skill 已完成，但没有收到草稿保存确认。请检查 My Skills。",
-                    { type: "warning" }
-                );
+                const message = skillMode === "public_draft"
+                    ? _t("The server reported that Create Skill completed, but no saved Draft was confirmed. Check the Knowledge Catalog.")
+                    : _t("The server reported that Create Skill completed, but no saved Draft was confirmed. Check My Skills.");
+                this.notification.add(message, { type: "warning" });
                 return;
             }
             if (outcome === "unconfirmed") {
                 this.notification.add(
-                    "未收到 Create Skill 最终状态；请先检查 Thread 和 My Skills，再决定是否重试。",
+                    _t("No final Create Skill status was received. Check the Thread and My Skills before deciding whether to retry."),
                     { type: "warning" }
                 );
                 return;
@@ -471,7 +510,9 @@ export class WdAgentAction extends Component {
                 await this.selectThread(threadId);
             } catch {
                 this.notification.add(
-                    "Private Skill 草稿已创建，但会话未能刷新。",
+                    skillMode === "public_draft"
+                        ? _t("The Public Skill Draft was created, but the conversation could not be refreshed.")
+                        : _t("The Private Skill Draft was created, but the conversation could not be refreshed."),
                     { type: "warning" }
                 );
             }
@@ -480,6 +521,7 @@ export class WdAgentAction extends Component {
                 (action) => this.action.doAction(action),
                 (message, type) => this.notification.add(message, { type })
             );
+            if (skillRequest && this.state.text.trim() === skillRequest) this.state.text = "";
         } finally {
             this.state.busy = false;
             this.state.operation = null;
@@ -508,8 +550,8 @@ export class WdAgentAction extends Component {
                 if (eventName === "text") this.state.liveText += data.delta || "";
                 if (eventName === "tool") this.state.toolEvents.push(data);
                 if (eventName === "skill_draft") this.state.pendingSkillAction = data.action || null;
-                if (eventName === "warning") this.notification.add(data.message || "Create Skill 提示。", { type: "warning" });
-                if (eventName === "error") this.notification.add(data.message || "Agent 请求失败。", { type: "danger" });
+                if (eventName === "warning") this.notification.add(data.message || _t("Create Skill notice."), { type: "warning" });
+                if (eventName === "error") this.notification.add(data.message || _t("The Agent request failed."), { type: "danger" });
                 if (eventName === "done") terminalStatus = data.status || null;
             }
         }

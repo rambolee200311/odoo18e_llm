@@ -80,6 +80,11 @@ class WdAgentKnowledgeDocument(models.Model):
         copy=False,
         ondelete="restrict",
     )
+    current_published_markdown = fields.Text(
+        string="Current Published Markdown",
+        related="current_published_version_id.markdown_body",
+        readonly=True,
+    )
     version_ids = fields.One2many("wd.agent.knowledge.version", "document_id", copy=False)
     mapping_ids = fields.Many2many(
         "wd.agent.knowledge.document",
@@ -104,6 +109,18 @@ class WdAgentKnowledgeDocument(models.Model):
         ("knowledge_document_code_unique", "unique(code)", "Knowledge document codes must be unique."),
         ("knowledge_document_code_not_empty", "CHECK (length(trim(code)) > 0)", "A knowledge document code is required."),
     ]
+
+    @api.model
+    def public_skill_generation_options(self):
+        """Expose only the UI choices; every generation request rechecks access server-side."""
+        can_manage = _is_knowledge_admin(self.env)
+        skills = []
+        if can_manage:
+            skills = self.with_context(active_test=False).search([
+                ("kind", "=", "skill"), ("visibility", "=", "public"),
+                ("current_published_version_id", "!=", False),
+            ], order="name, code").read(["id", "code", "name", "active"])
+        return {"can_manage_public": can_manage, "public_skills": skills}
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -167,7 +184,7 @@ class WdAgentKnowledgeDocument(models.Model):
             raise AccessError("Only administrators or the Private Skill owner can manage this knowledge document.")
 
     def _check_admin(self):
-        # Kept as an internal compatibility name for existing catalog callers.
+    # 为兼容现有 Catalog 调用方，保留此内部兼容名称。
         return self._check_can_manage()
 
     @api.depends("name", "visibility", "owner_id", "owner_id.name")
@@ -252,6 +269,15 @@ class WdAgentKnowledgeDocument(models.Model):
             "change_summary": "",
             "based_on_version_id": current.id if current else False,
         })
+        # 公共 Skill 元数据与正文版本一起暂存。编辑 Draft 不得提前改变
+        # Auto 发现所使用的当前元数据；只有管理员发布后才切换。
+        if self.kind == "skill" and self.visibility == "public":
+            snapshot = self.env["wd.agent.knowledge.version"]._catalog_snapshot_for_document(self)
+            draft.write({
+                "catalog_snapshot_json": snapshot,
+                "mapping_ids": [(6, 0, self.mapping_ids.ids)],
+                "associations_snapshotted": True,
+            })
         return {
             "type": "ir.actions.act_window",
             "name": "Knowledge Draft",
@@ -260,6 +286,85 @@ class WdAgentKnowledgeDocument(models.Model):
             "res_id": draft.id,
             "target": "current",
         }
+
+    @api.model
+    def _create_generated_public_skill_draft(
+        self, generated, *, document_id=None, expected_current_version_id=None,
+    ):
+        """Create a public Skill Draft; only an administrator can persist it."""
+        self.env["wd.agent.access"]._check_agent_capability_fresh(
+            "knowledge.manage", user_id=self.env.uid,
+        )
+        if not isinstance(generated, dict):
+            raise ValidationError("Generated Public Skill data must be an object.")
+        required_text = ("name", "description", "markdown_content")
+        if any(not isinstance(generated.get(key), str) or not generated[key].strip() for key in required_text):
+            raise ValidationError("Generated Public Skill data is missing a required text field.")
+        aliases = generated.get("aliases")
+        mapping_codes = generated.get("mapping_codes")
+        if (not isinstance(aliases, list)
+                or any(not isinstance(value, str) or not value.strip() for value in aliases)):
+            raise ValidationError("Generated Public Skill aliases must be a list of non-empty strings.")
+        if (not isinstance(mapping_codes, list)
+                or any(not isinstance(value, str) or not value.strip() for value in mapping_codes)):
+            raise ValidationError("Generated Public Skill Mapping references must be a list of codes.")
+
+        requested_codes = list(dict.fromkeys(value.strip() for value in mapping_codes))
+        mappings = self.search([
+            ("code", "in", requested_codes),
+            ("active", "=", True),
+            ("visibility", "=", "public"),
+            ("current_published_version_id", "!=", False),
+            ("kind", "=", "mapping"),
+        ]) if requested_codes else self.browse()
+        mapping_by_code = {mapping.code: mapping for mapping in mappings}
+        unresolved = [code for code in requested_codes if code not in mapping_by_code]
+
+        document = self.browse()
+        if document_id:
+            document = self.browse(document_id).exists()
+            if (not document or document.kind != "skill" or document.visibility != "public"
+                    or not document.current_published_version_id):
+                raise ValidationError("Regeneration requires an existing published Public Skill.")
+            document._check_can_manage()
+            if (expected_current_version_id
+                    and document.current_published_version_id.id != expected_current_version_id):
+                raise ValidationError("The Public Skill changed during analysis. Re-run regeneration from its current version.")
+            draft_action = document.action_create_draft()
+            version = self.env["wd.agent.knowledge.version"].browse(draft_action["res_id"])
+            proposed_mappings = mappings
+            snapshot = json.loads(version.catalog_snapshot_json or "{}")
+            snapshot.update({
+                "name": generated["name"].strip(),
+                "scope": generated["description"].strip(),
+                "aliases": "\n".join(dict.fromkeys(value.strip() for value in aliases)),
+                "mapping_codes": sorted(proposed_mappings.mapped("code")),
+            })
+            version.write({
+                "markdown_body": generated["markdown_content"],
+                "change_summary": "AI-generated maintenance draft; review before publishing.",
+                "mapping_ids": [(6, 0, proposed_mappings.ids)],
+                "associations_snapshotted": True,
+                "catalog_snapshot_json": json.dumps(snapshot, ensure_ascii=False, sort_keys=True),
+            })
+        else:
+            code = f"skill.public.{uuid.uuid4().hex}"
+            document = self.create({
+                "code": code,
+                "name": generated["name"].strip(),
+                "scope": generated["description"].strip(),
+                "kind": "skill",
+                "visibility": "public",
+                "aliases": "\n".join(dict.fromkeys(value.strip() for value in aliases)),
+                "mapping_ids": [(6, 0, mappings.ids)],
+            })
+            draft_action = document.action_create_draft()
+            version = self.env["wd.agent.knowledge.version"].browse(draft_action["res_id"])
+            version.write({
+                "markdown_body": generated["markdown_content"],
+                "change_summary": "AI-generated Public Skill draft; review before publishing.",
+            })
+        return document, version, {"mapping_codes": unresolved}
 
     @api.model
     def _create_generated_private_skill_draft(self, generated):
@@ -520,7 +625,20 @@ class WdAgentKnowledgeVersion(models.Model):
         ondelete="restrict",
     )
     document_visibility = fields.Selection(related="document_id.visibility", readonly=True)
+    document_kind = fields.Selection(related="document_id.kind", readonly=True)
     document_owner_id = fields.Many2one(related="document_id.owner_id", readonly=True)
+    draft_name = fields.Char(
+        string="Draft Skill Name", compute="_compute_draft_catalog_metadata", inverse="_inverse_draft_name",
+    )
+    draft_scope = fields.Text(
+        string="Draft Description", compute="_compute_draft_catalog_metadata", inverse="_inverse_draft_scope",
+    )
+    draft_aliases = fields.Text(
+        string="Draft Auto Aliases", compute="_compute_draft_catalog_metadata", inverse="_inverse_draft_aliases",
+    )
+    draft_model_hints = fields.Text(
+        string="Draft Model Hints", compute="_compute_draft_catalog_metadata", inverse="_inverse_draft_model_hints",
+    )
     mapping_ids = fields.Many2many(
         "wd.agent.knowledge.document",
         "wd_agent_knowledge_version_mapping_rel",
@@ -574,6 +692,48 @@ class WdAgentKnowledgeVersion(models.Model):
         ("knowledge_version_hash_not_empty", "CHECK (length(content_sha256) = 64)", "A knowledge content hash is required."),
     ]
 
+    @api.depends(
+        "catalog_snapshot_json", "document_id.name", "document_id.scope",
+        "document_id.aliases", "document_id.model_hints",
+    )
+    def _compute_draft_catalog_metadata(self):
+        for version in self:
+            try:
+                snapshot = json.loads(version.catalog_snapshot_json or "{}")
+            except (TypeError, ValueError):
+                snapshot = {}
+            document = version.document_id
+            version.draft_name = snapshot.get("name") or document.name or document.code
+            version.draft_scope = snapshot.get("scope", document.scope or "")
+            version.draft_aliases = snapshot.get("aliases", document.aliases or "")
+            version.draft_model_hints = snapshot.get("model_hints", document.model_hints or "")
+
+    def _inverse_draft_catalog_metadata(self, key, value_field):
+        for version in self:
+            snapshot_text = self._normalize_catalog_snapshot(version.catalog_snapshot_json)
+            if snapshot_text == "{}":
+                snapshot_text = self._catalog_snapshot_for_document(version.document_id)
+            snapshot = json.loads(snapshot_text)
+            value = version[value_field] or ""
+            if key == "name" and not value.strip():
+                raise ValidationError("A draft Skill name is required.")
+            snapshot[key] = value
+            version.write({
+                "catalog_snapshot_json": json.dumps(snapshot, ensure_ascii=False, sort_keys=True),
+            })
+
+    def _inverse_draft_name(self):
+        self._inverse_draft_catalog_metadata("name", "draft_name")
+
+    def _inverse_draft_scope(self):
+        self._inverse_draft_catalog_metadata("scope", "draft_scope")
+
+    def _inverse_draft_aliases(self):
+        self._inverse_draft_catalog_metadata("aliases", "draft_aliases")
+
+    def _inverse_draft_model_hints(self):
+        self._inverse_draft_catalog_metadata("model_hints", "draft_model_hints")
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -624,7 +784,18 @@ class WdAgentKnowledgeVersion(models.Model):
             values["catalog_snapshot_json"] = self._normalize_catalog_snapshot(
                 values["catalog_snapshot_json"]
             )
-        return super().write(values)
+        result = super().write(values)
+        if "mapping_ids" in values:
+            for version in self.filtered(lambda item: item.state == "draft"):
+                snapshot_text = self._normalize_catalog_snapshot(version.catalog_snapshot_json)
+                if snapshot_text == "{}":
+                    snapshot_text = self._catalog_snapshot_for_document(version.document_id)
+                snapshot = json.loads(snapshot_text)
+                snapshot["mapping_codes"] = sorted(version.mapping_ids.mapped("code"))
+                super(WdAgentKnowledgeVersion, version).write({
+                    "catalog_snapshot_json": json.dumps(snapshot, ensure_ascii=False, sort_keys=True),
+                })
+        return result
 
     @api.model
     def _normalize_source_refs(self, value):
