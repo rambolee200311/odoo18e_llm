@@ -146,6 +146,9 @@ Data Access 的产品职责是按授权发现和读取业务数据；正式业�
 | FR-DATA-03 | Result Set、Row、生成的 Action/View 等资源具备 Owner/Run/公司关联、访问隔离、注册清理及有限生命周期；不建立临时结果外键依赖。 | 已实现；当前 Header 30 天 TTL 和 32 逻辑列是实现参数/边界，后续改变须依真实任务证据评估。 |
 | FR-DATA-04 | 模型可选择多种返回引用：直接业务模型 View、当前 Run 的 Odoo Recordset、持久 Local Dataset。不同引用类型须由清楚的 Function Schema 表达，不能互换误用。 | 已实现为拆分的 `create_model_view` / `create_recordset_view` / `create_dataset_view` 等接口；PVT-02/06、相关回归有证据。 |
 | FR-DATA-05 | Agent 只能写入其自身正常交互记录、受控临时结果及受允许 API；没有通用正式业务 ORM Create/Write/Unlink。 | 已实现安全边界；Workspace Worker 只写 Agent Result Set。正式写入必须经明确 Business API。 |
+| FR-DATA-06 | Dataset 查询支持有界 `limit`/`offset`；记录来源 `order`、`limit`、`offset`，有界结果仅代表该有序查询窗口。 | 已实现；`search_records` 保留查询窗口 provenance。 |
+| FR-DATA-07 | Dataset 可用受控字符串拼接/格式化计算生成 URL 字符串并通过 Odoo URL widget 展示；这不执行 Action 或授予业务记录权限。 | 已实现；使用 `url` 逻辑列和受限 `concat`/`format`，仅允许安全协议/站内相对路径。 |
+| FR-DATA-08 | `describe_model` 从独立公共 Mapping `mapping.navigation_actions` 返回已配置且有效的业务 Action；支持任意通过现有授权与 Action 校验的模型。新增 Action 只更新并发布 Mapping，不需改代码或关联 Skill。用户要求逐条业务记录 URL 时，即使 Mapping/Skill 已说明模型和字段，Agent 仍须逐目标模型调用 `describe_model` 获取 Action。 | 已实现；唯一中央 Mapping 不依赖 Skill/Manifest，继续校验目标模型读取权、XML ID、Window Action、模型匹配、active、Form 和用户 groups。URL 是普通数据，不是授权。 |
 
 ### 5.4 Intelligent Execution 与 Business API
 
@@ -155,6 +158,7 @@ Data Access 的产品职责是按授权发现和读取业务数据；正式业�
 | FR-EX-02 | 需要复杂数据加工时，模型可生成 Python 脚本，Worker 只经受限 IPC 分页读取明确提供的 Local Data Workspace 数据并创建新结果集。 | 已实现；macOS 本机隔离与 Linux rootless Podman 配置各有环境适用性；Linux 路径曾有真实 PVT 证据。 |
 | FR-EX-03 | Worker 不持有 ORM Environment、数据库连接、ERP 凭据或直接业务模型访问；技术超时/隔离失败以准确错误返回。 | 已实现为代码契约；运行环境可用性需结合部署验收。 |
 | FR-EX-04 | 不建设通用任务规划器、Python 替代数据 DSL、业务 Oracle 或固定执行工作流。 | 已满足范围约束；旧复杂 `transform_result` 计划取消，保留有限兼容功能。 |
+| FR-EX-05 | Runtime 在可信上下文提供当前 Odoo Base URL，并通过 `describe_model` 提供独立公共 Action Mapping 中匹配的既有业务 Action，供 Agent 生成完整记录 URL。 | 已实现；Action 探查按目标模型执行，普通链接不执行 Action、不绕过记录权限。 |
 | FR-API-01 | 可信 Odoo addon 源码声明 API Code、说明、类型、固定 executor/model method/handler、参数 schema、Effects、事务边界及需要的外部范围检查。 | Registry 结构已实现。当前仓库只查到隔离测试 provider 注册，没有生产业务 API 注册定义。 |
 | FR-API-02 | 运行前逐次确认已安装 provider 的可信注册和 `wd.agent.api.access.enabled`；拒绝未注册/Disabled/参数不符；不把 DB 配置当作方法绑定来源。 | 已实现于 `business_api_registry.py`、`business_api_access.py`；TV/L4 通过。 |
 | FR-API-03 | Model Method/ORM Service 使用当前 Odoo Cursor Savepoint；异常按 Function 错误返回。外部副作用不可声称能被本地数据库回滚。 | 已实现并有 Security CC 既有测试/验收证据。 |
@@ -256,3 +260,4 @@ Data Access 的产品职责是按授权发现和读取业务数据；正式业�
 | v1.0 Frozen；部署验证术语修订 | 2026-12-14 | 按发布验证指令统一五项产品架构责任域，明确 Data Access 读取职责、Business API 写入边界和 ONLYOFFICE 只读预览；其余已批准需求、NP 核对和历史状态保持。 |
 | v1.0 Frozen；CC-BSA-KEI-01 实施状态补充 | 2026-12-14 | 增补 Public Knowledge 文件化发布要求及当时实现状态；L1/L2 通过，UI 验收继续进行。该记录保留当时状态。 |
 | v1.0 Frozen；CC-BSA-KEI-01 关闭验收同步 | 2026-12-14 | A-01–A-11 全部通过并获用户批准关闭；同步单项/批量下载、用户完成目标导入发布、历史恢复和普通用户知识包操作不可见证据。历史 4 Fail/18 Error 保留至产品综合验收。 |
+| v1.0 Frozen；CC-ACTION-MAPPING-01 实施同步 | 2026-12-21 | 增加独立公共 Action Mapping 和 URL 元数据调用要求；模型及 Action 由已发布知识配置，不绑定 Skill、不改变现有访问授权。 |

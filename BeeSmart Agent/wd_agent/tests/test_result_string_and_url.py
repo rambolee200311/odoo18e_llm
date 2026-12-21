@@ -52,6 +52,28 @@ class TestWdAgentResultStringAndUrl(TransactionCase):
             "expression": expression,
         }
 
+    def _publish_navigation_mapping(self, body):
+        """用事务内的现有 Catalog 记录验证唯一中央 Action Mapping。"""
+        Document = self.env["wd.agent.knowledge.document"]
+        mapping = Document.search([("code", "=", "mapping.navigation_actions")], limit=1)
+        if not mapping:
+            mapping = Document.create({
+                "code": "mapping.navigation_actions",
+                "name": "Navigation Actions Mapping",
+                "kind": "mapping", "visibility": "public", "active": True,
+                # 导航条目中的 model 是唯一模型范围来源，不硬编码 model_hints 列表。
+                "model_hints": "",
+            })
+        version = self.env["wd.agent.knowledge.version"].create({
+            "document_id": mapping.id,
+            "version_no": mapping._next_version_number(),
+            "state": "draft",
+            "markdown_body": body,
+            "change_summary": "Test centralized navigation metadata",
+        })
+        version.action_publish()
+        return mapping
+
     def test_format_accepts_literal_ids_without_materialized_id_columns(self):
         header, run_key = self._dataset()
         before_actions = self.env["ir.actions.act_window"].sudo().search_count([])
@@ -223,35 +245,33 @@ class TestWdAgentResultStringAndUrl(TransactionCase):
         wrong_model_action = action_model.create({
             "name": "Wrong Model Action", "res_model": "product.template", "view_mode": "list,form",
         })
+        valid_other_model_action = action_model.create({
+            "name": "Mapped Product Action", "res_model": "product.template", "view_mode": "list,form",
+        })
         xmlid_model = self.env["ir.model.data"].sudo()
         xmlid_a = f"wd_agent_test.{uuid.uuid4().hex}"
         xmlid_b = f"wd_agent_test.{uuid.uuid4().hex}"
         xmlid_wrong = f"wd_agent_test.{uuid.uuid4().hex}"
-        for xmlid, action in ((xmlid_a, action_a), (xmlid_b, action_b), (xmlid_wrong, wrong_model_action)):
+        xmlid_product = f"wd_agent_test.{uuid.uuid4().hex}"
+        for xmlid, action in (
+            (xmlid_a, action_a), (xmlid_b, action_b),
+            (xmlid_wrong, wrong_model_action), (xmlid_product, valid_other_model_action),
+        ):
             module, name = xmlid.split(".", 1)
             xmlid_model.create({
                 "module": module, "name": name, "model": "ir.actions.act_window",
                 "res_id": action.id, "noupdate": True,
             })
 
-        mapping = self.env["wd.agent.knowledge.document"].create({
-            "code": f"mapping.test_{uuid.uuid4().hex}",
-            "name": "Partner Navigation Mapping",
-            "kind": "mapping", "visibility": "public", "active": True,
-            "model_hints": "res.partner",
-        })
         body = """```wd_agent_actions
 [
   {"model": "res.partner", "scenario": "Customer workspace", "action_xmlid": "%s"},
   {"model": "res.partner", "scenario": "Supplier workspace", "action_xmlid": "%s"},
-  {"model": "res.partner", "scenario": "Invalid cross-model mapping", "action_xmlid": "%s"}
+  {"model": "res.partner", "scenario": "Invalid cross-model mapping", "action_xmlid": "%s"},
+  {"model": "product.template", "scenario": "Additional model added by Mapping", "action_xmlid": "%s"}
 ]
-```""" % (xmlid_a, xmlid_b, xmlid_wrong)
-        version = self.env["wd.agent.knowledge.version"].create({
-            "document_id": mapping.id, "version_no": 1, "state": "draft",
-            "markdown_body": body, "change_summary": "Test mapped Action metadata",
-        })
-        version.action_publish()
+```""" % (xmlid_a, xmlid_b, xmlid_wrong, xmlid_product)
+        mapping = self._publish_navigation_mapping(body)
 
         described = self.runtime._describe_model("res.partner", [])
         entries = [item for item in described["navigation_actions"] if item["mapping_code"] == mapping.code]
@@ -259,9 +279,83 @@ class TestWdAgentResultStringAndUrl(TransactionCase):
         self.assertEqual({item["action_id"] for item in entries}, {action_a.id, action_b.id})
         self.assertTrue(all(item["model"] == "res.partner" for item in entries))
         self.assertTrue(all("domain" not in item and "context" not in item for item in entries))
+
+        # 不增加 Python 模型白名单，也不需要为新模型创建 Skill 或关联 Mapping。
+        product_entries = self.runtime._mapping_navigation_actions("product.template")
+        self.assertEqual(len(product_entries), 1)
+        self.assertEqual(product_entries[0]["mapping_code"], "mapping.navigation_actions")
+        self.assertEqual(product_entries[0]["action_id"], valid_other_model_action.id)
+
+        # 为新增模型显式配置既有 Object Access，验证完整 describe_model 入口仍先执行用户授权。
+        product_model = self.env["ir.model"]._get("product.template")
+        product_access = self.env["wd.agent.access"].sudo().search(
+            [("model_id", "=", product_model.id)], limit=1,
+        )
+        if not product_access:
+            product_access = self.env["wd.agent.access"].sudo().create({"model_id": product_model.id})
+        product_access.write({"active": True, "perm_read": True})
+        described_product = self.runtime._describe_model("product.template", [])
+        self.assertEqual(
+            [item["action_id"] for item in described_product["navigation_actions"]
+             if item["mapping_code"] == mapping.code],
+            [valid_other_model_action.id],
+        )
+
+        # 模式/选择仅控制知识正文，不改变 describe_model 的 Action 元数据。
+        mode_results = [
+            self.runtime.with_context(
+                knowledge_mode=mode, knowledge_selection_ids=[],
+            )._describe_model("res.partner", [])["navigation_actions"]
+            for mode in ("auto", "manual", "auto_plus_manual", "all")
+        ]
+        self.assertTrue(all(result == mode_results[0] for result in mode_results[1:]))
         functions = {item.get("name") for item in self.runtime._tool_definitions(include_ci=False)}
         self.assertNotIn("read_actions", functions)
         self.assertNotIn("discover_actions", functions)
+
+    def test_record_url_instruction_requires_describe_model_navigation_lookup(self):
+        definitions = {item["name"]: item for item in self.runtime._tool_definitions(include_ci=False)}
+        self.assertIn("navigation Actions", definitions["describe_model"]["description"])
+        self.assertIn("requires calling describe_model for each target business model", _INSTRUCTIONS)
+        self.assertIn(
+            "even if a supplied Skill or Mapping already identifies the model and fields",
+            _INSTRUCTIONS,
+        )
+
+    def test_legacy_business_mapping_action_blocks_are_not_runtime_sources(self):
+        action = self.env.ref("stock.action_picking_tree_all")
+        self._publish_navigation_mapping("""```wd_agent_actions
+[]
+```""")
+        legacy_mapping = self.env["wd.agent.knowledge.document"].create({
+            "code": f"mapping.legacy_action_{uuid.uuid4().hex}",
+            "name": "Legacy Business Mapping",
+            "kind": "mapping", "visibility": "public", "active": True,
+            "model_hints": "stock.picking",
+        })
+        legacy_version = self.env["wd.agent.knowledge.version"].create({
+            "document_id": legacy_mapping.id, "version_no": 1, "state": "draft",
+            "markdown_body": """```wd_agent_actions
+[
+  {"model": "stock.picking", "scenario": "legacy", "action_xmlid": "stock.action_picking_tree_all"}
+]
+```""",
+            "change_summary": "Legacy block must not be a second source",
+        })
+        legacy_version.action_publish()
+
+        self.assertTrue(action)
+        self.assertEqual(self.runtime._mapping_navigation_actions("stock.picking"), [])
+
+    def test_inactive_central_mapping_does_not_expose_actions(self):
+        self._publish_navigation_mapping("""```wd_agent_actions
+[]
+```""")
+        mapping = self.env["wd.agent.knowledge.document"].search([
+            ("code", "=", "mapping.navigation_actions"),
+        ], limit=1)
+        mapping.write({"active": False})
+        self.assertEqual(self.runtime._mapping_navigation_actions("stock.picking"), [])
 
     def test_runtime_base_url_prefers_browser_origin_and_logs_config_mismatch(self):
         self.env["ir.config_parameter"].sudo().set_param("web.base.url", "https://configured.example.test/path")
@@ -345,22 +439,11 @@ class TestWdAgentResultStringAndUrl(TransactionCase):
 
     def test_describe_model_finds_existing_stock_picking_action_from_mapping(self):
         action = self.env.ref("stock.action_picking_tree_all")
-        mapping = self.env["wd.agent.knowledge.document"].create({
-            "code": f"mapping.stock_action_{uuid.uuid4().hex}",
-            "name": "Stock Picking Navigation Mapping",
-            "kind": "mapping", "visibility": "public", "active": True,
-            "model_hints": "stock.picking",
-        })
-        version = self.env["wd.agent.knowledge.version"].create({
-            "document_id": mapping.id, "version_no": 1, "state": "draft",
-            "markdown_body": """```wd_agent_actions
+        mapping = self._publish_navigation_mapping("""```wd_agent_actions
 [
   {"model": "stock.picking", "scenario": "stock picking records", "action_xmlid": "stock.action_picking_tree_all"}
 ]
-```""",
-            "change_summary": "Map the existing picking Action for navigation URLs",
-        })
-        version.action_publish()
+```""")
 
         entries = self.runtime._mapping_navigation_actions("stock.picking")
         matching = [item for item in entries if item["mapping_code"] == mapping.code]

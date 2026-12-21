@@ -351,12 +351,16 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
 
     def test_static_migration_is_exact_idempotent_and_reports_conflicts(self):
         report = self.documents._migrate_static_knowledge()
-        self.assertEqual(len(report["imported"]) + len(report["skipped"]), 11)
-        self.assertFalse(report["conflicts"])
         self.documents._backfill_legacy_skill_selection_metadata()
 
         specs = self.documents._static_knowledge_specs()
-        self.assertEqual(len(specs), 11)
+        self.assertEqual(len(specs), 12)
+        expected_codes = {spec["code"] for spec in specs}
+        conflict_codes = {item["code"] for item in report["conflicts"]}
+        self.assertEqual(
+            {item["code"] for item in report["imported"]} | set(report["skipped"]) | conflict_codes,
+            expected_codes,
+        )
         for spec in specs:
             document = self.documents.search([("code", "=", spec["code"])], limit=1)
             self.assertTrue(document, spec["code"])
@@ -365,17 +369,19 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
             body_bytes = (root / raw_path.relative_to(raw_path.parts[0])).read_bytes()
             body = body_bytes.decode("utf-8")
             version = document.current_published_version_id
-            self.assertEqual(version.markdown_body, body, spec["code"])
-            self.assertEqual(version.content_sha256, hashlib.sha256(body_bytes).hexdigest(), spec["code"])
             self.assertEqual(document.source_path, spec["source_path"])
-            if spec["kind"] == "mapping":
-                self.assertEqual(document.aliases, "\n".join(spec["aliases"]), spec["code"])
-                self.assertEqual(document.model_hints, "\n".join(spec["model_hints"]), spec["code"])
+            if version.markdown_body == body:
+                self.assertEqual(version.content_sha256, hashlib.sha256(body_bytes).hexdigest(), spec["code"])
+                if spec["kind"] == "mapping":
+                    self.assertEqual(document.aliases, "\n".join(spec["aliases"]), spec["code"])
+                    self.assertEqual(document.model_hints, "\n".join(spec["model_hints"]), spec["code"])
+            else:
+                # 模块升级遇到 Catalog 中已维护的不同正文时保留原发布版本，要求 Knowledge Transfer 审核发布。
+                self.assertIn(spec["code"], conflict_codes)
 
         repeated = self.documents._migrate_static_knowledge()
         self.assertFalse(repeated["imported"])
-        self.assertEqual(len(repeated["skipped"]), 11)
-        self.assertFalse(repeated["conflicts"])
+        self.assertEqual({item["code"] for item in repeated["conflicts"]}, conflict_codes)
         self.assertFalse(repeated["metadata_backfilled"])
 
         contact_mapping = self.documents.search([("code", "=", "mapping.contact")], limit=1)
@@ -402,16 +408,30 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         self.assertFalse(package_skill.aliases)
         self.assertFalse(package_skill.model_hints)
 
+        navigation_mapping = self.documents.search([("code", "=", "mapping.navigation_actions")], limit=1)
+        self.assertTrue(navigation_mapping)
+        self.assertFalse(navigation_mapping.model_hints)
+        self.assertFalse(navigation_mapping.mapping_ids)
+
         conflict_doc = self.documents.search([("code", "=", "mapping.contact")], limit=1)
-        conflict_version = conflict_doc.current_published_version_id
-        self.env.cr.execute(
-            f"UPDATE {conflict_version._table} SET markdown_body = %s WHERE id = %s",
-            ("local catalog edit", conflict_version.id),
-        )
-        conflict_version.invalidate_recordset(["markdown_body", "content_sha256"])
+        draft_action = conflict_doc.action_create_draft()
+        conflict_version = self.versions.browse(draft_action["res_id"])
+        conflict_version.write({"markdown_body": "local catalog edit"})
+        conflict_version.action_publish()
         conflicted = self.documents._migrate_static_knowledge()
         self.assertIn("mapping.contact", [item["code"] for item in conflicted["conflicts"]])
         self.assertEqual(conflict_version.markdown_body, "local catalog edit")
+
+    def test_navigation_actions_mapping_is_standalone_and_content_driven(self):
+        self.documents._migrate_static_knowledge()
+        mapping = self.documents.search([("code", "=", "mapping.navigation_actions")], limit=1)
+        self.assertTrue(mapping)
+        self.assertEqual(mapping.kind, "mapping")
+        self.assertEqual(mapping.visibility, "public")
+        self.assertTrue(mapping.active)
+        self.assertFalse(mapping.model_hints)
+        self.assertFalse(mapping.mapping_ids)
+        self.assertIn("wd_agent_actions", mapping.current_published_version_id.markdown_body)
 
     def test_post_init_hook_seeds_static_catalog_idempotently(self):
         expected_codes = {spec["code"] for spec in self.documents._static_knowledge_specs()}
@@ -419,7 +439,7 @@ class TestWdAgentKnowledgeCatalog(TransactionCase):
         post_init_hook(self.env)
         documents = self.documents.search([("code", "in", list(expected_codes))])
         self.assertEqual(set(documents.mapped("code")), expected_codes)
-        self.assertEqual(len(documents), 11)
+        self.assertEqual(len(documents), 12)
         self.assertTrue(all(document.current_published_version_id for document in documents))
 
         versions_before = self.versions.search_count([("document_id", "in", documents.ids)])

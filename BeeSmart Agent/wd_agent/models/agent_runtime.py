@@ -133,10 +133,16 @@ _BUSINESS_MAPPING_RULES = (
         "aliases": ("库存", "现存量", "现有库存", "在手库存", "库存余额", "库存明细", "库存数量", "可用库存", "库位", "货位", "仓库", "仓储", "托盘", "包装", "批次", "序列号", "库存变动", "库存流水", "stock", "inventory", "warehouse", "quant", "package", "lot", "serial number"),
         "models": ("stock.quant", "stock.move", "stock.move.line", "stock.picking", "stock.location", "stock.warehouse", "stock.lot", "stock.quant.package"),
     },
+    {
+        # 导航 Action 是跨业务模型的公共元数据，不参与 Skill 关联或知识模式筛选。
+        "file": "navigation_actions.md",
+        "aliases": (),
+        "models": (),
+    },
 )
 
 _INSTRUCTIONS = """You are BeeSmart Agent inside a BeeSmart 3PL ERP.
-Use the current Odoo business context and available Odoo tools. Treat supplied Business Mappings and Business Skills as the first source for known models, relations, record grain, and query approach. When they identify the required model or relation, do not rediscover it. Use describe_model only to resolve task-relevant fields or relation targets not covered by that context. Use discover_models only when the required model cannot be identified from the supplied context, and avoid repeating equivalent exploration. For a latest/top-N query, put the business filter, ORM `order`, and `limit` directly in search_records before Local Dataset materialization; do not invoke a Python Worker solely to sort or limit source records.
+Use the current Odoo business context and available Odoo tools. Treat supplied Business Mappings and Business Skills as the first source for known models, relations, record grain, and query approach. When they identify the required model or relation, do not rediscover it. Use describe_model only to resolve task-relevant fields or relation targets not covered by that context, except that any request for individual business-record URLs requires calling describe_model for each target business model to retrieve its navigation_actions, even if a supplied Skill or Mapping already identifies the model and fields. This is a targeted navigation-metadata lookup, not model rediscovery. Use discover_models only when the required model cannot be identified from the supplied context, and avoid repeating equivalent exploration. For a latest/top-N query, put the business filter, ORM `order`, and `limit` directly in search_records before Local Dataset materialization; do not invoke a Python Worker solely to sort or limit source records.
 Business API Functions supplied with this request are the only APIs currently enabled for Agent use. Choose among them using their API descriptions, Input/Output Schemas, and Usage Instructions, even when the user gives only a natural-language task and no API Code or Skill. A Business Skill may guide API selection but cannot grant permission. If a Skill or user names an API Code that is not present among the supplied Functions, explain that the API is currently unavailable; do not claim it ran, do not invent a result, and do not repeatedly retry it or switch to an alternative that violates the Skill's stated business rule. Use a substitute only when the applicable business guidance permits it. Never use Agent tools or Business APIs to manage API Registry records or run administrative API analysis.
 Query business data only as the current Odoo user. Whenever the user asks for an Agent-generated List View of a custom query result, first create a complete Local Data Workspace Dataset with search_records(result_mode='local', columns=...), then create the view with create_dataset_view using that Dataset's result_ref. A query with limit/offset is complete for that explicit ordered query window, not for every record matching the unbounded domain. For multiple inputs or calculations, use the existing Dataset transform_result or execute_local_script tools, then pass the resulting Dataset reference to create_dataset_view. Dataset views contain only materialized result rows and are read-only.
 Do not create an Agent List View directly on a business model or from an in-memory Odoo Recordset. create_model_view and create_recordset_view are retired and unavailable. A sample, current page, or truncated query is not a complete result and cannot be presented as one. If full local materialization cannot complete, state that the requested complete view was not produced and include the confirmed limitation. Sample queries remain useful for exploration and summaries, but never substitute for a complete Dataset requested for List View delivery.
@@ -1071,7 +1077,7 @@ class WdAgentRuntime(models.AbstractModel):
             },
             {
                 "type": "function", "name": "describe_model",
-                "description": "Read the available fields and relation targets for one Odoo model.",
+                "description": "Read available fields, relation targets, and matching published navigation Actions for a readable Odoo model. When individual record URLs are requested, call this for each target model even if a Mapping or Skill already describes the model.",
                 "parameters": {"type": "object", "properties": {"model": {"type": "string"}, "fields": {"type": "array", "items": {"type": "string"}}}, "required": ["model", "fields"], "additionalProperties": False},
                 "strict": True,
             },
@@ -1425,76 +1431,75 @@ class WdAgentRuntime(models.AbstractModel):
 
     @api.model
     def _mapping_navigation_actions(self, model_name):
-        """Resolve only explicitly mapped existing window Actions for a readable model."""
-        documents = self.env["wd.agent.knowledge.document"].search([
+        """从唯一公共导航 Mapping 解析当前模型明确声明的可用 Window Action。"""
+        # 固定的仅是知识文档 code；模型和 Action 列表完全由管理员发布的 Mapping 正文决定。
+        # 不扫描业务 Mapping，确保新增模型/Action 只需更新中央 Mapping，且不产生双重来源。
+        document = self.env["wd.agent.knowledge.document"].search([
+            ("code", "=", "mapping.navigation_actions"),
             ("kind", "=", "mapping"),
             ("visibility", "=", "public"),
             ("active", "=", True),
             ("current_published_version_id", "!=", False),
-        ], order="code, id")
+        ], limit=1)
+        if not document:
+            return []
+        version = document.current_published_version_id
+        blocks = _MAPPING_ACTION_BLOCK_PATTERN.findall(version.markdown_body or "")
+        if len(blocks) != 1:
+            if blocks:
+                _logger.warning("Ignoring multiple Action metadata blocks in Business Mapping %s", document.code)
+            return []
+        try:
+            entries = json.loads(blocks[0])
+        except (TypeError, ValueError):
+            _logger.warning("Ignoring invalid Action metadata JSON in Business Mapping %s", document.code)
+            return []
+        if not isinstance(entries, list) or len(entries) > 100:
+            return []
+
         results = []
         seen = set()
-        for document in documents:
-            model_hints = {
-                item.strip() for item in (document.model_hints or "").splitlines() if item.strip()
-            }
-            if model_name not in model_hints:
+        for entry in entries:
+            if not isinstance(entry, dict) or set(entry) != {"model", "scenario", "action_xmlid"}:
                 continue
-            version = document.current_published_version_id
-            blocks = _MAPPING_ACTION_BLOCK_PATTERN.findall(version.markdown_body or "")
-            if len(blocks) != 1:
-                if blocks:
-                    _logger.warning("Ignoring multiple Action metadata blocks in Business Mapping %s", document.code)
+            scenario = entry.get("scenario")
+            xmlid = entry.get("action_xmlid")
+            if (
+                entry.get("model") != model_name
+                or not isinstance(scenario, str) or not scenario.strip() or len(scenario) > 120
+                or not isinstance(xmlid, str) or not _ACTION_XMLID_PATTERN.fullmatch(xmlid)
+            ):
                 continue
+            # XML ID 只能解析中央公共 Mapping 明确声明的既有 Action；不开放通用 Action 读取。
             try:
-                entries = json.loads(blocks[0])
-            except (TypeError, ValueError):
-                _logger.warning("Ignoring invalid Action metadata JSON in Business Mapping %s", document.code)
+                action = self.env.ref(xmlid, raise_if_not_found=False)
+            except (ValueError, KeyError):
+                action = False
+            if not action or action._name != "ir.actions.act_window":
                 continue
-            if not isinstance(entries, list) or len(entries) > 100:
+            action = action.sudo()
+            if action.res_model != model_name:
                 continue
-            for entry in entries:
-                if not isinstance(entry, dict) or set(entry) != {"model", "scenario", "action_xmlid"}:
-                    continue
-                scenario = entry.get("scenario")
-                xmlid = entry.get("action_xmlid")
-                if (
-                    entry.get("model") != model_name
-                    or not isinstance(scenario, str) or not scenario.strip() or len(scenario) > 120
-                    or not isinstance(xmlid, str) or not _ACTION_XMLID_PATTERN.fullmatch(xmlid)
-                ):
-                    continue
-                # XML ID 只能解析此可信 Mapping 明确声明的 Action。
-                # 不向 Agent 开放通用 Action 模型读取权限。
-                try:
-                    action = self.env.ref(xmlid, raise_if_not_found=False)
-                except (ValueError, KeyError):
-                    action = False
-                if not action or action._name != "ir.actions.act_window":
-                    continue
-                action = action.sudo()
-                if action.res_model != model_name:
-                    continue
-                if "active" in action._fields and not action.active:
-                    continue
-                view_modes = {item.strip() for item in (action.view_mode or "").split(",")}
-                if "form" not in view_modes:
-                    continue
-                action_groups = action.groups_id if "groups_id" in action._fields else self.env["res.groups"]
-                if action_groups and not (set(action_groups.ids) & set(self.env.user.groups_id.ids)):
-                    continue
-                identity = (document.code, scenario.strip(), action.id)
-                if identity in seen:
-                    continue
-                seen.add(identity)
-                results.append({
-                    "mapping_code": document.code,
-                    "scenario": scenario.strip(),
-                    "model": model_name,
-                    "action_id": action.id,
-                    "action_name": action.name or "",
-                    "view_mode": action.view_mode or "",
-                })
+            if "active" in action._fields and not action.active:
+                continue
+            view_modes = {item.strip() for item in (action.view_mode or "").split(",")}
+            if "form" not in view_modes:
+                continue
+            action_groups = action.groups_id if "groups_id" in action._fields else self.env["res.groups"]
+            if action_groups and not (set(action_groups.ids) & set(self.env.user.groups_id.ids)):
+                continue
+            identity = (document.code, scenario.strip(), action.id)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            results.append({
+                "mapping_code": document.code,
+                "scenario": scenario.strip(),
+                "model": model_name,
+                "action_id": action.id,
+                "action_name": action.name or "",
+                "view_mode": action.view_mode or "",
+            })
         return results
 
     @api.model

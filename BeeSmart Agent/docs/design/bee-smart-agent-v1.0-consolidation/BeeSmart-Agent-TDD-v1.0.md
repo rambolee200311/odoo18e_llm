@@ -126,6 +126,14 @@ CC-BSA-KEI-01 在现有 Catalog 加入管理员列表动作、Odoo Transient Wiz
 
 Runtime 还支持 sample、内存 Recordset 和 Data Set result_ref；它们是不同类型的工具资源。`transform_result` 只提供当前有限 filter/calculation/sort 兼容能力；通用复杂加工使用生成的普通 Python，不扩展为 DSL。
 
+#### 3.4.1 Action Mapping 与 URL 列
+
+`describe_model` 先按当前用户读取权限返回字段，再从唯一已发布公共 Business Mapping `mapping.navigation_actions` 解析目标模型的 `wd_agent_actions` 条目。条目按模型、场景及现有 Action XML ID 配置；Runtime 不硬编码模型或 Action 清单，也不扫描旧业务 Mapping。解析继续校验 XML ID、Window Action 类型、目标模型、启用状态、Form 和当前用户 groups。Action 元数据不执行 Action，也不授予记录权限。
+
+该探查与 Skill Selection/Knowledge Manifest 无关。用户要求逐条业务记录 URL 时，Runtime 指令和 `describe_model` Function 描述要求按每个目标模型调用 Function，即使 Mapping/Skill 已说明模型和字段。新增 Action 只需更新并发布中央 Mapping。
+
+Dataset `transform_result` 支持受控 `concat`/`format`，输入为标量字面量或先前列引用；URL 作为逻辑类型由 Char 存储，校验安全协议/长度并使用 Odoo 标准 URL widget 显示。Base URL 和 Action ID 仅用于普通 URL 字符串计算，点击记录链接后仍由 Odoo 执行原权限检查。
+
 ### 3.5 Usage、Pricing、Spend、Analytics 与 Budget
 
 | 模型/服务 | 主要字段/记录 | 事务/精度/历史 |
@@ -266,7 +274,7 @@ CPST Thread B 原始模板 Message 附件与本地模板哈希一致，Runtime �
 | Function / interface | 当前契约摘要 | 授权/错误边界 |
 |---|---|---|
 | `discover_models` | 按业务查询词找模型；实现查询 Registry 元数据并返回候选。 | 使用现有适当受保护 Registry；不将任意模型视为已授权。 |
-| `describe_model` | 读取模型字段和关联目标元数据。 | 运行时有 Read 访问检查；不返回秘密配置。 |
+| `describe_model` | 在当前用户可读模型上返回字段和关联目标；另从已发布 `mapping.navigation_actions` 返回该模型匹配的 Action 元数据。URL 任务要求每个目标模型都调用该 Function，即使 Skill/Mapping 已给出模型信息。 | 保留当前用户 Read 检查；只解析受信 Mapping 声明的 XML ID 并做 Action 有效性及用户 groups 校验；不开放通用 Action 读取。 |
 | `search_records` | `sample` 或 `local`；模型、domain、order、字段、列投影、result mode。 | current user ORM + Object grant；sample 的默认/最大页面为 100，local complete mode 稳定分页，无任意 total row cap。 |
 | `transform_result` | 对当前本地 Dataset 进行现有筛选、有限四则计算、排序。 | 当前 Run/用户/有效期的引用校验；不支持通用 Join/Union/Aggregate/date DSL。 |
 | `execute_local_script` | 一个或多个 Dataset refs + 普通 Python 脚本；返回新结果 ref/Schema/行批次数/耗时。 | 父进程 IPC 检查 result ref；Worker 无 ORM/DB access。 |
@@ -390,3 +398,4 @@ API Key/model、Linux Worker 配置和 Odoo/OnlyOffice 地址属于受管理员�
 | v1.0 Frozen；部署验证术语修订 | 2026-12-14 | 同步 SRS 与架构索引的五项产品架构责任域；明确 Data Access 读取职责及 ONLYOFFICE 只读预览边界。 |
 | v1.0 Frozen；CC-BSA-KEI-01 实施状态补充 | 2026-12-14 | 记录新增 version snapshot 与原生 Wizard/Attachment 知识包路径及其本次测试结果；完整 UI 往返仍未验证，保留为发布准备验收缺口。 |
 | v1.0 Frozen；CC-BSA-KEI-01 关闭验收同步 | 2026-12-14 | A-01–A-11 通过并由用户批准关闭；同步两库 UI 导出/导入发布/恢复与普通用户可见性结果。保留全量测试历史失败供 v1.0 综合验收。 |
+| v1.0 Frozen；CC-ACTION-MAPPING-01 实施同步 | 2026-12-21 | Action 元数据集中至公共 `mapping.navigation_actions`；Runtime 按目标模型及当前授权解析，URL 请求即使已有 Skill/Mapping 模型信息仍调用 `describe_model`。旧业务 Mapping Action 清理可后续完成，不是新解析器运行前置条件。 |
